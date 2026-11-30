@@ -29,6 +29,9 @@ function describe(error: unknown): string {
   return `${error.name}${code}`;
 }
 
+/** The page's locale, sent by the form: `next/root-params` cannot be read inside an action. */
+const localeSchema = z.enum(routing.locales).catch(routing.defaultLocale);
+
 type Start = (
   starter: { userId: string; sessionId: string },
   name: string,
@@ -38,7 +41,7 @@ async function start(
   form: FormData,
   run: Start,
   label: string,
-  reload = true,
+  href: "/home" | "/import",
 ): Promise<StartState> {
   const name = organizationNameSchema.safeParse(form.get("name"));
   if (!name.success) {
@@ -53,37 +56,43 @@ async function start(
     console.error(`${label} failed: ${describe(error)}`);
     return { error: "failed" };
   }
-  // The page loads again, now as the member's.
-  if (reload) refresh();
+  // Pages the browser already loaded or prefetched answered an account without an organization.
+  refresh();
+  // Outside the try: redirect throws to navigate.
+  redirect({ href, locale: localeSchema.parse(form.get("locale")) });
   return { error: null };
 }
 
-/** Creates an empty organization with the Consultancy template's settings. */
+/**
+ * Creates an empty organization with the Consultancy template's settings, then leads to Inicio,
+ * whose «Primeros pasos» says what comes next (ADR 0017).
+ */
 export async function startEmptyOrganization(
   _previous: StartState,
   form: FormData,
 ): Promise<StartState> {
-  return start(form, (starter, name) => createEmptyOrganization(db, starter, name), "startEmpty");
+  return start(
+    form,
+    (starter, name) => createEmptyOrganization(db, starter, name),
+    "startEmpty",
+    "/home",
+  );
 }
 
 /**
  * Creates an empty organization, as `startEmptyOrganization` does, then leads to the import of
- * its categories in the form's locale (ADR 0016): the third way to start one.
+ * its categories (ADR 0016): the third way to start one.
  */
 export async function startAndImport(_previous: StartState, form: FormData): Promise<StartState> {
-  const state = await start(
+  return start(
     form,
     (starter, name) => createEmptyOrganization(db, starter, name),
     "startAndImport",
-    false,
+    "/import",
   );
-  if (state.error) return state;
-  // Outside start's try: redirect throws to navigate.
-  redirect({ href: "/import", locale: localeSchema.parse(form.get("locale")) });
-  return state;
 }
 
-/** Adopts the visitor's copy the cookie leads to, then clears the cookie. */
+/** Adopts the visitor's copy the cookie leads to, clears the cookie and leads to Inicio. */
 export async function adoptVisitorsCopy(
   _previous: StartState,
   form: FormData,
@@ -98,6 +107,7 @@ export async function adoptVisitorsCopy(
       return result;
     },
     "adoptCopy",
+    "/home",
   );
 }
 
@@ -121,9 +131,6 @@ export async function deleteOrganization(): Promise<DeleteState> {
   refresh();
   return { error: null };
 }
-
-/** The page's locale, sent by the form: `next/root-params` cannot be read inside an action. */
-const localeSchema = z.enum(routing.locales).catch(routing.defaultLocale);
 
 /**
  * Deletes the session's account and the organizations it was the only owner of, then leads to the
