@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useId, useRef, useState, useTransition } fro
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CheckIcon } from "@/components/ui/checks";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   type ColumnMatch,
@@ -265,17 +266,31 @@ export function ImportFile<K extends ImportKind>({
         />
       )}
       {step === "import" && done && (
-        <section className="flex flex-col items-start gap-3">
-          <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold outline-none">
-            {t(`kinds.${messages}.doneHeading`)}
-          </h2>
-          <p>{t(`kinds.${messages}.doneSummary`, done)}</p>
-          <p className="text-sm text-muted-foreground">{t(`kinds.${messages}.doneNext`, done)}</p>
-          <div className="flex flex-wrap gap-3">
-            {next(done)}
-            <Button type="button" variant="outline" onClick={restart}>
-              {t("done.again")}
-            </Button>
+        // As a merged pull request: a green box that says what landed.
+        <section
+          aria-labelledby={`${baseId}-done`}
+          className="flex items-start gap-3 rounded-[12px] border border-status-ok/50 px-4 py-4"
+        >
+          <CheckIcon tone="ok" className="mt-1" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2
+              id={`${baseId}-done`}
+              ref={heading}
+              tabIndex={-1}
+              className="font-semibold outline-none"
+            >
+              {t(`kinds.${messages}.doneHeading`)}
+            </h2>
+            <p className="text-sm">{t(`kinds.${messages}.doneSummary`, done)}</p>
+            <p className="text-[13px] text-muted-foreground">
+              {t(`kinds.${messages}.doneNext`, done)}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {next(done)}
+              <Button type="button" variant="ghost" onClick={restart}>
+                {t("done.again")}
+              </Button>
+            </div>
           </div>
         </section>
       )}

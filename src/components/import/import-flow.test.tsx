@@ -294,6 +294,11 @@ describe("ImportFlow, categories file", () => {
     expect(JSON.stringify(action.mock.calls[0])).not.toContain("Diseño");
     expect(await screen.findByRole("heading", { name: "Categorías importadas" })).toHaveFocus();
     expect(screen.getByText("1 categoría creada y 1 actualizada.")).toBeVisible();
+    // A region of its own, named by its heading, with what comes next.
+    const done = within(screen.getByRole("region", { name: "Categorías importadas" }));
+    expect(done.getByRole("button", { name: "Continuar con personas" })).toBeVisible();
+    expect(done.getByRole("button", { name: "Importar otro archivo" })).toBeVisible();
+    await expectNoAxeViolations();
     expect(files()[0]).toHaveTextContent("Categorías y costesImportado");
   });
 
