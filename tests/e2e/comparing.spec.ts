@@ -19,7 +19,7 @@ const compareUrl = (...ids: string[]) =>
 
 /** Ticks Plan A and Plan B and compares them, with the keyboard only. */
 async function pickBoth(page: Page) {
-  const scenarios = page.getByRole("table", { name: "Escenarios" });
+  const scenarios = page.getByRole("region", { name: "Escenarios" });
   for (const name of ["Plan A", "Plan B"]) {
     await scenarios.getByRole("checkbox", { name: `Comparar ${name}` }).focus();
     await page.keyboard.press("Space");

@@ -8,13 +8,15 @@ import { z } from "zod";
 import { CategoryCosts } from "@/components/projects/category-costs";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { NewScenarioButton } from "@/components/projects/new-scenario-button";
-import { ProjectHeader, ProjectScenarios } from "@/components/projects/project-page";
+import { ProjectHeader } from "@/components/projects/project-page";
+import { ProjectScenarios } from "@/components/projects/project-scenarios";
 import { AppPage } from "@/components/shell/app-page";
 import { Breadcrumbs } from "@/components/shell/breadcrumbs";
 import { loadCategoryCosts } from "@/db/categories";
 import { db } from "@/db/client";
 import { copyProjectLink } from "@/db/copy-link";
 import { loadProject } from "@/db/load-portfolio";
+import { loadProjectActivity } from "@/db/load-project-activity";
 import { memberProjectContext } from "@/db/project-context";
 import { currentAccessContext, currentMember } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
@@ -61,8 +63,8 @@ export async function generateMetadata({
 }
 
 /**
- * A project (board 06): its header, the organization's categories and costs with rate access, and
- * its scenarios, each leading to the editor.
+ * A project (ADR 0017): its header, the scenario that speaks for it with the others hanging from
+ * it, and the organization's categories and costs with rate access.
  */
 export default async function ProjectPage({
   params,
@@ -85,7 +87,12 @@ export default async function ProjectPage({
   const t = await getTranslations("Projects");
   // Rates are restricted: without rate access there is no card at all (ADR 0005). Writing one is
   // only for a signed-in member; a visitor's copy and the demo read them.
-  const costs = await loadCategoryCosts(db, context);
+  const [costs, activity] = await Promise.all([
+    loadCategoryCosts(db, context),
+    // What happened on it: open data, the same without rate access.
+    loadProjectActivity(db, context, project.id),
+  ]);
+  const access = accessOf(query.access);
   return (
     <AppPage
       current="inside-projects"
@@ -122,24 +129,19 @@ export default async function ProjectPage({
           ) : null
         }
       />
-      {costs && (
-        <CategoryCosts
-          {...costs}
-          pricingModel={project.pricingModel}
-          action={member ? saveCategory : null}
-        />
-      )}
       <ProjectScenarios
         project={project}
         categories={categories}
         rateAccess={context.rateAccess}
+        activity={activity}
+        query={access === undefined ? "" : `?access=${encodeURIComponent(access)}`}
         duplicate={duplicateScenario}
         compare={{
           action: getPathname({
             href: `/projects/${project.id}/compare`,
             locale: await currentLocale(),
           }),
-          access: accessOf(query.access),
+          access,
         }}
         action={
           member ? (
@@ -151,6 +153,13 @@ export default async function ProjectPage({
           ) : null
         }
       />
+      {costs && (
+        <CategoryCosts
+          {...costs}
+          pricingModel={project.pricingModel}
+          action={member ? saveCategory : null}
+        />
+      )}
     </AppPage>
   );
 }

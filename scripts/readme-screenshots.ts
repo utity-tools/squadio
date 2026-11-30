@@ -49,7 +49,7 @@ const shots: Shot[] = [
     file: "project-dark.png",
     path: `/en/projects/${PORTAL}`,
     colorScheme: "dark",
-    ready: async (page) => expect(page.getByRole("table", { name: "Scenarios" })).toBeVisible(),
+    ready: async (page) => expect(page.getByRole("region", { name: "Scenarios" })).toBeVisible(),
   },
   {
     file: "compare-light.png",

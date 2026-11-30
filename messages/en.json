@@ -435,13 +435,24 @@
     "capValue": "Cap of {amount}",
     "noCap": "No cap",
     "scenarios": "Scenarios",
-    "columns": {
-      "scenario": "Scenario",
-      "team": "Team",
-      "effectiveHours": "Effective hours",
+    "effectiveHours": "{hours} effective",
+    "running": {
+      "title": "Running",
+      "only": "Only scenario, not chosen",
+      "none": "No scenario running",
+      "noneDetail": "There are {count} scenarios: compare them and choose one.",
+      "pointsAt": "Revision {number} · {date}",
       "netMargin": "Net margin",
-      "status": "Status",
-      "actions": "Actions"
+      "compare": "Compare",
+      "open": "Open the scenario"
+    },
+    "branches": {
+      "all": "{count, plural, one {# scenario} other {# scenarios}}",
+      "others": "{count, plural, one {# more scenario} other {# more scenarios}}"
+    },
+    "origin": {
+      "from": "from <link>{scenario} · revision {number}</link>",
+      "deleted": "from a revision since deleted"
     },
     "team": "{people, plural, one {# person} other {# people}}{openRoles, plural, =0 {} one { · # open role} other { · # open roles}}",
     "openRolesOnly": "{openRoles, plural, one {# open role} other {# open roles}}",

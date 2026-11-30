@@ -8,6 +8,8 @@ import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 
+import { cn } from "@/lib/utils";
+
 import { BarRefusal } from "./bar-refusal";
 import { useScenarioStore, useScenarioView } from "./scenario-editor";
 
@@ -42,6 +44,8 @@ type DuplicateButtonProps = {
    * moves.
    */
   inBar?: boolean;
+  /** In a list's row: ghost, an icon with its name kept, and the refusal under it. */
+  iconOnly?: boolean;
 };
 
 /**
@@ -55,6 +59,7 @@ export function DuplicateButton({
   waiting = null,
   size = "sm",
   inBar = false,
+  iconOnly = false,
 }: DuplicateButtonProps) {
   const t = useTranslations("DuplicateScenario");
   const locale = useLocale();
@@ -96,17 +101,17 @@ export function DuplicateButton({
       <Button
         ref={button}
         type="button"
-        variant={inBar ? "ghost" : "outline"}
-        size={size}
+        variant={inBar || iconOnly ? "ghost" : "outline"}
+        size={iconOnly ? "icon-sm" : size}
         aria-label={name === undefined ? undefined : t("named", { name })}
         aria-disabled={unavailable || undefined}
         aria-describedby={waiting === null ? undefined : hintId}
         onClick={duplicate}
-        title={inBar ? t("button") : undefined}
+        title={inBar || iconOnly ? t("button") : undefined}
         className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
       >
         <CopyIcon aria-hidden="true" />
-        <span className={inBar ? "lg:sr-only" : undefined}>
+        <span className={cn(inBar && "lg:sr-only", iconOnly && "sr-only")}>
           {t(busy ? "duplicating" : "button")}
         </span>
       </Button>
