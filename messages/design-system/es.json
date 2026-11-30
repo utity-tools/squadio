@@ -93,6 +93,10 @@
       "home": {
         "title": "Inicio y proyecto",
         "intro": "Las piezas de Inicio, de las listas y de la página de un proyecto."
+      },
+      "import": {
+        "title": "Importación",
+        "intro": "De un archivo CSV a categorías y personas, todo o nada."
       }
     },
     "sections": {
@@ -575,6 +579,29 @@
       "origin": {
         "name": "Alternativa y revisión",
         "rules": ["La caja de decisión dice el origen, si es de solo lectura y qué se puede hacer."]
+      },
+      "upload": {
+        "name": "Subir archivo",
+        "rules": ["Cuatro estados en una caja: nada se mueve. El error dice qué hacer."],
+        "build": ["El archivo se lee en el navegador."]
+      },
+      "import-steps": {
+        "name": "Pasos",
+        "rules": ["Raíl con los dos archivos; en móvil, el paso actual en una línea."]
+      },
+      "map-columns": {
+        "name": "Asignar columnas",
+        "rules": [
+          "Campo, columna y un ejemplo del archivo.",
+          "Lo obligatorio sin columna bloquea y lo dice en su fila."
+        ]
+      },
+      "fix": {
+        "name": "Corregir",
+        "rules": [
+          "El veredicto arriba, con la acción.",
+          "La celda se corrige en su sitio y el motivo va en su fila."
+        ]
       }
     },
     "samples": {
@@ -1408,6 +1435,56 @@
         "people": "Personas",
         "wasInPlanA": "Estaba en Plan A",
         "notThere": "No está"
+      },
+      "import": {
+        "dragYourCsvFileHere": "Arrastra aquí tu archivo CSV",
+        "orChooseItFromYour": "o elígelo de tu equipo",
+        "chooseFile": "Elegir archivo",
+        "dropItHere": "Suéltalo aquí",
+        "itIsReadInYour": "Se lee en tu navegador",
+        "n14Rows2Kb": "14 filas · 2 KB",
+        "changeFile": "Cambiar archivo",
+        "personasXlsxCouldNotBe": "No se ha podido leer personas.xlsx",
+        "saveItAsCsvAnd": "Guárdalo como CSV y vuelve a subirlo",
+        "chooseAnother": "Elegir otro",
+        "empty": "Vacía",
+        "dragging": "Arrastrando",
+        "ready": "Lista",
+        "rejected": "Rechazada",
+        "file": "Archivo",
+        "columns": "Columnas",
+        "review": "Revisar",
+        "rail": "En escritorio",
+        "categoriesAndCosts": "Categorías y costes",
+        "people": "Personas",
+        "done": "Hecho",
+        "phone": "Móvil",
+        "peopleStep2Of3": "Personas · paso 2 de 3",
+        "name": "Nombre",
+        "category": "Categoría",
+        "weeklyHours": "Jornada",
+        "area": "Área",
+        "platform": "Plataforma",
+        "optional": "opcional",
+        "columnFor": "Columna para {field}",
+        "noColumn": "Sin columna",
+        "chooseAColumnItIs": "Elige una columna: es obligatoria.",
+        "example": "Ejemplo: {sample}",
+        "oneErrorIn3Rows": "1 error en 3 filas",
+        "threePeopleReady": "3 personas listas",
+        "nothingIsImportedUntilIt": "No se importa nada hasta corregirlo.",
+        "allOfThemAreImported": "Se importan todas, o ninguna si algo falla.",
+        "downloadReport": "Descargar informe",
+        "import3People": "Importar 3 personas",
+        "error": "Error",
+        "correct": "Correcta",
+        "weeklyHoursOf": "Jornada de {name}",
+        "enterMoreThan0And": "Escribe más de 0 y hasta 168 horas.",
+        "peopleFile": "personas.csv",
+        "headerName": "nombre",
+        "headerRole": "puesto",
+        "headerHours": "horas",
+        "headerArea": "area"
       }
     }
   }
