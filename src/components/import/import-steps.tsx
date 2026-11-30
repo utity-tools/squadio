@@ -6,12 +6,30 @@ import { cn } from "@/lib/utils";
 export const IMPORT_STEPS = ["upload", "columns", "review", "import"] as const;
 export type ImportStep = (typeof IMPORT_STEPS)[number];
 
-/** The import's four steps (boards 10 to 12): those done ticked, the current one marked. */
-export function ImportSteps({ current }: { current: ImportStep }) {
+/**
+ * A file's four steps (boards 10 to 12): those done ticked, the current one marked. A file already
+ * imported has every step ticked (`finished`); one still to come, none (`pending`).
+ */
+export function ImportSteps({
+  file,
+  current,
+}: {
+  /** The file's name: it tells its steps from the other file's. */
+  file: string;
+  current: ImportStep | "finished" | "pending";
+}) {
   const t = useTranslations("Import.steps");
-  const at = IMPORT_STEPS.indexOf(current);
+  const at =
+    current === "finished"
+      ? IMPORT_STEPS.length
+      : current === "pending"
+        ? -1
+        : IMPORT_STEPS.indexOf(current);
   return (
-    <ol aria-label={t("label")} className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+    <ol
+      aria-label={t("label", { file })}
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]"
+    >
       {IMPORT_STEPS.map((step, index) => {
         const done = index < at;
         const isCurrent = index === at;
@@ -24,15 +42,15 @@ export function ImportSteps({ current }: { current: ImportStep }) {
               isCurrent ? "font-semibold text-foreground" : "text-muted-foreground",
             )}
           >
-            {index > 0 && <span aria-hidden="true" className="h-px w-5 bg-border" />}
+            {index > 0 && <span aria-hidden="true" className="h-px w-4 bg-border" />}
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-6 items-center justify-center rounded-full border text-xs",
+                "flex size-5 items-center justify-center rounded-full border text-[11px]",
                 isCurrent && "border-transparent bg-brand-solid text-brand-solid-foreground",
               )}
             >
-              {done ? <CheckIcon className="size-3.5" /> : index + 1}
+              {done ? <CheckIcon className="size-3" /> : index + 1}
             </span>
             {done ? (
               <>

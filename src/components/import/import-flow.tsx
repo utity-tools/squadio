@@ -78,6 +78,7 @@ export function ImportFlow({
       send={(rows) => importPeople({ rows })}
       cancelHref={start === "people" ? "/people" : "/projects"}
       focusFirst={imported !== null}
+      previousDone={imported !== null}
       notice={
         imported !== null && (
           <p

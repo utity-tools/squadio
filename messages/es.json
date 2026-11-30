@@ -1634,14 +1634,18 @@
     "crumb": "Importar",
     "files": {
       "label": "Archivos",
-      "position": "Archivo {current} de {total}",
-      "item": "{number}. {name}",
       "categories": "Categorías y costes",
       "people": "Personas",
-      "after": "<strong>{count, plural, one {# categoría importada} other {# categorías importadas}}.</strong> Ahora las personas."
+      "after": "<strong>{count, plural, one {# categoría importada} other {# categorías importadas}}.</strong> Ahora las personas.",
+      "status": {
+        "current": "En curso",
+        "done": "Importado",
+        "later": "Después",
+        "optional": "Opcional"
+      }
     },
     "steps": {
-      "label": "Pasos de la importación",
+      "label": "Pasos de la importación: {file}",
       "upload": "Subir",
       "columns": "Columnas",
       "review": "Revisar",

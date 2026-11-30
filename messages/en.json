@@ -1634,14 +1634,18 @@
     "crumb": "Import",
     "files": {
       "label": "Files",
-      "position": "File {current} of {total}",
-      "item": "{number}. {name}",
       "categories": "Categories and costs",
       "people": "People",
-      "after": "<strong>{count, plural, one {# category imported} other {# categories imported}}.</strong> Now the people."
+      "after": "<strong>{count, plural, one {# category imported} other {# categories imported}}.</strong> Now the people.",
+      "status": {
+        "current": "In progress",
+        "done": "Imported",
+        "later": "Next",
+        "optional": "Optional"
+      }
     },
     "steps": {
-      "label": "Import steps",
+      "label": "Import steps: {file}",
       "upload": "Upload",
       "columns": "Columns",
       "review": "Review",

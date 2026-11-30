@@ -187,7 +187,9 @@ test("a member imports the people after the categories, as the second file", asy
   // The people file, said to follow the categories.
   await expect(page.getByRole("heading", { name: "Sube tu archivo" })).toBeFocused();
   await expect(page.getByText("1 categoría importada.")).toBeVisible();
-  await expect(page.getByText(/Archivo 2 de 2/)).toBeVisible();
+  const files = page.getByRole("group", { name: "Archivos" });
+  await expect(files.getByText("Importado", { exact: true })).toBeVisible();
+  await expect(files.getByText("En curso", { exact: true })).toBeVisible();
   await expectAccessible(page);
   await page.getByLabel("Archivo CSV de personas").setInputFiles({
     name: "equipo.csv",
