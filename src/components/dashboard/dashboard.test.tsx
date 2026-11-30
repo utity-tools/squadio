@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Portfolio, PortfolioProject, PortfolioScenario } from "@/lib/portfolio/portfolio";
@@ -110,8 +111,32 @@ const withoutRates: Portfolio = {
 
 const empty: Portfolio = { ...portfolio, projects: [], occupancy: [] };
 
-const props = { organization: "Consultora Demo", today: "2026-11-05" };
+const withAlternative: Portfolio = {
+  ...portfolio,
+  projects: projects.map((p) =>
+    p.id === "mobile"
+      ? {
+          ...p,
+          scenarios: [
+            ...p.scenarios,
+            {
+              ...scenario("alternative", "Delivery plan (alternativa)"),
+              derivedFromRevisionId: "delivery-revision",
+            },
+          ],
+        }
+      : p,
+  ),
+};
+
+const props = { organization: "Consultora Demo", today: "2026-11-05", canDecide: true };
 const plain = (element: Element) => element.textContent?.replace(/[  ]/g, " ") ?? "";
+const inbox = () => screen.getByRole("region", { name: "Te necesita" });
+const tabs = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
+async function itemsOf(tab: string) {
+  await userEvent.click(screen.getByRole("tab", { name: tab }));
+  return within(inbox()).getAllByRole("listitem");
+}
 const projectNames = () =>
   within(screen.getByRole("list", { name: "Proyectos" }))
     .getAllByRole("link")
@@ -179,24 +204,73 @@ describe("Dashboard", () => {
     expect(screen.getByText(/ · 7 proyectos, /)).toBeInTheDocument();
   });
 
-  it("lists each pending correction once, with where it applies and a link to it", () => {
+  it("opens what needs the reader on what is left to decide, each with one link", () => {
+    renderWithIntl(<Dashboard portfolio={withAlternative} {...props} />);
+
+    expect(tabs()).toEqual(["Por decidir 4", "Por corregir 3", "Avisos 1"]);
+    expect(screen.getByRole("tab", { name: "Por decidir 4" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const items = within(inbox()).getAllByRole("listitem");
+    expect(items.map(plain)).toEqual([
+      "Customer portal: sin escenario elegidoDemo Client · 2 escenarios para compararAbrir Customer portal",
+      "Internal tooling: sin escenario elegidoDemo Client · un escenario, First draft, sin elegirAbrir Internal tooling",
+      "Support retainer: sin escenario elegidoDemo Client · 2 escenarios para compararAbrir Support retainer",
+      "Delivery plan (alternativa): alternativa por revisarMobile app · propuesta a partir del escenario elegido, Delivery planAbrir Delivery plan (alternativa) de Mobile app",
+    ]);
+    expect(within(items[0]!).getByRole("link")).toHaveAttribute("href", "/projects/portal");
+    expect(within(items[3]!).getByRole("link")).toHaveAttribute("href", "/scenarios/alternative");
+  });
+
+  it("asks to decide on a project without scenarios", () => {
+    renderWithIntl(
+      <Dashboard
+        portfolio={{ ...portfolio, projects: [project("idea", "Idea", [])] }}
+        {...props}
+      />,
+    );
+
+    expect(plain(within(inbox()).getByRole("listitem"))).toContain(
+      "Idea: sin escenario elegidoDemo Client · sin escenarios todavía",
+    );
+  });
+
+  it("lists each correction once, with where it applies and a link to it", async () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
 
-    const panel = screen.getByRole("region", { name: "Correcciones pendientes · 4" });
-    const items = within(panel).getAllByRole("listitem");
+    const items = await itemsOf("Por corregir 3");
     expect(items.map(plain)).toEqual([
-      "FaltaCoste de Data EngineerSupport retainer › Data platform · coste y márgenes pendientesAbrir el escenario: Data platform de Support retainer",
-      "FaltaTarifa de venta de Data EngineerSupport retainer › Data platform · ingresos y márgenes pendientesAbrir el escenario: Data platform de Support retainer",
-      "FaltaPrecio de Internal toolingInternal tooling › First draft · ingresos y márgenes pendientesAbrir el proyecto: Internal tooling",
-      "AvisoTope de presupuesto superadoSupport retainer › Over budget · los ingresos superan el topeAbrir el escenario: Over budget de Support retainer",
+      "Coste de Data EngineerSupport retainer › Data platform · coste y márgenes pendientesAbrir Data platform de Support retainer",
+      "Tarifa de venta de Data EngineerSupport retainer › Data platform · ingresos y márgenes pendientesAbrir Data platform de Support retainer",
+      "Precio de Internal toolingInternal tooling › First draft · ingresos y márgenes pendientesAbrir Internal tooling",
     ]);
     expect(within(items[0]!).getByRole("link")).toHaveAttribute("href", "/scenarios/data");
     expect(within(items[2]!).getByRole("link")).toHaveAttribute("href", "/projects/tooling");
-    expect(within(items[0]!).getByText("Falta")).toHaveAttribute("data-tone", "pending");
-    expect(within(items[3]!).getByText("Aviso")).toHaveAttribute("data-tone", "warn");
   });
 
-  it("asks for a project's planned period, with a link to the project", () => {
+  it("keeps an exceeded budget cap among the warnings", async () => {
+    renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
+
+    const items = await itemsOf("Avisos 1");
+    expect(items.map(plain)).toEqual([
+      "Tope de presupuesto superadoSupport retainer › Over budget · los ingresos superan el topeAbrir Over budget de Support retainer",
+    ]);
+    expect(within(items[0]!).getByRole("link")).toHaveAttribute("href", "/scenarios/over");
+  });
+
+  it("moves between the tabs with the arrows", async () => {
+    renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
+
+    await userEvent.click(screen.getByRole("tab", { name: "Por decidir 3" }));
+    await userEvent.keyboard("{ArrowRight}");
+
+    const fix = screen.getByRole("tab", { name: "Por corregir 3" });
+    expect(fix).toHaveFocus();
+    expect(fix).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("asks for a project's planned period, with a link to the project", async () => {
     const withoutSpan = [
       project("tooling", "Internal tooling", [
         scenario("draft", "First draft", { money: missing([], { period: true }) }),
@@ -204,17 +278,14 @@ describe("Dashboard", () => {
     ];
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: withoutSpan }} {...props} />);
 
-    const item = within(
-      screen.getByRole("region", { name: "Correcciones pendientes · 1" }),
-    ).getByRole("listitem");
-    expect(plain(item)).toBe(
-      "FaltaPeriodo previsto de Internal toolingInternal tooling › First draft · costes y márgenes pendientesAbrir el proyecto: Internal tooling",
+    const [item] = await itemsOf("Por corregir 1");
+    expect(plain(item!)).toBe(
+      "Periodo previsto de Internal toolingInternal tooling › First draft · costes y márgenes pendientesAbrir Internal tooling",
     );
-    expect(within(item).getByRole("link")).toHaveAttribute("href", "/projects/tooling");
-    expect(within(item).getByText("Falta")).toHaveAttribute("data-tone", "pending");
+    expect(within(item!).getByRole("link")).toHaveAttribute("href", "/projects/tooling");
   });
 
-  it("says how many more scenarios a correction affects", () => {
+  it("says how many more scenarios a correction affects", async () => {
     const twice = projects.map((p) =>
       p.id === "portal"
         ? { ...p, scenarios: p.scenarios.map((s) => ({ ...s, money: missing(["data"]) })) }
@@ -222,23 +293,52 @@ describe("Dashboard", () => {
     );
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: twice }} {...props} />);
 
-    expect(
-      within(screen.getByRole("region", { name: /^Correcciones/ })).getAllByRole("listitem")[0],
-    ).toHaveTextContent(
+    expect((await itemsOf("Por corregir 3"))[0]).toHaveTextContent(
       "Customer portal › Plan A y 2 escenarios más · coste y márgenes pendientes",
     );
   });
 
-  it("says when there is nothing to correct", () => {
-    const fine = projects.map((p) => ({
-      ...p,
-      scenarios: p.scenarios.map((s) => ({ ...s, money: onTarget })),
-    }));
-    renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: fine }} {...props} />);
+  it("opens on the first tab that holds something", () => {
+    const decided = [
+      project("retainer", "Support retainer", [
+        scenario("data", "Data platform", { chosen: true, money: missing(["data"]) }),
+      ]),
+    ];
+    renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: decided }} {...props} />);
 
-    expect(screen.getByRole("region", { name: "Correcciones pendientes · 0" })).toHaveTextContent(
-      "Nada que corregir.",
+    expect(screen.getByRole("tab", { name: "Por corregir 1" })).toHaveAttribute(
+      "aria-selected",
+      "true",
     );
+  });
+
+  it("says of each tab when nothing waits in it", async () => {
+    const settled = [
+      project("mobile", "Mobile app", [scenario("delivery", "Delivery plan", { chosen: true })]),
+    ];
+    renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: settled }} {...props} />);
+
+    expect(inbox()).toHaveTextContent("Nada por decidir.");
+    await userEvent.click(screen.getByRole("tab", { name: "Por corregir 0" }));
+    expect(inbox()).toHaveTextContent("Nada que corregir.");
+    await userEvent.click(screen.getByRole("tab", { name: "Avisos 0" }));
+    expect(inbox()).toHaveTextContent("Sin avisos.");
+  });
+
+  it("tells a reader who cannot choose what waits on the organization, not on them", () => {
+    renderWithIntl(<Dashboard portfolio={portfolio} {...props} canDecide={false} />);
+
+    expect(screen.queryByRole("region", { name: "Te necesita" })).toBeNull();
+    const panel = screen.getByRole("region", { name: "Pendiente de la organización" });
+    expect(within(panel).getAllByRole("tab")).toHaveLength(3);
+  });
+
+  it("without rate access lists only what is left to decide, without tabs", () => {
+    renderWithIntl(<Dashboard portfolio={withoutRates} {...props} canDecide={false} />);
+
+    const panel = screen.getByRole("region", { name: "Por decidir 3" });
+    expect(within(panel).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(panel).queryByRole("tab")).toBeNull();
   });
 
   it("shows today's occupancy by category, a full bar past 100%", () => {
@@ -259,7 +359,7 @@ describe("Dashboard", () => {
   it("without rate access shows projects, their scenario, people and occupancy, and no money", () => {
     const { container } = renderWithIntl(<Dashboard portfolio={withoutRates} {...props} />);
 
-    expect(screen.queryByText("Correcciones pendientes", { exact: false })).toBeNull();
+    expect(screen.queryByText("Por corregir", { exact: false })).toBeNull();
     expect(plain(container)).not.toMatch(/€|Pendiente|Falta|Aviso/);
     expect(screen.getByRole("region", { name: "Proyectos" })).toHaveTextContent("Delivery plan");
     expect(screen.getByText(/15 personas activas$/)).toBeInTheDocument();
@@ -267,7 +367,9 @@ describe("Dashboard", () => {
   });
 
   it("shows an empty organization only what it will see here", () => {
-    renderWithIntl(<Dashboard portfolio={empty} organization="Mi consultora" today="2026-11-05" />);
+    renderWithIntl(
+      <Dashboard portfolio={empty} organization="Mi consultora" today="2026-11-05" canDecide />,
+    );
 
     expect(screen.getByText("Mi consultora · tu organización está lista")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Qué verás aquí" })).toHaveTextContent(
@@ -283,6 +385,7 @@ describe("Dashboard", () => {
         portfolio={{ ...empty, rateAccess: false }}
         organization="Mi consultora"
         today="2026-11-05"
+        canDecide={false}
       />,
     );
 
@@ -291,7 +394,7 @@ describe("Dashboard", () => {
     );
   });
 
-  it("speaks English under /en", () => {
+  it("speaks English under /en", async () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} organization="Demo Consultancy" />, {
       locale: "en",
     });
@@ -302,13 +405,13 @@ describe("Dashboard", () => {
         "Demo Consultancy · Thursday, Nov 5, 2026 · 5 projects, 2 with a chosen scenario · 15 active people",
       ),
     ).toBeInTheDocument();
-    expect(
-      within(screen.getByRole("region", { name: /^Pending/ })).getAllByRole("listitem")[0],
-    ).toHaveTextContent("Cost of Data Engineer");
+    const needs = screen.getByRole("region", { name: "Needs you" });
+    await userEvent.click(within(needs).getByRole("tab", { name: "To fix 3" }));
+    expect(within(needs).getAllByRole("listitem")[0]).toHaveTextContent("Cost of Data Engineer");
   });
 
   it("has no accessibility violations, full, without rate access and empty", async () => {
-    for (const shown of [portfolio, withoutRates, empty]) {
+    for (const shown of [withAlternative, withoutRates, empty]) {
       const { unmount } = renderWithIntl(<Dashboard portfolio={shown} {...props} />);
       await expectNoAxeViolations();
       unmount();

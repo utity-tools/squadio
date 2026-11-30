@@ -3,14 +3,14 @@ import { useId } from "react";
 
 import { ProjectRow } from "@/components/projects/projects-list";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
 import { Panel, PanelTitle } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
 import type { CategoryOccupancy } from "@/lib/bench/category-occupancy";
-import { type Correction, corrections } from "@/lib/portfolio/corrections";
 import { homeFigures, riskiestProjects } from "@/lib/portfolio/home";
 import { type Portfolio, categoryNames, projectMargin } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
+
+import { Inbox } from "./inbox";
 
 // Inicio (design boards 01 and 14, and board 04's «Qué verás aquí» for an empty organization):
 // the organization at a glance (docs/domain.md). Money is restricted (ADR 0005): without rate
@@ -26,16 +26,17 @@ type DashboardProps = {
   organization: string;
   /** Today in Madrid, `YYYY-MM-DD`: the day occupancy is measured on. */
   today: string;
+  /** Whether the reader may choose a scenario. */
+  canDecide: boolean;
 };
 
-export function Dashboard({ portfolio, organization, today }: DashboardProps) {
+export function Dashboard({ portfolio, organization, today, canDecide }: DashboardProps) {
   const t = useTranslations("Dashboard");
   const format = useFormatter();
 
   if (portfolio.projects.length === 0) {
     return <DashboardEmpty organization={organization} rateAccess={portfolio.rateAccess} />;
   }
-  const found = corrections(portfolio);
   const figures = homeFigures(portfolio);
   // Noon UTC, formatted in UTC: the calendar day as Madrid has it, whatever the server's zone. The
   // weekday apart, so Spanish reads «jueves, 5 nov 2026» rather than «5 de nov de 2026».
@@ -70,8 +71,8 @@ export function Dashboard({ portfolio, organization, today }: DashboardProps) {
       </div>
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[2_1_min(560px,100%)] flex-col gap-5">
+          <Inbox portfolio={portfolio} canDecide={canDecide} />
           <ProjectsPanel portfolio={portfolio} />
-          {portfolio.rateAccess && <CorrectionsPanel corrections={found} />}
         </div>
         {portfolio.occupancy.length > 0 && <OccupancyPanel occupancy={portfolio.occupancy} />}
       </div>
@@ -111,73 +112,6 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
         {portfolio.rateAccess ? list("note") : list("noRatesNote")}
       </p>
     </Panel>
-  );
-}
-
-function CorrectionsPanel({ corrections }: { corrections: Correction[] }) {
-  const t = useTranslations("Dashboard.corrections");
-  const titleId = useId();
-
-  return (
-    <Panel aria-labelledby={titleId}>
-      <PanelTitle id={titleId}>{t("title", { count: corrections.length })}</PanelTitle>
-      {corrections.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("none")}</p>
-      ) : (
-        <ul className="flex flex-col">
-          {corrections.map((correction) => (
-            <CorrectionItem
-              key={`${correction.kind}-${"category" in correction ? correction.category.id : correction.project.id}`}
-              correction={correction}
-            />
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-/** One correction: what is missing or wrong, where, and a link to fix it. */
-function CorrectionItem({ correction }: { correction: Correction }) {
-  const t = useTranslations("Dashboard.corrections");
-  const { first, more } = correction;
-  const place = { project: first.project.name, scenario: first.name };
-  const where = more > 0 ? t("whereMore", { ...place, count: more }) : t("where", place);
-  const hidden = (chunks: React.ReactNode) => <span className="sr-only">{chunks}</span>;
-  const linkClass =
-    "self-start text-[13px] text-brand-text underline underline-offset-2 hover:text-foreground";
-
-  return (
-    <li className="flex items-start gap-2.5 border-t py-3">
-      <Chip
-        tone={correction.kind === "budgetCapExceeded" ? "warn" : "pending"}
-        className="shrink-0"
-      >
-        {correction.kind === "budgetCapExceeded" ? t("warning") : t("missing")}
-      </Chip>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-semibold wrap-anywhere">
-          {"category" in correction
-            ? t(correction.kind, { category: correction.category.name })
-            : correction.kind === "budgetCapExceeded"
-              ? t("budgetCapExceeded")
-              : t(correction.kind, { project: correction.project.name })}
-        </span>
-        <span className="text-[13px] wrap-anywhere text-muted-foreground">
-          {t("detail", { where, consequence: t(`consequences.${correction.kind}`) })}
-        </span>
-        {/* The price and the planned period are set on the project. */}
-        {correction.kind === "missingPrice" || correction.kind === "missingPeriod" ? (
-          <Link href={`/projects/${correction.project.id}`} className={linkClass}>
-            {t.rich("openProject", { project: correction.project.name, hidden })}
-          </Link>
-        ) : (
-          <Link href={`/scenarios/${first.id}`} className={linkClass}>
-            {t.rich("openScenario", { ...place, hidden })}
-          </Link>
-        )}
-      </div>
-    </li>
   );
 }
 

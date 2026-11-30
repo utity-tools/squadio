@@ -9,8 +9,14 @@ import { expectHydrated } from "./support/hydration";
 const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const MONEY = /Cents\\*"\s*:/;
 
-const corrections = (page: Page) =>
-  page.getByRole("region", { name: /^Correcciones pendientes · \d+$/ });
+const inbox = (page: Page) => page.getByRole("region", { name: "Te necesita" });
+/** Opens a tab of «Te necesita» once its script runs. */
+async function openTab(page: Page, name: string) {
+  const tab = inbox(page).getByRole("tab", { name });
+  await expectHydrated(tab);
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+}
 
 test("names the organization and today, and leads to the projects", async ({ page }) => {
   await page.goto("/home");
@@ -32,7 +38,7 @@ test("counts the demo's projects, chosen scenarios and active people in one line
   );
 });
 
-test("lists the projects with their margins, and the corrections once each", async ({ page }) => {
+test("lists the projects with their margins, riskiest first", async ({ page }) => {
   await page.goto("/home");
 
   const projects = page.getByRole("region", { name: "Proyectos" });
@@ -45,22 +51,37 @@ test("lists the projects with their margins, and the corrections once each", asy
     "href",
     "/projects",
   );
+});
 
-  const items = corrections(page).getByRole("listitem");
+test("lists what is left to decide: projects without a choice and the alternative to review", async ({
+  page,
+}) => {
+  await page.goto("/home");
+
+  const items = inbox(page).getByRole("listitem");
   await expect(items).toHaveCount(4);
+  await expect(items.nth(0)).toContainText("Customer portal: sin escenario elegido");
+  await expect(items.nth(3)).toContainText("Delivery plan (alternative): alternativa por revisar");
+  await items.nth(3).getByRole("link").click();
+  await expect(page).toHaveURL(`/scenarios/${demoId(207)}`);
+});
+
+test("lists the corrections once each, and the warnings apart", async ({ page }) => {
+  await page.goto("/home");
+
+  await openTab(page, "Por corregir 3");
+  const items = inbox(page).getByRole("listitem");
+  await expect(items).toHaveCount(3);
   await expect(items.nth(0)).toContainText("Coste de Data Engineer");
   await expect(items.nth(0)).toContainText("Support retainer › Data platform");
   await expect(items.nth(1)).toContainText("Tarifa de venta de Data Engineer");
   await expect(items.nth(2)).toContainText("Precio de Internal tooling");
-  await expect(items.nth(3)).toContainText("Tope de presupuesto superado");
+  await expect(items.nth(2).getByRole("link")).toHaveAttribute("href", `/projects/${demoId(102)}`);
+  await openTab(page, "Avisos 1");
+  await expect(items).toHaveText([/Tope de presupuesto superado/]);
 
-  await items
-    .nth(2)
-    .getByRole("link", { name: /^Abrir el proyecto/ })
-    .click();
-  await expect(page).toHaveURL(`/projects/${demoId(102)}`);
-  await page.goBack();
-  await corrections(page).getByRole("listitem").nth(0).getByRole("link").click();
+  await openTab(page, "Por corregir 3");
+  await items.nth(0).getByRole("link").click();
   await expect(page).toHaveURL(`/scenarios/${demoId(203)}`);
 });
 
@@ -92,7 +113,10 @@ test("without rate access shows projects, people and occupancy, and no money", a
   const response = await page.goto("/home?access=none");
 
   await expect(page.getByRole("main")).toContainText("15 personas activas");
-  await expect(corrections(page)).toHaveCount(0);
+  await expect(inbox(page)).toHaveCount(0);
+  const decide = page.getByRole("region", { name: "Por decidir 4" });
+  await expect(decide.getByRole("listitem")).toHaveCount(4);
+  await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(
     page.getByRole("list", { name: "Proyectos" }).getByRole("listitem").first(),
   ).toContainText("Customer portal");
@@ -105,9 +129,9 @@ test("speaks English under /en", async ({ page }) => {
   await page.goto("/en/home");
 
   await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Pending corrections · 4" })).toContainText(
-    "Cost of Data Engineer",
-  );
+  const needs = page.getByRole("region", { name: "Needs you" });
+  await expect(needs).toContainText("Customer portal: no chosen scenario");
+  await expect(needs.getByRole("tab", { name: "To fix 3" })).toBeVisible();
 });
 
 test("on a phone the ☰ menu marks Inicio, and the page never scrolls sideways", async ({
@@ -125,14 +149,25 @@ test("on a phone the ☰ menu marks Inicio, and the page never scrolls sideways"
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("the keyboard reaches the projects, the corrections and their links in order", async ({
-  page,
-}) => {
+test("the keyboard reaches the inbox, its tabs and the projects in order", async ({ page }) => {
   await page.goto("/home");
   const seeProjects = page.getByRole("link", { name: "Ver proyectos" });
   await expectHydrated(seeProjects);
   await seeProjects.focus();
 
+  await page.keyboard.press("Tab");
+  const decide = inbox(page).getByRole("tab", { name: "Por decidir 4" });
+  await expectHydrated(decide);
+  await expect(decide).toBeFocused();
+  // Radix moves the focus after the key, so the next key waits for it.
+  await page.keyboard.press("ArrowRight");
+  await expect(inbox(page).getByRole("tab", { name: "Por corregir 3" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(inbox(page).getByRole("tab", { name: "Avisos 1" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(inbox(page).getByRole("tabpanel")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(inbox(page).getByRole("link", { name: "Abrir Over budget" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Ver todos" })).toBeFocused();
   await page.keyboard.press("Tab");
