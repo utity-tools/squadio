@@ -67,7 +67,7 @@ export function MoveMemberDialog({
             <DialogTitle>{t("moveTitle", { name: nameOf(id) })}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={fieldId} className="text-sm font-medium">
+            <label htmlFor={fieldId} className="text-body font-medium">
               {t("reportsTo")}
             </label>
             <select

@@ -39,7 +39,7 @@ export function ProjectsList({ portfolio, label }: { portfolio: Portfolio; label
   return (
     <div className="flex flex-col gap-3">
       <ProjectsBrowser projects={projects} rateAccess={rateAccess} label={label} />
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-small text-muted-foreground">
         {rateAccess ? t("note") : t("noRatesNote")}
       </p>
     </div>
@@ -71,13 +71,13 @@ export function ProjectRow({
         >
           {project.name}
         </Link>
-        <div className="text-[13px] text-muted-foreground">
+        <div className="text-small text-muted-foreground">
           {t("meta", {
             client: project.client,
             pricingModel: header(`pricingModels.${project.pricingModel}`),
           })}
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px]">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-small">
           <ShownScenarioName shown={shown} />
           {shown.state === "chosen" && count > 1 && (
             <span className="text-muted-foreground">· {t("scenarios", { count })}</span>

@@ -74,7 +74,7 @@ export function SaveStatus() {
     <div
       ref={container}
       tabIndex={-1}
-      className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground focus-visible:outline-none"
+      className="flex min-w-0 items-center gap-2 text-body text-muted-foreground focus-visible:outline-none"
     >
       <p role="status" className="flex items-center gap-1.5">
         {problem && text}

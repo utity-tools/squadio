@@ -32,7 +32,7 @@ import { benchSlot } from "./bench-slot";
 import { WeekStrip } from "./week-strip";
 
 const FIELD =
-  "h-8 w-full min-w-0 rounded-md border bg-transparent px-2 text-sm shadow-xs placeholder:text-muted-foreground dark:bg-input/30";
+  "h-8 w-full min-w-0 rounded-md border bg-transparent px-2 text-body shadow-xs placeholder:text-muted-foreground dark:bg-input/30";
 
 const NO_FILTER: BenchFilter = { query: "", categoryId: null };
 
@@ -99,7 +99,7 @@ export function Bench({
       */}
       <div className="flex flex-col gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <h2 className="shrink-0 text-sm font-semibold">{t("title")}</h2>
+          <h2 className="shrink-0 text-body font-semibold">{t("title")}</h2>
           <label htmlFor={searchId} className="sr-only">
             {t("search")}
           </label>
@@ -138,7 +138,7 @@ export function Bench({
           The number of people the filter leaves follows each keystroke on screen; a screen reader
           hears it once typing stops, not once per letter.
         */}
-          <p aria-hidden className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
+          <p aria-hidden className="shrink-0 text-caption whitespace-nowrap text-muted-foreground">
             {t("count", { count })}
           </p>
           {/* "Add to team…" lands here, at the row's end, from the team's views (bench-slot.ts). */}
@@ -151,13 +151,13 @@ export function Bench({
           A scenario may take place months from now: occupancy is today's, and only what the
           organization's chosen scenarios register (docs/plan.md, "Load is what Squadio knows").
         */}
-        <p className="text-xs text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           {t("occupancyNote", {
             day: plainSpaces(format.dateTime(utcDay(day), { dateStyle: "long", timeZone: "UTC" })),
           })}
         </p>
         {weeks.length > 0 && (
-          <p className="-mt-1 text-xs text-muted-foreground">{t("weeklyNote")}</p>
+          <p className="-mt-1 text-caption text-muted-foreground">{t("weeklyNote")}</p>
         )}
       </div>
 
@@ -180,15 +180,15 @@ export function Bench({
           className="py-4"
         />
       )}
-      {count === 0 && !filtered && <p className="text-sm">{t("none")}</p>}
+      {count === 0 && !filtered && <p className="text-body">{t("none")}</p>}
       {/* One lane per category, as many side by side as fit: they wrap, never scroll across. */}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] items-start gap-3">
         {groups.map((group) => (
           <div key={group.category.id} className="min-w-0">
-            <h3 className="mb-2 flex items-baseline justify-between gap-2 text-sm font-semibold">
+            <h3 className="mb-2 flex items-baseline justify-between gap-2 text-body font-semibold">
               <span>{group.category.name}</span>
               {/* A bare number says nothing to a screen reader: it hears "3 people". */}
-              <span aria-hidden className="text-xs font-normal text-muted-foreground">
+              <span aria-hidden className="text-caption font-normal text-muted-foreground">
                 {format.number(group.people.length)}
               </span>
               <span className="sr-only">{t("count", { count: group.people.length })}</span>
@@ -237,12 +237,12 @@ function BenchCard({
       {/* The name gets the card's whole width, so it breaks between words, not inside them. */}
       <span className="font-medium wrap-break-word">{person.name}</span>
       {person.onTeam && (
-        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1 text-caption text-muted-foreground">
           <UserCheckIcon aria-hidden className="size-3.5" />
           {t("onTeam")}
         </span>
       )}
-      <p className="flex flex-wrap items-center justify-between gap-x-2 text-xs text-muted-foreground">
+      <p className="flex flex-wrap items-center justify-between gap-x-2 text-caption text-muted-foreground">
         <span className="tabular-nums">{t("occupancy", { percent })}</span>
         <span>{t("weeklyHours", { hours: format.number(person.weeklyHours) })}</span>
       </p>
@@ -254,7 +254,7 @@ function BenchCard({
         />
       </div>
       {over && (
-        <p className="flex items-center gap-1 text-xs font-medium">
+        <p className="flex items-center gap-1 text-caption font-medium">
           <TriangleAlertIcon aria-hidden className="size-3.5 text-status-bad" />
           {t("overAllocated")}
         </p>
@@ -288,7 +288,7 @@ function OpenRoleCard({ category }: { category: BenchGroup["category"] }) {
         <span aria-hidden>{t("openRole")}</span>
         <span className="sr-only">{t("openRoleOf", { category: category.name })}</span>
       </span>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         {t("weeklyHours", { hours: format.number(weeklyHours) })}
       </p>
     </DraggableCard>
@@ -344,7 +344,7 @@ function DraggableCard({
           : undefined
       }
       className={cn(
-        "relative flex flex-col gap-1.5 rounded-md border bg-card p-2 text-sm shadow-xs",
+        "relative flex flex-col gap-1.5 rounded-md border bg-card p-2 text-body shadow-xs",
         className,
         draggable && "cursor-grab ps-6 select-none",
         // Marked without fading it, which would fail contrast, and not by colour alone: an open

@@ -187,12 +187,12 @@ export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
           {!chosen && !blocked && <MarginOfChoice />}
           {!blocked && (
             // Always there, so the reason is heard when it appears and when it goes.
-            <p id={noteId} role="status" className="text-sm text-muted-foreground empty:hidden">
+            <p id={noteId} role="status" className="text-body text-muted-foreground empty:hidden">
               {waiting && t(`waiting.${waiting}`)}
             </p>
           )}
           {refusal && (
-            <p key={refusal.attempt} role="alert" className="text-sm text-destructive">
+            <p key={refusal.attempt} role="alert" className="text-body text-destructive">
               {t(`refused.${refusal.reason}`)}
             </p>
           )}
@@ -222,7 +222,7 @@ export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
         </DialogContent>
       </Dialog>
       {empty && (
-        <p id={emptyId} className="max-w-40 text-xs/tight text-muted-foreground">
+        <p id={emptyId} className="max-w-40 text-caption/tight text-muted-foreground">
           {t("choose.emptyTeam")}
         </p>
       )}
@@ -246,7 +246,7 @@ function Consequences({ name }: { name: string }) {
   return (
     <>
       <p>{t("intro")}</p>
-      <ul className="flex flex-col gap-2.5 text-sm">
+      <ul className="flex flex-col gap-2.5 text-body">
         <li className={item}>
           <LockIcon aria-hidden className={icon} />
           {t("freezes", { count: categories, name })}
@@ -276,13 +276,15 @@ function MarginOfChoice() {
   const basisPoints = headline.netMarginBasisPoints;
 
   return (
-    <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-muted px-4 py-3 text-sm">
+    <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-muted px-4 py-3 text-body">
       <span className="text-muted-foreground">{t("headline.netMargin")}</span>
       {typeof cents !== "number" ? (
         // The reason is words, not a figure: the text face, as in the rail.
         <span className="flex flex-col font-semibold text-status-warn-text">
           <span>{t(cents.state)} </span>
-          <span className="text-xs font-normal text-muted-foreground">{whyNoAmount(cents)}</span>
+          <span className="text-caption font-normal text-muted-foreground">
+            {whyNoAmount(cents)}
+          </span>
         </span>
       ) : (
         // The figure never splits: it moves down whole when it does not fit by its name.

@@ -19,7 +19,7 @@ export function SummaryHours({ team }: { team: TeamSummary }) {
 
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="text-sm font-semibold">
+      <h2 id={id} className="text-body font-semibold">
         {t("title")}
       </h2>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
@@ -28,7 +28,7 @@ export function SummaryHours({ team }: { team: TeamSummary }) {
         <Figure term={t("nominalHours")}>{hours(team.nominalHours)}</Figure>
         <Figure term={t("effectiveHours")}>{hours(team.effectiveHours)}</Figure>
         <div className="col-span-2 flex flex-col">
-          <dt className="text-xs text-muted-foreground">{t("span")}</dt>
+          <dt className="text-caption text-muted-foreground">{t("span")}</dt>
           <dd className="font-medium">
             {team.span ? (
               <>
@@ -42,7 +42,7 @@ export function SummaryHours({ team }: { team: TeamSummary }) {
           </dd>
         </div>
       </dl>
-      <p className="text-sm text-muted-foreground">{t("note")}</p>
+      <p className="text-body text-muted-foreground">{t("note")}</p>
     </section>
   );
 }

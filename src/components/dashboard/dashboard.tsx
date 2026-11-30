@@ -65,7 +65,7 @@ export function Dashboard({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="text-page font-semibold">{t("title")}</h1>
           <p className="text-muted-foreground">
             {t("summaryLine", {
               organization,
@@ -114,7 +114,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
         <PanelTitle id={titleId}>{t("projects")}</PanelTitle>
         <Link
           href="/projects"
-          className="text-[13px] text-brand-text underline underline-offset-2 hover:text-foreground"
+          className="text-small text-brand-text underline underline-offset-2 hover:text-foreground"
         >
           {t("seeAll")}
         </Link>
@@ -130,7 +130,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-small text-muted-foreground">
         {portfolio.rateAccess ? list("note") : list("noRatesNote")}
       </p>
     </Panel>
@@ -145,8 +145,10 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
   return (
     <Panel aria-labelledby={titleId} className="flex-[1_1_300px]">
       <PanelTitle id={titleId}>{t("title")}</PanelTitle>
-      <p className="rounded-lg bg-muted px-2.5 py-2 text-xs text-muted-foreground">{t("note")}</p>
-      <ul className="flex flex-col gap-2.5 text-[13px]">
+      <p className="rounded-lg bg-muted px-2.5 py-2 text-caption text-muted-foreground">
+        {t("note")}
+      </p>
+      <ul className="flex flex-col gap-2.5 text-small">
         {occupancy.map(({ category, percent }) => (
           <li
             key={category.id}
@@ -186,7 +188,7 @@ function DashboardEmpty({
   return (
     <>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-page font-semibold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("empty.subtitle", { organization })}</p>
       </div>
       {newProject ? (

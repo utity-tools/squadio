@@ -62,9 +62,9 @@ export function RevisionCard({
       <div className="flex flex-col gap-2">
         {/* Below lg the top bar names the organization. */}
         {organization && (
-          <div className="flex min-w-0 items-center text-[13px] max-lg:hidden">{organization}</div>
+          <div className="flex min-w-0 items-center text-small max-lg:hidden">{organization}</div>
         )}
-        <p className="flex flex-wrap items-center gap-1 text-[13px] wrap-anywhere text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-1 text-small wrap-anywhere text-muted-foreground">
           <PlaceLink href={`/projects/${scenario.project.id}${query}`}>
             {scenario.project.name}
           </PlaceLink>
@@ -73,7 +73,7 @@ export function RevisionCard({
         </p>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
-          <p className="font-heading text-2xl/tight font-semibold tracking-[-0.02em]">
+          <p className="font-heading text-page/tight font-semibold">
             {revisions("number", { number: revision.number })}
           </p>
           {isChosen && (
@@ -88,14 +88,14 @@ export function RevisionCard({
           data-testid="revision-meta"
           revision={revision}
           anonymous={anonymous}
-          className="text-[13px] text-muted-foreground"
+          className="text-small text-muted-foreground"
         />
-        <p className="flex items-start gap-1.5 text-[13px] text-muted-foreground">
+        <p className="flex items-start gap-1.5 text-small text-muted-foreground">
           <LockIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           <span>{t("readOnly")}</span>
         </p>
         {latest.id !== revision.id && (
-          <div role="note" className="flex items-start gap-1.5 text-[13px]">
+          <div role="note" className="flex items-start gap-1.5 text-small">
             <HistoryIcon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-status-warn" />
             <p>
               {t("newer")}{" "}
@@ -109,7 +109,7 @@ export function RevisionCard({
           </div>
         )}
         {chosen && !isChosen && (
-          <div className="flex items-start gap-1.5 text-[13px]">
+          <div className="flex items-start gap-1.5 text-small">
             <CircleCheckIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             <p>
               {t("chosenOther", { number: chosen.number })}{" "}

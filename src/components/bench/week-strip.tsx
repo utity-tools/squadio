@@ -48,7 +48,7 @@ export function WeekStrip({
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="flex items-center gap-1 text-xs">
+      <p className="flex items-center gap-1 text-caption">
         {overWeeks > 0 ? (
           <>
             <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0 text-status-bad" />
@@ -91,14 +91,14 @@ export function WeekStrip({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen(!open)}
-        className="min-h-6 self-start rounded-sm py-1 text-xs text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="min-h-6 self-start rounded-sm py-1 text-caption text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {open ? t("hideWeeks") : t("showWeeks")}
         {/* Every card has one: a screen reader hears whose weeks it lists. */}{" "}
         <span className="sr-only">{t("weeksFor", { name })}</span>
       </button>
       {open && (
-        <ol id={listId} aria-label={t("weeksOf", { name })} className="flex flex-col text-xs">
+        <ol id={listId} aria-label={t("weeksOf", { name })} className="flex flex-col text-caption">
           {weeks.map((week, index) => {
             const figure = figures[index];
             return (

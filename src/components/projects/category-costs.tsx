@@ -71,7 +71,7 @@ export function CategoryCosts({
             className="size-4 text-muted-foreground transition-transform duration-(--duration-fast) group-open/costs:rotate-90 motion-reduce:transition-none"
           />
           <PanelTitle id={titleId}>{t("title")}</PanelTitle>
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-small text-muted-foreground">
             {t("count", { count: categories.length })}
           </span>
           {pendingCount > 0 && (
@@ -81,7 +81,7 @@ export function CategoryCosts({
         </summary>
         <div className="flex flex-col gap-3 pt-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="min-w-0 flex-1 basis-64 text-[13px] text-muted-foreground">
+            <p className="min-w-0 flex-1 basis-64 text-small text-muted-foreground">
               {t("description")}
             </p>
             {action && (
@@ -97,7 +97,7 @@ export function CategoryCosts({
           </div>
 
           {categories.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("empty")}</p>
+            <p className="text-body text-muted-foreground">{t("empty")}</p>
           ) : (
             <>
               {/* Narrow windows scroll the table: the keyboard reaches the scroller, so every column. */}
@@ -145,12 +145,12 @@ export function CategoryCosts({
                               {small.has(category.id) && <Chip tone="warn">{t("small")}</Chip>}
                             </span>
                             {summary.status !== "complete" && (
-                              <span className="block text-[13px] text-muted-foreground">
+                              <span className="block text-small text-muted-foreground">
                                 {t("missingCost")}
                               </span>
                             )}
                             {small.has(category.id) && (
-                              <span className="block text-[13px] text-muted-foreground">
+                              <span className="block text-small text-muted-foreground">
                                 {t("smallReason")}
                               </span>
                             )}
@@ -161,7 +161,7 @@ export function CategoryCosts({
                               <TableCell numeric>
                                 {perHour(summary.costPerHourCents)}
                                 {summary.manualCostPerHour && (
-                                  <span className="ms-1 font-sans text-[12px] text-muted-foreground">
+                                  <span className="ms-1 font-sans text-caption text-muted-foreground">
                                     ({t("manual")})
                                   </span>
                                 )}
@@ -196,12 +196,12 @@ export function CategoryCosts({
                   </TableBody>
                 </Table>
               </div>
-              <p className="text-[13px] text-muted-foreground">{t(`note.${pricingModel}`)}</p>
+              <p className="text-small text-muted-foreground">{t(`note.${pricingModel}`)}</p>
             </>
           )}
         </div>
       </details>
-      <p role="status" className="text-[13px] text-status-ok-text empty:hidden">
+      <p role="status" className="text-small text-status-ok-text empty:hidden">
         {saved && t("saved", { name: saved })}
       </p>
     </Panel>

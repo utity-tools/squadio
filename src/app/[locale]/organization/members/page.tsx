@@ -83,7 +83,7 @@ async function MembersContent() {
   const page = await loadMembers(db, member);
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="text-page font-semibold">{t("title")}</h1>
       <MembersList
         members={page.members}
         manage={

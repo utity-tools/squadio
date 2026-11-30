@@ -37,7 +37,7 @@ function Alert({
         data-slot="alert"
         data-tone={tone}
         className={cn(
-          "flex items-start gap-2.5 rounded-[10px] border px-3.5 py-3 text-[13px]",
+          "flex items-start gap-2.5 rounded-[10px] border px-3.5 py-3 text-small",
           box,
           className,
         )}
@@ -61,7 +61,7 @@ function AlertTitle({
   return (
     <Comp
       data-slot="alert-title"
-      className={cn("text-sm font-semibold", text, className)}
+      className={cn("text-body font-semibold", text, className)}
       {...props}
     />
   );

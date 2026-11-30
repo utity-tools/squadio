@@ -88,11 +88,11 @@ export default async function ComparePage({
       }
     >
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-[26px] font-semibold tracking-tight wrap-anywhere">
+        <h1 className="text-page font-semibold wrap-anywhere">
           {t("heading", { project: project.name })}
         </h1>
         {comparison && (
-          <p className="max-w-prose text-sm text-muted-foreground">
+          <p className="max-w-prose text-body text-muted-foreground">
             {t("intro", { baseline: comparison.columns[0]?.name ?? "" })}
           </p>
         )}

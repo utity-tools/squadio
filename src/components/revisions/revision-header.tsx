@@ -28,7 +28,7 @@ export function RevisionBarName({ revision, scenarioName, query }: RevisionBarNa
       <h1
         id={REVISION_NAME_ID}
         tabIndex={-1}
-        className="rounded-sm text-[15px] font-semibold tracking-tight wrap-anywhere"
+        className="rounded-sm text-heading font-semibold wrap-anywhere"
       >
         {t("heading", { scenario: scenarioName, number: revision.number })}
       </h1>

@@ -63,7 +63,7 @@ export function SignInButtons({ callbackPath, errorPath }: SignInButtonsProps) {
         {t("google")}
       </Button>
       {failed && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body text-destructive">
           {t("failed")}
         </p>
       )}

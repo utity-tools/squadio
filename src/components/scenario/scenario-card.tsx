@@ -48,7 +48,7 @@ export function ScenarioCardView({
   const terms = span ? `${pricing} · ${dayRange(span.start, span.end)}` : pricing;
   const nameId = useId();
   const details = (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body">
       <dt className="text-muted-foreground">{t("project")}</dt>
       <dd>{project.name}</dd>
       <dt className="text-muted-foreground">{header("pricingModel")}</dt>
@@ -80,25 +80,22 @@ export function ScenarioCardView({
       >
         {/* Below lg the top bar names the organization. */}
         {organization && (
-          <div className="flex min-w-0 items-center text-[13px] max-lg:hidden">{organization}</div>
+          <div className="flex min-w-0 items-center text-small max-lg:hidden">{organization}</div>
         )}
         <Link
           href={`/projects/${project.id}`}
-          className="w-fit text-[13px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          className="w-fit text-small text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
         >
           {project.name}
         </Link>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
-          <p
-            id={nameId}
-            className="font-heading text-2xl/tight font-semibold tracking-[-0.02em] wrap-anywhere"
-          >
+          <p id={nameId} className="font-heading text-page/tight font-semibold wrap-anywhere">
             {scenario.name}
           </p>
           <ScenarioStateChip chosen={scenario.chosen} alternative={alternative} />
         </div>
-        <p className="text-[13px] text-muted-foreground">{terms}</p>
+        <p className="text-small text-muted-foreground">{terms}</p>
         {origin}
       </div>
 
@@ -126,5 +123,5 @@ export function ScenarioCard(slots: Slots) {
  */
 export function ScenarioBarName() {
   const { scenario } = useScenarioView();
-  return <h1 className="truncate text-[15px] font-semibold tracking-tight">{scenario.name}</h1>;
+  return <h1 className="truncate text-heading font-semibold">{scenario.name}</h1>;
 }

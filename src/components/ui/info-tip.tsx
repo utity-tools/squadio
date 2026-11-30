@@ -46,12 +46,12 @@ export function InfoTip({ label, title, formula, children, className }: InfoTipP
           align="start"
           sideOffset={6}
           collisionPadding={8}
-          className="z-50 w-70 max-w-[calc(100vw-16px)] rounded-[10px] border bg-popover px-3.5 py-3 text-start text-[13px]/[1.45] font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg"
+          className="z-50 w-70 max-w-[calc(100vw-16px)] rounded-[10px] border bg-popover px-3.5 py-3 text-start text-small/[1.45] font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg"
         >
           <span className="mb-1 block font-semibold">{title}</span>
           <span className="block">{children}</span>
           {formula && (
-            <span className="mt-2 block border-t pt-2 font-mono text-xs text-muted-foreground">
+            <span className="mt-2 block border-t pt-2 font-mono text-caption text-muted-foreground">
               {formula}
             </span>
           )}

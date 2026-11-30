@@ -61,7 +61,7 @@ export const LIST_HEADER =
 
 /** A tab of the box's header: the active one in bold. */
 export const LIST_TAB =
-  "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground motion-reduce:transition-none";
+  "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-body text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground motion-reduce:transition-none";
 
 type FilterListProps<T extends string> = {
   /** Names the search field, and is its placeholder. */
@@ -168,7 +168,7 @@ export function FilterList<T extends string>({
 /** How many items a tab holds. */
 export function TabCount({ count }: { count: number }) {
   return (
-    <span className="rounded-full bg-foreground/[0.08] px-1.5 text-xs font-medium text-foreground tabular-nums">
+    <span className="rounded-full bg-foreground/[0.08] px-1.5 text-caption font-medium text-foreground tabular-nums">
       {count}
     </span>
   );
@@ -205,7 +205,7 @@ function SearchField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={label}
-        className="h-9 w-full rounded-md border border-input bg-background pr-3 pl-9 text-sm placeholder:text-muted-foreground"
+        className="h-9 w-full rounded-md border border-input bg-background pr-3 pl-9 text-body placeholder:text-muted-foreground"
       />
     </div>
   );

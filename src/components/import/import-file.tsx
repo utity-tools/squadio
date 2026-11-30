@@ -202,7 +202,7 @@ export function ImportFile<K extends ImportKind>({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>
+      <h1 className="text-page font-semibold">{t("title")}</h1>
       <ImportRail kind={kind} step={step} previousDone={previousDone} />
 
       {notice && <div id={noticeId}>{notice}</div>}
@@ -281,8 +281,8 @@ export function ImportFile<K extends ImportKind>({
             >
               {t(`kinds.${messages}.doneHeading`)}
             </h2>
-            <p className="text-sm">{t(`kinds.${messages}.doneSummary`, done)}</p>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-body">{t(`kinds.${messages}.doneSummary`, done)}</p>
+            <p className="text-small text-muted-foreground">
               {t(`kinds.${messages}.doneNext`, done)}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -314,7 +314,7 @@ export function ImportFile<K extends ImportKind>({
             {step === "upload" && (
               <>
                 {!loaded && (
-                  <p id={hintId} className="text-[13px] text-muted-foreground">
+                  <p id={hintId} className="text-small text-muted-foreground">
                     {t("uploadFirst")}
                   </p>
                 )}

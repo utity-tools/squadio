@@ -424,17 +424,17 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             )}
           >
             <span
-              className={cn("w-full truncate text-sm leading-5 font-semibold", editing && "pe-6")}
+              className={cn("w-full truncate text-body leading-5 font-semibold", editing && "pe-6")}
             >
               {card.title}
             </span>
             <Pause />
-            <span className="flex w-full items-center gap-1 text-sm leading-5">
+            <span className="flex w-full items-center gap-1 text-body leading-5">
               <PersonIcon aria-hidden className="size-3.5 shrink-0" />
               <span className="truncate">{person}</span>
             </span>
             <Pause />
-            <span className="flex w-full items-center gap-1.5 text-xs leading-4">
+            <span className="flex w-full items-center gap-1.5 text-caption leading-4">
               <span className="min-w-0 truncate rounded-full border px-1.5">{card.category}</span>
               {card.missingRate && (
                 <>
@@ -471,7 +471,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
               )}
             </span>
             <Pause />
-            <span className="w-full truncate text-xs leading-4 text-muted-foreground">
+            <span className="w-full truncate text-caption leading-4 text-muted-foreground">
               {schedule.map((part, index) => (
                 <Fragment key={index}>
                   {index > 0 && (
@@ -485,7 +485,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
               ))}
             </span>
             <Pause />
-            <span className="mt-auto w-full truncate text-xs leading-4 font-medium tabular-nums">
+            <span className="mt-auto w-full truncate text-caption leading-4 font-medium tabular-nums">
               {effective}
             </span>
           </button>

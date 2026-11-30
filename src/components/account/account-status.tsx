@@ -122,7 +122,7 @@ function AccountMenu({ account }: { account: Account }) {
             {/* Named by its text, not aria-label: an aria-label must include the visible text,
                 and the initials are not words. */}
             <span className="sr-only">{t("accountOf", { name: account.name })}</span>
-            <Avatar name={account.name} className="size-7 text-[11px]" />
+            <Avatar name={account.name} className="size-7 text-caption" />
             <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
@@ -132,10 +132,10 @@ function AccountMenu({ account }: { account: Account }) {
           className="w-72 max-w-[calc(100vw-2rem)]"
         >
           <div id={identity} className="flex items-center gap-3 px-2 py-2">
-            <Avatar name={account.name} className="size-9 text-[13px]" />
+            <Avatar name={account.name} className="size-9 text-small" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{account.name}</p>
-              <p className="truncate text-[13px] text-muted-foreground">{account.email}</p>
+              <p className="truncate text-body font-semibold">{account.name}</p>
+              <p className="truncate text-small text-muted-foreground">{account.email}</p>
             </div>
           </div>
           <DropdownMenuSeparator />
@@ -161,7 +161,7 @@ function AccountMenu({ account }: { account: Account }) {
       {failed && (
         <p
           role="alert"
-          className="absolute end-0 top-full z-10 mt-2 w-64 rounded-md border bg-popover p-2 text-sm text-destructive shadow-md"
+          className="absolute end-0 top-full z-10 mt-2 w-64 rounded-md border bg-popover p-2 text-body text-destructive shadow-md"
         >
           {t("signOutFailed")}
         </p>
@@ -182,16 +182,16 @@ function MenuAccount({ account }: { account: Account }) {
   return (
     <>
       <div className="flex min-w-0 items-center gap-3 px-2.5 py-1">
-        <Avatar name={account.name} className="size-8 text-xs" />
+        <Avatar name={account.name} className="size-8 text-caption" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">
+          <p className="truncate text-body font-medium">
             <span className="sr-only">{t("signedInAs")}</span> {account.name}
           </p>
-          <p className="truncate text-[13px] text-muted-foreground">{account.email}</p>
+          <p className="truncate text-small text-muted-foreground">{account.email}</p>
         </div>
       </div>
       <div className="flex min-h-11 items-center justify-between gap-3 px-2.5 [&_[role=radio]]:h-11">
-        <span aria-hidden className="text-sm text-muted-foreground">
+        <span aria-hidden className="text-body text-muted-foreground">
           {t("language")}
         </span>
         <Segmented aria-label={t("language")} value={locale} onValueChange={changeLanguage}>
@@ -213,7 +213,7 @@ function MenuAccount({ account }: { account: Account }) {
         {t("leave")}
       </button>
       {failed && (
-        <p role="alert" className="px-2.5 text-sm text-destructive">
+        <p role="alert" className="px-2.5 text-body text-destructive">
           {t("signOutFailed")}
         </p>
       )}

@@ -187,7 +187,7 @@ export function ChooseRevision({
             </DialogHeader>
             <ChangeList checked={checked} />
             {refusal && (
-              <p key={refusal.attempt} role="alert" className="text-sm text-destructive">
+              <p key={refusal.attempt} role="alert" className="text-body text-destructive">
                 {t(`refused.${refusal.reason}`)}
               </p>
             )}
@@ -226,7 +226,7 @@ function ChangeList({ checked }: { checked: PreviewAnswer | null }) {
 
   if (checked && !checked.ok) {
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <p role="alert" className="text-body text-destructive">
         {t("refused.preview")}
       </p>
     );
@@ -271,15 +271,12 @@ function MergeBox({ changes }: { changes: readonly Change[] | null }) {
               <li key={area} className="flex gap-3 border-t px-4 py-2">
                 <CheckIcon tone={found.length > 0 ? "warn" : "ok"} className="mt-0.5" />
                 <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-                  <p className="text-sm font-medium">{t(`areas.${area}`)}</p>
+                  <p className="text-body font-medium">{t(`areas.${area}`)}</p>
                   {found.length === 0 && (
-                    <p className="text-[13px] text-muted-foreground">{t(`unchanged.${area}`)}</p>
+                    <p className="text-small text-muted-foreground">{t(`unchanged.${area}`)}</p>
                   )}
                   {found.map((change, index) => (
-                    <p
-                      key={`${change.kind}-${index}`}
-                      className="text-[13px] text-muted-foreground"
-                    >
+                    <p key={`${change.kind}-${index}`} className="text-small text-muted-foreground">
                       {line(change)}
                     </p>
                   ))}

@@ -22,10 +22,8 @@ export function NotFoundView({ children }: { children?: ReactNode }) {
       </header>
       <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <EmptyArt variant="missing" className="mb-2 size-32" />
-        <p className="font-mono text-[13px] tracking-[0.1em] text-muted-foreground uppercase">
-          {t("code")}
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-balance">{t("title")}</h1>
+        <p className="font-mono text-small text-muted-foreground uppercase">{t("code")}</p>
+        <h1 className="text-page font-semibold text-balance">{t("title")}</h1>
         <p className="max-w-md text-balance text-muted-foreground">{t("description")}</p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           <Button asChild>

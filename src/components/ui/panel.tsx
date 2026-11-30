@@ -12,7 +12,7 @@ function Panel({ className, ...props }: React.ComponentProps<"section">) {
 }
 
 function PanelTitle({ className, ...props }: React.ComponentProps<"h2">) {
-  return <h2 data-slot="panel-title" className={cn("text-[15px]", className)} {...props} />;
+  return <h2 data-slot="panel-title" className={cn("text-heading", className)} {...props} />;
 }
 
 type KpiProps = Omit<React.ComponentProps<"div">, "children"> & {
@@ -37,11 +37,11 @@ function Kpi({ label, value, pending = false, className, children, ...props }: K
       )}
       {...props}
     >
-      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className="text-small text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "leading-[1.15] font-semibold tracking-[-0.02em]",
-          pending ? "font-sans text-[22px] text-status-warn-text" : "text-[28px] tabular-nums",
+          "leading-[1.15] font-semibold",
+          pending ? "font-sans text-title text-status-warn-text" : "text-page tabular-nums",
         )}
       >
         {value}

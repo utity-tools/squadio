@@ -45,7 +45,7 @@ export function useFieldProblem<Field extends string>() {
     fieldProps: (field: Field) =>
       problem?.field === field ? { "aria-invalid": true, "aria-describedby": id } : {},
     alert: problem && (
-      <p key={attempt} id={id} role="alert" className="text-[13px] text-status-bad-text">
+      <p key={attempt} id={id} role="alert" className="text-small text-status-bad-text">
         {problem.message}
       </p>
     ),

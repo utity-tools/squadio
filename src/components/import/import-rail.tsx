@@ -44,13 +44,13 @@ export function ImportRail({ kind, step, previousDone }: ImportRailProps) {
             >
               <div className="flex items-center justify-between gap-2.5">
                 <span
-                  className={cn("text-sm", isCurrent ? "font-semibold" : "text-muted-foreground")}
+                  className={cn("text-body", isCurrent ? "font-semibold" : "text-muted-foreground")}
                 >
                   {t(file)}
                 </span>
                 <span
                   className={cn(
-                    "text-xs",
+                    "text-caption",
                     status === "done" ? "text-status-ok-text" : "text-muted-foreground",
                   )}
                 >

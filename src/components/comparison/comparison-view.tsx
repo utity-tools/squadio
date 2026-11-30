@@ -86,7 +86,7 @@ function FigureValue({ figure, kind }: { figure: Figure; kind: Kind }) {
       <Chip tone={figure.state === "undetermined" ? "pending" : "na"}>
         {summary(figure.state === "undetermined" ? "undetermined" : "notApplicable")}
       </Chip>
-      <span className="text-xs text-muted-foreground">{why(figure)}</span>
+      <span className="text-caption text-muted-foreground">{why(figure)}</span>
     </span>
   );
 }
@@ -159,7 +159,7 @@ function FigureCell({
           {withPercent(<FigureValue figure={cell.figure} kind={kind} />)}
         </span>
         {cell.change && (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             <ChangeValue
               change={cell.change}
               kind={kind}
@@ -218,7 +218,7 @@ function ColumnHead({
             <Chip>{t("chosenRevision", { number: column.revision })}</Chip>
           )}
         </span>
-        <span className="text-xs font-normal">{team}</span>
+        <span className="text-caption font-normal">{team}</span>
       </span>
     </TableHead>
   );
@@ -369,7 +369,7 @@ export function ComparisonView({ comparison, access = "" }: ComparisonViewProps)
   return (
     <div className="flex flex-col gap-4">
       {fromRevision && (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-small text-muted-foreground">
           {t("chosenRevisionNote", {
             name: fromRevision.name,
             number: fromRevision.revision,
@@ -384,7 +384,7 @@ export function ComparisonView({ comparison, access = "" }: ComparisonViewProps)
             columns={columns}
             access={access}
             note={
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-small text-muted-foreground">
                 {t(`readFirst.${comparison.project.pricingModel}`)}
               </p>
             }
@@ -444,7 +444,7 @@ export function ComparisonView({ comparison, access = "" }: ComparisonViewProps)
                     {comparison.categories.find((c) => c.categoryId === row.categoryId)?.name}
                     {/* Rule j: wherever a category's cost shows, so does the warning. */}
                     {row.small && (
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-caption text-muted-foreground">
                         {summary("categories.small")}
                       </span>
                     )}
@@ -514,7 +514,7 @@ export function ComparisonView({ comparison, access = "" }: ComparisonViewProps)
                       ))
                     )}
                     {change && change.kind !== "absent" && (
-                      <span className="text-xs font-semibold text-muted-foreground">
+                      <span className="text-caption font-semibold text-muted-foreground">
                         {personChangeText(change, t, list)}
                       </span>
                     )}

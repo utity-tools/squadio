@@ -131,7 +131,7 @@ export function AddMemberDialog({
             <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={whoId} className="text-sm font-medium">
+            <label htmlFor={whoId} className="text-body font-medium">
               {t("who")}
             </label>
             <select
@@ -175,7 +175,7 @@ export function AddMemberDialog({
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={roleId} className="text-sm font-medium">
+            <label htmlFor={roleId} className="text-body font-medium">
               {t("role")}
             </label>
             <input

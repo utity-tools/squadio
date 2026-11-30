@@ -45,7 +45,7 @@ describe("ScenarioCardView", () => {
     const card = screen.getByRole("group", { name: "Plan A" });
     expect(card).toHaveAttribute("id", "scenario-card");
     expect(card).toHaveAttribute("tabindex", "-1");
-    expect(within(card).getByText("Plan A")).toHaveClass("text-2xl/tight");
+    expect(within(card).getByText("Plan A")).toHaveClass("text-page/tight");
     expect(screen.getByRole("link", { name: "Customer portal" })).toHaveAttribute(
       "href",
       "/projects/p1",

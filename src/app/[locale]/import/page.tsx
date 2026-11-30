@@ -29,9 +29,7 @@ export default async function ImportPage({ searchParams }: PageProps<"/[locale]/
   const t = await getTranslations("Import");
   return (
     <AppPage crumbs={<Breadcrumbs items={[{ label: t("crumb") }]} />}>
-      <Suspense
-        fallback={<h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>}
-      >
+      <Suspense fallback={<h1 className="text-page font-semibold">{t("title")}</h1>}>
         <ImportContent searchParams={searchParams} />
       </Suspense>
     </AppPage>
@@ -70,7 +68,7 @@ async function Unavailable() {
   const t = await getTranslations("Import");
   return (
     <section className="flex max-w-xl flex-col items-start gap-3">
-      <h1 className="text-[26px] font-semibold tracking-tight">{t("unavailable.heading")}</h1>
+      <h1 className="text-page font-semibold">{t("unavailable.heading")}</h1>
       <p className="text-muted-foreground">{t("unavailable.body")}</p>
       <Link href="/home" className={buttonVariants({ variant: "outline" })}>
         {t("unavailable.home")}

@@ -31,7 +31,7 @@ export function RevisionTeam({
   const t = useTranslations("RevisionPage");
 
   if (team.length === 0)
-    return <p className="p-4 text-sm text-muted-foreground">{t("emptyTeam")}</p>;
+    return <p className="p-4 text-body text-muted-foreground">{t("emptyTeam")}</p>;
   const cards = assignmentCards(team, hours, span, { withoutRate, plannedPeriod, overAllocated });
   const layout = layoutTeam(team);
   if (!layout.ok) return <UndrawableTeam error={layout.error} cards={cards} />;

@@ -157,7 +157,7 @@ export function UploadStep({
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{loaded.name}</p>
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-small text-muted-foreground">
                 {t("upload.fileMeta", {
                   rows: loaded.file.rows.length,
                   columns: loaded.file.header.length,
@@ -178,12 +178,12 @@ export function UploadStep({
         ) : (
           <>
             <UploadIcon aria-hidden="true" className="mb-1 size-5 text-muted-foreground" />
-            <p className="text-sm">
+            <p className="text-body">
               <span className="font-semibold">{t(`kinds.${kind}.drop`)}</span> {t("upload.or")}{" "}
               <Button
                 type="button"
                 variant="link"
-                className="h-auto p-0 text-sm text-brand-text underline"
+                className="h-auto p-0 text-body text-brand-text underline"
                 onClick={() => {
                   choosing.current = true;
                   input.current?.click();
@@ -192,7 +192,7 @@ export function UploadStep({
                 {t("upload.choose")}
               </Button>
             </p>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-small text-muted-foreground">
               {t("upload.limits", { rows: MAX_IMPORT_ROWS })} · {t("upload.separators")}
             </p>
           </>
@@ -210,23 +210,23 @@ export function UploadStep({
         {loaded ? t("upload.chosen", { file: loaded.name, rows: loaded.file.rows.length }) : null}
       </p>
 
-      <div className="flex flex-col gap-2 text-sm">
+      <div className="flex flex-col gap-2 text-body">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-muted-foreground">{t("template.lead")}</span>
           <Button
             type="button"
             variant="link"
-            className="h-auto p-0 text-sm text-brand-text underline"
+            className="h-auto p-0 text-body text-brand-text underline"
             onClick={() => downloadCsv(t(`kinds.${kind}.templateFile`), template)}
           >
             <DownloadIcon aria-hidden="true" />
             {t(`kinds.${kind}.templateDownload`)}
           </Button>
         </div>
-        <p className="text-[13px] text-muted-foreground">{t(`kinds.${kind}.templateIntro`)}</p>
+        <p className="text-small text-muted-foreground">{t(`kinds.${kind}.templateIntro`)}</p>
         {templateFile.ok && (
           <details className="group rounded-[12px] border">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-[13px] font-medium select-none focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-small font-medium select-none focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
               <ChevronRightIcon
                 aria-hidden="true"
                 className="size-4 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
@@ -240,7 +240,7 @@ export function UploadStep({
               tabIndex={0}
               className="overflow-x-auto border-t"
             >
-              <table className="w-full text-[13px]">
+              <table className="w-full text-small">
                 <caption className="sr-only">{t("template.caption")}</caption>
                 <thead>
                   <tr>
@@ -282,7 +282,7 @@ export function UploadStep({
 
       <ol
         aria-label={t("how.heading")}
-        className="flex flex-col gap-1 text-[13px] text-muted-foreground md:flex-row md:flex-wrap md:gap-x-5"
+        className="flex flex-col gap-1 text-small text-muted-foreground md:flex-row md:flex-wrap md:gap-x-5"
       >
         {(["first", "match", "review", "all"] as const).map((key, index) => (
           <li key={key}>

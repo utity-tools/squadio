@@ -32,7 +32,7 @@ export function Logo({ wordmark = true, className }: LogoProps) {
         <span
           aria-hidden="true"
           className={cn(
-            "font-heading text-[17px] leading-none font-extrabold tracking-[-0.04em]",
+            "font-heading text-heading leading-none font-extrabold tracking-[-0.04em]",
             wordmark === "from-sm" && "max-sm:hidden",
           )}
         >

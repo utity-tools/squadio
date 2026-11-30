@@ -9,7 +9,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     <table
       data-slot="table"
       className={cn(
-        "w-full border-separate border-spacing-0 overflow-hidden rounded-[12px] border text-[13px]",
+        "w-full border-separate border-spacing-0 overflow-hidden rounded-[12px] border text-small",
         className,
       )}
       {...props}

@@ -66,7 +66,7 @@ export function MembersList({ members, manage }: MembersListProps) {
 
   return (
     <section aria-labelledby={headingId} className="flex w-full max-w-xl flex-col gap-3 text-left">
-      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-lg font-semibold">
+      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-title font-semibold">
         {t("membersHeading")}
       </h2>
       {manage && (
@@ -83,9 +83,9 @@ export function MembersList({ members, manage }: MembersListProps) {
                 {member.you && <span className="text-muted-foreground"> ({t("you")})</span>}
               </span>
               {member.email && (
-                <span className="text-sm break-all text-muted-foreground">{member.email}</span>
+                <span className="text-body break-all text-muted-foreground">{member.email}</span>
               )}
-              <span className="ml-auto text-sm">{t(`roles.${member.role}`)}</span>
+              <span className="ml-auto text-body">{t(`roles.${member.role}`)}</span>
             </div>
             {manage && member.role !== "owner" && (
               <MemberControls
@@ -152,7 +152,7 @@ function MemberControls({ member, manage, onChanged, onRemoved }: MemberControls
       </form>
       <RemoveDialog member={member} remove={manage.remove} onRemoved={onRemoved} />
       {state.error && (
-        <p role="alert" className="w-full text-[13px] text-status-bad-text">
+        <p role="alert" className="w-full text-small text-status-bad-text">
           {t(`manageErrors.${state.error}`)}
         </p>
       )}
@@ -212,7 +212,7 @@ function RemoveDialog({ member, remove, onRemoved }: RemoveDialogProps) {
         <form action={removeAction} className="flex flex-col gap-5">
           <input type="hidden" name="memberId" value={member.id} />
           {state.error && (
-            <p id={errorId} role="alert" className="text-[13px] text-status-bad-text">
+            <p id={errorId} role="alert" className="text-small text-status-bad-text">
               {t(`manageErrors.${state.error}`)}
             </p>
           )}

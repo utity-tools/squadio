@@ -52,7 +52,7 @@ describe("RevisionCard", () => {
 
     // The bar's name is the page's h1: it stays when the panel is hidden.
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    expect(screen.getByText("Revisión 1")).toHaveClass("text-2xl/tight");
+    expect(screen.getByText("Revisión 1")).toHaveClass("text-page/tight");
     expect(plain(screen.getByTestId("revision-meta"))).toMatch(
       /^28 oct 2026, 13:00.*Ada Synthetic.*guardada$/,
     );

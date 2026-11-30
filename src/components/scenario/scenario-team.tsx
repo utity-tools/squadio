@@ -96,8 +96,8 @@ function EmptyTeam() {
         className="flex max-w-[380px] flex-col items-center gap-3 rounded-[14px] border bg-background p-7 text-center"
       >
         <EmptyArt variant="add" />
-        <h2 className="text-lg font-semibold">{t("title")}</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className="text-title font-semibold">{t("title")}</h2>
+        <p className="text-body text-muted-foreground">
           {editing ? tEditing("emptyDescription") : t("description")}
         </p>
         {editing && (
@@ -133,7 +133,7 @@ export function UndrawableTeam({ error, cards }: { error: LayoutError; cards: As
         <TriangleAlertIcon aria-hidden className="size-5 shrink-0 text-status-warn" />
         <div className="flex flex-col gap-1">
           <h2 className="font-semibold">{t("layoutError.title")}</h2>
-          <p className="text-sm">{detail}</p>
+          <p className="text-body">{detail}</p>
         </div>
       </div>
     </div>

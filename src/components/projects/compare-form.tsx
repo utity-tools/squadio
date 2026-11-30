@@ -45,7 +45,7 @@ export function CompareForm({ id, action, access }: CompareFormProps) {
       <Button type="submit" variant="outline" size="sm" aria-describedby={hintId}>
         {t("submit")}
       </Button>
-      <p id={hintId} role="status" className="text-[13px] text-muted-foreground">
+      <p id={hintId} role="status" className="text-small text-muted-foreground">
         {t(refusal ?? "hint")}
       </p>
     </form>

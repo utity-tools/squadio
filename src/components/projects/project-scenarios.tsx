@@ -116,7 +116,7 @@ export function ProjectScenarios({
           <>
             {/* The thread, from the card down to the branches. */}
             <span aria-hidden className="absolute inset-y-0 start-4 w-px bg-border" />
-            <h2 id={titleId} className="py-1.5 text-sm font-semibold">
+            <h2 id={titleId} className="py-1.5 text-body font-semibold">
               {t(shown.state === "unchosen" ? "branches.all" : "branches.others", {
                 count: branches.length,
               })}
@@ -140,7 +140,7 @@ export function ProjectScenarios({
       )}
       <div className="flex flex-col gap-2 ps-11 pt-3">
         {picking && <CompareForm id={formId} action={compare.action} access={compare.access} />}
-        <p className="text-[13px] text-muted-foreground">{t("note")}</p>
+        <p className="text-small text-muted-foreground">{t("note")}</p>
       </div>
     </section>
   );
@@ -158,8 +158,8 @@ function NoneChosen({ count }: { count: number }) {
         <GitCompareArrowsIcon className="size-5" />
       </span>
       <div className="flex min-w-0 flex-col">
-        <h2 className="text-[15px] font-semibold">{t("none")}</h2>
-        <p className="text-sm text-muted-foreground">{t("noneDetail", { count })}</p>
+        <h2 className="text-heading font-semibold">{t("none")}</h2>
+        <p className="text-body text-muted-foreground">{t("noneDetail", { count })}</p>
       </div>
     </Panel>
   );
@@ -175,7 +175,7 @@ function ShownCard({ scenario, shared }: { scenario: PortfolioScenario; shared: 
 
   return (
     <Panel aria-labelledby={titleId} className="gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-caption text-muted-foreground">
         <p className="font-semibold">{t(scenario.chosen ? "title" : "only")}</p>
         {scenario.chosen && running && (
           <Link
@@ -195,18 +195,18 @@ function ShownCard({ scenario, shared }: { scenario: PortfolioScenario; shared: 
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h2 id={titleId} className="text-xl font-semibold tracking-tight wrap-anywhere">
+            <h2 id={titleId} className="text-title font-semibold wrap-anywhere">
               {scenario.name}
             </h2>
             <ScenarioStateChip chosen={scenario.chosen} alternative={scenario.alternative} />
           </div>
-          <TeamLine scenario={scenario} className="text-sm" />
+          <TeamLine scenario={scenario} className="text-body" />
           <OriginLine scenario={scenario} shared={shared} />
         </div>
         {margin && (
           <div className="flex flex-col items-start gap-1 sm:items-end">
-            <p className="text-xs text-muted-foreground">{t("netMargin")}</p>
-            <p className="text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
+            <p className="text-caption text-muted-foreground">{t("netMargin")}</p>
+            <p className="text-page font-semibold whitespace-nowrap tabular-nums">
               <MarginFigure margin={margin} />
             </p>
             <MarginState margin={margin} />
@@ -215,7 +215,7 @@ function ShownCard({ scenario, shared }: { scenario: PortfolioScenario; shared: 
       </div>
       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t pt-3">
         {shared.compareId && (
-          <label className="me-auto flex min-h-8 items-center gap-2 text-[13px] text-muted-foreground">
+          <label className="me-auto flex min-h-8 items-center gap-2 text-small text-muted-foreground">
             <CompareTick scenario={scenario} formId={shared.compareId} />
             <span aria-hidden>{t("compare")}</span>
           </label>
@@ -270,17 +270,17 @@ function Branch({
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <Link
               href={`/scenarios/${scenario.id}${shared.query}`}
-              className="text-sm font-semibold wrap-anywhere underline-offset-2 hover:underline"
+              className="text-body font-semibold wrap-anywhere underline-offset-2 hover:underline"
             >
               {scenario.name}
             </Link>{" "}
             <ScenarioStateChip chosen={false} alternative={scenario.alternative} />
           </span>
-          <TeamLine scenario={scenario} className="text-xs" />
+          <TeamLine scenario={scenario} className="text-caption" />
           <OriginLine scenario={scenario} shared={shared} />
         </div>
         {margin && (
-          <div className="ms-auto flex max-w-56 flex-col items-end gap-0.5 text-end text-sm">
+          <div className="ms-auto flex max-w-56 flex-col items-end gap-0.5 text-end text-body">
             <span className="font-semibold whitespace-nowrap tabular-nums">
               <MarginFigure margin={margin} />
             </span>
@@ -352,7 +352,7 @@ function OriginLine({ scenario, shared }: { scenario: PortfolioScenario; shared:
   if (!origin) return null;
   const { revision } = origin;
   return (
-    <p className="text-xs wrap-anywhere text-muted-foreground">
+    <p className="text-caption wrap-anywhere text-muted-foreground">
       {revision
         ? t.rich("from", {
             scenario: revision.scenarioName,

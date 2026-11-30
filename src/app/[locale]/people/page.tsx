@@ -26,9 +26,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/[locale]/
   const t = await getTranslations("People");
   return (
     <AppPage current="people" crumbs={<Breadcrumbs items={[{ label: t("title") }]} />}>
-      <Suspense
-        fallback={<h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>}
-      >
+      <Suspense fallback={<h1 className="text-page font-semibold">{t("title")}</h1>}>
         <PeopleContent searchParams={searchParams} />
       </Suspense>
     </AppPage>

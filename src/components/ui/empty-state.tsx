@@ -45,15 +45,12 @@ export function EmptyState({
       {art}
       <Heading
         id={titleId}
-        className={cn(
-          "font-semibold tracking-tight text-balance",
-          compact ? "text-base" : "text-lg",
-        )}
+        className={cn("font-semibold text-balance", compact ? "text-heading" : "text-title")}
       >
         {title}
       </Heading>
       {description && (
-        <p className="max-w-xl text-sm text-balance text-muted-foreground">{description}</p>
+        <p className="max-w-xl text-body text-balance text-muted-foreground">{description}</p>
       )}
       {actions && <div className="mt-1 flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>

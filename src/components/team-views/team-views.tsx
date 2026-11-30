@@ -244,7 +244,7 @@ export function TeamViewsSkeleton() {
 function LockedNote({ locked }: { locked: NonNullable<TeamViewsProps["locked"]> }) {
   const t = useTranslations("TeamViews.locked");
   return (
-    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+    <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
       <LockIcon aria-hidden className="size-3.5 shrink-0" />
       {t(locked)}
     </p>

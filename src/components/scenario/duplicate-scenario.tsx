@@ -131,7 +131,7 @@ export function DuplicateButton({
             {t(`errors.${refusal}`)}
           </BarRefusal>
         ) : (
-          <span role="alert" className="max-w-64 text-right text-[13px] text-status-bad-text">
+          <span role="alert" className="max-w-64 text-right text-small text-status-bad-text">
             {t(`errors.${refusal}`)}
           </span>
         ))}

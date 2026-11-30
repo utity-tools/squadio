@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 // ADR 0014: radius 6, never pills. A status chip says its word and carries a dot as well, so
 // colour is never the only signal. "Chosen" is the brand's; the margin's status never is.
 const chipVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-sm border border-transparent px-2 py-0.5 text-xs/normal font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
+  "inline-flex items-center gap-1.5 rounded-sm border border-transparent px-2 py-0.5 text-caption/normal font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
   {
     variants: {
       tone: {

@@ -163,7 +163,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
       <input type="hidden" name="locale" value={locale} />
       {project && <input type="hidden" name="projectId" value={project.id} />}
       <header className="flex flex-col gap-1 border-b px-6 pe-14 pt-6 pb-4">
-        <SheetTitle className="text-xl">{t(project ? "edit.title" : "title")}</SheetTitle>
+        <SheetTitle className="text-title">{t(project ? "edit.title" : "title")}</SheetTitle>
         <SheetDescription>{t(project ? "edit.description" : "description")}</SheetDescription>
       </header>
 
@@ -217,7 +217,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
           aria-describedby={errors.pricingModel ? pricingErrorId : undefined}
           className="flex flex-col gap-1.5"
         >
-          <legend id={legendId} className="mb-1.5 text-sm font-medium">
+          <legend id={legendId} className="mb-1.5 text-body font-medium">
             {t("pricingModel")}
           </legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -231,7 +231,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
             ))}
           </div>
           {errors.pricingModel && (
-            <p id={pricingErrorId} className="text-[13px] text-status-bad-text">
+            <p id={pricingErrorId} className="text-small text-status-bad-text">
               {t("errors.pricingModel")}
             </p>
           )}
@@ -256,7 +256,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
                 />
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-sm text-muted-foreground"
+                  className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-body text-muted-foreground"
                 >
                   €
                 </span>
@@ -271,9 +271,9 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
           aria-describedby={periodHelpId}
           className="flex flex-col gap-1.5"
         >
-          <legend id={periodId} className="mb-1.5 flex w-full justify-between gap-2 text-sm">
+          <legend id={periodId} className="mb-1.5 flex w-full justify-between gap-2 text-body">
             <span className="font-medium">{t("period")}</span>{" "}
-            <span className="text-[13px] text-muted-foreground">{field("optional")}</span>
+            <span className="text-small text-muted-foreground">{field("optional")}</span>
           </legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(["plannedStart", "plannedEnd"] as const).map((date) => (
@@ -300,7 +300,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
               </Field>
             ))}
           </div>
-          <p id={periodHelpId} className="text-[13px] text-muted-foreground">
+          <p id={periodHelpId} className="text-small text-muted-foreground">
             {t("periodHelp")}
           </p>
           {/* Always there, so a change is announced as it appears. */}
@@ -312,7 +312,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
         </fieldset>
 
         {state.error && (
-          <p role="alert" className="text-[13px] text-status-bad-text">
+          <p role="alert" className="text-small text-status-bad-text">
             {project
               ? t(`edit.errors.${state.error}`)
               : // Only an edit finds no project.
@@ -376,10 +376,10 @@ function PricingCard({ model, checked, onChange }: PricingCardProps) {
       )}
     >
       <span className="flex flex-col gap-0.5">
-        <span id={labelId} className="text-sm font-semibold">
+        <span id={labelId} className="text-body font-semibold">
           {t(`${model}.label`)}
         </span>
-        <span id={hintId} className="text-[13px] text-muted-foreground">
+        <span id={hintId} className="text-small text-muted-foreground">
           {t(`${model}.hint`)}
         </span>
       </span>
