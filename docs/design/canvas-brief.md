@@ -233,6 +233,8 @@ not conveyed by colour.
   `--status-bad`) each with a foreground pair, defined for both themes and never the only signal.
   Since [ADR 0014](../adr/0014-visual-identity.md) each is a fill (3:1) with a `--status-*-text`
   for words (4.5:1), next to the brand colour and its own pair.
+  `--status-bad` is the only red, and `--input`, a control's border, reaches 3:1 too
+  ([ADR 0017](../adr/0017-visual-identity-v07.md#amendments)).
 - Canvas background: a subtle dot grid, lighter than any border. Plain node borders are decoration
   (the card has a shadow too); the dashed border of an open role carries meaning, so it keeps 3:1
   against the canvas.

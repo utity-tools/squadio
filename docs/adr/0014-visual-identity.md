@@ -81,3 +81,6 @@ these tokens.
 - **2026-11-26, [ADR 0017](0017-visual-identity-v07.md):** figures are set in Geist with tabular
   digits, not Geist Mono; from lg there is no top bar, and the sidebar holds the logo, the theme
   and the account; `--alt` and `--alt-foreground` mark an alternative. The rest of this ADR stands.
+- **2026-11-30, [ADR 0017's amendment](0017-visual-identity-v07.md#amendments):** text, measures,
+  layers and touch targets follow one scale; panels have no shadow; `--input` reaches 3:1 and
+  `--status-bad` is the only red.
