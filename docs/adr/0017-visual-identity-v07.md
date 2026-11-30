@@ -104,3 +104,6 @@ start of an organization. Each slice brings its tests and rewrites the ones it c
   Slice 9 took the project's activity (2026-11-30): one loader reads the project's revisions and
   alternatives, and the page says only what is already stored
   ([domain](../domain.md#the-project-page)).
+  Slice 11 took the start of an organization (2026-11-30): one form that does not promise the
+  template's settings can be changed, since no page edits them yet, and whose chips read the
+  template's own constants ([ADR 0012](0012-sign-in-and-membership.md)'s amendment).
