@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Button } from "@/components/ui/button";
+import { CheckIcon, Verdict } from "@/components/ui/checks";
 import {
   Dialog,
   DialogContent,
@@ -17,7 +18,6 @@ import {
 } from "@/components/ui/dialog";
 import { changesByArea } from "@/lib/revisions/change-areas";
 import type { Change } from "@/lib/revisions/change-check";
-import { cn } from "@/lib/utils";
 
 /** What the page sends to check and to choose a revision; `access` is the page's `?access=none`. */
 export type PreviewRequest = { revisionId: string; access?: "none" };
@@ -246,51 +246,30 @@ function MergeBox({ changes }: { changes: readonly Change[] | null }) {
   const dialog = useTranslations("ChooseRevision");
   const line = useChangeLine();
   const changed = changes !== null && changes.length > 0;
-  const Verdict = changed ? TriangleAlertIcon : CheckIcon;
 
   return (
     <section
       aria-label={changes ? t("label") : undefined}
       className="overflow-hidden rounded-lg border"
     >
-      <div className="flex items-start gap-3 px-4 py-3">
-        {changes && (
-          <Verdict
-            aria-hidden
-            className={cn(
-              "mt-0.5 size-4 shrink-0",
-              changed ? "text-status-warn" : "text-status-ok",
-            )}
-          />
-        )}
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <p
-            role="status"
-            className={cn("text-sm", changes ? "font-semibold" : "text-muted-foreground")}
-          >
-            {changes === null
-              ? dialog("loading")
-              : changed
-                ? t("changed", { count: changes.length })
-                : t("nothing")}
-          </p>
-          {changed && <p className="text-[13px] text-muted-foreground">{t("keeps")}</p>}
-        </div>
-      </div>
+      <Verdict
+        tone={changes === null ? null : changed ? "warn" : "ok"}
+        title={
+          changes === null
+            ? dialog("loading")
+            : changed
+              ? t("changed", { count: changes.length })
+              : t("nothing")
+        }
+        detail={changed ? t("keeps") : undefined}
+      />
       {/* role="list": Tailwind removes list-style, and Safari then drops the list's semantics. */}
       {changes && (
         <ul role="list" className="flex flex-col">
           {changesByArea(changes).map(({ area, changes: found }) => {
-            const Icon = found.length > 0 ? TriangleAlertIcon : CheckIcon;
             return (
               <li key={area} className="flex gap-3 border-t px-4 py-2">
-                <Icon
-                  aria-hidden
-                  className={cn(
-                    "mt-0.5 size-4 shrink-0",
-                    found.length > 0 ? "text-status-warn" : "text-status-ok",
-                  )}
-                />
+                <CheckIcon tone={found.length > 0 ? "warn" : "ok"} className="mt-0.5" />
                 <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
                   <p className="text-sm font-medium">{t(`areas.${area}`)}</p>
                   {found.length === 0 && (
