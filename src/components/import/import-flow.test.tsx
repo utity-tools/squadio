@@ -404,7 +404,8 @@ describe("ImportFlow, categories file", () => {
 
     // A retry clears the refusal while it runs.
     action.mockReturnValue(new Promise(() => {}));
-    await user.click(screen.getByRole("button", { name: "Importar 3 categorías" }));
+    // The button says «Importando…» until the refused import settles, after its alert shows.
+    await user.click(await screen.findByRole("button", { name: "Importar 3 categorías" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
