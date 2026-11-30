@@ -46,7 +46,7 @@ for (const { locale, prefix } of locales) {
       const page = await context.newPage();
       await page.goto(prefix + path);
       await expectHydrated(page.getByRole("radio").first());
-      await page.locator("summary").click();
+      await page.locator("summary").first().click();
 
       await expectNoSideways(page);
       const small = await page
@@ -106,6 +106,19 @@ test("the keyboard skips the index, and a search leads to a section", async ({ p
   await expect(page.getByRole("heading", { name: "Línea temporal" })).toBeInViewport();
 });
 
+for (const { prefix, name, title } of [
+  { prefix: "", name: "Sistema de diseño", title: "Sistema de diseño de Squadio" },
+  { prefix: "/en", name: "Design system", title: "Squadio design system" },
+]) {
+  test(`the footer of ${prefix}/ leads to it`, async ({ page }) => {
+    await page.goto(`${prefix}/`);
+    await page.getByRole("contentinfo").getByRole("link", { name, exact: true }).click();
+
+    await expect(page).toHaveURL(new RegExp(`${prefix}/design-system$`));
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  });
+}
+
 test("keeps the page when the language changes", async ({ page }) => {
   await page.goto(pagePath("patterns"));
   await page.getByRole("link", { name: /English/ }).click();
@@ -113,6 +126,24 @@ test("keeps the page when the language changes", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/design-system\/patterns$/);
   await expect(page.getByRole("heading", { level: 1, name: "Patterns" })).toBeVisible();
 });
+
+for (const slug of ["decisions", "actions"] as const) {
+  test(`every dialog of ${slug} is accessible`, async ({ page }) => {
+    test.slow();
+    await page.goto(pagePath(slug));
+    const triggers = page.locator('main button[aria-haspopup="dialog"]');
+    await expectHydrated(triggers.first());
+    const count = await triggers.count();
+    expect(count).toBeGreaterThan(5);
+    for (let at = 0; at < count; at++) {
+      await triggers.nth(at).press("Enter");
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expectNoAxeViolations(page);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toBeHidden();
+    }
+  });
+}
 
 for (const name of ["Abrir panel", "Abrir diálogo", "Abrir confirmación"]) {
   test(`${name} is accessible and gives the focus back`, async ({ page }) => {
