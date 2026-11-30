@@ -2,6 +2,7 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { bench, benchHeight, raiseBench } from "./support/bench";
+import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
 
 // Needs the demo organization: `pnpm db:migrate` and `pnpm db:seed` (CI does both). ADR 0008,
@@ -119,6 +120,10 @@ test("an open role dragged from the bench joins the team, and can be dragged aga
   await mouseDrag(page, openRole, node(page, "Tech lead"));
   await expect(node(page, "Junior Developer")).toBeFocused();
   await expect(node(page, "Junior Developer")).toContainText("Vacante");
+  // The first save moves the page to the visitor's copy and draws the team anew, which ends a drag
+  // under way: the second waits for it.
+  await expectOnCopy(page, GUIDE_SCENARIO);
+  await expectHydrated(node(page, "Junior Developer"));
   await hoverBench(page);
   await mouseDrag(page, openRole, node(page, "Project manager"));
 
