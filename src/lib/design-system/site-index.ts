@@ -35,6 +35,19 @@ export const SITE_PAGES = [
       { id: "toasts", code: "C-08", state: "inDesign" },
     ],
   },
+  {
+    slug: "patterns",
+    group: "base",
+    sections: [
+      { id: "list", code: "P-01", state: "available" },
+      { id: "checks", code: "P-02", state: "available" },
+      { id: "timeline", code: "P-03", state: "available" },
+      { id: "form", code: "P-04", state: "inDesign" },
+      { id: "settings", code: "P-05", state: "inDesign" },
+      { id: "standalone", code: "P-06", state: "inDesign" },
+      { id: "phone", code: "P-07", state: "inDesign" },
+    ],
+  },
 ] as const satisfies readonly {
   slug: string;
   group: "base" | "product";

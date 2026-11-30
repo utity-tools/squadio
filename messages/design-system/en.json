@@ -69,6 +69,10 @@
       "components": {
         "title": "Components",
         "intro": "The pieces any screen is built from."
+      },
+      "patterns": {
+        "title": "Patterns",
+        "intro": "Combinations of components that repeat from one screen to another."
       }
     },
     "sections": {
@@ -214,6 +218,54 @@
         "build": [
           "Undo is offered only for changes to the team.",
           "A field's error goes in the field and a dialog's in the dialog."
+        ]
+      },
+      "list": {
+        "name": "List",
+        "rules": [
+          "A search, and a box with the tabs and the menus in its header.",
+          "Filters live in the URL.",
+          "When the filters leave nothing, clearing them is offered."
+        ]
+      },
+      "checks": {
+        "name": "Checks",
+        "rules": ["A verdict with the main action and, below it, each check."]
+      },
+      "timeline": {
+        "name": "Timeline",
+        "rules": ["The latest on top. Only milestones have colour."]
+      },
+      "form": {
+        "name": "Form",
+        "rules": [
+          "Title, fields that scroll and a footer that stays, with the primary last.",
+          "A panel for more than four fields; a dialog for fewer; a confirmation for what cannot be undone.",
+          "On opening, the focus goes to the first field."
+        ],
+        "build": [
+          "The confirmation is in the app already; the panel and the dialog with a fixed footer come with the redesign."
+        ]
+      },
+      "settings": {
+        "name": "Settings",
+        "rules": [
+          "Sections of rows: the setting on the left and its control on the right.",
+          "The danger zone comes last. Its box and its buttons have a red border and red text."
+        ]
+      },
+      "standalone": {
+        "name": "Standalone page",
+        "rules": [
+          "Outside the app's frame. It asks one thing or says one thing: logo, card and a line."
+        ]
+      },
+      "phone": {
+        "name": "On a phone",
+        "rules": [
+          "Margins of 1 rem and full-screen panels.",
+          "A form's buttons take the whole width.",
+          "A piece's layout depends on its width, never on how long its words are."
         ]
       }
     },
@@ -460,6 +512,75 @@
         "retry": "Retry",
         "undo": "Undo",
         "close": "Close"
+      },
+      "patterns": {
+        "projects": "Projects",
+        "search": "Search projects",
+        "all": "All",
+        "withChosen": "With a chosen one",
+        "shown": "{count, plural, =0 {No projects} one {# project} other {# projects}}",
+        "portal": "Customer portal",
+        "cloud": "Cloud migration",
+        "booking": "Booking app",
+        "chosen": "Chosen",
+        "alternative": "Alternative",
+        "draft": "Draft",
+        "none": "No project matches",
+        "noneHelp": "Try another name.",
+        "clear": "Clear filters",
+        "canChoose": "It can be chosen",
+        "canChooseWhy": "The team is complete and the margin reaches the target.",
+        "choose": "Choose revision",
+        "twoWarnings": "Two warnings",
+        "twoWarningsWhy": "One person goes over their week in March.",
+        "cannotChoose": "It cannot be chosen",
+        "cannotChooseWhy": "One category's costs are missing.",
+        "history": "History",
+        "stepChosen": "Lucía chose revision 2",
+        "stepSaved": "Lucía saved revision 2",
+        "stepProposed": "Marc proposed this alternative",
+        "openSheet": "Open panel",
+        "openDialog": "Open dialog",
+        "openConfirm": "Open confirmation",
+        "newPerson": "New person",
+        "newPersonWhy": "No salary: the cost is their category's.",
+        "addToTeam": "Add to the team",
+        "add": "Add",
+        "save": "Save",
+        "cancel": "Cancel",
+        "close": "Close",
+        "name": "Name",
+        "category": "Category",
+        "senior": "Senior",
+        "junior": "Junior",
+        "week": "Hours per week",
+        "weekHelp": "Their full week.",
+        "removeTitle": "Remove Marc Oliva?",
+        "removeWhy": "They will lose access to the organization.",
+        "remove": "Remove",
+        "organization": "Organization",
+        "workspaces": "Your organizations",
+        "content": "Contents",
+        "contentWhy": "3 categories · 14 people · 4 projects",
+        "role": "Your role",
+        "roleWhy": "Owner: you manage members and see costs.",
+        "other": "South Studio",
+        "otherWhy": "You are a viewer.",
+        "switch": "Switch",
+        "danger": "Danger zone",
+        "delete": "Delete the organization",
+        "deleteWhy": "Its projects, people and costs are deleted. It cannot be undone.",
+        "deleteAction": "Delete organization…",
+        "signIn": "Sign in to Squadio",
+        "signInWhy": "If it is your first time, your account is created.",
+        "github": "Continue with GitHub",
+        "google": "Continue with Google",
+        "signInNote": "Just looking? Try the demo, no account needed.",
+        "invite": "Join North Consulting",
+        "inviteWhy": "Lucía Ferrer invites you as a member: you can edit teams and see costs.",
+        "accept": "Accept invitation",
+        "inviteNote": "You are signed in as marc@example.test.",
+        "narrow": "A 20 rem column"
       }
     }
   }
