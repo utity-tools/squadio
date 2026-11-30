@@ -101,3 +101,6 @@ start of an organization. Each slice brings its tests and rewrites the ones it c
   decidir», with no stored review state, and «Primeros pasos» is worked out on every request. Its
   projects are the list pattern's rows, so the projects table is gone
   ([domain](../domain.md#what-needs-the-reader)).
+  Slice 9 took the project's activity (2026-11-30): one loader reads the project's revisions and
+  alternatives, and the page says only what is already stored
+  ([domain](../domain.md#the-project-page)).
