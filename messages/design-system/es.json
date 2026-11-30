@@ -81,6 +81,10 @@
       "decisions": {
         "title": "Decisiones",
         "intro": "Lo que compromete a la organización o no se deshace. Toda decisión dice dónde estás, qué cambia y pide confirmarlo."
+      },
+      "actions": {
+        "title": "Acciones",
+        "intro": "Lo que se puede deshacer o repetir: un clic o un formulario, sin confirmación."
       }
     },
     "sections": {
@@ -416,6 +420,39 @@
         "name": "Guardado detenido",
         "rules": ["Qué está a salvo y qué se pierde al recargar."],
         "build": ["Necesita saber qué cambios están sin guardar."]
+      },
+      "project-form": {
+        "name": "Proyecto",
+        "rules": ["Panel con el pie siempre a la vista. Se marca lo opcional."]
+      },
+      "category-form": {
+        "name": "Categoría",
+        "rules": [
+          "El coste por hora se calcula mientras se escribe.",
+          "Escribirlo a mano queda plegado."
+        ],
+        "build": ["La fórmula es la de docs/domain.md: la muestra usa la función de la app."]
+      },
+      "person-form": {
+        "name": "Persona",
+        "rules": ["Cuatro campos y ningún salario.", "«Añadir otra después» va en el pie."]
+      },
+      "team-member": {
+        "name": "Miembro del equipo",
+        "rules": [
+          "Un diálogo para añadir, editar y mover: cambian el título y el verbo.",
+          "Cada persona lleva su ocupación. La sobreasignación avisa antes de confirmar y no impide."
+        ],
+        "build": ["Editar incluye la jornada semanal, las fechas y las horas nominales."]
+      },
+      "compare-selection": {
+        "name": "Selección para comparar",
+        "rules": ["Al marcar aparece una barra que cuenta. Con tres, los demás se desactivan."]
+      },
+      "invite": {
+        "name": "Invitar",
+        "rules": ["Crear la invitación y copiar su enlace, en el mismo diálogo."],
+        "build": ["El enlace solo sirve a la cuenta invitada."]
       }
     },
     "samples": {
@@ -958,6 +995,84 @@
         "yourLast2ChangesOn": "Tus 2 últimos cambios, al recargar.",
         "dangerZone": "Zona de peligro",
         "removing": "Quitando…"
+      },
+      "actions": {
+        "close": "Cerrar",
+        "cancel": "Cancelar",
+        "newProject": "Nuevo proyecto",
+        "aClientsAssignmentAndHow": "El encargo de un cliente y cómo se cobra.",
+        "createProject": "Crear proyecto",
+        "name": "Nombre",
+        "client": "Cliente",
+        "pricingModel": "Modelo de precio",
+        "fixedPrice": "Precio cerrado",
+        "oneTotalAmount": "Un importe total.",
+        "timeAndMaterials": "Tiempo y materiales",
+        "byTheHour": "Por horas.",
+        "price": "Precio",
+        "withoutAPriceRevenueAnd": "Sin precio, ingresos y margen quedarán pendientes.",
+        "home": "Inicio",
+        "end": "Fin",
+        "description": "Descripción",
+        "forWhoeverReadsTheProposal": "Para quien lea la propuesta.",
+        "newCategory": "Nueva categoría",
+        "itServesEveryProjectOf": "Sirve para todos los proyectos de la organización.",
+        "saveCategory": "Guardar categoría",
+        "grossAnnualSalary": "Salario bruto anual",
+        "socialSecurity": "Seguridad Social",
+        "otherCosts": "Otros costes",
+        "year": "€/año",
+        "enterTheCostPerHour": "Escribir el coste por hora a mano",
+        "costPerHour": "Coste por hora",
+        "itReplacesTheOneWorked": "Sustituye al que se calcula del salario.",
+        "sellRate": "Tarifa de venta",
+        "with1550NetHours": "Con 1.550 h netas al año",
+        "smallCategory": "Categoría pequeña",
+        "twoPeopleShareItIts": "La comparten 2 personas: su coste puede revelar un salario.",
+        "addPerson": "Añadir persona",
+        "onlyWhatBuildingTeamsNeeds": "Solo lo necesario para montar equipos.",
+        "addAnotherOneNext": "Añadir otra después",
+        "save": "Guardar",
+        "category": "Categoría",
+        "chooseACategory": "Elige una categoría",
+        "weeklyHours": "Jornada",
+        "hWeek": "h/sem",
+        "area": "Área",
+        "openRole": "Vacante",
+        "personOrOpenRole": "Persona o vacante",
+        "noPerson": "sin persona",
+        "today": "{percent} hoy",
+        "allocation": "Dedicación",
+        "reportsTo": "Depende de",
+        "nobody": "Nadie",
+        "overAllocation": "Sobreasignación",
+        "wouldBeAtYouCan": "{who} quedaría al {percent}. Puedes añadirle igual.",
+        "addToTheTeam": "Añadir al equipo",
+        "add": "Añadir",
+        "edit": "Editar…",
+        "editTechLead": "Editar Tech lead",
+        "saveChanges": "Guardar cambios",
+        "oneMarkedMarkAnotherOne": "1 marcado: marca otro para comparar.",
+        "markedTheMaximum": "{count} marcados, el máximo.",
+        "marked": "{count} marcados.",
+        "unmark": "Desmarcar",
+        "compare": "Comparar",
+        "invite": "Invitar",
+        "sendThisLink": "Manda este enlace",
+        "inviteSomeone": "Invitar a alguien",
+        "squadioSendsNoEmailsCopy": "Squadio no envía emails: cópialo y mándalo tú a pau@ejemplo.test.",
+        "weCreateALinkThat": "Creamos un enlace que solo sirve a su cuenta.",
+        "done": "Hecho",
+        "createTheInvitation": "Crear la invitación",
+        "squadioExampleInvitationsExample": "squadio.example/invitations/ejemplo",
+        "linkCopied": "Enlace copiado",
+        "copyTheLink": "Copiar el enlace",
+        "email": "Email",
+        "role": "Rol",
+        "member": "Miembro",
+        "seesTheMoneyAndEdits": "Ve el dinero y edita.",
+        "viewer": "Lector",
+        "readsOnlyNoMoney": "Solo lee, sin dinero."
       }
     }
   }
