@@ -1,0 +1,208 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import { renderSite } from "@/test/render-site";
+
+import { Category, Compare, Invite, Member } from "./actions";
+import { CompareScreen } from "./compare";
+import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
+import { Delete, Example, Invitation, RoleChange } from "./decisions-people";
+import { Bar } from "./editor";
+import { TeamScreen } from "./editor-table";
+import { Fix } from "./import";
+import { Errors } from "./states";
+
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const dialog = () => within(screen.getByRole("dialog"));
+
+describe("the decisions", () => {
+  it("save a revision, choose it and undo the choice", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Flow />);
+
+    await user.click(button("Guardar revisión"));
+    await user.click(dialog().getByRole("button", { name: "Guardar la revisión 3" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Revisión 3 guardada."),
+    );
+
+    await user.click(screen.getAllByRole("button", { name: "Elegir" })[0]!);
+    await user.click(dialog().getByRole("button", { name: "Elegir la revisión 3" }));
+    expect(await screen.findByText("Elegido · revisión 3")).toBeVisible();
+
+    await user.click(button("Quitar la elección"));
+    await user.click(dialog().getByRole("button", { name: "Quitar la elección" }));
+    expect(await screen.findByText("Listo para elegir")).toBeVisible();
+  });
+
+  it("tell a refusal inside the dialog", async () => {
+    const user = userEvent.setup();
+    await renderSite(<ChooseDemo />, "en");
+    await user.click(button("With a failure"));
+
+    expect(dialog().getByRole("alert")).toHaveTextContent("It could not be chosen");
+  });
+
+  it("show no money, and no choice, without rate access", async () => {
+    const user = userEvent.setup();
+    await renderSite(<HistoryDemo />);
+    expect(screen.getByText(/38\.000/)).toBeVisible();
+
+    await user.click(screen.getByRole("radio", { name: "Sin acceso" }));
+    expect(screen.queryByText(/€/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Elegir" })).toBeNull();
+
+    await user.click(screen.getByRole("radio", { name: "Vacío" }));
+    expect(screen.getByText("Todavía no hay historial")).toBeVisible();
+  });
+
+  it("say what a role loses, and change it", async () => {
+    const user = userEvent.setup();
+    await renderSite(<RoleChange />);
+    await user.click(button("Hacer lector"));
+    expect(dialog().getByText("Tarifas, costes y márgenes.")).toBeVisible();
+    await user.click(dialog().getByRole("button", { name: "Hacer lector" }));
+
+    expect(await screen.findByRole("button", { name: "Hacer miembro" })).toBeVisible();
+  });
+
+  it.each([
+    ["es", "Borrar la organización", "Consultora Norte"],
+    ["en", "Delete the organization", "North Consulting"],
+  ] as const)("delete only once the name is written, in %s", async (locale, verb, name) => {
+    const user = userEvent.setup();
+    await renderSite(<Delete />, locale);
+    await user.click(button(`${verb}…`));
+    const confirm = dialog().getByRole("button", { name: verb });
+    expect(confirm).toHaveAttribute("aria-disabled", "true");
+
+    await user.type(dialog().getByRole("textbox"), name);
+    expect(confirm).toHaveAttribute("aria-disabled", "false");
+  });
+
+  it("draw the example that is chosen", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Example />, "en");
+    await user.click(button("Start from an example"));
+    await user.click(dialog().getByRole("radio", { name: /Web application/ }));
+
+    expect(dialog().getByRole("button", { name: "Create 5 open roles" })).toBeVisible();
+    expect(dialog().getAllByRole("combobox")).toHaveLength(5);
+  });
+
+  it("tell an invitation that cannot be accepted", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Invitation />);
+    await user.click(screen.getByRole("radio", { name: "Caducada" }));
+    expect(screen.getByText("Esta invitación caducó")).toBeVisible();
+
+    await user.click(screen.getByRole("radio", { name: "Ya aceptada" }));
+    expect(screen.getByText("Ya eres miembro")).toBeVisible();
+  });
+});
+
+describe("the actions", () => {
+  it("work out the cost per hour as the app does", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Category />, "en");
+    await user.click(button("New category"));
+    // (42,000 × 1.32 + 2,500) ÷ 1,550
+    expect(dialog().getByText("€37.38/h")).toBeVisible();
+
+    const salary = dialog().getByLabelText("Gross annual salary");
+    await user.clear(salary);
+    await user.type(salary, "50000");
+    expect(dialog().getByText("€44.19/h")).toBeVisible();
+  });
+
+  it("warn of an over-allocation without preventing it", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Member />);
+    await user.click(button("Añadir al equipo"));
+    expect(dialog().getByText(/Marc Oliva quedaría al 130\s%/)).toBeVisible();
+    expect(dialog().getByRole("button", { name: "Añadir" })).toBeEnabled();
+
+    await user.click(dialog().getByRole("radio", { name: /Vacante/ }));
+    expect(dialog().queryByText("Sobreasignación")).toBeNull();
+  });
+
+  it("mark up to three scenarios to compare", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Compare />);
+    expect(button("Comparar")).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: "Plan B" }));
+    await user.click(screen.getByRole("checkbox", { name: "Plan C" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("3 marcados, el máximo.");
+    expect(screen.getByRole("checkbox", { name: "Plan D" })).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: "Plan C" }));
+    await user.click(button("Desmarcar"));
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("create an invitation and say its link is copied", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Invite />);
+    await user.click(button("Invitar"));
+    await user.click(dialog().getByRole("radio", { name: /Lector/ }));
+    await user.click(dialog().getByRole("button", { name: "Crear la invitación" }));
+    await user.click(dialog().getByRole("button", { name: "Copiar el enlace" }));
+
+    expect(dialog().getByRole("button", { name: "Enlace copiado" })).toBeVisible();
+    await user.click(dialog().getByRole("button", { name: "Hecho" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("the other samples", () => {
+  it("offer to try again when saving fails", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Bar />);
+    await user.click(screen.getByRole("radio", { name: "Fallo" }));
+
+    expect(button("Reintentar")).toBeVisible();
+  });
+
+  it("fold a branch of the team, with every row under it", async () => {
+    const user = userEvent.setup();
+    await renderSite(<TeamScreen />);
+    await user.click(button("A cargo de Project manager"));
+    expect(screen.queryByText("Frontend")).toBeNull();
+    expect(screen.queryByText("DevOps")).toBeNull();
+
+    await user.click(button("A cargo de Project manager"));
+    expect(screen.getByText("Frontend")).toBeVisible();
+  });
+
+  it("show every line of a comparison when asked", async () => {
+    const user = userEvent.setup();
+    await renderSite(<CompareScreen />);
+    expect(screen.queryByText("Ingresos")).toBeNull();
+    await user.click(screen.getByRole("radio", { name: "Todo" }));
+
+    expect(screen.getByText("Ingresos")).toBeVisible();
+  });
+
+  it("accept a corrected cell", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Fix />);
+    const cell = screen.getByRole("textbox", { name: "Jornada de Inés Prado" });
+    expect(cell).toBeInvalid();
+    await user.clear(cell);
+    await user.type(cell, "30");
+
+    expect(cell).toBeValid();
+    expect(button("Importar 3 personas")).toBeVisible();
+  });
+
+  it("tell each error apart", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Errors />);
+    await user.click(screen.getByRole("radio", { name: "Fallo" }));
+    expect(screen.getByText("No se ha podido abrir esta página")).toBeVisible();
+
+    await user.click(screen.getByRole("radio", { name: "Sin acceso" }));
+    expect(screen.getByText("No tienes acceso a los costes")).toBeVisible();
+  });
+});
