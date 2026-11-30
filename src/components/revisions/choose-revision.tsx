@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheckIcon } from "lucide-react";
+import { CheckIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -15,7 +15,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { changesByArea } from "@/lib/revisions/change-areas";
 import type { Change } from "@/lib/revisions/change-check";
+import { cn } from "@/lib/utils";
 
 /** What the page sends to check and to choose a revision; `access` is the page's `?access=none`. */
 export type PreviewRequest = { revisionId: string; access?: "none" };
@@ -156,7 +158,7 @@ export function ChooseRevision({
           </DialogTrigger>
           <DialogContent
             size="sm"
-            aria-busy={busy || checked === null}
+            aria-busy={busy}
             // The button it would return to goes once the revision is chosen: the chip takes it.
             onCloseAutoFocus={(event) => pending.current && event.preventDefault()}
           >
@@ -208,40 +210,96 @@ export function ChooseRevision({
   );
 }
 
-/** The change check as the dialog lists it: loading, failed, nothing, or one line per change. */
+/** The change check as the dialog lists it: loading, failed, or the merge box. */
 function ChangeList({ checked }: { checked: PreviewAnswer | null }) {
   const t = useTranslations("ChooseRevision");
-  const line = useChangeLine();
 
-  if (checked === null) {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        {t("loading")}
-      </p>
-    );
-  }
-  if (!checked.ok) {
+  if (checked && !checked.ok) {
     return (
       <p role="alert" className="text-sm text-destructive">
         {t("refused.preview")}
       </p>
     );
   }
-  if (checked.changes.length === 0) {
-    return (
-      <p role="status" className="text-sm">
-        {t("nothing")}
-      </p>
-    );
-  }
+  return <MergeBox changes={checked?.changes ?? null} />;
+}
+
+/**
+ * The change check as a pull request's merge box (ADR 0017): a verdict on top, then every area, a
+ * check where nothing changed and a warning with what changed where something did. Nothing here
+ * blocks choosing: the revision keeps the values it was made with. Until the check answers, null,
+ * the box only says it is loading: the verdict then changes in the same live region, which a screen
+ * reader announces, as it would not one that arrives with its text.
+ */
+function MergeBox({ changes }: { changes: readonly Change[] | null }) {
+  const t = useTranslations("ChooseRevision.checks");
+  const dialog = useTranslations("ChooseRevision");
+  const line = useChangeLine();
+  const changed = changes !== null && changes.length > 0;
+  const Verdict = changed ? TriangleAlertIcon : CheckIcon;
+
   return (
-    <section aria-label={t("changesTitle")} className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t("changesTitle")}</h3>
-      <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm">
-        {checked.changes.map((change, index) => (
-          <li key={`${change.kind}-${index}`}>{line(change)}</li>
-        ))}
-      </ul>
+    <section
+      aria-label={changes ? t("label") : undefined}
+      className="overflow-hidden rounded-lg border"
+    >
+      <div className="flex items-start gap-3 px-4 py-3">
+        {changes && (
+          <Verdict
+            aria-hidden
+            className={cn(
+              "mt-0.5 size-4 shrink-0",
+              changed ? "text-status-warn" : "text-status-ok",
+            )}
+          />
+        )}
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p
+            role="status"
+            className={cn("text-sm", changes ? "font-semibold" : "text-muted-foreground")}
+          >
+            {changes === null
+              ? dialog("loading")
+              : changed
+                ? t("changed", { count: changes.length })
+                : t("nothing")}
+          </p>
+          {changed && <p className="text-[13px] text-muted-foreground">{t("keeps")}</p>}
+        </div>
+      </div>
+      {/* role="list": Tailwind removes list-style, and Safari then drops the list's semantics. */}
+      {changes && (
+        <ul role="list" className="flex flex-col">
+          {changesByArea(changes).map(({ area, changes: found }) => {
+            const Icon = found.length > 0 ? TriangleAlertIcon : CheckIcon;
+            return (
+              <li key={area} className="flex gap-3 border-t px-4 py-2">
+                <Icon
+                  aria-hidden
+                  className={cn(
+                    "mt-0.5 size-4 shrink-0",
+                    found.length > 0 ? "text-status-warn" : "text-status-ok",
+                  )}
+                />
+                <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
+                  <p className="text-sm font-medium">{t(`areas.${area}`)}</p>
+                  {found.length === 0 && (
+                    <p className="text-[13px] text-muted-foreground">{t(`unchanged.${area}`)}</p>
+                  )}
+                  {found.map((change, index) => (
+                    <p
+                      key={`${change.kind}-${index}`}
+                      className="text-[13px] text-muted-foreground"
+                    >
+                      {line(change)}
+                    </p>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }

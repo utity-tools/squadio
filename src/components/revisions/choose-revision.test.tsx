@@ -35,6 +35,12 @@ const open = async (user = userEvent.setup()) => {
   return within(await screen.findByRole("dialog"));
 };
 
+/** The merge box's areas: each one's name and what it says, plain spaces. */
+const areas = (box: Pick<typeof screen, "getAllByRole">) =>
+  box
+    .getAllByRole("listitem")
+    .map((item) => [...item.querySelectorAll("p")].map((p) => p.textContent?.replace(/\s/g, " ")));
+
 describe("ChooseRevision", () => {
   it("says nothing changed, and chooses the revision on confirmation", async () => {
     const send = vi.fn<ChooseRevisionProps["send"]>(async () => ({ ok: true }));
@@ -43,7 +49,7 @@ describe("ChooseRevision", () => {
 
     const dialog = await open(user);
     expect(dialog.getByRole("heading", { name: "¿Elegir la revisión 1?" })).toBeTruthy();
-    expect(await dialog.findByText("Nada ha cambiado desde que se hizo.")).toBeTruthy();
+    expect(await dialog.findByText("Nada ha cambiado desde que se hizo")).toBeTruthy();
     await user.click(dialog.getByRole("button", { name: "Elegir la revisión 1" }));
 
     expect(send).toHaveBeenCalledWith({ revisionId: REVISION, baseVersion: 3 });
@@ -64,19 +70,35 @@ describe("ChooseRevision", () => {
     renderWithIntl(<ChooseRevision {...props({ preview })} />);
 
     const dialog = await open();
-    const list = within(
-      await dialog.findByRole("region", { name: "Qué ha cambiado desde que se hizo" }),
-    );
-    const items = list
-      .getAllByRole("listitem")
-      .map((item) => item.textContent?.replace(/\s/g, " "));
-    expect(items).toEqual([
-      "Equipo: se ha guardado otro desde entonces (1 quitada). Se conserva, y vuelve al editor si se quita la elección.",
-      "Carga de Person p: ahora pasa del 100 % en 2 semanas de la revisión; cuando se hizo, en ninguna.",
-      "Precio o tope: entonces 200.000 €; ahora 210.000 €.",
-      "Overhead: entonces 15 %; ahora 16 %.",
-      "Reglas de cálculo: la revisión se hizo con la versión 1 y ahora rige la 2. Su resultado no se recalcula.",
+    const box = within(await dialog.findByRole("region", { name: "Comprobaciones" }));
+    expect(
+      screen.getByRole("dialog").querySelector("[role=status]")?.textContent?.replace(/\s/g, " "),
+    ).toBe("5 cambios desde que se hizo");
+    expect(areas(box)).toEqual([
+      [
+        "Equipo",
+        "Equipo: se ha guardado otro desde entonces (1 quitada). Se conserva, y vuelve al editor si se quita la elección.",
+      ],
+      ["Tarifas", "Las de las categorías de la revisión no han cambiado"],
+      [
+        "Carga de las personas",
+        "Carga de Person p: ahora pasa del 100 % en 2 semanas de la revisión; cuando se hizo, en ninguna.",
+      ],
+      ["Costes extra", "Sin cambios desde que se hizo"],
+      [
+        "Condiciones del proyecto",
+        "Precio o tope: entonces 200.000 €; ahora 210.000 €.",
+        "Overhead: entonces 15 %; ahora 16 %.",
+      ],
+      [
+        "Reglas de cálculo",
+        "Reglas de cálculo: la revisión se hizo con la versión 1 y ahora rige la 2. Su resultado no se recalcula.",
+      ],
     ]);
+    // Said in words: the icons only repeat it.
+    expect(
+      box.getByText("La revisión conserva sus valores: nada de esto impide elegirla."),
+    ).toBeTruthy();
     expect(
       dialog.getByText("«Plan B» deja de ser el escenario elegido del proyecto."),
     ).toBeTruthy();
@@ -88,6 +110,55 @@ describe("ChooseRevision", () => {
     await expectNoAxeViolations();
   });
 
+  it("passes every area when nothing changed", async () => {
+    renderWithIntl(<ChooseRevision {...props()} />);
+
+    const dialog = await open();
+    const box = within(await dialog.findByRole("region", { name: "Comprobaciones" }));
+    expect(areas(box).map(([, says]) => says)).toEqual([
+      "Sin cambios desde que se hizo",
+      "Las de las categorías de la revisión no han cambiado",
+      "Nadie empieza ni deja de pasar del 100 %",
+      "Sin cambios desde que se hizo",
+      "Sin cambios desde que se hizo",
+      "Sin cambios desde que se hizo",
+    ]);
+    expect(screen.getByRole("dialog").querySelector("[role=status]")!).toHaveTextContent(
+      "Nada ha cambiado desde que se hizo",
+    );
+    // With nothing changed there is nothing to say it does not stop.
+    expect(box.queryByText(/nada de esto impide/)).toBeNull();
+    await expectNoAxeViolations();
+  });
+
+  it("counts one change in the singular, in English too", async () => {
+    const preview = checked([{ kind: "extraCosts" }]);
+    renderWithIntl(<ChooseRevision {...props({ preview })} />, { locale: "en" });
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Choose this revision" }));
+    const box = within(await screen.findByRole("region", { name: "Checks" }));
+    expect(screen.getByRole("dialog").querySelector("[role=status]")!).toHaveTextContent(
+      "1 change since it was made",
+    );
+    expect(areas(box)[3]).toEqual(["Extra costs", "Extra costs: others were saved since."]);
+  });
+
+  it("tells the check in one live region, there before the answer, and is never busy", async () => {
+    let answer: (value: PreviewAnswer) => void = () => {};
+    const preview = () => new Promise<PreviewAnswer>((resolve) => (answer = resolve));
+    renderWithIntl(<ChooseRevision {...props({ preview })} />);
+
+    const dialog = await open();
+    const live = dialog.getByRole("status");
+    expect(live).toHaveTextContent("Comprobando qué ha cambiado…");
+    expect(screen.getByRole("dialog")).not.toHaveAttribute("aria-busy", "true");
+    answer({ ok: true, changes: [], replaces: null });
+
+    await dialog.findByRole("region", { name: "Comprobaciones" });
+    expect(dialog.getByRole("status")).toBe(live);
+    expect(live).toHaveTextContent("Nada ha cambiado desde que se hizo");
+  });
+
   it("sends the page's ?access=none with both requests", async () => {
     const preview = vi.fn<ChooseRevisionProps["preview"]>(checked([]));
     const send = vi.fn<ChooseRevisionProps["send"]>(async () => ({ ok: true }));
@@ -95,7 +166,7 @@ describe("ChooseRevision", () => {
     const user = userEvent.setup();
 
     const dialog = await open(user);
-    await dialog.findByText("Nada ha cambiado desde que se hizo.");
+    await dialog.findByText("Nada ha cambiado desde que se hizo");
     await user.click(dialog.getByRole("button", { name: "Elegir la revisión 1" }));
 
     expect(preview).toHaveBeenCalledWith({ revisionId: REVISION, access: "none" });
@@ -109,7 +180,7 @@ describe("ChooseRevision", () => {
 
     await user.click(screen.getByRole("button", { name: "Choose this revision" }));
     const dialog = within(await screen.findByRole("dialog"));
-    await dialog.findByText("Nothing changed since it was made.");
+    await dialog.findByText("Nothing has changed since it was made");
     await user.click(dialog.getByRole("button", { name: "Choose revision 1" }));
 
     expect(dialog.getByRole("alert")).toHaveTextContent(
@@ -128,6 +199,8 @@ describe("ChooseRevision", () => {
     );
     expect(dialog.queryByRole("button", { name: "Elegir la revisión 1" })).toBeNull();
     expect(dialog.getByRole("button", { name: "Cerrar" })).toBeTruthy();
+    // No area passes a check that was not made.
+    expect(dialog.queryByRole("region", { name: "Comprobaciones" })).toBeNull();
   });
 
   it("moves the focus to the chip and says so once the page shows it chosen", async () => {
@@ -150,7 +223,7 @@ describe("ChooseRevision", () => {
     renderWithIntl(<Page />);
     const user = userEvent.setup();
     const dialog = await open(user);
-    await dialog.findByText("Nada ha cambiado desde que se hizo.");
+    await dialog.findByText("Nada ha cambiado desde que se hizo");
     await user.click(dialog.getByRole("button", { name: "Elegir la revisión 1" }));
 
     expect(document.activeElement?.id).toBe("chip");
