@@ -47,7 +47,7 @@ export function ProjectsList({ portfolio, label }: { portfolio: Portfolio; label
 }
 
 /** One project: name, client and pricing, the scenario that speaks for it, its margin at the end. */
-function ProjectRow({
+export function ProjectRow({
   project,
   margin,
   rateAccess,

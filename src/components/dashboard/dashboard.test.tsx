@@ -112,28 +112,50 @@ const empty: Portfolio = { ...portfolio, projects: [], occupancy: [] };
 
 const props = { organization: "Consultora Demo", today: "2026-11-05" };
 const plain = (element: Element) => element.textContent?.replace(/[  ]/g, " ") ?? "";
-const card = (label: string) => screen.getByText(label, { selector: "p" }).parentElement!;
+const projectNames = () =>
+  within(screen.getByRole("list", { name: "Proyectos" }))
+    .getAllByRole("link")
+    .map((link) => link.textContent);
 
 describe("Dashboard", () => {
   it("names the organization and today, and leads to the projects", () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Inicio" })).toBeInTheDocument();
-    expect(screen.getByText("Consultora Demo · jueves, 5 nov 2026")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Consultora Demo · jueves, 5 nov 2026 · 5 proyectos, 2 con escenario elegido · 15 personas activas",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver proyectos" })).toHaveAttribute(
       "href",
       "/projects",
     );
   });
 
-  it("counts the projects, those with a chosen scenario, the corrections and the people", () => {
+  it("counts one project and one person in the singular", () => {
+    renderWithIntl(
+      <Dashboard
+        portfolio={{ ...portfolio, projects: projects.slice(0, 1), activePeople: 1 }}
+        {...props}
+      />,
+    );
+
+    expect(
+      screen.getByText(/ · 1 proyecto, 0 con escenario elegido · 1 persona activa$/),
+    ).toBeInTheDocument();
+  });
+
+  it("puts the riskiest projects first", () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
 
-    expect(plain(card("Proyectos"))).toBe("Proyectos5");
-    expect(plain(card("Con escenario elegido"))).toBe("Con escenario elegido2 de 5");
-    expect(card("Correcciones pendientes")).toHaveAttribute("data-pending");
-    expect(plain(card("Correcciones pendientes"))).toBe("Correcciones pendientes4");
-    expect(plain(card("Personas activas"))).toBe("Personas activas15");
+    expect(projectNames()).toEqual([
+      "Internal tooling",
+      "Customer portal",
+      "Support retainer",
+      "Mobile app",
+      "Platform upkeep",
+    ]);
   });
 
   it("lists the projects with their margins, saying they are not added", () => {
@@ -144,7 +166,8 @@ describe("Dashboard", () => {
       "href",
       "/projects",
     );
-    expect(within(panel).getAllByRole("row")).toHaveLength(6);
+    expect(projectNames()).toHaveLength(5);
+    expect(plain(panel)).toContain("63.356 € · 31,7 %");
     expect(panel).toHaveTextContent("Los márgenes de proyectos distintos no se suman.");
   });
 
@@ -152,9 +175,8 @@ describe("Dashboard", () => {
     const more = [...projects, project("zeta", "Zeta", []), project("omega", "Omega", [])];
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: more }} {...props} />);
 
-    const panel = screen.getByRole("region", { name: "Proyectos" });
-    expect(within(panel).getAllByRole("row")).toHaveLength(6);
-    expect(plain(card("Proyectos"))).toBe("Proyectos7");
+    expect(projectNames()).toHaveLength(5);
+    expect(screen.getByText(/ · 7 proyectos, /)).toBeInTheDocument();
   });
 
   it("lists each pending correction once, with where it applies and a link to it", () => {
@@ -200,7 +222,9 @@ describe("Dashboard", () => {
     );
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: twice }} {...props} />);
 
-    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent(
+    expect(
+      within(screen.getByRole("region", { name: /^Correcciones/ })).getAllByRole("listitem")[0],
+    ).toHaveTextContent(
       "Customer portal › Plan A y 2 escenarios más · coste y márgenes pendientes",
     );
   });
@@ -212,8 +236,6 @@ describe("Dashboard", () => {
     }));
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: fine }} {...props} />);
 
-    expect(card("Correcciones pendientes")).not.toHaveAttribute("data-pending");
-    expect(plain(card("Correcciones pendientes"))).toBe("Correcciones pendientes0");
     expect(screen.getByRole("region", { name: "Correcciones pendientes · 0" })).toHaveTextContent(
       "Nada que corregir.",
     );
@@ -240,7 +262,7 @@ describe("Dashboard", () => {
     expect(screen.queryByText("Correcciones pendientes", { exact: false })).toBeNull();
     expect(plain(container)).not.toMatch(/€|Pendiente|Falta|Aviso/);
     expect(screen.getByRole("region", { name: "Proyectos" })).toHaveTextContent("Delivery plan");
-    expect(plain(card("Personas activas"))).toBe("Personas activas15");
+    expect(screen.getByText(/15 personas activas$/)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Ocupación hoy por categoría" })).toBeInTheDocument();
   });
 
@@ -253,7 +275,6 @@ describe("Dashboard", () => {
     );
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.queryByText("Proyectos", { selector: "p" })).toBeNull();
   });
 
   it("tells an empty organization without rate access about scenarios, not margins", () => {
@@ -276,8 +297,14 @@ describe("Dashboard", () => {
     });
 
     expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
-    expect(screen.getByText("Demo Consultancy · Thursday, Nov 5, 2026")).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("Cost of Data Engineer");
+    expect(
+      screen.getByText(
+        "Demo Consultancy · Thursday, Nov 5, 2026 · 5 projects, 2 with a chosen scenario · 15 active people",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: /^Pending/ })).getAllByRole("listitem")[0],
+    ).toHaveTextContent("Cost of Data Engineer");
   });
 
   it("has no accessibility violations, full, without rate access and empty", async () => {

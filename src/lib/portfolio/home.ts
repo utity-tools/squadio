@@ -1,19 +1,14 @@
 import { riskOf } from "@/lib/lists/projects";
 
-import type { Correction } from "./corrections";
 import { type Portfolio, type PortfolioProject, categoryNames, projectMargin } from "./portfolio";
 
-/**
- * Inicio's cards, given the corrections `corrections` found, so the page works them out once.
- * `corrections` is null without rate access: not even a count is shown.
- */
-export function homeFigures(portfolio: Portfolio, found: readonly Correction[]) {
+/** The figures in the line under Inicio's title. */
+export function homeFigures(portfolio: Portfolio) {
   return {
     projects: portfolio.projects.length,
     withChosen: portfolio.projects.filter((project) => project.scenarios.some((s) => s.chosen))
       .length,
     activePeople: portfolio.activePeople,
-    corrections: portfolio.rateAccess ? found.length : null,
   };
 }
 

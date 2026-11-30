@@ -240,15 +240,8 @@
   },
   "Dashboard": {
     "title": "Inicio",
-    "subtitle": "{organization} · {weekday}, {date}",
+    "summaryLine": "{organization} · {weekday}, {date} · {projects, plural, one {# proyecto} other {# proyectos}}, {chosen, number} con escenario elegido · {people, plural, one {# persona activa} other {# personas activas}}",
     "seeProjects": "Ver proyectos",
-    "cards": {
-      "projects": "Proyectos",
-      "withChosen": "Con escenario elegido",
-      "ofTotal": "de {total, number}",
-      "corrections": "Correcciones pendientes",
-      "activePeople": "Personas activas"
-    },
     "projects": "Proyectos",
     "seeAll": "Ver todos",
     "corrections": {
@@ -287,12 +280,6 @@
   },
   "Projects": {
     "title": "Proyectos",
-    "columns": {
-      "project": "Proyecto",
-      "scenario": "Escenario",
-      "netMargin": "Margen neto",
-      "status": "Estado"
-    },
     "meta": "{client} · {pricingModel}",
     "notChosen": "sin elegir",
     "unchosen": "{count, plural, =0 {Sin escenarios} one {Sin elegir · # escenario} other {Sin elegir · # escenarios}}",
