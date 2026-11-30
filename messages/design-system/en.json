@@ -81,6 +81,10 @@
       "decisions": {
         "title": "Decisions",
         "intro": "What commits the organization or cannot be undone. Every decision says where you are, what changes and asks to confirm it."
+      },
+      "actions": {
+        "title": "Actions",
+        "intro": "What can be undone or repeated: a click or a form, without confirmation."
       }
     },
     "sections": {
@@ -407,6 +411,41 @@
         "name": "Saving stopped",
         "rules": ["What is safe and what is lost on reloading."],
         "build": ["It needs to know which changes are not saved."]
+      },
+      "project-form": {
+        "name": "Project",
+        "rules": ["A panel with its foot always in sight. What is optional is marked."]
+      },
+      "category-form": {
+        "name": "Category",
+        "rules": [
+          "The cost per hour is worked out as you type.",
+          "Entering it by hand is folded away."
+        ],
+        "build": [
+          "The formula is the one in docs/domain.md: the sample uses the app's own function."
+        ]
+      },
+      "person-form": {
+        "name": "Person",
+        "rules": ["Four fields and no salary.", "“Add another one next” is in the foot."]
+      },
+      "team-member": {
+        "name": "Team member",
+        "rules": [
+          "One dialog to add, edit and move: the title and the verb change.",
+          "Each person comes with their load. An over-allocation warns before confirming and does not prevent it."
+        ],
+        "build": ["Editing includes the weekly hours, the dates and the nominal hours."]
+      },
+      "compare-selection": {
+        "name": "Selection to compare",
+        "rules": ["Marking one shows a bar that counts. With three, the rest are disabled."]
+      },
+      "invite": {
+        "name": "Invite",
+        "rules": ["Creating the invitation and copying its link, in the same dialog."],
+        "build": ["The link only works for the invited account."]
       }
     },
     "samples": {
@@ -949,6 +988,84 @@
         "yourLast2ChangesOn": "Your last 2 changes, on reloading.",
         "dangerZone": "Danger zone",
         "removing": "Removing…"
+      },
+      "actions": {
+        "close": "Close",
+        "cancel": "Cancel",
+        "newProject": "New project",
+        "aClientsAssignmentAndHow": "A client's assignment and how it is charged.",
+        "createProject": "Create project",
+        "name": "Name",
+        "client": "Client",
+        "pricingModel": "Pricing model",
+        "fixedPrice": "Fixed price",
+        "oneTotalAmount": "One total amount.",
+        "timeAndMaterials": "Time and materials",
+        "byTheHour": "By the hour.",
+        "price": "Price",
+        "withoutAPriceRevenueAnd": "Without a price, revenue and margin stay pending.",
+        "home": "Home",
+        "end": "End",
+        "description": "Description",
+        "forWhoeverReadsTheProposal": "For whoever reads the proposal.",
+        "newCategory": "New category",
+        "itServesEveryProjectOf": "It serves every project of the organization.",
+        "saveCategory": "Save category",
+        "grossAnnualSalary": "Gross annual salary",
+        "socialSecurity": "Social security",
+        "otherCosts": "Other costs",
+        "year": "€/year",
+        "enterTheCostPerHour": "Enter the cost per hour by hand",
+        "costPerHour": "Cost per hour",
+        "itReplacesTheOneWorked": "It replaces the one worked out from the salary.",
+        "sellRate": "Sell rate",
+        "with1550NetHours": "With 1,550 net hours a year",
+        "smallCategory": "Small category",
+        "twoPeopleShareItIts": "2 people share it: its cost may reveal a salary.",
+        "addPerson": "Add person",
+        "onlyWhatBuildingTeamsNeeds": "Only what building teams needs.",
+        "addAnotherOneNext": "Add another one next",
+        "save": "Save",
+        "category": "Category",
+        "chooseACategory": "Choose a category",
+        "weeklyHours": "Weekly hours",
+        "hWeek": "h/week",
+        "area": "Area",
+        "openRole": "Open role",
+        "personOrOpenRole": "Person or open role",
+        "noPerson": "no person",
+        "today": "{percent} today",
+        "allocation": "Allocation",
+        "reportsTo": "Reports to",
+        "nobody": "Nobody",
+        "overAllocation": "Over-allocation",
+        "wouldBeAtYouCan": "{who} would be at {percent}. You can add them anyway.",
+        "addToTheTeam": "Add to the team",
+        "add": "Add",
+        "edit": "Edit…",
+        "editTechLead": "Edit Tech lead",
+        "saveChanges": "Save changes",
+        "oneMarkedMarkAnotherOne": "1 marked: mark another one to compare.",
+        "markedTheMaximum": "{count} marked, the maximum.",
+        "marked": "{count} marked.",
+        "unmark": "Unmark",
+        "compare": "Compare",
+        "invite": "Invite",
+        "sendThisLink": "Send this link",
+        "inviteSomeone": "Invite someone",
+        "squadioSendsNoEmailsCopy": "Squadio sends no emails: copy it and send it yourself to pau@ejemplo.test.",
+        "weCreateALinkThat": "We create a link that only works for their account.",
+        "done": "Done",
+        "createTheInvitation": "Create the invitation",
+        "squadioExampleInvitationsExample": "squadio.example/invitations/example",
+        "linkCopied": "Link copied",
+        "copyTheLink": "Copy the link",
+        "email": "Email",
+        "role": "Role",
+        "member": "Member",
+        "seesTheMoneyAndEdits": "Sees the money and edits.",
+        "viewer": "Viewer",
+        "readsOnlyNoMoney": "Reads only, no money."
       }
     }
   }
