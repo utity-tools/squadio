@@ -9,8 +9,6 @@ import { expectHydrated } from "./support/hydration";
 const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const MONEY = /Cents\\*"\s*:/;
 
-const card = (page: Page, label: string) =>
-  page.getByRole("main").locator('[data-slot="kpi"]').filter({ hasText: label });
 const corrections = (page: Page) =>
   page.getByRole("region", { name: /^Correcciones pendientes · \d+$/ });
 
@@ -24,23 +22,25 @@ test("names the organization and today, and leads to the projects", async ({ pag
   await expect(page).toHaveURL("/projects");
 });
 
-test("counts the demo's projects, chosen scenarios, corrections and active people", async ({
+test("counts the demo's projects, chosen scenarios and active people in one line", async ({
   page,
 }) => {
   await page.goto("/home");
 
-  await expect(card(page, "Proyectos")).toContainText("5");
-  await expect(card(page, "Con escenario elegido")).toContainText("2 de 5");
-  await expect(card(page, "Correcciones pendientes")).toContainText("4");
-  await expect(card(page, "Correcciones pendientes")).toHaveAttribute("data-pending", "true");
-  await expect(card(page, "Personas activas")).toContainText("15");
+  await expect(page.getByRole("main")).toContainText(
+    " · 5 proyectos, 2 con escenario elegido · 15 personas activas",
+  );
 });
 
 test("lists the projects with their margins, and the corrections once each", async ({ page }) => {
   await page.goto("/home");
 
   const projects = page.getByRole("region", { name: "Proyectos" });
-  await expect(projects.getByRole("table", { name: "Proyectos" }).getByRole("row")).toHaveCount(6);
+  await expect(projects.getByRole("list", { name: "Proyectos" }).getByRole("listitem")).toHaveCount(
+    5,
+  );
+  // The demo's two chosen scenarios are under target: the riskiest there are.
+  await expect(projects.getByRole("listitem").first()).toContainText("Mobile app");
   await expect(projects.getByRole("link", { name: "Ver todos" })).toHaveAttribute(
     "href",
     "/projects",
@@ -91,12 +91,11 @@ test("marks Inicio, which the logo leads to too", async ({ page }) => {
 test("without rate access shows projects, people and occupancy, and no money", async ({ page }) => {
   const response = await page.goto("/home?access=none");
 
-  await expect(card(page, "Proyectos")).toContainText("5");
-  await expect(card(page, "Correcciones pendientes")).toHaveCount(0);
+  await expect(page.getByRole("main")).toContainText("15 personas activas");
   await expect(corrections(page)).toHaveCount(0);
-  await expect(page.getByRole("table", { name: "Proyectos" }).getByRole("columnheader")).toHaveText(
-    ["Proyecto", "Escenario"],
-  );
+  await expect(
+    page.getByRole("list", { name: "Proyectos" }).getByRole("listitem").first(),
+  ).toContainText("Customer portal");
   await expect(page.getByRole("region", { name: "Ocupación hoy por categoría" })).toBeVisible();
   await expect(page.getByRole("main")).not.toContainText(/€|Pendiente|Falta|Aviso/);
   expect((await response?.text()) ?? "").not.toMatch(MONEY);
@@ -136,11 +135,8 @@ test("the keyboard reaches the projects, the corrections and their links in orde
 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Ver todos" })).toBeFocused();
-  // The table's scroller, so a narrow window can bring every column into view.
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("group", { name: "Proyectos" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Customer portal" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Mobile app" })).toBeFocused();
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
