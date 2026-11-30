@@ -457,7 +457,6 @@
         "fullyLoaded": "Coste completo",
         "costPerHour": "Coste por hora",
         "sellRate": "Tarifa de venta",
-        "status": "Estado",
         "actions": "Acciones"
       },
       "perHour": "{amount}/h",
@@ -465,7 +464,11 @@
       "complete": "Completa",
       "pending": "Pendiente",
       "missingCost": "Falta el coste y la tarifa de venta",
-      "small": "Categoría pequeña: su coste puede revelar un salario",
+      "small": "Pequeña",
+      "smallReason": "Su coste puede revelar un salario",
+      "count": "{count, plural, one {# categoría} other {# categorías}}",
+      "pendingCount": "{count, plural, one {# pendiente} other {# pendientes}}",
+      "smallCount": "{count, plural, one {# pequeña} other {# pequeñas}}",
       "edit": "Editar {name}",
       "empty": "Aún no hay categorías. Crea la primera para dar coste a las personas y vacantes del equipo.",
       "note": {

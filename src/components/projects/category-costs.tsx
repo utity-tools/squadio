@@ -1,6 +1,6 @@
 "use client";
 
-import { FileSpreadsheetIcon } from "lucide-react";
+import { ChevronRightIcon, FileSpreadsheetIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
@@ -38,7 +38,9 @@ type CategoryCostsProps = {
 /**
  * «Categorías y costes» (board 06): the organization's categories with their fully loaded cost,
  * cost per hour and sell rate, read only with rate access. A category without a rate is pending
- * (rule k); one with 1 or 2 active people warns that its cost may reveal a salary (rule j).
+ * (rule k); one with 1 or 2 active people warns that its cost may reveal a salary (rule j). It
+ * folds under its title, which counts what needs attention (ADR 0017); with nothing to fold yet,
+ * it starts open.
  */
 export function CategoryCosts({
   netAnnualHours,
@@ -50,124 +52,155 @@ export function CategoryCosts({
   const t = useTranslations("Project.categories");
   const { euros, cents } = useSummaryFormat();
   const titleId = useId();
+  // The first render's: a category saved later never folds it.
+  const [startsOpen] = useState(categories.length === 0);
   const [saved, setSaved] = useState<string | null>(null);
   const small = new Set(findSmallCategories(people).map((category) => category.categoryId));
+  const pendingCount = categories.filter(
+    ({ rate }) => summarizeCategory(rate, netAnnualHours).status !== "complete",
+  ).length;
+  const smallCount = categories.filter(({ id }) => small.has(id)).length;
   const perHour = (amount: number) => t("perHour", { amount: cents(amount) });
 
   return (
     <Panel aria-labelledby={titleId}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <details open={startsOpen} className="group/costs">
+        <summary className="flex min-h-8 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-md [&::-webkit-details-marker]:hidden">
+          <ChevronRightIcon
+            aria-hidden
+            className="size-4 text-muted-foreground transition-transform duration-(--duration-fast) group-open/costs:rotate-90 motion-reduce:transition-none"
+          />
           <PanelTitle id={titleId}>{t("title")}</PanelTitle>
-          <p className="text-[13px] text-muted-foreground">{t("description")}</p>
-        </div>
-        {action && (
-          <div className="flex flex-wrap items-center gap-2">
-            {/* ADR 0016: or bring them all from a spreadsheet. */}
-            <Link href="/import" className={buttonVariants({ variant: "outline" })}>
-              <FileSpreadsheetIcon aria-hidden="true" />
-              {t("import")}
-            </Link>
-            <CategorySheet action={action} onSaved={setSaved} />
+          <span className="text-[13px] text-muted-foreground">
+            {t("count", { count: categories.length })}
+          </span>
+          {pendingCount > 0 && (
+            <Chip tone="pending">{t("pendingCount", { count: pendingCount })}</Chip>
+          )}
+          {smallCount > 0 && <Chip tone="warn">{t("smallCount", { count: smallCount })}</Chip>}
+        </summary>
+        <div className="flex flex-col gap-3 pt-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="min-w-0 flex-1 basis-64 text-[13px] text-muted-foreground">
+              {t("description")}
+            </p>
+            {action && (
+              <div className="flex flex-wrap items-center gap-2">
+                {/* ADR 0016: or bring them all from a spreadsheet. */}
+                <Link href="/import" className={buttonVariants({ variant: "outline" })}>
+                  <FileSpreadsheetIcon aria-hidden="true" />
+                  {t("import")}
+                </Link>
+                <CategorySheet action={action} onSaved={setSaved} />
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {categories.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
-      ) : (
-        <>
-          {/* Narrow windows scroll the table: the keyboard reaches the scroller, so every column. */}
-          <div
-            role="group"
-            aria-labelledby={titleId}
-            tabIndex={0}
-            className="overflow-x-auto rounded-[12px]"
-          >
-            <Table aria-labelledby={titleId} className="min-w-160">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{t("columns.category")}</TableHead>
-                  <TableHead scope="col" numeric>
-                    <TermInfo term="fullyLoaded" name={t("columns.fullyLoaded")} />
-                    {t("columns.fullyLoaded")}
-                  </TableHead>
-                  <TableHead scope="col" numeric>
-                    <TermInfo term="costPerHour" name={t("columns.costPerHour")} />
-                    {t("columns.costPerHour")}
-                  </TableHead>
-                  <TableHead scope="col" numeric>
-                    {t("columns.sellRate")}
-                  </TableHead>
-                  <TableHead scope="col">{t("columns.status")}</TableHead>
-                  {action && (
-                    <TableHead scope="col">
-                      <span className="sr-only">{t("columns.actions")}</span>
-                    </TableHead>
-                  )}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {categories.map((category) => {
-                  const summary = summarizeCategory(category.rate, netAnnualHours);
-                  return (
-                    <TableRow key={category.id}>
-                      <TableCell className="font-semibold wrap-anywhere">{category.name}</TableCell>
-                      {summary.status === "complete" ? (
-                        <>
-                          <TableCell numeric>{euros(summary.fullyLoadedCents)}</TableCell>
-                          <TableCell numeric>
-                            {perHour(summary.costPerHourCents)}
-                            {summary.manualCostPerHour && (
-                              <span className="ms-1 font-sans text-[12px] text-muted-foreground">
-                                ({t("manual")})
+          {categories.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("empty")}</p>
+          ) : (
+            <>
+              {/* Narrow windows scroll the table: the keyboard reaches the scroller, so every column. */}
+              <div
+                role="group"
+                aria-labelledby={titleId}
+                tabIndex={0}
+                className="overflow-x-auto rounded-[12px]"
+              >
+                <Table aria-labelledby={titleId} className="min-w-140">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">{t("columns.category")}</TableHead>
+                      <TableHead scope="col" numeric>
+                        <TermInfo term="fullyLoaded" name={t("columns.fullyLoaded")} />
+                        {t("columns.fullyLoaded")}
+                      </TableHead>
+                      <TableHead scope="col" numeric>
+                        <TermInfo term="costPerHour" name={t("columns.costPerHour")} />
+                        {t("columns.costPerHour")}
+                      </TableHead>
+                      <TableHead scope="col" numeric>
+                        {t("columns.sellRate")}
+                      </TableHead>
+                      {action && (
+                        <TableHead scope="col">
+                          <span className="sr-only">{t("columns.actions")}</span>
+                        </TableHead>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {categories.map((category) => {
+                      const summary = summarizeCategory(category.rate, netAnnualHours);
+                      return (
+                        <TableRow key={category.id}>
+                          <TableCell className="wrap-anywhere">
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <span className="font-semibold">{category.name}</span>
+                              {summary.status === "complete" ? (
+                                <span className="sr-only">{t("complete")}</span>
+                              ) : (
+                                <Chip tone="pending">{t("pending")}</Chip>
+                              )}
+                              {small.has(category.id) && <Chip tone="warn">{t("small")}</Chip>}
+                            </span>
+                            {summary.status !== "complete" && (
+                              <span className="block text-[13px] text-muted-foreground">
+                                {t("missingCost")}
+                              </span>
+                            )}
+                            {small.has(category.id) && (
+                              <span className="block text-[13px] text-muted-foreground">
+                                {t("smallReason")}
                               </span>
                             )}
                           </TableCell>
-                          <TableCell numeric>{perHour(summary.sellRateCents)}</TableCell>
-                        </>
-                      ) : (
-                        <>
-                          <TableCell numeric aria-label={t("pending")}>
-                            —
-                          </TableCell>
-                          <TableCell numeric aria-label={t("pending")}>
-                            —
-                          </TableCell>
-                          <TableCell numeric aria-label={t("pending")}>
-                            —
-                          </TableCell>
-                        </>
-                      )}
-                      <TableCell>
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           {summary.status === "complete" ? (
-                            <Chip tone="ok">{t("complete")}</Chip>
+                            <>
+                              <TableCell numeric>{euros(summary.fullyLoadedCents)}</TableCell>
+                              <TableCell numeric>
+                                {perHour(summary.costPerHourCents)}
+                                {summary.manualCostPerHour && (
+                                  <span className="ms-1 font-sans text-[12px] text-muted-foreground">
+                                    ({t("manual")})
+                                  </span>
+                                )}
+                              </TableCell>
+                              <TableCell numeric>{perHour(summary.sellRateCents)}</TableCell>
+                            </>
                           ) : (
                             <>
-                              <Chip tone="pending">{t("pending")}</Chip>
-                              <span className="text-[13px] text-muted-foreground">
-                                {t("missingCost")}
-                              </span>
+                              <TableCell numeric aria-label={t("pending")}>
+                                —
+                              </TableCell>
+                              <TableCell numeric aria-label={t("pending")}>
+                                —
+                              </TableCell>
+                              <TableCell numeric aria-label={t("pending")}>
+                                —
+                              </TableCell>
                             </>
                           )}
-                          {small.has(category.id) && <Chip tone="warn">{t("small")}</Chip>}
-                        </span>
-                      </TableCell>
-                      {action && (
-                        <TableCell className="text-end">
-                          <CategorySheet action={action} category={category} onSaved={setSaved} />
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-          <p className="text-[13px] text-muted-foreground">{t(`note.${pricingModel}`)}</p>
-        </>
-      )}
+                          {action && (
+                            <TableCell className="text-end">
+                              <CategorySheet
+                                action={action}
+                                category={category}
+                                onSaved={setSaved}
+                              />
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+              <p className="text-[13px] text-muted-foreground">{t(`note.${pricingModel}`)}</p>
+            </>
+          )}
+        </div>
+      </details>
       <p role="status" className="text-[13px] text-status-ok-text empty:hidden">
         {saved && t("saved", { name: saved })}
       </p>

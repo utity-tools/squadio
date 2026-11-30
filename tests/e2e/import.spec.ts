@@ -43,6 +43,8 @@ test("a member imports categories from «Categorías y costes», fixing a cell o
 }) => {
   const member = await signInAs("member");
   await page.goto(`/projects/${copyId(PORTAL, member.organizationId)}`);
+  // Folded under its title (ADR 0017).
+  await page.locator("summary", { hasText: "Categorías y costes" }).click();
   await page.getByRole("link", { name: "Importar desde una hoja de cálculo" }).click();
 
   // 1. Upload.
@@ -102,6 +104,8 @@ test("a member imports categories from «Categorías y costes», fixing a cell o
   await expectAccessible(page);
 
   await page.goto(`/projects/${copyId(PORTAL, member.organizationId)}`);
+  // Folded under its title (ADR 0017).
+  await page.locator("summary", { hasText: "Categorías y costes" }).click();
   const costs = page.getByRole("table", { name: "Categorías y costes" });
   await expect(costs.getByRole("row", { name: /^QA Engineer/ })).toContainText(/45,00\s€\/h/);
   await expect(costs.getByRole("row", { name: /^Data Engineer/ })).toContainText("Completa");
@@ -136,6 +140,8 @@ test("a viewer is not offered the import", async ({ page, signInAs }) => {
 
 test("a visitor of the demo is not offered the import", async ({ page }) => {
   await page.goto(`/projects/${PORTAL}`);
+  const costs = page.locator("summary", { hasText: "Categorías y costes" });
+  await costs.click();
   await expect(page.getByRole("table", { name: "Categorías y costes" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Importar/ })).toHaveCount(0);
 
