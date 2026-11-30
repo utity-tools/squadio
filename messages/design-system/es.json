@@ -85,6 +85,10 @@
       "actions": {
         "title": "Acciones",
         "intro": "Lo que se puede deshacer o repetir: un clic o un formulario, sin confirmación."
+      },
+      "editor": {
+        "title": "Editor",
+        "intro": "Donde se monta el equipo y se ve su coste."
       }
     },
     "sections": {
@@ -453,6 +457,73 @@
         "name": "Invitar",
         "rules": ["Crear la invitación y copiar su enlace, en el mismo diálogo."],
         "build": ["El enlace solo sirve a la cuenta invitada."]
+      },
+      "editor-bar": {
+        "name": "Barra",
+        "rules": ["Siempre en este orden: escenario, guardado y acciones."]
+      },
+      "scenario-card": {
+        "name": "Tarjeta del escenario",
+        "rules": [
+          "Proyecto, nombre, caja de decisión y pestañas.",
+          "El estado lo dice la caja, no un chip."
+        ]
+      },
+      "result": {
+        "name": "Resultado",
+        "rules": [
+          "Una cifra, su estado y una barra frente al objetivo.",
+          "Si falta un dato, «Pendiente» en el sitio de la cifra y cómo completarlo en el de la barra."
+        ],
+        "build": [
+          "Sin acceso a costes solo se muestran horas y personas, sin hueco para el dinero."
+        ]
+      },
+      "tree-card": {
+        "name": "Tarjeta del árbol",
+        "rules": [
+          "Cuatro filas fijas: rol, persona, categoría y cifras.",
+          "Un aviso ocupa el sitio de la dedicación: la tarjeta nunca cambia de alto."
+        ],
+        "build": ["El tamaño del nodo y el trazado se calculan desde la letra de la raíz."]
+      },
+      "bench": {
+        "name": "Banquillo",
+        "rules": [
+          "Misma silueta que la tarjeta del árbol.",
+          "Doce semanas en barras y, al lado, la ocupación en palabras.",
+          "Libre en gris, ocupado en azul claro y por encima del 100 % en azul intenso. Nunca en rojo: la ocupación informa, no es un error."
+        ]
+      },
+      "drag": {
+        "name": "Arrastrar y soltar",
+        "rules": [
+          "Lo que se lleva conserva su forma y su hueco queda marcado.",
+          "El destino se rellena y dice qué pasará al soltar."
+        ],
+        "build": ["Con teclado, por el menú de la tarjeta: «Mover a…» y «Añadir a su cargo…»."]
+      },
+      "team-table": {
+        "name": "Tabla del equipo",
+        "rules": [
+          "Cuatro columnas: quién, dedicación, fechas y horas efectivas.",
+          "La sangría dice de quién depende. En móvil, cada fila es una ficha."
+        ],
+        "build": ["Teclado de cuadrícula en árbol: flechas para moverse e Intro para las acciones."]
+      },
+      "canvas-tools": {
+        "name": "Controles del lienzo",
+        "rules": [
+          "Primero la vista y después el zoom, en la misma columna.",
+          "En la tabla no hay zoom."
+        ]
+      },
+      "team-notices": {
+        "name": "Avisos del equipo",
+        "rules": [
+          "Icono, qué pasa y remedio, por gravedad.",
+          "Gris informa, ámbar avisa y rojo impide."
+        ]
       }
     },
     "samples": {
@@ -1073,6 +1144,106 @@
         "seesTheMoneyAndEdits": "Ve el dinero y edita.",
         "viewer": "Lector",
         "readsOnlyNoMoney": "Solo lee, sin dinero."
+      },
+      "editor": {
+        "saved": "Guardado",
+        "saving": "Guardando…",
+        "itCouldNotBeSaved": "No se ha podido guardar",
+        "retry": "Reintentar",
+        "saving2": "Guardando",
+        "failure": "Fallo",
+        "draft": "Borrador",
+        "undo": "Deshacer",
+        "redo": "Rehacer",
+        "duplicate": "Duplicar",
+        "addToTheTeam": "Añadir al equipo",
+        "openRole": "Vacante",
+        "normal": "Normal",
+        "selected": "Seleccionada",
+        "overAllocation": "Sobreasignación",
+        "theCostIsMissing": "Falta el coste",
+        "datesOutOfThePeriod": "Fechas fuera del periodo",
+        "outOfPeriod": "Fuera de periodo",
+        "lockedChosen": "Bloqueada: elegido",
+        "itCanBeDroppedHere": "Se puede soltar aquí",
+        "longText": "Texto largo",
+        "headOfArchitectureAndPlatform": "Responsable de arquitectura y plataforma",
+        "onTheTeam": "En el equipo",
+        "todayTooMuch": "{percent} hoy, de más",
+        "today": "{percent} hoy",
+        "bench": "Banquillo",
+        "searchPerson": "Buscar persona",
+        "category": "Categoría",
+        "allCategories": "Todas las categorías",
+        "n15People": "15 personas",
+        "seniorDeveloper4": "Senior Developer · 4",
+        "theGapItLeaves": "El hueco que deja",
+        "whatYouCarry": "Lo que llevas",
+        "destination": "Destino",
+        "willReportToLucia": "Dependerá de Lucía Ferrer",
+        "notPossibleHere": "No se puede aquí",
+        "cost": "Coste {percent}",
+        "target": "Objetivo {percent}",
+        "whatItIsNetMargin": "Qué es: margen neto",
+        "netMargin": "Margen neto",
+        "revenueTotalCost": "ingresos − coste total",
+        "whatIsLeftAfterAll": "Lo que queda después de todos los costes.",
+        "pending": "Pendiente",
+        "twoCostsAreMissing": "Faltan 2 costes",
+        "onTarget": "En objetivo",
+        "belowTarget": "Bajo objetivo",
+        "completeSeniorAndJunior": "Completar Senior y Junior",
+        "revenue": "Ingresos",
+        "staffCost": "Coste de personal",
+        "extraCosts": "Costes extra",
+        "overheadAndBuffer": "Overhead y buffer",
+        "incomplete": "Incompleto",
+        "effectiveRate": "Tarifa efectiva",
+        "effectiveHours": "Horas efectivas",
+        "team": "Equipo",
+        "fourPeople": "4 personas",
+        "profitAndLoss": "Cuenta de resultados",
+        "customerPortal": "Portal de clientes",
+        "fixedPrice2Feb31": "Precio cerrado · 2 feb – 31 mar 2027",
+        "readyToChoose": "Listo para elegir",
+        "teamAndCostsComplete": "Hay equipo y todas las categorías tienen coste.",
+        "chooseScenario": "Elegir escenario",
+        "scenarioCard": "Ficha del escenario",
+        "result": "Resultado",
+        "history": "Historial",
+        "theScenariosRevisions": "Las revisiones del escenario.",
+        "details": "Detalles",
+        "projectPricingModelAndPeriod": "Proyecto, modelo de precio y periodo.",
+        "tree": "Árbol",
+        "table": "Tabla",
+        "zoomIn": "Acercar",
+        "zoomOut": "Alejar",
+        "seeAll": "Ver todo",
+        "complete": "Completar",
+        "theCostOfSeniorAnd": "Falta el coste de Senior y Junior: no se puede elegir.",
+        "see": "Ver",
+        "marcOlivaGoesOver100": "Marc Oliva pasa del 100 % en 2 semanas.",
+        "twoAssignmentsEndAfterThe": "2 asignaciones acaban después del periodo previsto.",
+        "undoTheChoice": "Quitar la elección",
+        "teamLockedItShowsThe": "Equipo bloqueado: muestra la revisión elegida."
+      },
+      "editorTable": {
+        "theWholeProject": "Todo el proyecto",
+        "overAllocationFor2Weeks": "Sobreasignación en 2 semanas",
+        "oneMar30Jun": "1 mar – 30 jun",
+        "theCostIsMissing": "Falta el coste",
+        "actionsOf": "Acciones de {name}",
+        "edit": "Editar…",
+        "addAReport": "Añadir a su cargo…",
+        "moveTo": "Mover a…",
+        "removeFromTheTeam": "Quitar del equipo",
+        "team": "Equipo",
+        "allocation": "Dedicación",
+        "dates": "Fechas",
+        "hours": "Horas",
+        "reportsOf": "A cargo de {role}",
+        "openRole": "Vacante",
+        "threePeople1OpenRole": "3 personas · 1 vacante"
       }
     }
   }
