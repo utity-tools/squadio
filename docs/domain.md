@@ -693,6 +693,22 @@ every request and never stored, so a step undone is open again:
 4. **Choose a scenario:** some project has a chosen one. The step leads to the only project, or to
    the projects left to decide when there are several.
 
+### The project page
+
+A project's page opens on the scenario that speaks for it: the chosen one, with the number and date
+of the revision it points at, or the only one when none is chosen. With none chosen and two or more,
+it says how many wait to be compared. The other scenarios follow, each with its one state: an
+alternative also says which scenario and revision it came from, or that the revision was deleted.
+A scenario is an alternative when it records when it was derived, so it stays one after its
+revision is deleted ([Derived alternative](#derived-alternative)).
+
+Its **activity** is the eight newest of two things that are stored, newest first: each revision of
+the project's scenarios (who made it, why and when) and each alternative (who proposed it and when).
+At the same instant an alternative comes before a revision. It says when there are more, which each
+scenario's own history lists in full. What is not stored is never said: who chose a revision that
+already existed, who unchose one, or who created or duplicated a scenario. It is open data: everyone
+reads the same activity, with or without rate access, and it never reads a revision's restricted part.
+
 ### Occupancy by category
 
 Today's occupancy of a category is that of its active people (see
