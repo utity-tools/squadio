@@ -9,6 +9,7 @@ import NavigationPage from "@/app/[locale]/design-system/navigation/page";
 import DecisionsPage from "@/app/[locale]/design-system/decisions/page";
 import ActionsPage from "@/app/[locale]/design-system/actions/page";
 import EditorPage from "@/app/[locale]/design-system/editor/page";
+import HomePage from "@/app/[locale]/design-system/home/page";
 import PatternsPage from "@/app/[locale]/design-system/patterns/page";
 import { SITE_PAGES } from "@/lib/design-system/site-index";
 import { renderSite } from "@/test/render-site";
@@ -30,6 +31,7 @@ const pages = {
   decisions: DecisionsPage,
   actions: ActionsPage,
   editor: EditorPage,
+  home: HomePage,
 };
 
 beforeEach(() => {

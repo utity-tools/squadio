@@ -89,6 +89,10 @@
       "editor": {
         "title": "Editor",
         "intro": "Where the team is built and its cost is seen."
+      },
+      "home": {
+        "title": "Home and project",
+        "intro": "The pieces of Home, of the lists and of a project's page."
       }
     },
     "sections": {
@@ -508,6 +512,55 @@
         "rules": [
           "Icon, what is going on and remedy, by severity.",
           "Grey informs, amber warns and red prevents."
+        ]
+      },
+      "cards": {
+        "name": "Cards",
+        "rules": ["The same 3.5 rem header: title on the left and action on the right."],
+        "build": ["Without rate access, the money's column does not exist."]
+      },
+      "first-steps": {
+        "name": "First steps",
+        "rules": [
+          "Only the step that is next has a button and a background.",
+          "It goes when the first scenario is chosen."
+        ]
+      },
+      "list-rows": {
+        "name": "List rows",
+        "rules": ["One grid: icon, name and detail, state, figure."]
+      },
+      "scenario-rows": {
+        "name": "A project's scenarios",
+        "rules": [
+          "The chosen one, on top and with the brand's border; its alternatives hang from it."
+        ]
+      },
+      "compare": {
+        "name": "Compare",
+        "rules": [
+          "On top, the figure that rules and its difference from the reference. Below, only what changes.",
+          "With a fixed price the effective rate rules; with time and materials, the net margin."
+        ],
+        "build": [
+          "If a figure is missing, it says which and there is no difference.",
+          "Without rate access, Hours and People are left."
+        ]
+      },
+      "categories": {
+        "name": "Categories and costs",
+        "rules": [
+          "Folded, it tells how many there are and what is missing. What is pending is completed from its row."
+        ]
+      },
+      "activity": {
+        "name": "Activity",
+        "rules": ["A timeline with who and what."]
+      },
+      "origin": {
+        "name": "Alternative and revision",
+        "rules": [
+          "The decision box tells the origin, whether it is read only and what can be done."
         ]
       }
     },
@@ -1229,6 +1282,119 @@
         "reportsOf": "Reports of {role}",
         "openRole": "Open role",
         "threePeople1OpenRole": "3 people · 1 open role"
+      },
+      "home": {
+        "customerPortal": "Customer portal",
+        "clientNorthFixedPrice": "Client North · Fixed price",
+        "chosen": "Chosen",
+        "onTarget": "On target",
+        "cloudMigration": "Cloud migration",
+        "clientSouthTimeAndMaterials": "Client South · Time and materials",
+        "twoScenarios": "2 scenarios",
+        "noneChosen": "None chosen",
+        "tight": "Tight",
+        "bookingApp": "Booking app",
+        "clientEastFixedPrice": "Client East · Fixed price",
+        "draft": "Draft",
+        "pending": "Pending",
+        "aCostIsMissing": "A cost is missing",
+        "projects": "Projects",
+        "seeAllProjects": "See all projects",
+        "loadToday": "Load today",
+        "createYourOrganization": "Create your organization",
+        "done": "Done",
+        "addCategoriesAndCosts": "Add categories and costs",
+        "threeCategories": "3 categories",
+        "addThePeople": "Add the people",
+        "fromASpreadsheetOrBy": "From a spreadsheet or by hand",
+        "import": "Import",
+        "createAProject": "Create a project",
+        "aClientsAssignment": "A client's assignment",
+        "newProject": "New project",
+        "chooseAScenario": "Choose a scenario",
+        "theTeamYouCommitTo": "The team you commit to",
+        "firstSteps": "First steps",
+        "twoOf5": "2 of 5",
+        "people": "People",
+        "addPerson": "Add person",
+        "seniorDeveloperPlatform40H": "Senior Developer · Platform · 40 h",
+        "frontendDeveloper30H": "Frontend Developer · 30 h",
+        "juniorDeveloper40H": "Junior Developer · 40 h",
+        "edit": "Edit",
+        "compare": "Compare {name}",
+        "duplicate": "Duplicate {name}",
+        "open": "Open",
+        "chosenRev2": "Chosen · rev. 2",
+        "fourPeople1860H": "4 people · 1,860 h",
+        "planAAlternative": "Plan A (alternative)",
+        "alternative": "Alternative",
+        "fourPeople1837H": "4 people · 1,837 h · from revision 2",
+        "fivePeople2065H": "5 people · 2,065 h",
+        "newScenario": "New scenario",
+        "categoriesAndCosts": "Categories and costs",
+        "onePending": "1 pending",
+        "oneSmall": "1 small",
+        "category": "Category",
+        "fullCost": "Full cost",
+        "costHour": "Cost/hour",
+        "sellHour": "Sell/hour",
+        "itsCostIsMissing": "Its cost is missing",
+        "complete": "Complete",
+        "addCategory": "Add category",
+        "lucAChosePlanA": "Lucía chose Plan A with revision 2",
+        "n27Nov0930": "27 Nov, 09:30",
+        "marcProposedPlanAAlternative": "Marc proposed Plan A (alternative)",
+        "n26Nov1645": "26 Nov, 16:45",
+        "inSSavedRevision1": "Inés saved revision 1 of Plan B",
+        "n25Nov1210": "25 Nov, 12:10",
+        "activity": "Activity",
+        "alternativeToReview": "Alternative to review",
+        "marcProposedItFromPlan": "Marc proposed it from Plan B · revision 1.",
+        "compare2": "Compare",
+        "chooseScenario": "Choose scenario",
+        "revision1ReadOnly": "Revision 1 · read only",
+        "lucASavedItOn": "Lucía saved it on 25 Nov. There is a newer one.",
+        "seeRevision2": "See revision 2",
+        "chooseThisRevision": "Choose this revision",
+        "revision2TheChosenOne": "Revision 2 · the chosen one",
+        "itIsCustomerPortalsCommitment": "It is Customer portal's commitment.",
+        "proposeAlternative": "Propose alternative",
+        "revisionWithoutATeam": "Revision without a team",
+        "itWasSavedEmptyIt": "It was saved empty: it cannot be chosen.",
+        "openTheScenario": "Open the scenario",
+        "actions": "Actions",
+        "inactive": "Inactive"
+      },
+      "compare": {
+        "chosen": "Chosen",
+        "onTarget": "On target",
+        "open": "Open",
+        "draft": "Draft",
+        "tight": "Tight",
+        "choose": "Choose",
+        "alternative": "Alternative",
+        "result": "Result",
+        "revenue": "Revenue",
+        "staffCost": "Staff cost",
+        "extraCosts": "Extra costs",
+        "netMargin": "Net margin",
+        "hours": "Hours",
+        "effectiveHours": "Effective hours",
+        "openRoles": "Open roles",
+        "joins": "Joins",
+        "leaves": "Leaves",
+        "changes": "Changes",
+        "lines": "Lines",
+        "onlyWhatChanges": "Only what changes",
+        "all": "All",
+        "allTheLines": "All the lines",
+        "equalLinesFolded": "{same} equal lines, folded",
+        "comparison": "Comparison",
+        "reference": "Reference",
+        "againstPlanA": "Against Plan A",
+        "people": "People",
+        "wasInPlanA": "Was in Plan A",
+        "notThere": "Not there"
       }
     }
   }

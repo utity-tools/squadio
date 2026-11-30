@@ -105,6 +105,20 @@ export const SITE_PAGES = [
       { id: "team-notices", code: "E-09", state: "inDesign" },
     ],
   },
+  {
+    slug: "home",
+    group: "product",
+    sections: [
+      { id: "cards", code: "I-01", state: "inDesign" },
+      { id: "first-steps", code: "I-02", state: "inDesign" },
+      { id: "list-rows", code: "I-03", state: "inDesign" },
+      { id: "scenario-rows", code: "I-04", state: "inDesign" },
+      { id: "compare", code: "I-05", state: "inDesign" },
+      { id: "categories", code: "I-06", state: "inDesign" },
+      { id: "activity", code: "I-07", state: "inDesign" },
+      { id: "origin", code: "I-08", state: "inDesign" },
+    ],
+  },
 ] as const satisfies readonly {
   slug: string;
   group: "base" | "product";
