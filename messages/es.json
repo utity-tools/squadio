@@ -1272,7 +1272,8 @@
         "adopt": "Crear con el ejemplo"
       },
       "namePlaceholder": "Por ejemplo, Consultora Norte",
-      "nameHelp": "Si lo dejas en blanco, se llamará «{name}»."
+      "nameHelp": "Si lo dejas en blanco, se llamará «{name}».",
+      "leave": "¿No vas a seguir? Borrar tu cuenta"
     }
   },
   "Members": {
