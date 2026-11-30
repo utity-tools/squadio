@@ -25,6 +25,7 @@ const scenario = (overrides: Partial<PortfolioScenario> & { id: string; name: st
   chosen: false,
   revisionId: null,
   derivedFromRevisionId: null,
+  alternative: false,
   people: 3,
   openRoles: 1,
   effectiveHours: 2380.5,
