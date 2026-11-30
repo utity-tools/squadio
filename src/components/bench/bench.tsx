@@ -32,7 +32,7 @@ import { benchSlot } from "./bench-slot";
 import { WeekStrip } from "./week-strip";
 
 const FIELD =
-  "h-8 w-full min-w-0 rounded-md border bg-transparent px-2 text-body shadow-xs placeholder:text-muted-foreground dark:bg-input/30";
+  "h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 text-body placeholder:text-muted-foreground";
 
 const NO_FILTER: BenchFilter = { query: "", categoryId: null };
 
@@ -344,7 +344,7 @@ function DraggableCard({
           : undefined
       }
       className={cn(
-        "relative flex flex-col gap-1.5 rounded-md border bg-card p-2 text-body shadow-xs",
+        "relative flex flex-col gap-1.5 rounded-md border bg-card p-2 text-body shadow-sm",
         className,
         draggable && "cursor-grab ps-6 select-none",
         // Marked without fading it, which would fail contrast, and not by colour alone: an open

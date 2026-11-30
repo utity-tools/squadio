@@ -161,7 +161,7 @@ function AccountMenu({ account }: { account: Account }) {
       {failed && (
         <p
           role="alert"
-          className="absolute end-0 top-full z-10 mt-2 w-64 rounded-md border bg-popover p-2 text-body text-destructive shadow-md"
+          className="absolute end-0 top-full z-10 mt-2 w-64 rounded-md border bg-popover p-2 text-body text-status-bad-text shadow-md"
         >
           {t("signOutFailed")}
         </p>
@@ -213,7 +213,7 @@ function MenuAccount({ account }: { account: Account }) {
         {t("leave")}
       </button>
       {failed && (
-        <p role="alert" className="px-3 text-body text-destructive">
+        <p role="alert" className="px-3 text-body text-status-bad-text">
           {t("signOutFailed")}
         </p>
       )}

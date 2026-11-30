@@ -57,7 +57,7 @@ export function useListQuery<Q>(
 
 /** The box's grey header. */
 export const LIST_HEADER =
-  "flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-2 py-1.5";
+  "flex flex-wrap items-center justify-between gap-2 border-b bg-subtle px-2 py-1.5";
 
 /** A tab of the box's header: the active one in bold. */
 export const LIST_TAB =

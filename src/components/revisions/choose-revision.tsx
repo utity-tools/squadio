@@ -187,7 +187,7 @@ export function ChooseRevision({
             </DialogHeader>
             <ChangeList checked={checked} />
             {refusal && (
-              <p key={refusal.attempt} role="alert" className="text-body text-destructive">
+              <p key={refusal.attempt} role="alert" className="text-body text-status-bad-text">
                 {t(`refused.${refusal.reason}`)}
               </p>
             )}
@@ -226,7 +226,7 @@ function ChangeList({ checked }: { checked: PreviewAnswer | null }) {
 
   if (checked && !checked.ok) {
     return (
-      <p role="alert" className="text-body text-destructive">
+      <p role="alert" className="text-body text-status-bad-text">
         {t("refused.preview")}
       </p>
     );

@@ -62,7 +62,7 @@ export function ProjectRow({
   const count = project.scenarios.length;
 
   return (
-    <div className="flex items-start gap-4 px-4 py-3 transition-colors duration-(--duration-fast) ease-snappy hover:bg-muted/40 motion-reduce:transition-none">
+    <div className="flex items-start gap-4 px-4 py-3 transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none">
       <FolderIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <Link

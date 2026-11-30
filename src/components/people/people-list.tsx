@@ -191,7 +191,7 @@ export function PeopleList({
           rows={shown.map((person) => (
             <li
               key={person.id}
-              className="flex items-center gap-4 px-4 py-3 transition-colors duration-(--duration-fast) ease-snappy hover:bg-muted/40 motion-reduce:transition-none"
+              className="flex items-center gap-4 px-4 py-3 transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none"
             >
               <UserIcon
                 aria-hidden

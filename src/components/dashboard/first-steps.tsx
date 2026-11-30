@@ -28,7 +28,7 @@ export function FirstSteps({ portfolio, newProject }: FirstStepsProps) {
 
   return (
     <section aria-labelledby={titleId} className="max-w-3xl overflow-hidden rounded-lg border">
-      <div className="flex flex-col gap-2 border-b bg-muted/50 px-4 py-3">
+      <div className="flex flex-col gap-2 border-b bg-subtle px-4 py-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id={titleId} className="font-semibold">
             {t("title")}

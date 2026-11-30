@@ -91,7 +91,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
 
 function Count({ children }: { children: number }) {
   return (
-    <span className="rounded-full bg-foreground/[0.08] px-1.5 text-caption font-medium text-foreground tabular-nums">
+    <span className="rounded-full bg-muted px-1.5 text-caption font-medium text-foreground tabular-nums">
       {children}
     </span>
   );

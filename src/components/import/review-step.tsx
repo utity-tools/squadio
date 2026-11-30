@@ -246,8 +246,8 @@ export function ReviewStep<K extends ImportKind>({
                 className={cn(
                   "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-ring",
                   status === "error"
-                    ? "border-status-bad/40 bg-status-bad/5"
-                    : "border-status-warn/40 bg-status-warn/5",
+                    ? "border-status-bad/50 bg-status-bad/5"
+                    : "border-status-warn/50 bg-status-warn/5",
                 )}
               >
                 <CheckIcon tone={tone} className="size-4" />
