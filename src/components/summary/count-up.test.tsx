@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CountUp } from "./count-up";
+import { COUNT, CountUp } from "./count-up";
 
 const euros = (cents: number) => `${Math.round(cents / 100)} €`;
 
@@ -19,6 +22,12 @@ afterEach(() => {
 });
 
 describe("CountUp", () => {
+  it("counts for as long and on the same curve as the system's tokens", () => {
+    const css = readFileSync(path.join(__dirname, "../../app/globals.css"), "utf8");
+    expect(css).toContain(`--duration-count: ${COUNT.duration * 1000}ms;`);
+    expect(css).toContain(`--motion-ease: cubic-bezier(${COUNT.ease.join(", ")});`);
+  });
+
   it("starts at its value, as the server rendered it", () => {
     render(<CountUp value={120_000} format={euros} />);
     expect(screen.getByText("1200 €")).toBeInTheDocument();

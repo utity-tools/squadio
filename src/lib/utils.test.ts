@@ -23,4 +23,8 @@ describe("cn", () => {
     expect(cn("max-w-form", "max-w-page")).toBe("max-w-page");
     expect(cn("max-w-dialog", "max-w-lg")).toBe("max-w-lg");
   });
+
+  it("knows the layers' names", () => {
+    expect(cn("z-raised", "z-overlay")).toBe("z-overlay");
+  });
 });

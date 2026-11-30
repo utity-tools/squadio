@@ -28,7 +28,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn("fixed inset-0 z-50 animate-scrim-in bg-scrim", className)}
+      className={cn("fixed inset-0 z-overlay animate-scrim-in bg-scrim", className)}
       {...props}
     />
   );
@@ -62,7 +62,7 @@ function DialogContent({
         className={cn(
           // Over --scrim, radius 14, the largest shadow; it grows in from 98 % in 180 ms, and the
           // global reduced-motion rule stills it. Taller than the window, it scrolls.
-          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100%-3rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] animate-dialog-in gap-4 overflow-y-auto rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg outline-none",
+          "fixed top-[50%] left-[50%] z-overlay grid max-h-[calc(100%-3rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] animate-dialog-in gap-4 overflow-y-auto rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg outline-none",
           widths[size],
           className,
         )}

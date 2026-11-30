@@ -46,7 +46,7 @@ export function InfoTip({ label, title, formula, children, className }: InfoTipP
           align="start"
           sideOffset={6}
           collisionPadding={8}
-          className="z-50 w-70 max-w-[calc(100vw-1rem)] rounded-lg border bg-popover px-4 py-3 text-start text-small/[1.45] font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg"
+          className="z-overlay w-70 max-w-[calc(100vw-1rem)] rounded-lg border bg-popover px-4 py-3 text-start text-small/[1.45] font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg"
         >
           <span className="mb-1 block font-semibold">{title}</span>
           <span className="block">{children}</span>

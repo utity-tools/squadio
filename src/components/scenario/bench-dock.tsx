@@ -92,7 +92,7 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
       tabIndex={0}
       data-tall={tall || undefined}
       className={cn(
-        "group/dock absolute inset-x-0 bottom-0 z-10 hidden border-t bg-background px-4 pb-4 transition-[height,box-shadow] duration-(--duration-layout) ease-snappy focus-visible:-outline-offset-2 motion-reduce:transition-none lg:block",
+        "group/dock absolute inset-x-0 bottom-0 z-raised hidden border-t bg-background px-4 pb-4 transition-[height,box-shadow] duration-(--duration-layout) ease-snappy focus-visible:-outline-offset-2 motion-reduce:transition-none lg:block",
         // Not a scroll container while folded, so its row never stays scrolled out of view.
         up ? "h-3/4 overflow-y-auto shadow-lg" : "h-14 overflow-clip",
         !up &&
@@ -108,7 +108,7 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
       */}
       <div
         className={cn(
-          "sticky top-0 z-10 h-3 transition-[height] duration-(--duration-layout) ease-snappy motion-reduce:transition-none",
+          "sticky top-0 z-raised h-3 transition-[height] duration-(--duration-layout) ease-snappy motion-reduce:transition-none",
           up && "h-6",
           !up &&
             !held &&

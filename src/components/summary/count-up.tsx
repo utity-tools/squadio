@@ -3,8 +3,8 @@
 import { animate, useMotionValue, useMotionValueEvent } from "motion/react";
 import { useEffect, useState } from "react";
 
-/** How long a figure takes to reach its new value: a count, not a bounce (canvas brief). */
-const DURATION_S = 0.4;
+/** --duration-count and --motion-ease (globals.css): Motion takes them as numbers. */
+export const COUNT = { duration: 0.4, ease: [0.2, 0.8, 0.2, 1] } as const;
 
 /**
  * A summary figure that counts from its last value to the new one when it changes, and swaps at
@@ -23,7 +23,7 @@ export function CountUp({ value, format }: { value: number; format: (value: numb
       current.jump(value);
       return;
     }
-    const controls = animate(current, value, { duration: DURATION_S, ease: "easeOut" });
+    const controls = animate(current, value, COUNT);
     return () => controls.stop();
   }, [current, value]);
 

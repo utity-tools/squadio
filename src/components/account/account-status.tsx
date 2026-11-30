@@ -161,7 +161,7 @@ function AccountMenu({ account }: { account: Account }) {
       {failed && (
         <p
           role="alert"
-          className="absolute end-0 top-full z-10 mt-2 w-64 rounded-md border bg-popover p-2 text-body text-status-bad-text shadow-md"
+          className="absolute end-0 top-full z-popover mt-2 w-64 rounded-md border bg-popover p-2 text-body text-status-bad-text shadow-md"
         >
           {t("signOutFailed")}
         </p>

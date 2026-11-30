@@ -158,7 +158,7 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
         from lg: a portal keeps the editing context, which the bench is outside of.
       */}
       <ViewBar
-        className={cn("lg:relative lg:z-10", !(locked || uncovered) && "lg:border-0 lg:p-0")}
+        className={cn("lg:relative lg:z-raised", !(locked || uncovered) && "lg:border-0 lg:p-0")}
       >
         <div
           className={cn(

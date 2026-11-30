@@ -82,7 +82,7 @@ export function Timeline({ steps, label }: { steps: readonly TimelineStep[]; lab
             <span
               aria-hidden
               className={cn(
-                "relative z-10 grid size-7 shrink-0 place-items-center rounded-full",
+                "relative z-raised grid size-7 shrink-0 place-items-center rounded-full",
                 DOT[step.tone],
               )}
             >
