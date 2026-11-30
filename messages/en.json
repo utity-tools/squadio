@@ -1194,13 +1194,7 @@
   "Organization": {
     "title": "Your organization",
     "startHeading": "Start your organization",
-    "startIntro": "Your organization holds your own categories, people and projects. Only you can see it.",
-    "emptyHeading": "An empty organization",
-    "emptyIntro": "It starts with the Consultancy template's settings: 1,550 net annual hours, a 40-hour week, 15% overhead, a 10% buffer and a 25% target margin, and no categories, people or projects.",
-    "createEmpty": "Create an empty organization",
-    "adoptHeading": "Your changes to the demo",
-    "adoptIntro": "You've edited the demo. You can keep the example and your changes as a new organization. Its data stays the demo's synthetic data, and the demo goes back to how it was for you.",
-    "adopt": "Create a new organization with this example and my changes",
+    "startIntro": "Your organization holds your own categories, people and projects. Only you and the people you invite can see it.",
     "exampleName": "Squadio example",
     "nameLabel": "Organization name",
     "errors": {
@@ -1249,9 +1243,37 @@
     "workIn": "Work here",
     "workInLabel": "Work here: {name}",
     "switchFailed": "We couldn't switch organizations. Try again.",
-    "importHeading": "From a spreadsheet",
-    "importIntro": "Create the organization with the Consultancy template and bring your categories and their costs from a CSV.",
-    "createAndImport": "Create and import"
+    "start": {
+      "ways": "How do you want to start?",
+      "recommended": "Recommended",
+      "import": {
+        "title": "From a spreadsheet",
+        "description": "Bring your categories with their costs, then your people, from two CSV files."
+      },
+      "empty": {
+        "title": "Empty",
+        "description": "Start from scratch and add categories, people and projects by hand."
+      },
+      "adopt": {
+        "title": "With your changes to the demo",
+        "description": "Keep the synthetic example and what you edited in it. The demo goes back to how it was for you."
+      },
+      "template": "Every way starts with the Consultancy template:",
+      "templateValues": {
+        "hours": "{hours, number} net hours a year",
+        "week": "{hours, number}-hour weeks",
+        "overhead": "{percent} overhead",
+        "buffer": "{percent} buffer",
+        "margin": "{percent} target margin"
+      },
+      "submit": {
+        "import": "Create and import",
+        "empty": "Create organization",
+        "adopt": "Create with the example"
+      },
+      "namePlaceholder": "For example, North Consulting",
+      "nameHelp": "If you leave it blank, it will be called “{name}”."
+    }
   },
   "Members": {
     "title": "Members",

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { memberOf } from "@/db/access";
 import { DEMO_ORGANIZATION_ID, seedDemo } from "@/db/demo-seed";
+import { createEmptyOrganization } from "@/db/start-organization";
 import {
   MEMBER_ROLE,
   OWNER_ROLE,
@@ -13,7 +14,9 @@ import {
 import {
   SESSION_COOKIE,
   type SyntheticMember,
+  endSyntheticAccount,
   endSyntheticMember,
+  startSyntheticAccount,
   startSyntheticMember,
 } from "../e2e/support/session";
 import { BETTER_AUTH_SECRET, authAt } from "./auth";
@@ -126,5 +129,32 @@ describe("a synthetic member's session", () => {
       [joined.userId, owner.organizationId],
     );
     expect(left.rows[0]).toEqual({ users: 0, organizations: 1 });
+  });
+
+  it("starts an account without an organization, and ending it deletes what it started", async () => {
+    const account = await startSyntheticAccount(pool, { secret: BETTER_AUTH_SECRET });
+    const { rows } = await pool.query<{ id: string }>(
+      `select id from auth.session where user_id = $1`,
+      [account.userId],
+    );
+    const sessionId = rows[0]?.id ?? "";
+    await expect(
+      memberOf(app, { userId: account.userId, activeOrganizationId: null }),
+    ).resolves.toBeNull();
+
+    const created = await createEmptyOrganization(
+      app,
+      { userId: account.userId, sessionId },
+      "Synthetic Consulting",
+    );
+    if (!created.ok) throw new Error("It was not created");
+    await endSyntheticAccount(pool, account);
+
+    const left = await pool.query<{ users: number; organizations: number }>(
+      `select (select count(*)::int from auth."user" where id = $1) as users,
+              (select count(*)::int from auth.organization where id = $2) as organizations`,
+      [account.userId, created.organizationId],
+    );
+    expect(left.rows[0]).toEqual({ users: 0, organizations: 0 });
   });
 });
