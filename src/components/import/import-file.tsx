@@ -24,7 +24,8 @@ import { CONSULTANCY_RATE_DEFAULTS } from "@/lib/organizations/consultancy";
 
 import { ColumnsStep } from "./columns-step";
 import { downloadCsv } from "./download";
-import { type ImportStep, ImportSteps } from "./import-steps";
+import { ImportRail } from "./import-rail";
+import type { ImportStep } from "./import-steps";
 import { type CheckFile, useFieldLabel } from "./kinds";
 import { type FileIssue, ReviewStep } from "./review-step";
 import { type LoadedFile, UploadStep } from "./upload-step";
@@ -51,6 +52,8 @@ type ImportFileProps<K extends ImportKind> = {
   next: (imported: Imported) => ReactNode;
   /** Takes the focus to the first step's heading: the button that led here is gone. */
   focusFirst?: boolean;
+  /** The people file only: whether the categories file was imported just before it. */
+  previousDone?: boolean;
 };
 
 /** A primary action that keeps its focus while unavailable: marked, never disabled. */
@@ -94,6 +97,7 @@ export function ImportFile<K extends ImportKind>({
   cancelHref,
   next,
   focusFirst = false,
+  previousDone = false,
 }: ImportFileProps<K>) {
   const t = useTranslations("Import");
   const fieldLabel = useFieldLabel(kind);
@@ -193,33 +197,11 @@ export function ImportFile<K extends ImportKind>({
   }
 
   const errors = countByStatus(check.rows).error;
-  const current = kind === "categories" ? 1 : 2;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>
-          <div className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
-            <span>{t("files.position", { current, total: 2 })}</span>
-            <ol aria-label={t("files.label")} className="flex flex-wrap items-center gap-x-1.5">
-              {(["categories", "people"] as const).map((file, index) => (
-                <li
-                  key={file}
-                  aria-current={index + 1 === current ? "step" : undefined}
-                  className="flex items-center gap-x-1.5 aria-[current]:font-semibold aria-[current]:text-foreground"
-                >
-                  <span aria-hidden="true" className="font-normal text-muted-foreground">
-                    ·
-                  </span>
-                  {t("files.item", { number: index + 1, name: t(`files.${file}`) })}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        <ImportSteps current={step} />
-      </div>
+      <h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>
+      <ImportRail kind={kind} step={step} previousDone={previousDone} />
 
       {notice && <div id={noticeId}>{notice}</div>}
 

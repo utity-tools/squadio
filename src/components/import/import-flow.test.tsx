@@ -43,6 +43,12 @@ const render = (start: "categories" | "people" = "categories") =>
     />,
   );
 
+/** The two files of the rail. */
+const files = () =>
+  [
+    ...within(screen.getByRole("group", { name: "Archivos" })).getAllByRole("list")[0]!.children,
+  ] as HTMLElement[];
+
 async function uploadAndMatch(user: ReturnType<typeof userEvent.setup>, text = FILE) {
   await user.upload(screen.getByLabelText("Archivo CSV de categorías y costes"), csv(text));
   await user.click(screen.getByRole("button", { name: "Continuar" }));
@@ -59,7 +65,18 @@ describe("ImportFlow, categories file", () => {
   it("starts at the upload, with the template and the steps", async () => {
     render();
     expect(screen.getByRole("heading", { name: "Sube tu archivo" })).toBeInTheDocument();
-    const steps = screen.getByRole("list", { name: "Pasos de la importación" });
+    const [categories, people] = files();
+    expect(categories).toHaveTextContent("Categorías y costesEn curso");
+    expect(categories).toHaveAttribute("aria-current", "step");
+    expect(people).toHaveTextContent("PersonasDespués");
+    const steps = screen.getByRole("list", {
+      name: "Pasos de la importación: Categorías y costes",
+    });
+    // The file to come shows its steps, none of them done or current.
+    const later = screen.getByRole("list", { name: "Pasos de la importación: Personas" });
+    expect(within(later).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(later).queryByText(/hecho/)).toBeNull();
+    expect(later.querySelector("[aria-current]")).toBeNull();
     expect(within(steps).getByText("Subir").closest("li")).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("button", { name: "Descargar plantilla de categorías" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Continuar" })).toHaveAttribute(
@@ -214,6 +231,7 @@ describe("ImportFlow, categories file", () => {
     expect(JSON.stringify(action.mock.calls[0])).not.toContain("Diseño");
     expect(await screen.findByRole("heading", { name: "Categorías importadas" })).toHaveFocus();
     expect(screen.getByText("1 categoría creada y 1 actualizada.")).toBeVisible();
+    expect(files()[0]).toHaveTextContent("Categorías y costesImportado");
   });
 
   it("says when the server refuses the rows, and imports nothing", async () => {
@@ -258,13 +276,12 @@ describe("ImportFlow, people file", () => {
 
   it("starts at the people file alone, as «Personas» leads here", async () => {
     render("people");
-    expect(screen.getByText(/Archivo 2 de 2/)).toBeVisible();
-    const files = within(screen.getByRole("list", { name: "Archivos" })).getAllByRole("listitem");
-    expect(files).toHaveLength(2);
-    expect(files[0]).toHaveTextContent("1. Categorías y costes");
-    expect(files[1]).toHaveTextContent("2. Personas");
-    expect(files[1]).toHaveAttribute("aria-current", "step");
-    expect(files[0]).not.toHaveAttribute("aria-current");
+    const [categories, people] = files();
+    // Skipped, the categories show no steps: they are not done, nor to come.
+    expect(categories).toHaveTextContent(/^Categorías y costesOpcional$/);
+    expect(categories).not.toHaveAttribute("aria-current");
+    expect(people).toHaveTextContent("PersonasEn curso");
+    expect(people).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("button", { name: "Descargar plantilla de personas" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Cancelar" })).toHaveAttribute("href", "/people");
     await expectNoAxeViolations();
@@ -339,6 +356,10 @@ describe("ImportFlow, people file", () => {
     );
     expect(screen.getByLabelText("Archivo CSV de personas")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Cancelar" })).toHaveAttribute("href", "/projects");
+    const [categories, people] = files();
+    expect(categories).toHaveTextContent("Categorías y costesImportado");
+    expect(within(categories!).getAllByText(/, hecho$/)).toHaveLength(4);
+    expect(people).toHaveTextContent("PersonasEn curso");
     await expectNoAxeViolations();
   });
 });
