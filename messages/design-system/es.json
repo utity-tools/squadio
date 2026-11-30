@@ -69,6 +69,10 @@
       "components": {
         "title": "Componentes",
         "intro": "Las piezas con las que se monta cualquier pantalla."
+      },
+      "patterns": {
+        "title": "Patrones",
+        "intro": "Combinaciones de componentes que se repiten de una pantalla a otra."
       }
     },
     "sections": {
@@ -221,6 +225,54 @@
         "build": [
           "Deshacer solo se ofrece en los cambios del equipo.",
           "El error de un campo va en el campo y el de un diálogo, en el diálogo."
+        ]
+      },
+      "list": {
+        "name": "Lista",
+        "rules": [
+          "Buscador, y una caja con las pestañas y los menús en su cabecera.",
+          "Los filtros viven en la URL.",
+          "Si los filtros no dejan nada, se ofrece quitarlos."
+        ]
+      },
+      "checks": {
+        "name": "Comprobaciones",
+        "rules": ["Un veredicto con la acción principal y, debajo, cada comprobación."]
+      },
+      "timeline": {
+        "name": "Línea temporal",
+        "rules": ["Lo más reciente, arriba. Solo los hitos llevan color."]
+      },
+      "form": {
+        "name": "Formulario",
+        "rules": [
+          "Título, campos que se desplazan y pie fijo, con el primario al final.",
+          "Panel para más de cuatro campos; diálogo para menos; confirmación para lo que no se deshace.",
+          "Al abrir, el foco va al primer campo."
+        ],
+        "build": [
+          "La confirmación ya está en la app; el panel y el diálogo con pie fijo llegarán con el rediseño."
+        ]
+      },
+      "settings": {
+        "name": "Ajustes",
+        "rules": [
+          "Secciones de filas: el ajuste a la izquierda y su control a la derecha.",
+          "La zona de peligro, al final. Su caja y sus botones llevan el borde y el texto en rojo."
+        ]
+      },
+      "standalone": {
+        "name": "Página independiente",
+        "rules": [
+          "Fuera del marco de la app. Pide una cosa o dice una cosa: logo, tarjeta y una línea."
+        ]
+      },
+      "phone": {
+        "name": "Adaptación a móvil",
+        "rules": [
+          "Márgenes de 1 rem y paneles a pantalla completa.",
+          "Los botones de un formulario ocupan todo el ancho.",
+          "La disposición de una pieza depende de su ancho, nunca de la longitud de sus textos."
         ]
       }
     },
@@ -467,6 +519,75 @@
         "retry": "Reintentar",
         "undo": "Deshacer",
         "close": "Cerrar"
+      },
+      "patterns": {
+        "projects": "Proyectos",
+        "search": "Buscar proyectos",
+        "all": "Todos",
+        "withChosen": "Con elegido",
+        "shown": "{count, plural, =0 {Ningún proyecto} one {# proyecto} other {# proyectos}}",
+        "portal": "Portal de clientes",
+        "cloud": "Migración a la nube",
+        "booking": "App de reservas",
+        "chosen": "Elegido",
+        "alternative": "Alternativa",
+        "draft": "Borrador",
+        "none": "Ningún proyecto coincide",
+        "noneHelp": "Prueba con otro nombre.",
+        "clear": "Quitar filtros",
+        "canChoose": "Se puede elegir",
+        "canChooseWhy": "El equipo está completo y el margen llega al objetivo.",
+        "choose": "Elegir revisión",
+        "twoWarnings": "Dos avisos",
+        "twoWarningsWhy": "Una persona supera su jornada en marzo.",
+        "cannotChoose": "No se puede elegir",
+        "cannotChooseWhy": "Faltan los costes de una categoría.",
+        "history": "Historial",
+        "stepChosen": "Lucía eligió la revisión 2",
+        "stepSaved": "Lucía guardó la revisión 2",
+        "stepProposed": "Marc propuso esta alternativa",
+        "openSheet": "Abrir panel",
+        "openDialog": "Abrir diálogo",
+        "openConfirm": "Abrir confirmación",
+        "newPerson": "Nueva persona",
+        "newPersonWhy": "Sin salario: el coste es el de su categoría.",
+        "addToTeam": "Añadir al equipo",
+        "add": "Añadir",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "close": "Cerrar",
+        "name": "Nombre",
+        "category": "Categoría",
+        "senior": "Sénior",
+        "junior": "Júnior",
+        "week": "Horas por semana",
+        "weekHelp": "Su jornada completa.",
+        "removeTitle": "¿Quitar a Marc Oliva?",
+        "removeWhy": "Perderá el acceso a la organización.",
+        "remove": "Quitar",
+        "organization": "Organización",
+        "workspaces": "Tus organizaciones",
+        "content": "Contenido",
+        "contentWhy": "3 categorías · 14 personas · 4 proyectos",
+        "role": "Tu rol",
+        "roleWhy": "Propietario: gestionas miembros y ves costes.",
+        "other": "Estudio Sur",
+        "otherWhy": "Eres lector.",
+        "switch": "Cambiar",
+        "danger": "Zona de peligro",
+        "delete": "Borrar la organización",
+        "deleteWhy": "Se borran sus proyectos, personas y costes. No se puede deshacer.",
+        "deleteAction": "Borrar organización…",
+        "signIn": "Entra en Squadio",
+        "signInWhy": "Si es tu primera vez, se crea tu cuenta.",
+        "github": "Continuar con GitHub",
+        "google": "Continuar con Google",
+        "signInNote": "¿Solo quieres mirar? Prueba la demo, sin cuenta.",
+        "invite": "Únete a Consultora Norte",
+        "inviteWhy": "Lucía Ferrer te invita como miembro: podrás editar equipos y ver costes.",
+        "accept": "Aceptar invitación",
+        "inviteNote": "Has entrado como marc@ejemplo.test.",
+        "narrow": "Una columna de 20 rem"
       }
     }
   }
