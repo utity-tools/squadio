@@ -97,6 +97,10 @@
       "import": {
         "title": "Import",
         "intro": "From a CSV file to categories and people, all or nothing."
+      },
+      "states": {
+        "title": "States",
+        "intro": "When something is missing, fails or has not arrived yet."
       }
     },
     "sections": {
@@ -589,6 +593,33 @@
           "The verdict on top, with the action.",
           "The cell is corrected in its place and the reason is in its row."
         ]
+      },
+      "errors": {
+        "name": "Errors",
+        "rules": [
+          "Code, what is going on, what to do, a main button and a way out, beside the missing screen in outline.",
+          "Inside the app the sidebar stays."
+        ],
+        "build": [
+          "“No access” only if there is nothing else left to show: normally the money is hidden."
+        ]
+      },
+      "empty": {
+        "name": "Empty states",
+        "rules": [
+          "The screen there would be in outline, title, sentence and button, in the same place in all of them."
+        ]
+      },
+      "loading": {
+        "name": "Loading",
+        "rules": [
+          "The outline of what is coming, in its exact place. What is known already, such as titles, can be read from the start.",
+          "The spinner is only for a button that waits."
+        ]
+      },
+      "connection": {
+        "name": "Connection",
+        "rules": ["A band in the page's column. The one that says it is back leaves on its own."]
       }
     },
     "samples": {
@@ -1472,6 +1503,49 @@
         "headerRole": "role",
         "headerHours": "hours",
         "headerArea": "area"
+      },
+      "states": {
+        "error404": "Error 404",
+        "thisPageDoesNotExist": "This page does not exist",
+        "theAddressMayBeWrong": "The address may be wrong or the page may be gone.",
+        "backToTheStart": "Back to the start",
+        "openTheDemo": "Open the demo",
+        "somethingHasFailed": "Something has failed",
+        "thisPageCouldNotBe": "This page could not be opened",
+        "tryAgainInAMoment": "Try again in a moment.",
+        "retry": "Retry",
+        "goToHome": "Go to Home",
+        "reference850929351": "Reference 850929351",
+        "noAccess": "No access",
+        "youHaveNoAccessTo": "You have no access to costs",
+        "youAreAViewerYou": "You are a viewer: you can see the team and the hours.",
+        "seeTheTeam": "See the team",
+        "backToTheProject": "Back to the project",
+        "error": "Error",
+        "failure": "Failure",
+        "noProjectsYet": "No projects yet",
+        "createTheFirstOneTo": "Create the first one to build a team.",
+        "newProject": "New project",
+        "noPeopleYet": "No people yet",
+        "addThemByHandOr": "Add them by hand or import them from a spreadsheet.",
+        "addPerson": "Add person",
+        "theTeamIsEmpty": "The team is empty",
+        "dragSomeoneFromTheBench": "Drag someone from the bench or start from an example.",
+        "startFromAnExample": "Start from an example",
+        "noScenariosYet": "No scenarios yet",
+        "createOneToSeeCost": "Create one to see cost and margin.",
+        "newScenario": "New scenario",
+        "noPersonMatches": "No person matches",
+        "tryAnotherNameOrClear": "Try another name or clear the filters.",
+        "clearFilters": "Clear filters",
+        "nothingToDecide": "Nothing to decide",
+        "everyProjectHasAChosen": "Every project has a chosen scenario.",
+        "projects": "Projects",
+        "netMargin": "Net margin",
+        "noConnection": "No connection",
+        "nothingCanBeSavedUntil": "Nothing can be saved until it is back.",
+        "connectionRecovered": "Connection recovered",
+        "savingYourChanges": "Saving your changes…"
       }
     }
   }
