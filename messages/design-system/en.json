@@ -93,6 +93,10 @@
       "home": {
         "title": "Home and project",
         "intro": "The pieces of Home, of the lists and of a project's page."
+      },
+      "import": {
+        "title": "Import",
+        "intro": "From a CSV file to categories and people, all or nothing."
       }
     },
     "sections": {
@@ -561,6 +565,29 @@
         "name": "Alternative and revision",
         "rules": [
           "The decision box tells the origin, whether it is read only and what can be done."
+        ]
+      },
+      "upload": {
+        "name": "Upload a file",
+        "rules": ["Four states in one box: nothing moves. The error says what to do."],
+        "build": ["The file is read in the browser."]
+      },
+      "import-steps": {
+        "name": "Steps",
+        "rules": ["A rail with the two files; on a phone, the current step on one line."]
+      },
+      "map-columns": {
+        "name": "Map columns",
+        "rules": [
+          "Field, column and an example from the file.",
+          "What is required and has no column blocks, and says so in its row."
+        ]
+      },
+      "fix": {
+        "name": "Correct",
+        "rules": [
+          "The verdict on top, with the action.",
+          "The cell is corrected in its place and the reason is in its row."
         ]
       }
     },
@@ -1395,6 +1422,56 @@
         "people": "People",
         "wasInPlanA": "Was in Plan A",
         "notThere": "Not there"
+      },
+      "import": {
+        "dragYourCsvFileHere": "Drag your CSV file here",
+        "orChooseItFromYour": "or choose it from your computer",
+        "chooseFile": "Choose file",
+        "dropItHere": "Drop it here",
+        "itIsReadInYour": "It is read in your browser",
+        "n14Rows2Kb": "14 rows · 2 KB",
+        "changeFile": "Change file",
+        "personasXlsxCouldNotBe": "people.xlsx could not be read",
+        "saveItAsCsvAnd": "Save it as CSV and upload it again",
+        "chooseAnother": "Choose another",
+        "empty": "Empty",
+        "dragging": "Dragging",
+        "ready": "Ready",
+        "rejected": "Rejected",
+        "file": "File",
+        "columns": "Columns",
+        "review": "Review",
+        "rail": "On a desktop",
+        "categoriesAndCosts": "Categories and costs",
+        "people": "People",
+        "done": "Done",
+        "phone": "Phone",
+        "peopleStep2Of3": "People · step 2 of 3",
+        "name": "Name",
+        "category": "Category",
+        "weeklyHours": "Weekly hours",
+        "area": "Area",
+        "platform": "Platform",
+        "optional": "optional",
+        "columnFor": "Column for {field}",
+        "noColumn": "No column",
+        "chooseAColumnItIs": "Choose a column: it is required.",
+        "example": "Example: {sample}",
+        "oneErrorIn3Rows": "1 error in 3 rows",
+        "threePeopleReady": "3 people ready",
+        "nothingIsImportedUntilIt": "Nothing is imported until it is corrected.",
+        "allOfThemAreImported": "All of them are imported, or none if something fails.",
+        "downloadReport": "Download report",
+        "import3People": "Import 3 people",
+        "error": "Error",
+        "correct": "Correct",
+        "weeklyHoursOf": "Weekly hours of {name}",
+        "enterMoreThan0And": "Enter more than 0 and up to 168 hours.",
+        "peopleFile": "people.csv",
+        "headerName": "name",
+        "headerRole": "role",
+        "headerHours": "hours",
+        "headerArea": "area"
       }
     }
   }

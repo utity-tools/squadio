@@ -119,6 +119,16 @@ export const SITE_PAGES = [
       { id: "origin", code: "I-08", state: "inDesign" },
     ],
   },
+  {
+    slug: "import",
+    group: "product",
+    sections: [
+      { id: "upload", code: "M-01", state: "inDesign" },
+      { id: "import-steps", code: "M-02", state: "inDesign" },
+      { id: "map-columns", code: "M-03", state: "inDesign" },
+      { id: "fix", code: "M-04", state: "inDesign" },
+    ],
+  },
 ] as const satisfies readonly {
   slug: string;
   group: "base" | "product";
