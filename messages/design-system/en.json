@@ -1,1 +1,307 @@
-{ "DesignSystem": { "name": "Design system" } }
+{
+  "DesignSystem": {
+    "name": "Design system",
+    "metaTitle": "{page} · Design system",
+    "shell": {
+      "placeholder": "Search",
+      "search": "Search the documentation",
+      "index": "Index",
+      "nav": "Documentation",
+      "intro": "Introduction",
+      "none": "Nothing matches “{query}”.",
+      "language": "Language",
+      "toApp": "Go to Squadio",
+      "skip": "Skip to content"
+    },
+    "groups": {
+      "base": "Base",
+      "product": "Product"
+    },
+    "state": {
+      "available": "Available",
+      "inDesign": "In design"
+    },
+    "page": {
+      "around": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "link": "Link to {name}",
+      "build": "Implementation",
+      "table": "Table: {name}"
+    },
+    "home": {
+      "title": "Squadio design system",
+      "lead": "Technical reference of the interface: values, components and patterns, in both themes and at any width.",
+      "principles": "Principles",
+      "principle": {
+        "coherence": {
+          "name": "Consistency",
+          "text": "A piece's layout depends on its width, never on its words. The same thing is always in the same place."
+        },
+        "consequence": {
+          "name": "Consequence",
+          "text": "Before deciding you see what changes and what stays. The more it commits, the more plainly it says so."
+        },
+        "accessibility": {
+          "name": "Accessibility",
+          "text": "Keyboard, contrast and both themes everywhere. Colour is never the only signal."
+        },
+        "privacy": {
+          "name": "Privacy",
+          "text": "Without rate access no amount of money arrives, nor the gap it would fill."
+        }
+      },
+      "contents": "Contents",
+      "sections": "{count, plural, one {# section} other {# sections}}",
+      "using": "Using it",
+      "use": {
+        "tokens": "The values are in <code>src/app/globals.css</code> and the base components in <code>src/components/ui</code>.",
+        "state": "“Available” is in the app already. “In design” comes with the redesign: its sample shows how it will be.",
+        "data": "The samples use synthetic data.",
+        "code": "Each section's code (F-01, F-02…) names it in tasks and reviews."
+      }
+    },
+    "pages": {
+      "foundations": {
+        "title": "Foundations",
+        "intro": "The values and rules everything else comes from."
+      }
+    },
+    "sections": {
+      "spacing": {
+        "name": "Spacing",
+        "rules": [
+          "Nine steps: the small ones inside a component, the large ones on the page.",
+          "What belongs together is closer than what does not: never the same gap at two levels.",
+          "The container sets the gap, never a margin on the child."
+        ],
+        "build": [
+          "Room kept on one side for something drawn over the padding, such as a unit or an icon, may leave the steps."
+        ]
+      },
+      "type": {
+        "name": "Type",
+        "rules": [
+          "Seven sizes, each with its line height. Nothing under 0.75 rem.",
+          "Plus Jakarta Sans in titles only. Text and figures are in Geist, with tabular digits.",
+          "Three weights: 400 for text, 500 for buttons and labels, 600 for titles, names and totals.",
+          "A paragraph is at most 65 characters wide. An amount and its percentage never split."
+        ],
+        "build": ["The landing keeps its own sizes until its redesign."]
+      },
+      "colour": {
+        "name": "Colour",
+        "rules": [
+          "Named by role, never by hue: bg-card, not bg-white.",
+          "Indigo is the brand and the action; green, amber and red, the status; purple, the alternatives.",
+          "A status always has a word or an icon besides its colour.",
+          "Minimum contrast: 4.5:1 for text; 3:1 for control borders, icons and focus."
+        ]
+      },
+      "surfaces": {
+        "name": "Corners and shadows",
+        "rules": [
+          "The radius grows with the piece. What is inside is never rounder than what holds it.",
+          "Only what is dragged or floats has a shadow. Structure has a border.",
+          "The full radius is kept for counters, avatars and dots."
+        ]
+      },
+      "icons": {
+        "name": "Icons",
+        "rules": [
+          "Lucide, stroke 2, in the colour of the text beside it.",
+          "0.75 rem in chips, 1 rem everywhere else, 1.25 rem in empty states and confirmations.",
+          "One concept, one icon. On its own, its button has an accessible name.",
+          "Imported with the Icon suffix."
+        ]
+      },
+      "motion": {
+        "name": "Motion",
+        "rules": [
+          "Four durations and one curve. Nothing bounces.",
+          "What changes moves, never the whole page.",
+          "With reduced motion, everything is instant."
+        ]
+      },
+      "layers": {
+        "name": "Layers, widths and touch",
+        "rules": [
+          "Three layers: z-raised sticks or rises, z-popover floats over a bar and z-overlay covers the page.",
+          "Three breakpoints: 40, 48 and 64 rem. Under 64, a top bar.",
+          "Under a finger, what can be pressed is 2.75 rem. With a mouse, 1.5 at least.",
+          "Page margin: 2 rem; 1 on a phone."
+        ],
+        "build": ["A list's tabs, the folds and the tree's cards do not reach 2.75 rem yet."]
+      },
+      "words": {
+        "name": "Words and figures",
+        "rules": [
+          "Plain, short sentences, without exclamations. An error neither apologises nor blames.",
+          "A button: verb and object (“Save revision”). An ellipsis says there is one more step.",
+          "A failure: “… could not be…” and what to do now: “Try again.”",
+          "Delete is for good; Remove takes it out of a place; Close loses nothing; Cancel discards.",
+          "The terms are the glossary's."
+        ]
+      },
+      "units": {
+        "name": "Units",
+        "rules": [
+          "Everything measured is in rem: it grows with the text size each person chooses in their browser.",
+          "Only hairlines are in px: borders, outlines and shadows."
+        ]
+      }
+    },
+    "samples": {
+      "foundations": {
+        "step": {
+          "step": "Step",
+          "use": "Use",
+          "level": "Level",
+          "size": "Size"
+        },
+        "levels": {
+          "inner": "Inner",
+          "component": "Component",
+          "page": "Page"
+        },
+        "spacing": {
+          "lead": "Between a title and its supporting line",
+          "lines": "Between lines of the same fact",
+          "label": "Between icon and text, and between label and field",
+          "buttons": "Between buttons and between chips",
+          "cells": "Padding of fields, cells and small buttons",
+          "rows": "Padding of rows, cards, buttons and footers",
+          "blocks": "Between blocks, and a dialog's padding",
+          "sections": "Between sections, and the page's margin",
+          "chapters": "Between chapters"
+        },
+        "type": {
+          "display": "Headline",
+          "page": "The h1 and the large figures",
+          "title": "Section, panel or dialog",
+          "heading": "Card",
+          "body": "Text, fields and buttons",
+          "small": "Help, tables and secondary facts",
+          "caption": "Chips, dates and counters"
+        },
+        "colour": {
+          "pair": "Pair",
+          "use": "Use",
+          "floor": "Minimum",
+          "light": "Light",
+          "dark": "Dark",
+          "uses": {
+            "text": "Text",
+            "muted": "Secondary text",
+            "mutedOnGrey": "Secondary text on grey",
+            "primary": "Primary button",
+            "danger": "Danger button",
+            "alternative": "Alternative chip",
+            "ok": "Good status",
+            "warn": "Warning status",
+            "bad": "Bad status",
+            "brand": "Brand link",
+            "focus": "Focus ring",
+            "control": "A field's and a button's border"
+          }
+        },
+        "radii": {
+          "sm": "Chips and options",
+          "md": "Buttons and fields",
+          "lg": "Lists, tables and alerts",
+          "xl": "Panels and dialogs"
+        },
+        "shadows": {
+          "none": {
+            "name": "No shadow",
+            "use": "Panel and structure"
+          },
+          "sm": {
+            "name": "Shadow sm",
+            "use": "A card that can be dragged"
+          },
+          "md": {
+            "name": "Shadow md",
+            "use": "While it is dragged"
+          },
+          "lg": {
+            "name": "Shadow lg",
+            "use": "Menus and dialogs"
+          }
+        },
+        "icons": {
+          "concept": "Concept",
+          "icon": "Icon",
+          "name": "Name",
+          "edit": "Edit",
+          "draft": "Draft",
+          "warning": "Warning",
+          "error": "Error",
+          "done": "Done",
+          "chosen": "Chosen",
+          "person": "Person",
+          "open": "Open role",
+          "pending": "Pending",
+          "project": "Project",
+          "alternative": "Alternative",
+          "revision": "Revision",
+          "earlier": "Earlier version",
+          "noRates": "No rate access",
+          "delete": "Delete",
+          "import": "Import",
+          "close": "Close",
+          "search": "Search"
+        },
+        "motion": {
+          "play": "Play",
+          "fast": "Press, hover and focus",
+          "base": "A dialog or a menu appears",
+          "layout": "Something moves or folds, and a panel comes in",
+          "count": "A figure changes"
+        },
+        "columns": {
+          "column": "Column",
+          "width": "Width",
+          "use": "Use",
+          "standalone": "Sign-in, invitation, errors and panels",
+          "dialog": "Dialog",
+          "form": "Forms on a page",
+          "dialog-wide": "Wide dialog",
+          "settings": "Organization and members",
+          "page": "Everything else"
+        },
+        "words": {
+          "fact": "Fact",
+          "format": "Format",
+          "rule": "Rule",
+          "amount": "Amount",
+          "amountRule": "No cents; never split from its %",
+          "rate": "Rate and cost per hour",
+          "rateRule": "With cents",
+          "percent": "Percentage",
+          "percentRule": "One decimal at most",
+          "hours": "Hours",
+          "hoursRule": "Up to two decimals",
+          "missing": "Something is missing",
+          "pending": "Pending",
+          "missingRule": "Says what is missing; never 0 or a dash"
+        },
+        "units": {
+          "what": "What",
+          "unit": "Unit",
+          "why": "Why",
+          "sizes": "Text, spacing, widths, corners and icons",
+          "sizesWhy": "They grow with the text size the person chooses in their browser",
+          "line": "Line height",
+          "none": "no unit",
+          "lineWhy": "It follows the text's own size",
+          "letters": "Letter spacing",
+          "hairlines": "Borders, focus and shadows",
+          "hairlinesWhy": "A hairline must neither thicken nor vanish",
+          "tree": "The tree's cards",
+          "treeWhy": "React Flow works out its drawing in px"
+        }
+      }
+    }
+  }
+}

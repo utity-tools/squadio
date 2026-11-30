@@ -1,1 +1,309 @@
-{ "DesignSystem": { "name": "Sistema de diseño" } }
+{
+  "DesignSystem": {
+    "name": "Sistema de diseño",
+    "metaTitle": "{page} · Sistema de diseño",
+    "shell": {
+      "placeholder": "Buscar",
+      "search": "Buscar en la documentación",
+      "index": "Índice",
+      "nav": "Documentación",
+      "intro": "Introducción",
+      "none": "Nada coincide con «{query}».",
+      "language": "Idioma",
+      "toApp": "Ir a Squadio",
+      "skip": "Saltar al contenido"
+    },
+    "groups": {
+      "base": "Base",
+      "product": "Producto"
+    },
+    "state": {
+      "available": "Disponible",
+      "inDesign": "En diseño"
+    },
+    "page": {
+      "around": "Páginas",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "link": "Enlace a {name}",
+      "build": "Implementación",
+      "table": "Tabla: {name}"
+    },
+    "home": {
+      "title": "Sistema de diseño de Squadio",
+      "lead": "Referencia técnica de la interfaz: valores, componentes y patrones, en los dos temas y en cualquier ancho.",
+      "principles": "Principios",
+      "principle": {
+        "coherence": {
+          "name": "Coherencia",
+          "text": "La disposición de una pieza depende de su ancho, nunca de sus textos. Lo igual está siempre en el mismo sitio."
+        },
+        "consequence": {
+          "name": "Consecuencia",
+          "text": "Antes de decidir se ve qué cambia y qué se conserva. Cuanto más compromete, más claro se dice."
+        },
+        "accessibility": {
+          "name": "Accesibilidad",
+          "text": "Teclado, contraste y los dos temas en todo. El color nunca es la única señal."
+        },
+        "privacy": {
+          "name": "Privacidad",
+          "text": "Sin acceso a costes no llega ninguna cifra de dinero, ni el hueco que ocuparía."
+        }
+      },
+      "contents": "Contenido",
+      "sections": "{count, plural, one {# sección} other {# secciones}}",
+      "using": "Uso",
+      "use": {
+        "tokens": "Los valores están en <code>src/app/globals.css</code> y los componentes base, en <code>src/components/ui</code>.",
+        "state": "«Disponible» ya está en la app. «En diseño» llegará con el rediseño: su muestra enseña cómo será.",
+        "data": "Las muestras usan datos sintéticos.",
+        "code": "El código de cada sección (F-01, F-02…) la identifica en tareas y revisiones."
+      }
+    },
+    "pages": {
+      "foundations": {
+        "title": "Fundamentos",
+        "intro": "Los valores y las reglas de los que sale todo lo demás."
+      }
+    },
+    "sections": {
+      "spacing": {
+        "name": "Espaciado",
+        "rules": [
+          "Nueve pasos: los pequeños dentro de un componente, los grandes en la página.",
+          "Lo que va junto está más cerca que lo que va aparte: nunca el mismo hueco en dos niveles.",
+          "El hueco lo pone el contenedor con gap, nunca un margen en el hijo."
+        ],
+        "build": [
+          "El sitio que se guarda a un lado para algo dibujado encima, como una unidad o un icono, puede salirse de los pasos."
+        ]
+      },
+      "type": {
+        "name": "Tipografía",
+        "rules": [
+          "Siete tamaños, cada uno con su interlineado. Nada por debajo de 0,75 rem.",
+          "Plus Jakarta Sans solo en títulos. Texto y cifras, en Geist con dígitos tabulares.",
+          "Tres pesos: 400 el texto, 500 botones y etiquetas, 600 títulos, nombres y totales.",
+          "Un párrafo no pasa de 65 caracteres por línea. Un importe y su porcentaje no se parten."
+        ],
+        "build": ["La landing conserva sus propios tamaños hasta su rediseño."]
+      },
+      "colour": {
+        "name": "Color",
+        "rules": [
+          "Se nombra por papel, nunca por tono: bg-card, no bg-white.",
+          "El índigo es la marca y la acción; verde, ámbar y rojo, el estado; el morado, las alternativas.",
+          "El estado lleva siempre palabra o icono además del color.",
+          "Contraste mínimo: 4,5:1 en texto; 3:1 en bordes de control, iconos y foco."
+        ]
+      },
+      "surfaces": {
+        "name": "Radios y sombras",
+        "rules": [
+          "El radio crece con el tamaño de la pieza. Lo de dentro nunca es más redondo que lo de fuera.",
+          "Solo tiene sombra lo que se arrastra o flota. La estructura lleva borde.",
+          "El radio completo se reserva para contadores, avatares y puntos."
+        ]
+      },
+      "icons": {
+        "name": "Iconos",
+        "rules": [
+          "Lucide, trazo de 2, en el color del texto al que acompaña.",
+          "0,75 rem en chips, 1 rem en todo lo demás, 1,25 rem en estados vacíos y confirmaciones.",
+          "Un concepto, un icono. Si va solo, el botón lleva nombre accesible.",
+          "Se importa con el sufijo Icon."
+        ]
+      },
+      "motion": {
+        "name": "Movimiento",
+        "rules": [
+          "Cuatro duraciones y una curva. Nada rebota.",
+          "Se mueve lo que cambia, nunca la página entera.",
+          "Con movimiento reducido, todo es instantáneo."
+        ]
+      },
+      "layers": {
+        "name": "Capas, anchos y tacto",
+        "rules": [
+          "Tres capas: z-raised lo que se pega o asoma, z-popover lo que flota sobre una barra y z-overlay lo que tapa la página.",
+          "Tres cortes: 40, 48 y 64 rem. Por debajo de 64, barra superior.",
+          "Con puntero táctil, lo que se pulsa mide 2,75 rem. Con ratón, 1,5 como mínimo.",
+          "Margen de página: 2 rem; 1 en móvil."
+        ],
+        "build": [
+          "Aún no llegan a 2,75 rem las pestañas de las listas, los plegados y las tarjetas del árbol."
+        ]
+      },
+      "words": {
+        "name": "Textos y cifras",
+        "rules": [
+          "Tuteo, frases cortas, sin exclamaciones. El error no pide perdón ni culpa.",
+          "Botón: verbo y objeto («Guardar revisión»). Los puntos suspensivos avisan de que falta un paso.",
+          "Fallo: «No se ha podido…» y qué hacer ahora: «Vuelve a intentarlo.»",
+          "Borrar es para siempre; Quitar saca de un sitio; Cerrar no pierde nada; Cancelar descarta.",
+          "Los términos son los del glosario."
+        ]
+      },
+      "units": {
+        "name": "Unidades",
+        "rules": [
+          "Todo lo que se mide va en rem: crece con la letra que cada persona elige en su navegador.",
+          "En px, solo las líneas finas: bordes, contornos y sombras."
+        ]
+      }
+    },
+    "samples": {
+      "foundations": {
+        "step": {
+          "step": "Paso",
+          "use": "Uso",
+          "level": "Nivel",
+          "size": "Tamaño"
+        },
+        "levels": {
+          "inner": "Interno",
+          "component": "Componente",
+          "page": "Página"
+        },
+        "spacing": {
+          "lead": "Entre un título y su línea de apoyo",
+          "lines": "Entre líneas del mismo dato",
+          "label": "Entre icono y texto, y entre etiqueta y campo",
+          "buttons": "Entre botones y entre chips",
+          "cells": "Padding de campos, celdas y botones pequeños",
+          "rows": "Padding de filas, tarjetas, botones y pies",
+          "blocks": "Entre bloques y padding de un diálogo",
+          "sections": "Entre secciones y margen de página",
+          "chapters": "Entre capítulos"
+        },
+        "type": {
+          "display": "Titular",
+          "page": "El h1 y las cifras grandes",
+          "title": "Sección, panel o diálogo",
+          "heading": "Tarjeta",
+          "body": "Texto, campos y botones",
+          "small": "Ayudas, tablas y datos secundarios",
+          "caption": "Chips, fechas y contadores"
+        },
+        "colour": {
+          "pair": "Par",
+          "use": "Uso",
+          "floor": "Mínimo",
+          "light": "Claro",
+          "dark": "Oscuro",
+          "uses": {
+            "text": "Texto",
+            "muted": "Texto secundario",
+            "mutedOnGrey": "Texto secundario en gris",
+            "primary": "Botón primario",
+            "danger": "Botón de peligro",
+            "alternative": "Chip Alternativa",
+            "ok": "Estado bien",
+            "warn": "Estado aviso",
+            "bad": "Estado mal",
+            "brand": "Enlace de marca",
+            "focus": "Anillo de foco",
+            "control": "Borde de campo y de botón"
+          }
+        },
+        "radii": {
+          "sm": "Chips y opciones",
+          "md": "Botones y campos",
+          "lg": "Listas, tablas y avisos",
+          "xl": "Paneles y diálogos"
+        },
+        "shadows": {
+          "none": {
+            "name": "Sin sombra",
+            "use": "Panel y estructura"
+          },
+          "sm": {
+            "name": "Sombra sm",
+            "use": "Tarjeta que se arrastra"
+          },
+          "md": {
+            "name": "Sombra md",
+            "use": "Mientras se arrastra"
+          },
+          "lg": {
+            "name": "Sombra lg",
+            "use": "Menús y diálogos"
+          }
+        },
+        "icons": {
+          "concept": "Concepto",
+          "icon": "Icono",
+          "name": "Nombre",
+          "edit": "Editar",
+          "draft": "Borrador",
+          "warning": "Aviso",
+          "error": "Error",
+          "done": "Hecho",
+          "chosen": "Elegido",
+          "person": "Persona",
+          "open": "Puesto abierto",
+          "pending": "Pendiente",
+          "project": "Proyecto",
+          "alternative": "Alternativa",
+          "revision": "Revisión",
+          "earlier": "Versión anterior",
+          "noRates": "Sin acceso a costes",
+          "delete": "Borrar",
+          "import": "Importar",
+          "close": "Cerrar",
+          "search": "Buscar"
+        },
+        "motion": {
+          "play": "Reproducir",
+          "fast": "Pulsar, hover y foco",
+          "base": "Aparece un diálogo o un menú",
+          "layout": "Se mueve o se pliega algo, y entra un panel",
+          "count": "Una cifra cambia"
+        },
+        "columns": {
+          "column": "Columna",
+          "width": "Ancho",
+          "use": "Uso",
+          "standalone": "Login, invitación, errores y paneles",
+          "dialog": "Diálogo",
+          "form": "Formularios en página",
+          "dialog-wide": "Diálogo ancho",
+          "settings": "Organización y miembros",
+          "page": "Todo lo demás"
+        },
+        "words": {
+          "fact": "Dato",
+          "format": "Formato",
+          "rule": "Regla",
+          "amount": "Importe",
+          "amountRule": "Sin céntimos; con su % nunca se parte",
+          "rate": "Tarifa y coste por hora",
+          "rateRule": "Con céntimos",
+          "percent": "Porcentaje",
+          "percentRule": "Un decimal como mucho",
+          "hours": "Horas",
+          "hoursRule": "Hasta dos decimales",
+          "missing": "Falta un dato",
+          "pending": "Pendiente",
+          "missingRule": "Dice qué falta; nunca 0 ni un guion"
+        },
+        "units": {
+          "what": "Qué",
+          "unit": "Unidad",
+          "why": "Por qué",
+          "sizes": "Letra, espacios, anchos, radios e iconos",
+          "sizesWhy": "Crecen con la letra que la persona elige en su navegador",
+          "line": "Interlineado",
+          "none": "sin unidad",
+          "lineWhy": "Sigue al tamaño de la propia letra",
+          "letters": "Ajuste entre letras",
+          "hairlines": "Bordes, foco y sombras",
+          "hairlinesWhy": "Una línea fina no debe engordar ni desaparecer",
+          "tree": "Tarjetas del árbol",
+          "treeWhy": "React Flow calcula el dibujo en px"
+        }
+      }
+    }
+  }
+}

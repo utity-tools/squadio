@@ -1,0 +1,43 @@
+// The index of /design-system: its pages and their sections. The words are in
+// messages/design-system, under each section's id, and the samples in src/components/design-system.
+
+/** Whether the app already has it, or a later slice of the redesign will bring it. */
+export type Availability = "available" | "inDesign";
+
+/** A section's code names it in tasks and reviews: it is written, so a new section moves none. */
+export const SITE_PAGES = [
+  {
+    slug: "foundations",
+    group: "base",
+    sections: [
+      { id: "spacing", code: "F-01", state: "available" },
+      { id: "type", code: "F-02", state: "available" },
+      { id: "colour", code: "F-03", state: "available" },
+      { id: "surfaces", code: "F-04", state: "available" },
+      { id: "icons", code: "F-05", state: "available" },
+      { id: "motion", code: "F-06", state: "available" },
+      { id: "layers", code: "F-07", state: "available" },
+      { id: "words", code: "F-08", state: "available" },
+      { id: "units", code: "F-09", state: "available" },
+    ],
+  },
+] as const satisfies readonly {
+  slug: string;
+  group: "base" | "product";
+  sections: readonly { id: string; code: string; state: Availability }[];
+}[];
+
+export type SitePage = (typeof SITE_PAGES)[number];
+export type PageSlug = SitePage["slug"];
+export type SectionId = SitePage["sections"][number]["id"];
+
+export const SITE_ROOT = "/design-system";
+export const pagePath = (slug: PageSlug) => `${SITE_ROOT}/${slug}`;
+
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** What a search shows: the texts that hold the query, whatever their accents and case. */
+export function matches(query: string, texts: readonly string[]) {
+  const wanted = plain(query.trim());
+  return texts.some((text) => plain(text).includes(wanted));
+}
