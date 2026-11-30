@@ -23,17 +23,17 @@ is built but closed in production for now (see the [roadmap](docs/plan.md#roadma
 
 Every figure and name is synthetic.
 
-| Page                                                                                                                       | What it shows                                                             |
-| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Home](https://squadio.utitytools.com/en/home)                                                                             | The organization at a glance, and the corrections its data is waiting for |
-| [Customer portal](https://squadio.utitytools.com/en/projects/6d656d6f-0000-4000-8000-000000000100)                         | A project: its categories with their costs, and its scenarios to compare  |
-| [Plan A](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000200)                                 | The guide case team: tree and table views, the full summary rail          |
-| [Plan A without rate access](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000200?access=none) | Team and hours only: the server sends no money at all                     |
-| [Over budget](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000202)                            | Time and materials above its budget cap                                   |
-| [Missing rate](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000203)                           | A category without a rate: no cost, never 0 €, and a marker on the node   |
-| [Missing price](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000204)                          | A fixed-price project without a price: costs shown, margins pending       |
-| [Delivery plan](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000205)                          | A chosen scenario: a locked team, an over-allocated lead                  |
-| [Its revision](https://squadio.utitytools.com/en/revisions/6d656d6f-0000-4000-8000-000000000500)                           | A revision that never changes: what a reviewer opens from a link          |
+| Page                                                                                                                       | What it shows                                                            |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Home](https://squadio.utitytools.com/en/home)                                                                             | What needs you, the riskiest projects and today's occupancy              |
+| [Customer portal](https://squadio.utitytools.com/en/projects/6d656d6f-0000-4000-8000-000000000100)                         | A project: its categories with their costs, and its scenarios to compare |
+| [Plan A](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000200)                                 | The guide case team: tree and table views, the full summary rail         |
+| [Plan A without rate access](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000200?access=none) | Team and hours only: the server sends no money at all                    |
+| [Over budget](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000202)                            | Time and materials above its budget cap                                  |
+| [Missing rate](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000203)                           | A category without a rate: no cost, never 0 €, and a marker on the node  |
+| [Missing price](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000204)                          | A fixed-price project without a price: costs shown, margins pending      |
+| [Delivery plan](https://squadio.utitytools.com/en/scenarios/6d656d6f-0000-4000-8000-000000000205)                          | A chosen scenario: a locked team, an over-allocated lead                 |
+| [Its revision](https://squadio.utitytools.com/en/revisions/6d656d6f-0000-4000-8000-000000000500)                           | A revision that never changes: what a reviewer opens from a link         |
 
 To compare scenarios, tick two or three on a project's page, or open
 [Plan A and Plan B side by side](https://squadio.utitytools.com/en/projects/6d656d6f-0000-4000-8000-000000000100/compare?s=6d656d6f-0000-4000-8000-000000000200&s=6d656d6f-0000-4000-8000-000000000201).
@@ -51,7 +51,7 @@ Spanish is the default locale; drop `/en` from a link to see it in Spanish.
   <img src="docs/images/import-light.png" alt="Importing a categories file, in its review step: three rows, one ready, one with a warning for its empty cells and one with an error to fix in place, and the import held until it is fixed" width="49%">
 </p>
 <p>
-  <img src="docs/images/inicio-light.png" alt="Home: projects, scenarios with a chosen one, pending corrections and active people, with the list of corrections the data is waiting for" width="49%">
+  <img src="docs/images/inicio-light.png" alt="Home: what needs the reader, in tabs to decide, to fix and warnings, above the riskiest projects with their margins, and today's occupancy by category beside them" width="49%">
   <img src="docs/images/project-dark.png" alt="The Customer portal project in the dark theme: its categories with costs and sell rates, one pending and one small, and its two scenarios, each with a box to compare it and a button to duplicate it" width="49%">
 </p>
 <p>
