@@ -26,6 +26,8 @@ export type HistoryTimelineProps = {
   anonymous: AnonymousAuthor;
   /** The page's query, `?access=none` or empty, kept on each link. */
   query?: string;
+  /** The revision whose page shows the timeline, marked as this one. */
+  current?: string;
 };
 
 type Step = {
@@ -63,6 +65,7 @@ export function HistoryTimeline({
   origin = null,
   anonymous,
   query = "",
+  current,
 }: HistoryTimelineProps) {
   const t = useTranslations("History");
   const names = useTranslations("Revisions");
@@ -71,11 +74,12 @@ export function HistoryTimeline({
   const strong = (chunks: ReactNode) => (
     <span className="font-semibold text-foreground">{chunks}</span>
   );
-  const link = (href: string) =>
+  const link = (href: string, here = false) =>
     function RevisionLink(chunks: ReactNode) {
       return (
         <Link
           href={href}
+          aria-current={here ? "page" : undefined}
           className="font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
         >
           {chunks}
@@ -92,10 +96,11 @@ export function HistoryTimeline({
       author: who(revision.author),
       number: revision.number,
       who: strong,
-      link: link(`/revisions/${revision.id}${query}`),
+      link: link(`/revisions/${revision.id}${query}`, revision.id === current),
     }),
     tags: (
       <>
+        {revision.id === current && <Chip tone="draft">{t("current")}</Chip>}
         {index === 0 && <Chip tone="muted">{t("latest")}</Chip>}
         {revision.chosen && <Chip tone="chosen">{t("chosenNow")}</Chip>}
       </>

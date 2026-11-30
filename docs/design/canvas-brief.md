@@ -124,6 +124,23 @@ Guide case, as the mockups show it (fixed price 200,000 €, 1 April to 29 Septe
 | Net margin                           | 60,209 € (30.1%), green |
 | Effective rate                       |               82.05 €/h |
 
+### 5. The revision page (v0.7)
+
+A revision's page has the editor's frame, read only ([ADR 0017](../adr/0017-visual-identity-v07.md)):
+
+- **Bar:** "Plan A · Revision 1" (the page's heading), a link to a newer revision when there is
+  one, then the actions: open the scenario and propose an alternative as icons from `lg`, "Choose
+  this revision" as the only primary one, and the panel's toggle.
+- **Team:** the same tree and table as the editor, with nothing to edit and no bench.
+- **Card**, in the right panel: the organization (from `lg`), the project and the scenario, the
+  revision's number with its "Chosen revision" chip, who made it, when and why, that it is read
+  only, a newer or another chosen revision when there is one, and tabs for the result and the
+  scenario's history, which marks this revision.
+- **Choosing** asks first with a merge box: a verdict, then six areas (team, rates, load, extra
+  costs, project conditions, costing rules), each unchanged or with what changed. A change warns
+  and never blocks. A check that failed shows no area, so nothing passes unchecked. Then the focus
+  goes to the chip, or to the bar's heading while the panel is hidden.
+
 ## Data each element needs
 
 The server builds one of two payloads (ADR 0005: the app does not send what the user cannot see).

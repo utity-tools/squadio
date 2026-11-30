@@ -58,8 +58,11 @@ export type ChooseRevisionProps = {
   /** Whether the revision is its scenario's chosen one: then only the status stays. */
   chosen: boolean;
   access?: "none";
-  /** The element the focus moves to once the page shows the revision chosen. */
-  focusTargetId: string;
+  /**
+   * Where the focus moves once the page shows the revision chosen: the first of these elements
+   * that can take it, since the card's are not drawn while its panel is hidden.
+   */
+  focusTargetIds: readonly string[];
   /** The Server Actions; fakes in tests. */
   preview: (request: PreviewRequest) => Promise<PreviewAnswer>;
   send: (request: ChooseRevisionRequest) => Promise<ChooseRevisionAnswer>;
@@ -70,7 +73,7 @@ export type ChooseRevisionProps = {
  * since the revision was made, the change check, or says nothing did, names the scenario it
  * replaces (rule i), and chooses it on confirmation. Nothing in the list blocks; a refusal is said
  * in the dialog, which stays open. Once the page shows the revision chosen, the focus goes to the
- * header's chip and a status says so. The page offers it with rate access and to whoever may
+ * card's chip, or to the bar's name with the panel hidden, and a status says so. The page offers it with rate access and to whoever may
  * choose; the server checks both again.
  */
 export function ChooseRevision({
@@ -79,7 +82,7 @@ export function ChooseRevision({
   baseVersion,
   chosen,
   access,
-  focusTargetId,
+  focusTargetIds,
   preview,
   send,
 }: ChooseRevisionProps) {
@@ -109,9 +112,16 @@ export function ChooseRevision({
   useEffect(() => {
     if (!chosen || open || !pending.current) return;
     pending.current = false;
-    document.getElementById(focusTargetId)?.focus();
+    // Next.js keeps the pages it leaves, hidden, with the same ids: every match is tried.
+    const targets = focusTargetIds.flatMap((id) => [
+      ...document.querySelectorAll<HTMLElement>(`[id="${CSS.escape(id)}"]`),
+    ]);
+    for (const target of targets) {
+      target.focus();
+      if (document.activeElement === target) break;
+    }
     if (status.current) status.current.textContent = t("chosen", { number });
-  }, [chosen, open, focusTargetId, number, t]);
+  }, [chosen, open, focusTargetIds, number, t]);
 
   const confirm = async () => {
     if (busy || !checked?.ok) return;

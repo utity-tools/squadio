@@ -20,7 +20,7 @@ const props = (overrides: Partial<ChooseRevisionProps> = {}): ChooseRevisionProp
   number: 1,
   baseVersion: 3,
   chosen: false,
-  focusTargetId: "chip",
+  focusTargetIds: ["chip", "name"],
   preview: async () => ({ ok: true, changes: [], replaces: null }),
   send: async () => ({ ok: true }),
   ...overrides,
@@ -229,5 +229,32 @@ describe("ChooseRevision", () => {
     expect(document.activeElement?.id).toBe("chip");
     expect(screen.getByRole("status")).toHaveTextContent("Revisión 1 elegida.");
     expect(screen.queryByRole("button", { name: "Elegir esta revisión" })).toBeNull();
+  });
+
+  it("moves the focus to the next target when the first cannot take it, the panel hidden", async () => {
+    function Page() {
+      const [chosen, setChosen] = useState(false);
+      const send = async () => {
+        setChosen(true);
+        return { ok: true as const };
+      };
+      return (
+        <>
+          {/* There, but it cannot take the focus, as the card's with its panel hidden. */}
+          <span id="chip">Revisión elegida</span>
+          <h1 id="name" tabIndex={-1}>
+            Plan A · Revisión 1
+          </h1>
+          <ChooseRevision {...props({ chosen, send })} />
+        </>
+      );
+    }
+    renderWithIntl(<Page />);
+    const user = userEvent.setup();
+    const dialog = await open(user);
+    await dialog.findByText("Nada ha cambiado desde que se hizo");
+    await user.click(dialog.getByRole("button", { name: "Elegir la revisión 1" }));
+
+    expect(document.activeElement?.id).toBe("name");
   });
 });

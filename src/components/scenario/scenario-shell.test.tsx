@@ -115,4 +115,13 @@ describe("ScenarioShellSkeleton", () => {
     expect(screen.getByRole("main", { name: "Equipo" })).toBeInTheDocument();
     expect(screen.getByRole("complementary", { name: "Resumen" })).toBeInTheDocument();
   });
+
+  it("keeps no place for a bench on a page without one, as a revision's", () => {
+    const { container, unmount } = renderWithIntl(<ScenarioShellSkeleton />);
+    const docked = container.querySelectorAll("[data-slot=skeleton]").length;
+    unmount();
+
+    const without = renderWithIntl(<ScenarioShellSkeleton bench={false} />).container;
+    expect(without.querySelectorAll("[data-slot=skeleton]")).toHaveLength(docked - 3);
+  });
 });

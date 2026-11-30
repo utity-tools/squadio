@@ -1444,6 +1444,7 @@
     }
   },
   "History": {
+    "current": "Esta",
     "title": "Historial",
     "latest": "Última",
     "chosenNow": "Elegida",
@@ -1464,6 +1465,8 @@
     "openScenario": "Abrir el escenario",
     "readOnly": "Solo lectura: una revisión nunca cambia.",
     "newer": "Este escenario tiene una revisión más nueva.",
+    "newerShort": "Más nueva: revisión {number}",
+    "tabsLabel": "Ficha de la revisión",
     "latest": "Ver la revisión {number}",
     "emptyTeam": "Esta revisión se guardó sin equipo.",
     "chosen": "Revisión elegida",

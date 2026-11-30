@@ -95,8 +95,11 @@ export function ScenarioShell({
   );
 }
 
-/** The shell with placeholders in the final shape, for `loading.tsx`. */
-export function ScenarioShellSkeleton() {
+/**
+ * The shell with placeholders in the final shape, for `loading.tsx`: without a bench on a page that
+ * has none, as a revision's.
+ */
+export function ScenarioShellSkeleton({ bench = true }: { bench?: boolean }) {
   const t = useTranslations("ScenarioPage");
 
   return (
@@ -113,11 +116,13 @@ export function ScenarioShellSkeleton() {
         </>
       }
       bench={
-        <div aria-hidden className="flex items-center gap-3">
-          <Skeleton className="h-5 w-20" />
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-8 w-52" />
-        </div>
+        bench && (
+          <div aria-hidden className="flex items-center gap-3">
+            <Skeleton className="h-5 w-20" />
+            <Skeleton className="h-8 w-56" />
+            <Skeleton className="h-8 w-52" />
+          </div>
+        )
       }
       team={
         <div aria-hidden className="flex flex-col items-center gap-6 p-8">

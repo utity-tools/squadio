@@ -47,6 +47,19 @@ describe("ProposeAlternative", () => {
     );
   });
 
+  it("is an icon with its name in the bar, and its refusal floats until dismissed", async () => {
+    const send = vi.fn<SendProposal>(async () => ({ ok: false, reason: "limit" }));
+    renderWithIntl(<ProposeAlternative revisionId={REVISION} send={send} />);
+    const user = userEvent.setup();
+    const button = screen.getByRole("button", { name: "Proponer alternativa" });
+    expect(button).toHaveAttribute("title", "Proponer alternativa");
+
+    await user.click(button);
+    await user.click(screen.getByRole("button", { name: "Cerrar el aviso" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(button).toHaveFocus();
+  });
+
   it("answers an unknown refusal or a thrown action as a failure", async () => {
     const send = vi
       .fn<SendProposal>()

@@ -3,7 +3,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
-import { historyTimeline, openHistory } from "./support/scenario-card";
+import { historySteps, historyTimeline, openHistory } from "./support/scenario-card";
 
 // docs/domain.md, "Sharing a revision", and ADR 0013 with its amendment of 2026-11-23: a revision's
 // page shows it read only, as stored; with rate access its result, without it no money; and when
@@ -25,7 +25,16 @@ const outcome = (page: Page) =>
   details(page)
     .getByRole("status")
     .filter({ hasText: /Revisión|revisión/ });
-const newer = (page: Page) => details(page).getByRole("note");
+/** The card's note, and the bar's link: both say a newer revision exists. */
+const newer = (page: Page) => rail(page).getByRole("note");
+const newerInBar = (page: Page) => details(page).getByRole("link", { name: /^Más nueva/ });
+/** The team's other view: the page opens on the tree. */
+const openTable = async (page: Page) => {
+  const option = team(page).getByRole("radio", { name: "Tabla" });
+  await expectHydrated(option);
+  await option.click();
+};
+const teamTree = (page: Page) => team(page).getByRole("application", { name: "Árbol del equipo" });
 
 async function expectAccessible(page: Page) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -47,18 +56,30 @@ test("the demo's revision opens from the scenario's history, read only, with its
 
   await expect(page).toHaveURL(new RegExp(`/revisions/${DELIVERY_REVISION}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Delivery plan · Revisión 1");
-  await expect(details(page)).toContainText("visitante");
-  await expect(details(page)).toContainText("elegida");
-  await expect(details(page).getByText("Solo lectura: una revisión nunca cambia.")).toBeVisible();
+  await expect(rail(page).getByTestId("revision-meta")).toContainText("visitante");
+  await expect(rail(page).getByTestId("revision-meta")).toContainText("elegida");
+  await expect(rail(page).getByText("Solo lectura: una revisión nunca cambia.")).toBeVisible();
   await expect(newer(page)).toHaveCount(0);
+  await expect(newerInBar(page)).toHaveCount(0);
+  // Both views, with nothing to edit in either.
+  await expect(teamTree(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Añadir al equipo/ })).toHaveCount(0);
+  await expectAccessible(page);
+  await openTable(page);
   await expect(team(page).getByRole("treegrid")).toBeVisible();
   await expect(team(page).getByRole("button", { name: /^Acciones de/ })).toHaveCount(0);
   await expect(rail(page)).toContainText("€");
-  // No card names this rail yet (v0.7 slice 7 brings its tabs), so its heading shows.
-  const heading = rail(page).getByRole("heading", { level: 2, name: "Resultado" });
-  await expect(heading).toBeVisible();
-  await expect(heading).not.toHaveClass(/\bsr-only\b/);
+  // The card's tab names the result, so its heading is heard only.
+  await expect(rail(page).getByRole("heading", { level: 2, name: "Resultado" })).toHaveClass(
+    /\bsr-only\b/,
+  );
   await expect(page.getByRole("button", { name: "Guardar revisión" })).toHaveCount(0);
+  await expectAccessible(page);
+
+  // The card's history marks this revision.
+  await openHistory(page);
+  await expect(historySteps(page).filter({ hasText: "Esta" })).toHaveCount(1);
+  await expect(historyTimeline(page).locator('[aria-current="page"]')).toHaveText("revisión 1");
   await expectAccessible(page);
 
   await details(page).getByRole("link", { name: "Abrir el escenario" }).click();
@@ -70,7 +91,7 @@ test("without rate access the revision shows its team and hours, and no money", 
 }) => {
   await page.goto(`/revisions/${DELIVERY_REVISION}?access=none`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Delivery plan · Revisión 1");
-  await expect(team(page).getByRole("treegrid")).toBeVisible();
+  await expect(teamTree(page)).toBeVisible();
   await expect(rail(page)).toContainText("h");
   await expect(page.locator("body")).not.toContainText("€");
   await expect(details(page).getByRole("link", { name: "Abrir el escenario" })).toHaveAttribute(
@@ -94,8 +115,8 @@ test("an older revision says a newer one exists and links to it", async ({ page 
   await first.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan A · Revisión 1");
   await expect(newer(page)).toHaveCount(0);
-  await expect(details(page)).toContainText("visitante");
-  await expect(details(page)).toContainText("guardada");
+  await expect(rail(page).getByTestId("revision-meta")).toContainText("visitante");
+  await expect(rail(page).getByTestId("revision-meta")).toContainText("guardada");
   await expectNoAxeViolations(page);
 
   // Revision 2: the team changes, so the latest is no longer revision 1.
@@ -119,7 +140,12 @@ test("an older revision says a newer one exists and links to it", async ({ page 
     "Este escenario tiene una revisión más nueva. Ver la revisión 2",
   );
   // Revision 1 keeps the team it stored.
-  await expect(team(page).getByRole("treegrid")).toContainText("Tech lead");
+  await expect(teamTree(page)).toContainText("Tech lead");
+  // With the panel hidden, the bar still leads to it.
+  await page.getByRole("button", { name: "Ocultar el panel" }).click();
+  await expect(rail(page)).toBeHidden();
+  await expect(newerInBar(page)).toHaveAttribute("href", /\/revisions\/[0-9a-f-]{36}$/);
+  await page.getByRole("button", { name: "Mostrar el panel" }).click();
   await expectAccessible(page);
 
   const latest = newer(page).getByRole("link", { name: "Ver la revisión 2" });
@@ -127,7 +153,20 @@ test("an older revision says a newer one exists and links to it", async ({ page 
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan A · Revisión 2");
   await expect(newer(page)).toHaveCount(0);
-  await expect(team(page).getByRole("treegrid")).not.toContainText("Tech lead");
+  await expect(teamTree(page)).toContainText("DevOps engineer");
+  await expect(teamTree(page)).not.toContainText("Tech lead");
+});
+
+test("the revision reads on a phone, its table first and its card below", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(`/revisions/${DELIVERY_REVISION}`);
+  await expect(team(page).getByRole("treegrid")).toBeVisible();
+  await expect(rail(page).getByRole("tab", { name: "Resultado" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await expectAccessible(page);
 });
 
 test("a visitor with a copy who opens the demo's revision is led to their copy of it", async ({
