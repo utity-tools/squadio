@@ -52,7 +52,7 @@ Spanish is the default locale; drop `/en` from a link to see it in Spanish.
 </p>
 <p>
   <img src="docs/images/inicio-light.png" alt="Home: what needs the reader, in tabs to decide, to fix and warnings, above the riskiest projects with their margins, and today's occupancy by category beside them" width="49%">
-  <img src="docs/images/project-dark.png" alt="The Customer portal project in the dark theme: its categories with costs and sell rates, one pending and one small, and its two scenarios, each with a box to compare it and a button to duplicate it" width="49%">
+  <img src="docs/images/project-dark.png" alt="The Customer portal project in the dark theme: no scenario running, its two drafts hanging as branches with their margins, each with a box to compare it and a button to duplicate it, its activity beside them, and its categories and costs folded, one pending and one small" width="49%">
 </p>
 <p>
   <img src="docs/images/partial-result.png" alt="A fixed-price scenario without a price: the summary shows the costs it can compute and marks revenue and margins as pending" width="49%">
