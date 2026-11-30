@@ -55,6 +55,10 @@ export function useListQuery<Q>(
   return [query, change] as const;
 }
 
+/** The box's grey header. */
+export const LIST_HEADER =
+  "flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-2 py-1.5";
+
 /** A tab of the box's header: the active one in bold. */
 const LIST_TAB =
   "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground motion-reduce:transition-none";
@@ -111,7 +115,7 @@ export function FilterList<T extends string>({
         }}
       >
         <div className="overflow-hidden rounded-[12px] border">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-2 py-1.5">
+          <div className={LIST_HEADER}>
             <Tabs.List aria-label={tabsLabel} className="flex flex-wrap gap-1">
               {tabs.map(({ tab: value, label: name, count }) => (
                 <Tabs.Trigger key={value} value={value} className={LIST_TAB}>

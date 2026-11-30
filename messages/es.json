@@ -1666,12 +1666,13 @@
         "too-many-rows": "El archivo tiene más de {rows} filas. Divídelo en varios.",
         "unclosed-quote": "Unas comillas se abren y no se cierran. Revisa el archivo: todo lo que sigue se leería como una sola celda.",
         "unreadable": "No se ha podido leer el archivo. Vuelve a intentarlo."
-      }
+      },
+      "fileMeta": "{rows, plural, one {# fila} other {# filas}} · {columns, plural, one {# columna} other {# columnas}} · separador «{separator}»"
     },
     "template": {
-      "heading": "Usa nuestra plantilla",
-      "caption": "Las primeras columnas de la plantilla",
-      "more": "También {columns} (opcionales)."
+      "lead": "¿Empiezas de cero?",
+      "show": "Ver las columnas de la plantilla",
+      "caption": "Las columnas de la plantilla"
     },
     "how": {
       "heading": "Cómo funciona",
@@ -1682,7 +1683,6 @@
     },
     "columns": {
       "heading": "Empareja tus columnas",
-      "summary": "{file} · {rows, plural, one {# fila} other {# filas}} · {columns, plural, one {# columna} other {# columnas}} · separador «{separator}»",
       "change": "Cambiar archivo",
       "column": "Columna de tu archivo",
       "examples": "Ejemplos",

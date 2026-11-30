@@ -1666,12 +1666,13 @@
         "too-many-rows": "The file has more than {rows} rows. Split it into several.",
         "unclosed-quote": "A quote opens and never closes. Check the file: everything after it would read as one cell.",
         "unreadable": "The file could not be read. Try again."
-      }
+      },
+      "fileMeta": "{rows, plural, one {# row} other {# rows}} · {columns, plural, one {# column} other {# columns}} · separator «{separator}»"
     },
     "template": {
-      "heading": "Use our template",
-      "caption": "The template's first columns",
-      "more": "Also {columns} (optional)."
+      "lead": "Starting from scratch?",
+      "show": "See the template's columns",
+      "caption": "The template's columns"
     },
     "how": {
       "heading": "How it works",
@@ -1682,7 +1683,6 @@
     },
     "columns": {
       "heading": "Match your columns",
-      "summary": "{file} · {rows, plural, one {# row} other {# rows}} · {columns, plural, one {# column} other {# columns}} · separator «{separator}»",
       "change": "Change file",
       "column": "Your file's column",
       "examples": "Examples",

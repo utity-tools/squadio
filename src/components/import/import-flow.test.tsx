@@ -97,6 +97,47 @@ describe("ImportFlow, categories file", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("pesa más de 1 MB");
   });
 
+  it("turns the drop area into the chosen file, and keeps it when another is refused", async () => {
+    const user = userEvent.setup();
+    render();
+    const input = screen.getByLabelText("Archivo CSV de categorías y costes");
+    await user.click(screen.getByRole("button", { name: "elige un archivo" }));
+    await user.upload(input, csv(FILE));
+    expect(await screen.findByText("costes_2027.csv")).toBeVisible();
+    expect(screen.getByText("3 filas · 6 columnas · separador «;»")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("costes_2027.csv · 3 filas");
+    // The button that chose it is gone: the focus moves to the one that changes it.
+    expect(screen.queryByRole("button", { name: "elige un archivo" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Cambiar archivo" })).toHaveFocus();
+    await expectNoAxeViolations();
+
+    // «Continuar» still goes on with the file it names.
+    await user.upload(input, csv("categoria", "vacio.csv"));
+    expect(screen.getByRole("alert")).toHaveTextContent("solo tiene la fila de cabecera");
+    expect(screen.getByText("costes_2027.csv")).toBeVisible();
+  });
+
+  it("folds every column of the template under its download", async () => {
+    const user = userEvent.setup();
+    render();
+    const table = () => screen.queryByRole("table", { name: "Las columnas de la plantilla" });
+    expect(
+      screen.getByText("Ver las columnas de la plantilla").closest("details"),
+    ).not.toHaveAttribute("open");
+    await user.click(screen.getByText("Ver las columnas de la plantilla"));
+    expect(within(table()!).getAllByRole("columnheader")).toHaveLength(6);
+  });
+
+  it("says the file over its columns, in one box", async () => {
+    const user = userEvent.setup();
+    render();
+    await uploadAndMatch(user);
+    expect(screen.getByText("costes_2027.csv")).toBeVisible();
+    expect(screen.getByText(/3 filas · 6 columnas · separador «;»/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Cambiar archivo" }));
+    expect(screen.getByRole("heading", { name: "Sube tu archivo" })).toHaveFocus();
+  });
+
   it("says why a file is refused whole", async () => {
     const user = userEvent.setup();
     render();
