@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ComponentsPage from "@/app/[locale]/design-system/components/page";
 import FoundationsPage from "@/app/[locale]/design-system/foundations/page";
+import NavigationPage from "@/app/[locale]/design-system/navigation/page";
 import PatternsPage from "@/app/[locale]/design-system/patterns/page";
 import { SITE_PAGES } from "@/lib/design-system/site-index";
 import { renderSite } from "@/test/render-site";
@@ -18,7 +19,12 @@ const { locale } = vi.hoisted(() => ({ locale: { value: "es" as "es" | "en" } })
 vi.mock("@/i18n/locale", () => ({ assertLocale: async () => undefined }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => locale.value }));
 
-const pages = { foundations: FoundationsPage, components: ComponentsPage, patterns: PatternsPage };
+const pages = {
+  foundations: FoundationsPage,
+  components: ComponentsPage,
+  patterns: PatternsPage,
+  navigation: NavigationPage,
+};
 
 beforeEach(() => {
   locale.value = "es";
