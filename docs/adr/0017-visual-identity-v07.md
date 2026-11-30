@@ -143,3 +143,19 @@ follow in slices 12 to 24, and the landing keeps its own sizes until its redesig
 size, step, px measure, layer or red outside the system; `theme-tokens.test.ts` checks `--input`;
 `tests/e2e/touch-targets.spec.ts` measures the 44 px.
 Left for later slices: the tree's cards clip their text at a 20 px root font (slice 22).
+
+### 2026-11-30: the design system's site
+
+The system is documented at `/design-system`, in the app and in this repository: a site of its own
+would copy the components or wait for a published package, and either way would drift from the app.
+
+- **Static:** no data, no database and no sign-in; every figure is synthetic. Both languages.
+- **Its words** are in `messages/design-system`, which only its layout loads, so no page of the app
+  carries them.
+- **Each section** is «Disponible» (in the app already) or «En diseño» (a later slice brings it), and
+  has a code that is written, not counted, so a new section renames none. Pieces «En diseño» stay in
+  `src/components/design-system` until a slice builds them in `components/ui`.
+- **Out of search engines** until it covers the whole app, and not linked from the landing until its
+  product pages are in.
+- **True to the app:** its samples use the app's components, its own code follows the scale test, and
+  `src/lib/design-system/foundations.test.ts` checks every value it shows against `globals.css`.
