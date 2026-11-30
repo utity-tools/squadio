@@ -15,6 +15,14 @@ import { historySteps, openHistory, openResult } from "./support/scenario-card";
 // own browser context, and each signed-in test an organization of its own.
 
 const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
+/** The merge box's areas when nothing changed in them, but the team's. */
+const UNTOUCHED_AREAS = [
+  "TarifasLas de las categorías de la revisión no han cambiado",
+  "Carga de las personasNadie empieza ni deja de pasar del 100 %",
+  "Costes extraSin cambios desde que se hizo",
+  "Condiciones del proyectoSin cambios desde que se hizo",
+  "Reglas de cálculoSin cambios desde que se hizo",
+];
 const GUIDE_SCENARIO = demoId(200);
 const DELIVERY_REVISION = demoId(500);
 
@@ -71,9 +79,11 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   await chooseButton(page).focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "¿Elegir la revisión 1?" });
-  const changes = dialog.getByRole("region", { name: "Qué ha cambiado desde que se hizo" });
-  await expect(changes.getByRole("listitem")).toHaveText([
-    /^Equipo: se ha guardado otro desde entonces \(1 quitada\)\./,
+  const checks = dialog.getByRole("region", { name: "Comprobaciones" });
+  await expect(checks.getByRole("status")).toHaveText(/^1 cambio desde que se hizo$/);
+  await expect(checks.getByRole("listitem")).toHaveText([
+    /^Equipo.*se ha guardado otro desde entonces \(1 quitada\)\./,
+    ...UNTOUCHED_AREAS,
   ]);
   await expectAccessible(page);
   const confirm = dialog.getByRole("button", { name: "Elegir la revisión 1" });

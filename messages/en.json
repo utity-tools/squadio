@@ -1475,13 +1475,33 @@
     "description": "The choice points at this revision with the values it was made with: its team, rates, price and result stay as they are. Nothing that changed since stops it.",
     "replaces": "“{name}” stops being the project's chosen scenario.",
     "loading": "Checking what changed…",
-    "changesTitle": "What changed since it was made",
-    "nothing": "Nothing changed since it was made.",
     "confirm": "Choose revision {number}",
     "busy": "Choosing…",
     "cancel": "Cancel",
     "close": "Close",
     "chosen": "Revision {number} chosen.",
+    "checks": {
+      "label": "Checks",
+      "nothing": "Nothing has changed since it was made",
+      "changed": "{count, plural, one {# change} other {# changes}} since it was made",
+      "keeps": "The revision keeps its values: none of this stops choosing it.",
+      "unchanged": {
+        "team": "Unchanged since it was made",
+        "rates": "Those of the revision's categories are unchanged",
+        "load": "Nobody starts or stops going above 100%",
+        "extraCosts": "Unchanged since it was made",
+        "conditions": "Unchanged since it was made",
+        "rules": "Unchanged since it was made"
+      },
+      "areas": {
+        "team": "Team",
+        "rates": "Rates",
+        "load": "People's load",
+        "extraCosts": "Extra costs",
+        "conditions": "Project conditions",
+        "rules": "Costing rules"
+      }
+    },
     "change": {
       "team": "Team: another one was saved since ({summary}). It is kept, and comes back to the editor if the choice is removed.",
       "added": "{count, plural, one {# assignment added} other {# assignments added}}",
