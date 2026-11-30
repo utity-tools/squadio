@@ -48,6 +48,16 @@ export const SITE_PAGES = [
       { id: "phone", code: "P-07", state: "inDesign" },
     ],
   },
+  {
+    slug: "navigation",
+    group: "product",
+    sections: [
+      { id: "sidebar", code: "N-01", state: "inDesign" },
+      { id: "breadcrumbs", code: "N-02", state: "inDesign" },
+      { id: "phone-menu", code: "N-03", state: "inDesign" },
+      { id: "organization-switch", code: "N-04", state: "inDesign" },
+    ],
+  },
 ] as const satisfies readonly {
   slug: string;
   group: "base" | "product";

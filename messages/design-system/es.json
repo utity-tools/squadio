@@ -73,6 +73,10 @@
       "patterns": {
         "title": "Patrones",
         "intro": "Combinaciones de componentes que se repiten de una pantalla a otra."
+      },
+      "navigation": {
+        "title": "Navegación",
+        "intro": "El marco común de todas las pantallas."
       }
     },
     "sections": {
@@ -273,6 +277,37 @@
           "Márgenes de 1 rem y paneles a pantalla completa.",
           "Los botones de un formulario ocupan todo el ancho.",
           "La disposición de una pieza depende de su ancho, nunca de la longitud de sus textos."
+        ]
+      },
+      "sidebar": {
+        "name": "Barra lateral",
+        "rules": [
+          "Los iconos no se mueven al plegar: misma columna y misma altura.",
+          "Al pie, en este orden: organización, cuenta y plegar."
+        ],
+        "build": [
+          "Plegada, cada icono muestra su nombre con el ratón o el foco.",
+          "Sin cuenta, el selector de tema ocupa el sitio de la cuenta."
+        ]
+      },
+      "breadcrumbs": {
+        "name": "Migas",
+        "rules": [
+          "Solo con dos niveles o más. La página actual va en el color de la marca, sobre su tinte, y no es enlace.",
+          "En móvil, la vuelta atrás con el nombre del padre."
+        ]
+      },
+      "phone-menu": {
+        "name": "Menú móvil y cuenta",
+        "rules": [
+          "Barra de 3,5 rem con logo, título y menú. Filas de 2,75 rem.",
+          "El menú de cuenta reúne tema, idioma y cierre de sesión."
+        ]
+      },
+      "organization-switch": {
+        "name": "Selector de organización",
+        "rules": [
+          "Con la barra abierta, el nombre; plegada, las iniciales. El mismo menú en las dos."
         ]
       }
     },
@@ -588,6 +623,37 @@
         "accept": "Aceptar invitación",
         "inviteNote": "Has entrado como marc@ejemplo.test.",
         "narrow": "Una columna de 20 rem"
+      },
+      "navigation": {
+        "home": "Inicio",
+        "projects": "Proyectos",
+        "people": "Personas",
+        "cnOrganizationNorthConsulting": "CN, organización: Consultora Norte",
+        "northConsulting": "Consultora Norte",
+        "lfAccountOfLucia": "LF, cuenta de Lucía Ferrer",
+        "unfoldTheSidebar": "Desplegar la barra",
+        "fold": "Plegar",
+        "open": "Abierta",
+        "folded": "Plegada",
+        "insideASection": "Dentro de una sección",
+        "desktop": "Escritorio",
+        "customerPortal": "Portal de clientes",
+        "phone": "Móvil",
+        "longName": "Nombre largo",
+        "migrationOfThe2027Booking": "Migración de la plataforma de reservas de 2027",
+        "barAndMenuOnA": "Barra y menú en móvil",
+        "menu": "Menú",
+        "accountMenu": "Menú de cuenta",
+        "theme": "Tema",
+        "system": "Sistema",
+        "light": "Claro",
+        "dark": "Oscuro",
+        "language": "Idioma",
+        "signOut": "Cerrar sesión",
+        "yourOrganizations": "Tus organizaciones",
+        "current": "Actual",
+        "southStudio": "Estudio Sur",
+        "organizationSettings": "Ajustes de la organización"
       }
     }
   }
