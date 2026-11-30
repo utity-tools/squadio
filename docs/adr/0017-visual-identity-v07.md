@@ -97,3 +97,7 @@ start of an organization. Each slice brings its tests and rewrites the ones it c
 - Data the lab found missing (who chose an older revision and when, a scenario's description,
   alternatives waiting for review on Inicio, one loader for a project's activity, filters in the
   URL) are product decisions taken before the slice that needs them, not part of this ADR.
+  Slice 8 took Inicio's (2026-11-30): alternatives waiting for review are listed under «Por
+  decidir», with no stored review state, and «Primeros pasos» is worked out on every request. Its
+  projects are the list pattern's rows, so the projects table is gone
+  ([domain](../domain.md#what-needs-the-reader)).

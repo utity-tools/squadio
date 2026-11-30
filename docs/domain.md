@@ -665,6 +665,34 @@ period leads to the project. They are listed in the order above, then by name. A
 restricted: which categories lack a rate is itself restricted, so without rate access there are
 none, nor a count.
 
+### What needs the reader
+
+Inicio gathers what waits for someone in three groups:
+
+- **To decide:** each project without a chosen scenario, one without scenarios included; then each
+  alternative waiting for review. An alternative waits while it is not chosen and was derived from
+  the revision its project's chosen scenario points at today ([Derived alternative](#derived-alternative)).
+  Choosing another revision or unchoosing ends the wait, since the project's choice is then the
+  question; nothing stores that someone reviewed or dismissed it. Open data: everyone reads this group.
+- **To fix:** the pending corrections above, except exceeded budget caps. Restricted.
+- **Warnings:** the exceeded budget caps. Restricted.
+
+The page says they need the reader only to someone who may choose: with rate access and not read
+only, visitors included. Someone without rate access reads the first group as what is left to
+decide, and a viewer with rate access reads all three as what waits on the organization.
+
+### First steps
+
+While any of these is open, someone who may create projects sees them on Inicio, read again on
+every request and never stored, so a step undone is open again:
+
+1. **Categories and costs:** some category has a rate. One without a rate cannot be in a chosen
+   scenario (rule k), so it is not enough. Restricted: the page learns only yes or no.
+2. **People:** someone is active, since only active people can join a team.
+3. **First project:** there is a project.
+4. **Choose a scenario:** some project has a chosen one. The step leads to the only project, or to
+   the projects left to decide when there are several.
+
 ### Occupancy by category
 
 Today's occupancy of a category is that of its active people (see
