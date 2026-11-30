@@ -98,7 +98,7 @@ export function ScenarioRevision({ send }: ScenarioRevisionProps) {
       <span
         ref={status}
         role="status"
-        className="absolute end-0 top-full z-30 mt-2 w-max max-w-64 rounded-md border bg-popover px-2.5 py-1.5 text-start text-small text-muted-foreground shadow-md empty:hidden"
+        className="absolute end-0 top-full z-30 mt-2 w-max max-w-64 rounded-md border bg-popover px-3 py-1.5 text-start text-small text-muted-foreground shadow-md empty:hidden"
       />
       {note && !note.answer.ok && dismissedSeq !== note.seq && (
         // Its own element for each answer, so the same refusal twice is said twice.

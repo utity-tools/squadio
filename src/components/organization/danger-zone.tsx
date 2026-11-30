@@ -79,7 +79,7 @@ function DeleteDialog({ kind, action, confirmName }: DeleteDialogProps) {
           onSubmit={(event) => {
             if (blocked) event.preventDefault();
           }}
-          className="flex flex-col gap-5"
+          className="flex flex-col gap-6"
         >
           <input type="hidden" name="locale" value={locale} />
           {confirmName !== undefined && (
@@ -145,7 +145,7 @@ export function DangerZone({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex w-full max-w-2xl flex-col gap-4 rounded-lg border border-destructive/40 p-5 text-left"
+      className="flex w-full max-w-2xl flex-col gap-4 rounded-lg border border-destructive/40 p-4 text-left"
     >
       <h2 id={headingId} className="text-title font-semibold">
         {t("heading")}

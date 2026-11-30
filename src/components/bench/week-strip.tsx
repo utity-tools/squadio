@@ -51,7 +51,7 @@ export function WeekStrip({
       <p className="flex items-center gap-1 text-caption">
         {overWeeks > 0 ? (
           <>
-            <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0 text-status-bad" />
+            <TriangleAlertIcon aria-hidden className="size-4 shrink-0 text-status-bad" />
             <span className="font-medium">{t("weeksOver", { count: overWeeks })}</span>
           </>
         ) : loads && peak ? (
@@ -72,7 +72,7 @@ export function WeekStrip({
         {figures.map((figure, index) => (
           <div
             key={weeks[index]?.start}
-            className="relative h-3 overflow-hidden rounded-[2px] bg-border"
+            className="relative h-3 overflow-hidden rounded-xs bg-border"
           >
             {figure && figure.percent > 0 && (
               <div

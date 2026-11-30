@@ -77,7 +77,7 @@ export function HistoryTimeline({
     return (
       <div className="flex gap-3 text-body">
         <span className="grid size-7 shrink-0 place-items-center rounded-full border border-dashed text-muted-foreground">
-          <HistoryIcon aria-hidden className="size-3.5" />
+          <HistoryIcon aria-hidden className="size-4" />
         </span>
         <div className="flex flex-col gap-0.5 pt-1">
           <p className="font-medium">{t("empty")}</p>

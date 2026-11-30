@@ -54,7 +54,7 @@ describe("AlertDialog", () => {
     render(<Open />);
 
     expect(screen.getByRole("alertdialog")).toHaveClass(
-      "sm:max-w-[440px]",
+      "sm:max-w-standalone",
       "rounded-xl",
       "bg-popover",
       "shadow-lg",

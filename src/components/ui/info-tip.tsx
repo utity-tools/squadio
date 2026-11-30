@@ -33,7 +33,7 @@ export function InfoTip({ label, title, formula, children, className }: InfoTipP
             type="button"
             aria-label={label}
             className={cn(
-              "relative me-1 inline-flex size-3.5 shrink-0 cursor-help items-center justify-center rounded-full align-top text-muted-foreground after:absolute after:-inset-[5px] hover:text-foreground data-[state=delayed-open]:text-foreground data-[state=instant-open]:text-foreground",
+              "relative me-1 inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full align-top text-muted-foreground after:absolute after:-inset-[0.3125rem] hover:text-foreground data-[state=delayed-open]:text-foreground data-[state=instant-open]:text-foreground",
               className,
             )}
           >
@@ -46,7 +46,7 @@ export function InfoTip({ label, title, formula, children, className }: InfoTipP
           align="start"
           sideOffset={6}
           collisionPadding={8}
-          className="z-50 w-70 max-w-[calc(100vw-16px)] rounded-[10px] border bg-popover px-3.5 py-3 text-start text-small/[1.45] font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg"
+          className="z-50 w-70 max-w-[calc(100vw-1rem)] rounded-lg border bg-popover px-4 py-3 text-start text-small/[1.45] font-normal tracking-normal whitespace-normal text-popover-foreground normal-case shadow-lg"
         >
           <span className="mb-1 block font-semibold">{title}</span>
           <span className="block">{children}</span>

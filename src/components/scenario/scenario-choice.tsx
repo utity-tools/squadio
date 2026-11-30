@@ -240,13 +240,13 @@ function Consequences({ name }: { name: string }) {
   const { team } = useScenarioView();
   const categories = new Set(team.map((member) => member.category.id)).size;
   const people = new Set(team.flatMap((member) => (member.person ? [member.person.id] : []))).size;
-  const item = "flex items-start gap-2.5 text-foreground";
+  const item = "flex items-start gap-2 text-foreground";
   const icon = "mt-0.5 size-4 shrink-0 text-muted-foreground";
 
   return (
     <>
       <p>{t("intro")}</p>
-      <ul className="flex flex-col gap-2.5 text-body">
+      <ul className="flex flex-col gap-2 text-body">
         <li className={item}>
           <LockIcon aria-hidden className={icon} />
           {t("freezes", { count: categories, name })}

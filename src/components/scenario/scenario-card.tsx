@@ -69,7 +69,7 @@ export function ScenarioCardView({
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {/* A group named after the scenario: the bar's status moves the focus here. */}
       <div
         id="scenario-card"
@@ -88,7 +88,7 @@ export function ScenarioCardView({
         >
           {project.name}
         </Link>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
           <p id={nameId} className="font-heading text-page/tight font-semibold wrap-anywhere">
             {scenario.name}

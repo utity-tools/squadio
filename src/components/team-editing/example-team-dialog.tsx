@@ -113,7 +113,7 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 md:grid-cols-[220px_1fr]">
+          <div className="grid gap-4 md:grid-cols-[13.75rem_1fr]">
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-body font-medium">{t("examples")}</legend>
               {EXAMPLE_TEAMS.map((example) => {
@@ -122,7 +122,7 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
                   <label
                     key={example.id}
                     className={cn(
-                      "flex cursor-pointer gap-2.5 rounded-lg border p-2.5 text-body has-focus-visible:outline-2 has-focus-visible:outline-ring",
+                      "flex cursor-pointer gap-2 rounded-lg border p-3 text-body has-focus-visible:outline-2 has-focus-visible:outline-ring",
                       selected && "border-primary ring-1 ring-primary",
                     )}
                   >

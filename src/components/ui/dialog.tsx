@@ -36,9 +36,9 @@ function DialogOverlay({
 
 // ADR 0014: 440 px for a confirmation, 560 for a short form, 720 for a wide one.
 const widths = {
-  sm: "sm:max-w-[440px]",
-  md: "sm:max-w-[560px]",
-  lg: "sm:max-w-[720px]",
+  sm: "sm:max-w-standalone",
+  md: "sm:max-w-dialog",
+  lg: "sm:max-w-dialog-wide",
 } as const;
 
 function DialogContent({
@@ -99,7 +99,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="dialog-footer"
       // A border apart from the body, the secondary action first and the one primary last.
       className={cn(
-        "-mx-6 -mb-6 flex flex-col-reverse gap-2 border-t px-6 py-3.5 sm:flex-row sm:items-center sm:justify-end",
+        "-mx-6 -mb-6 flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:items-center sm:justify-end",
         className,
       )}
       {...props}

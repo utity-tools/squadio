@@ -15,8 +15,8 @@ export function CardTabs({
   tabs: readonly { value: string; label: string; content: ReactNode }[];
 }) {
   return (
-    <Tabs.Root defaultValue={tabs[0]?.value} className="flex flex-col gap-5">
-      <Tabs.List aria-label={label} className="flex gap-5 border-b">
+    <Tabs.Root defaultValue={tabs[0]?.value} className="flex flex-col gap-6">
+      <Tabs.List aria-label={label} className="flex gap-6 border-b">
         {tabs.map((tab) => (
           <Tabs.Trigger key={tab.value} value={tab.value} className={TAB}>
             {tab.label}

@@ -204,7 +204,7 @@ export function TeamTable({
         const PersonIcon = card.person ? UserIcon : UserRoundSearchIcon;
         return (
           <span className="flex items-center gap-1">
-            <PersonIcon aria-hidden className="size-3.5 shrink-0" />
+            <PersonIcon aria-hidden className="size-4 shrink-0" />
             {card.person ?? t("openRole")}
           </span>
         );
@@ -220,7 +220,7 @@ export function TeamTable({
               data-missing-rate=""
               className="ms-1 inline-flex items-center gap-0.5 text-caption"
             >
-              <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0 text-status-warn" />
+              <TriangleAlertIcon aria-hidden className="size-4 shrink-0 text-status-warn" />
               {t("missingRate")}
             </span>
           </>
@@ -253,7 +253,7 @@ export function TeamTable({
                 >
                   <TriangleAlertIcon
                     aria-hidden
-                    className="mt-px size-3.5 shrink-0 text-status-warn"
+                    className="mt-px size-4 shrink-0 text-status-warn"
                   />
                   {outsideDetail(card.outsidePeriod)}
                 </span>

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 export function controlClassName({ numeric = false }: { numeric?: boolean } = {}) {
   return cn(
-    "h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-body text-foreground transition-[border-color,box-shadow] duration-(--duration-fast) ease-snappy placeholder:text-muted-foreground motion-reduce:transition-none",
+    "h-9 w-full min-w-0 rounded-md border border-input bg-background px-3 text-body text-foreground transition-[border-color,box-shadow] duration-(--duration-fast) ease-snappy placeholder:text-muted-foreground motion-reduce:transition-none",
     // The app-wide 2 px focus outline rings it; the border joins in.
     "focus-visible:border-ring",
     "aria-invalid:border-status-bad aria-invalid:ring-3 aria-invalid:ring-status-bad/18",

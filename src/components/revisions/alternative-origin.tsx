@@ -30,7 +30,7 @@ export function AlternativeOrigin({ origin, anonymous, query = "" }: Alternative
   // who proposed it, from which revision, as a reference to it, and when.
   return (
     <p role="note" className="text-small leading-relaxed text-muted-foreground">
-      <GitBranchIcon aria-hidden className="me-1 inline size-3.5 align-[-2px] text-alt" />
+      <GitBranchIcon aria-hidden className="me-1 inline size-4 align-[-0.125rem] text-alt" />
       {revision ? (
         t.rich("proposed", {
           author,
@@ -42,7 +42,7 @@ export function AlternativeOrigin({ origin, anonymous, query = "" }: Alternative
               href={`/revisions/${revision.id}${query}`}
               className="inline-flex items-center gap-1 rounded-sm tint-brand px-1.5 py-px font-medium whitespace-nowrap text-brand-text underline underline-offset-2 hover:decoration-2"
             >
-              <HistoryIcon aria-hidden className="size-3.5" />
+              <HistoryIcon aria-hidden className="size-4" />
               {chunks}
             </Link>
           ),

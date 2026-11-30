@@ -134,7 +134,7 @@ function CategoryFormBody({ action, category, onSaved, small }: CategoryFormBody
         {small && <p className="text-small text-status-warn-text">{t("small")}</p>}
       </header>
 
-      <div className="flex flex-1 flex-col gap-5 px-6 py-5">
+      <div className="flex flex-1 flex-col gap-6 px-6 py-6">
         <Field label={t("name")} error={errors.name && t(`errors.${errors.name}`)}>
           {(control) => (
             <input

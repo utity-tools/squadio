@@ -99,11 +99,11 @@ export function StartOrganization({ canAdopt, action }: StartOrganizationProps) 
         )}
       </div>
 
-      <fieldset aria-labelledby={waysId} className="border-t pt-5">
+      <fieldset aria-labelledby={waysId} className="border-t pt-6">
         <legend id={waysId} className="float-left mb-2.5 w-full text-body font-semibold">
           {t("start.ways")}
         </legend>
-        <div className="clear-both grid gap-2.5 sm:grid-cols-2">
+        <div className="clear-both grid gap-2 sm:grid-cols-2">
           {START_WAYS.filter((value) => value !== "adopt" || canAdopt).map((value) => (
             <WayCard
               key={value}
@@ -117,7 +117,7 @@ export function StartOrganization({ canAdopt, action }: StartOrganizationProps) 
 
       <TemplateValues />
 
-      <div className="flex flex-wrap items-center gap-3 border-t pt-5">
+      <div className="flex flex-wrap items-center gap-3 border-t pt-6">
         {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
         <Button type="submit" aria-disabled={pending} className="aria-disabled:opacity-50">
           {t(`start.submit.${way}`)}
@@ -145,7 +145,7 @@ function WayCard({ way, checked, onChange }: WayCardProps) {
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-start gap-2.5 rounded-lg border p-3.5 transition-colors duration-(--duration-fast) motion-reduce:transition-none",
+        "flex cursor-pointer items-start gap-2 rounded-lg border p-4 transition-colors duration-(--duration-fast) motion-reduce:transition-none",
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
         checked ? "border-primary ring-1 ring-primary" : "hover:bg-accent",
         way === "adopt" && "sm:col-span-2",
@@ -193,7 +193,7 @@ function TemplateValues() {
     t("templateValues.margin", { percent: percent(CONSULTANCY_COST_CONFIG.targetMargin) }),
   ];
   return (
-    <div className="flex flex-col gap-2 border-t pt-5">
+    <div className="flex flex-col gap-2 border-t pt-6">
       <p className="text-body">{t("template")}</p>
       <ul className="flex flex-wrap gap-1.5">
         {values.map((value) => (

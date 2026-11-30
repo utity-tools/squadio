@@ -71,7 +71,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
       <Tabs.Root defaultValue={tabs.find(({ count }) => count > 0)?.value ?? "decide"}>
         <Tabs.List
           aria-labelledby={titleId}
-          className="flex flex-wrap gap-x-2 gap-y-1 border-b sm:gap-x-5"
+          className="flex flex-wrap gap-x-2 gap-y-1 border-b sm:gap-x-6"
         >
           {tabs.map(({ value, count }) => (
             <Tabs.Trigger key={value} value={value} className={TAB}>
@@ -157,7 +157,7 @@ function Item({
         aria-hidden
         className={cn("grid size-7 shrink-0 place-items-center rounded-full", DOTS[tone])}
       >
-        <Icon className="size-3.5" />
+        <Icon className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-body font-semibold wrap-anywhere">{title}</span>

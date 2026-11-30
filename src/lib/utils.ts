@@ -7,6 +7,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: ["caption", "small", "body", "heading", "title", "page", "display"],
+      container: ["standalone", "form", "settings", "page", "dialog", "dialog-wide"],
     },
   },
 });

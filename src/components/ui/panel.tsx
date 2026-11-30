@@ -7,7 +7,7 @@ const CARD = "flex min-w-0 flex-col rounded-xl border bg-card text-card-foregrou
 /** A section of a page: bordered, radius 14, the faintest shadow (ADR 0014). */
 function Panel({ className, ...props }: React.ComponentProps<"section">) {
   return (
-    <section data-slot="panel" className={cn(CARD, "gap-3 px-5 py-4.5", className)} {...props} />
+    <section data-slot="panel" className={cn(CARD, "gap-3 px-4 py-4", className)} {...props} />
   );
 }
 
@@ -31,7 +31,7 @@ function Kpi({ label, value, pending = false, className, children, ...props }: K
       data-pending={pending || undefined}
       className={cn(
         CARD,
-        "gap-1.5 px-4.5 py-4",
+        "gap-1.5 px-4 py-4",
         pending && "border-dashed border-status-warn tint-warn shadow-none",
         className,
       )}

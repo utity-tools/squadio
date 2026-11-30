@@ -29,7 +29,7 @@ export function ImportRail({ kind, step, previousDone }: ImportRailProps) {
   };
   return (
     <div role="group" aria-label={t("label")}>
-      <ol className="grid overflow-hidden rounded-[12px] border md:grid-cols-2">
+      <ol className="grid overflow-hidden rounded-lg border md:grid-cols-2">
         {FILES.map((file, index) => {
           const status = statusOf(index);
           const isCurrent = index === at;
@@ -42,7 +42,7 @@ export function ImportRail({ kind, step, previousDone }: ImportRailProps) {
                 isCurrent ? "bg-card" : "bg-muted/50",
               )}
             >
-              <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center justify-between gap-2">
                 <span
                   className={cn("text-body", isCurrent ? "font-semibold" : "text-muted-foreground")}
                 >

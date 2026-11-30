@@ -269,7 +269,7 @@ export function ImportFile<K extends ImportKind>({
         // As a merged pull request: a green box that says what landed.
         <section
           aria-labelledby={`${baseId}-done`}
-          className="flex items-start gap-3 rounded-[12px] border border-status-ok/50 px-4 py-4"
+          className="flex items-start gap-3 rounded-lg border border-status-ok/50 px-4 py-4"
         >
           <CheckIcon tone="ok" className="mt-1" />
           <div className="flex min-w-0 flex-col gap-1">

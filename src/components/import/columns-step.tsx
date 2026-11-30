@@ -80,7 +80,7 @@ export function ColumnsStep<K extends ImportKind>({
         {t("columns.heading")}
       </h2>
       {/* The file and its columns in one bordered box, the file's line as its header. */}
-      <div className="overflow-hidden rounded-[12px] border">
+      <div className="overflow-hidden rounded-lg border">
         <div className={LIST_HEADER}>
           <p className="flex min-w-0 items-center gap-2 px-2 text-small">
             <FileSpreadsheetIcon
@@ -162,7 +162,7 @@ export function ColumnsStep<K extends ImportKind>({
             {t("columns.missing", { fields: list(missing), count: missing.length })}
           </Alert>
         ) : (
-          <p className="flex items-start gap-2.5 rounded-[10px] bg-muted px-3.5 py-3 text-small">
+          <p className="flex items-start gap-2 rounded-lg bg-muted px-4 py-3 text-small">
             <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-status-ok-text" />
             <span>
               {t("columns.ready", { fields: list(required) })}

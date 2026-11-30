@@ -73,7 +73,7 @@ export function SummaryLedger({
 
       <section aria-label={t("figures.title")}>
         {/* Each figure keeps to one line: one that does not fit moves down whole. */}
-        <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2 rounded-[10px] bg-muted p-3">
+        <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2 rounded-lg bg-muted p-3">
           <Figure term={t("figures.effectiveRate")} info="effectiveRate">
             <Value amount={figures.effectiveRateCents} format={rate} counts />
           </Figure>
@@ -115,7 +115,7 @@ export function SummaryEmpty({
       {period.length > 0 && <SummaryWarnings warnings={period} />}
       <section
         aria-label={t("headline.netMargin")}
-        className="flex flex-col gap-1.5 rounded-xl border bg-muted px-4.5 py-4"
+        className="flex flex-col gap-1.5 rounded-xl border bg-muted px-4 py-4"
       >
         <p className="text-small whitespace-nowrap text-muted-foreground">
           <TermInfo term="netMargin" name={t("headline.netMargin")} />
@@ -127,7 +127,7 @@ export function SummaryEmpty({
         <table className="w-full text-body">
           <tbody>
             <tr>
-              <th scope="row" className="py-[7px] pe-3 text-start align-baseline font-normal">
+              <th scope="row" className="py-2 pe-3 text-start align-baseline font-normal">
                 <span className="whitespace-nowrap">
                   <TermInfo term="revenue" name={t("lines.revenue")} />
                   {t("lines.revenue")}
@@ -137,7 +137,7 @@ export function SummaryEmpty({
                   {t("lines.revenueHint.fixed")}
                 </span>
               </th>
-              <td className="py-[7px] text-end align-baseline whitespace-nowrap tabular-nums">
+              <td className="py-2 text-end align-baseline whitespace-nowrap tabular-nums">
                 <Value amount={revenue.cents} format={euros} />
               </td>
             </tr>
@@ -173,7 +173,7 @@ function Completeness({ ledger }: { ledger: Ledger }) {
         done ? "text-status-ok-text" : "text-status-warn-text",
       )}
     >
-      <Icon aria-hidden className="size-3.5 shrink-0" />
+      <Icon aria-hidden className="size-4 shrink-0" />
       {t(done ? "complete" : "partial", { determined, total })}
     </p>
   );
@@ -252,19 +252,16 @@ function MarginBarView({ bar, status }: { bar: MarginBar; status: Status | null 
 
   return (
     <div className="mt-2 flex flex-col gap-1.5">
-      <div aria-hidden className="relative flex h-2.5 rounded-[5px] bg-muted">
+      <div aria-hidden className="relative flex h-2.5 rounded-sm bg-muted">
         <div
           data-part="cost"
-          className="rounded-s-[5px] bg-muted-foreground last:rounded-e-[5px]"
+          className="rounded-s-sm bg-muted-foreground last:rounded-e-sm"
           style={{ width: share(bar.costBasisPoints) }}
         />
         {bar.marginBasisPoints > 0 && (
           <div
             data-part="margin"
-            className={cn(
-              "rounded-e-[5px]",
-              status === "amber" ? "bg-status-warn" : "bg-status-ok",
-            )}
+            className={cn("rounded-e-sm", status === "amber" ? "bg-status-warn" : "bg-status-ok")}
             style={{ width: share(bar.marginBasisPoints) }}
           />
         )}
@@ -272,7 +269,7 @@ function MarginBarView({ bar, status }: { bar: MarginBar; status: Status | null 
         {bar.targetBasisPoints >= 0 && (
           <div
             data-part="target"
-            className="absolute -top-1 h-[18px] w-0.5 bg-foreground"
+            className="absolute -top-1 h-4.5 w-0.5 bg-foreground"
             style={{ left: share(10_000 - bar.targetBasisPoints) }}
           />
         )}
@@ -322,7 +319,7 @@ function Value({
 const foldSummary =
   "flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md text-small text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden";
 const chevron =
-  "size-3.5 transition-transform duration-(--duration-fast) motion-reduce:transition-none";
+  "size-4 transition-transform duration-(--duration-fast) motion-reduce:transition-none";
 
 /** The lines that show at a glance: revenue opens the statement, these two close it. */
 const CLOSING: readonly LedgerLine["key"][] = ["totalCost", "netMargin"];
@@ -541,10 +538,7 @@ function CategoryTable({ categories }: { categories: CategoryLine[] }) {
                 <tr>
                   <td colSpan={4} className="pb-2 text-caption">
                     <span className="flex gap-1">
-                      <TriangleAlertIcon
-                        aria-hidden
-                        className="size-3.5 shrink-0 text-status-warn"
-                      />
+                      <TriangleAlertIcon aria-hidden className="size-4 shrink-0 text-status-warn" />
                       {t("small")}
                     </span>
                   </td>

@@ -165,7 +165,7 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
             "lg:absolute lg:top-full",
             // Beside the zoom buttons of TeamCanvas's top-right panel, which React Flow sets 15 px
             // from the edges and which is 2.5 rem wide: change one and the other follows.
-            view === "table" ? "lg:end-4 lg:mt-2" : "lg:end-[4.25rem] lg:mt-[15px]",
+            view === "table" ? "lg:end-4 lg:mt-2" : "lg:end-[4.25rem] lg:mt-[0.9375rem]",
           )}
         >
           <ViewSwitch view={view} onViewChange={changeView} stacked={view !== "table"} />
@@ -245,7 +245,7 @@ function LockedNote({ locked }: { locked: NonNullable<TeamViewsProps["locked"]> 
   const t = useTranslations("TeamViews.locked");
   return (
     <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
-      <LockIcon aria-hidden className="size-3.5 shrink-0" />
+      <LockIcon aria-hidden className="size-4 shrink-0" />
       {t(locked)}
     </p>
   );

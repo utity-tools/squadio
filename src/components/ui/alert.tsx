@@ -37,7 +37,7 @@ function Alert({
         data-slot="alert"
         data-tone={tone}
         className={cn(
-          "flex items-start gap-2.5 rounded-[10px] border px-3.5 py-3 text-small",
+          "flex items-start gap-2 rounded-lg border px-4 py-3 text-small",
           box,
           className,
         )}

@@ -20,10 +20,10 @@ function Open({ size }: { size?: "sm" | "md" | "lg" }) {
 
 describe("Dialog", () => {
   it.each([
-    ["sm", "sm:max-w-[440px]"],
-    ["md", "sm:max-w-[560px]"],
-    ["lg", "sm:max-w-[720px]"],
-    [undefined, "sm:max-w-[560px]"],
+    ["sm", "sm:max-w-standalone"],
+    ["md", "sm:max-w-dialog"],
+    ["lg", "sm:max-w-dialog-wide"],
+    [undefined, "sm:max-w-dialog"],
   ] as const)("is %s wide as the spec says", (size, width) => {
     render(<Open size={size} />);
 

@@ -52,7 +52,7 @@ function Chip({
         <span
           data-slot="chip-dot"
           aria-hidden="true"
-          className={cn("size-[7px] shrink-0 rounded-[2px]", dot)}
+          className={cn("size-2 shrink-0 rounded-xs", dot)}
         />
       )}
       {children}

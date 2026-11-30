@@ -28,4 +28,22 @@ describe("the design scale", () => {
       offenders(/(?<![\w-])text-(?:xs|sm|base|lg|\d?xl|micro|\[[\d.]+(?:px|rem)\])(?![\w-])/g),
     ).toEqual([]);
   });
+
+  it("has no spacing but its steps", () => {
+    // 7, 9, 10, 11 and 14 are room kept for something drawn over the padding: a unit, a close
+    // button, an icon, the dock. They are only ever on one side.
+    expect(
+      offenders(
+        /(?<![\w-])(?:gap(?:-[xy])?-(?:2\.5|3\.5|4\.5|5|7|9|10|11|14)|p[xy]?-(?:2\.5|3\.5|4\.5|5|7|9|10|11|14))(?![\w.])/g,
+      ),
+    ).toEqual([]);
+  });
+
+  it("writes no measure in px by hand", () => {
+    expect(
+      offenders(
+        /(?<![\w-])-?(?:[whpm][xytblrse]?|size|gap(?:-[xy])?|(?:min|max)-[wh]|rounded|inset|top|bottom|left|right|start|end|space-[xy]|basis|leading)-\[[^\]]*\dpx[^\]]*\]/g,
+      ),
+    ).toEqual([]);
+  });
 });

@@ -167,7 +167,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
         <SheetDescription>{t(project ? "edit.description" : "description")}</SheetDescription>
       </header>
 
-      <div className="flex flex-1 flex-col gap-5 px-6 py-5">
+      <div className="flex flex-1 flex-col gap-6 px-6 py-6">
         <Field label={t("name")} error={errors.name && t(`errors.${textError(errors.name)}`)}>
           {(control) => (
             <input
@@ -370,7 +370,7 @@ function PricingCard({ model, checked, onChange }: PricingCardProps) {
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-3.5 transition-colors duration-(--duration-fast) motion-reduce:transition-none",
+        "flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 transition-colors duration-(--duration-fast) motion-reduce:transition-none",
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
         checked ? "border-primary ring-1 ring-primary" : "hover:bg-accent",
       )}

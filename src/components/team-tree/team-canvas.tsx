@@ -413,7 +413,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             onFocus={() => select(card.id)}
             style={{ width: NODE_WIDTH, height: NODE_HEIGHT }}
             className={cn(
-              "flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border bg-card p-2.5 text-left text-card-foreground shadow-sm [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
+              "flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border bg-card p-2 text-left text-card-foreground shadow-sm [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
               card.person === null && "border-2 border-dashed border-muted-foreground",
               onPath && "border-foreground",
               selected && "border-2 bg-accent text-accent-foreground",
@@ -430,17 +430,17 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             </span>
             <Pause />
             <span className="flex w-full items-center gap-1 text-body leading-5">
-              <PersonIcon aria-hidden className="size-3.5 shrink-0" />
+              <PersonIcon aria-hidden className="size-4 shrink-0" />
               <span className="truncate">{person}</span>
             </span>
             <Pause />
             <span className="flex w-full items-center gap-1.5 text-caption leading-4">
-              <span className="min-w-0 truncate rounded-full border px-1.5">{card.category}</span>
+              <span className="min-w-0 truncate rounded-sm border px-1.5">{card.category}</span>
               {card.missingRate && (
                 <>
                   <Pause />
                   <span data-missing-rate="" className="flex shrink-0 items-center gap-0.5">
-                    <TriangleAlertIcon aria-hidden className="size-3.5 text-status-warn" />
+                    <TriangleAlertIcon aria-hidden className="size-4 text-status-warn" />
                     {t("missingRate")}
                   </span>
                 </>
@@ -449,7 +449,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
                 <>
                   <Pause />
                   <span data-outside-period="" className="flex shrink-0 items-center gap-0.5">
-                    <TriangleAlertIcon aria-hidden className="size-3.5 text-status-warn" />
+                    <TriangleAlertIcon aria-hidden className="size-4 text-status-warn" />
                     {tPeriod("outside")}
                   </span>
                   <Pause />
@@ -461,7 +461,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
                 <>
                   <Pause />
                   <span data-over-allocated="" className="flex shrink-0 items-center gap-0.5">
-                    <TriangleAlertIcon aria-hidden className="size-3.5 text-status-bad" />
+                    <TriangleAlertIcon aria-hidden className="size-4 text-status-bad" />
                     {tOver("flag")}
                   </span>
                   <Pause />
@@ -511,7 +511,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           }
           className="nopan nodrag absolute inset-y-0 start-0 flex w-6 cursor-grab touch-none items-center justify-center text-muted-foreground"
         >
-          <GripVerticalIcon className="size-3.5" />
+          <GripVerticalIcon className="size-4" />
         </span>
       )}
       {editing && (

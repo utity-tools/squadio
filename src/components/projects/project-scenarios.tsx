@@ -262,9 +262,9 @@ function Branch({
             : "bg-background text-muted-foreground ring-1 ring-border",
         )}
       >
-        <Icon className="size-3.5" />
+        <Icon className="size-4" />
       </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-[10px] border bg-card px-3 py-2.5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-card px-3 py-3">
         {shared.compareId && <CompareTick scenario={scenario} formId={shared.compareId} />}
         <div className="flex min-w-0 flex-1 basis-40 flex-col">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

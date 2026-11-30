@@ -58,7 +58,7 @@ export function RevisionCard({
   const isChosen = chosen?.id === revision.id;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         {/* Below lg the top bar names the organization. */}
         {organization && (
@@ -71,7 +71,7 @@ export function RevisionCard({
           <span aria-hidden>›</span>
           <PlaceLink href={`/scenarios/${revision.scenarioId}${query}`}>{scenario.name}</PlaceLink>
         </p>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
           <p className="font-heading text-page/tight font-semibold">
             {revisions("number", { number: revision.number })}
@@ -91,12 +91,12 @@ export function RevisionCard({
           className="text-small text-muted-foreground"
         />
         <p className="flex items-start gap-1.5 text-small text-muted-foreground">
-          <LockIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+          <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>{t("readOnly")}</span>
         </p>
         {latest.id !== revision.id && (
           <div role="note" className="flex items-start gap-1.5 text-small">
-            <HistoryIcon aria-hidden className="mt-0.5 size-3.5 shrink-0 text-status-warn" />
+            <HistoryIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-status-warn" />
             <p>
               {t("newer")}{" "}
               <Link
@@ -110,7 +110,7 @@ export function RevisionCard({
         )}
         {chosen && !isChosen && (
           <div className="flex items-start gap-1.5 text-small">
-            <CircleCheckIcon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <CircleCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
             <p>
               {t("chosenOther", { number: chosen.number })}{" "}
               <Link

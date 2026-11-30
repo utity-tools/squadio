@@ -27,7 +27,7 @@ export function FirstSteps({ portfolio, newProject }: FirstStepsProps) {
   if (!next) return null;
 
   return (
-    <section aria-labelledby={titleId} className="max-w-3xl overflow-hidden rounded-[12px] border">
+    <section aria-labelledby={titleId} className="max-w-3xl overflow-hidden rounded-lg border">
       <div className="flex flex-col gap-2 border-b bg-muted/50 px-4 py-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id={titleId} className="font-semibold">
@@ -85,7 +85,7 @@ function Step({
           isNext && "border-transparent bg-brand-solid text-brand-solid-foreground",
         )}
       >
-        {step.done ? <CheckIcon className="size-3.5" /> : number}
+        {step.done ? <CheckIcon className="size-4" /> : number}
       </span>
       <div className="flex min-w-0 flex-1 basis-60 flex-col">
         <span

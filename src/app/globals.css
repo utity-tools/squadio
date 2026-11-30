@@ -159,10 +159,17 @@
   --text-page--letter-spacing: -0.02em;
   --text-display: clamp(2.125rem, 1.4rem + 2.8vw, 3.25rem);
   --text-display--line-height: 1.08;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* A page's column: a card on its own, a form, settings, or a whole page. */
+  --container-standalone: 27.5rem;
+  --container-form: 42rem;
+  --container-dialog: 35rem;
+  --container-dialog-wide: 45rem;
+  --container-settings: 60rem;
+  --container-page: 77.5rem;
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 0.25rem);
   --shadow-xs: var(--elevation-xs), var(--highlight);
   --shadow-sm: var(--elevation-sm), var(--highlight);
   --shadow-md: var(--elevation-md), var(--highlight);

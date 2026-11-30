@@ -68,7 +68,9 @@ describe("ScenarioShell", () => {
     const rail = screen.getByRole("complementary", { name: "Resumen" });
     expect(rail).toHaveClass("[:root[data-rail=hidden]_&]:md:hidden");
     // Two columns, the team and the rail: the bench has no column of its own any more.
-    expect(rail.parentElement).toHaveClass("md:grid-cols-[minmax(0,1fr)_clamp(280px,22vw,330px)]");
+    expect(rail.parentElement).toHaveClass(
+      "md:grid-cols-[minmax(0,1fr)_clamp(17.5rem,22vw,20.625rem)]",
+    );
     expect(rail.parentElement).toHaveClass(
       "[:root[data-rail=hidden]_&]:md:grid-cols-[minmax(0,1fr)_0]",
     );

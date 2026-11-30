@@ -35,7 +35,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
                 items.length > 1 && !kept && "max-sm:hidden",
               )}
             >
-              {back && <ChevronLeftIcon aria-hidden className="size-3.5 shrink-0 sm:hidden" />}
+              {back && <ChevronLeftIcon aria-hidden className="size-4 shrink-0 sm:hidden" />}
               {last ? (
                 <span aria-current="page" className="wrap-anywhere text-foreground">
                   {item.label}
@@ -53,7 +53,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
               {!last && (
                 <ChevronRightIcon
                   aria-hidden
-                  className={cn("size-3.5 shrink-0", kept && "max-sm:hidden")}
+                  className={cn("size-4 shrink-0", kept && "max-sm:hidden")}
                 />
               )}
             </li>

@@ -209,7 +209,7 @@ function RemoveDialog({ member, remove, onRemoved }: RemoveDialogProps) {
           <AlertDialogTitle>{t("manage.removeTitle", { name: member.name })}</AlertDialogTitle>
           <AlertDialogDescription>{t("manage.removeDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
-        <form action={removeAction} className="flex flex-col gap-5">
+        <form action={removeAction} className="flex flex-col gap-6">
           <input type="hidden" name="memberId" value={member.id} />
           {state.error && (
             <p id={errorId} role="alert" className="text-small text-status-bad-text">
