@@ -32,6 +32,7 @@ const scenario = (
   chosen,
   revisionId: null,
   derivedFromRevisionId: null,
+  alternative: false,
   people: 3,
   openRoles: 1,
   effectiveHours: 2380,

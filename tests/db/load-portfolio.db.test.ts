@@ -7,7 +7,14 @@ import { copyOrganization } from "@/db/copy-organization";
 import { DEMO_IDS, DEMO_ORGANIZATION_ID, seedDemo } from "@/db/demo-seed";
 import { loadPortfolio, loadProject } from "@/db/load-portfolio";
 import { memberProjectContext } from "@/db/project-context";
-import { assignments, categories, categoryRates, projectPricing, projects } from "@/db/schema";
+import {
+  assignments,
+  categories,
+  categoryRates,
+  projectPricing,
+  projects,
+  scenarios,
+} from "@/db/schema";
 import { loadScenario } from "@/db/load-scenario";
 import { type AccessContext, withOrganization } from "@/db/tenant";
 import { categoryOccupancy } from "@/lib/bench/category-occupancy";
@@ -187,6 +194,25 @@ describe("loadPortfolio", () => {
         ["Run plan", DEMO_IDS.upkeepRevision, null],
       ]);
     }
+  });
+
+  it("keeps a scenario an alternative once its revision is gone", async () => {
+    const organizationId = await newOrganization(app);
+    await app.transaction((tx) => copyOrganization(tx, DEMO_ORGANIZATION_ID, organizationId));
+    await withOrganization(app, { organizationId, rateAccess: true }, (tx) =>
+      tx
+        .update(scenarios)
+        .set({ derivedFromRevisionId: null })
+        .where(eq(scenarios.id, copyId(DEMO_IDS.deliveryAlternative, organizationId))),
+    );
+    const context = { organizationId, rateAccess: false };
+    const alternatives = (await loadPortfolio(app, context, SOME_DAY)).projects
+      .flatMap((project) => project.scenarios)
+      .filter((scenario) => scenario.alternative);
+
+    expect(alternatives).toMatchObject([
+      { name: "Delivery plan (alternative)", derivedFromRevisionId: null },
+    ]);
   });
 
   it("keeps an organization's alternatives to itself, each of its own revision", async () => {

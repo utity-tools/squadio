@@ -30,6 +30,7 @@ const scenario = (
   chosen,
   revisionId: chosen ? `${id}-revision` : null,
   derivedFromRevisionId: null,
+  alternative: false,
   people: 3,
   openRoles: 0,
   effectiveHours: 1000,
@@ -122,6 +123,7 @@ const withAlternative: Portfolio = {
             {
               ...scenario("alternative", "Delivery plan (alternativa)"),
               derivedFromRevisionId: "delivery-revision",
+              alternative: true,
             },
           ],
         }

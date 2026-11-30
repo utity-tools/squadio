@@ -62,6 +62,7 @@ export function scenario(
     chosen,
     revisionId: chosen ? `${id}-revision` : null,
     derivedFromRevisionId,
+    alternative: derivedFromRevisionId !== null,
     people: 2,
     openRoles: 1,
     effectiveHours: 1983.27,

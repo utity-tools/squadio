@@ -52,6 +52,7 @@ async function readStructure(tx: TenantTransaction) {
         name: scenarios.name,
         chosen: scenarios.chosen,
         derivedFromRevisionId: scenarios.derivedFromRevisionId,
+        derivedAt: scenarios.derivedAt,
       })
       .from(scenarios)
       .orderBy(asc(scenarios.name), asc(scenarios.id)),
@@ -290,6 +291,7 @@ async function portfolioIn(
       chosen: scenario.chosen,
       revisionId: revision?.revisionId ?? null,
       derivedFromRevisionId: scenario.derivedFromRevisionId,
+      alternative: scenario.derivedAt !== null,
       people,
       openRoles: team.length - people,
     };

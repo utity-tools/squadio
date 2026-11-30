@@ -27,6 +27,11 @@ export type PortfolioScenario = {
   revisionId: string | null;
   /** The revision it is an alternative of; null when it is not one, or that one was deleted. */
   derivedFromRevisionId: string | null;
+  /**
+   * Whether it is an alternative: it records when it was derived, so it still is one once its
+   * revision is deleted (docs/domain.md, "The project page").
+   */
+  alternative: boolean;
   /** Assignments with a person. */
   people: number;
   openRoles: number;
