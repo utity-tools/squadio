@@ -460,6 +460,19 @@
     "noScenarios": "Este proyecto aún no tiene escenarios",
     "noScenariosDescription": "Un escenario es una forma de armar el equipo. Cuando haya varios, elegirás con cuál te comprometes.",
     "note": "Solo el escenario elegido cuenta como compromiso: es el que carga la ocupación de las personas.",
+    "activity": {
+      "title": "Actividad",
+      "empty": "Todavía no hay actividad",
+      "emptyHint": "Aquí verás las revisiones que se guardan, se comparten o se eligen, y las alternativas que se proponen.",
+      "more": "El historial completo está en cada escenario.",
+      "reason": {
+        "saved": "<who>{author}</who> guardó la <link>revisión {number}</link> de <scenario>{name}</scenario>",
+        "shared": "<who>{author}</who> compartió la <link>revisión {number}</link> de <scenario>{name}</scenario>",
+        "chosen": "<who>{author}</who> eligió <scenario>{name}</scenario> con la <link>revisión {number}</link>",
+        "migrated": "La <link>revisión {number}</link> de <scenario>{name}</scenario> llegó de una versión anterior de Squadio"
+      },
+      "origin": "<who>{author}</who> propuso la alternativa <scenario>{name}</scenario>"
+    },
     "categories": {
       "title": "Categorías y costes",
       "description": "Los perfiles que necesita el equipo. Son de toda la organización: los que crees aquí sirven para tus próximos proyectos.",

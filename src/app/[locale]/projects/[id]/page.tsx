@@ -8,6 +8,7 @@ import { z } from "zod";
 import { CategoryCosts } from "@/components/projects/category-costs";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { NewScenarioButton } from "@/components/projects/new-scenario-button";
+import { ProjectActivity } from "@/components/projects/project-activity";
 import { ProjectHeader } from "@/components/projects/project-page";
 import { ProjectScenarios } from "@/components/projects/project-scenarios";
 import { AppPage } from "@/components/shell/app-page";
@@ -40,6 +41,8 @@ const projectOfRequest = cache(async (id: string, access: string | undefined) =>
   await connection();
   return {
     context,
+    // Nobody signs in to the demo or a visitor's copy, so what nobody made there is a visitor's.
+    anonymous: memberContext ? ("formerMember" as const) : ("visitor" as const),
     // Who may change the project: a member of its organization who edits, never a viewer
     // (ADR 0015), a visitor's copy or the demo.
     member: memberContext !== null && memberContext.readOnly !== true,
@@ -75,7 +78,7 @@ export default async function ProjectPage({
   // An id that is not a UUID, or a project of another organization, is simply not found.
   if (!z.uuid().safeParse(id).success) notFound();
   const query = await searchParams;
-  const { context, member, loaded } = await projectOfRequest(id, accessOf(query.access));
+  const { context, anonymous, member, loaded } = await projectOfRequest(id, accessOf(query.access));
   if (!loaded) {
     // A template link, followed by a visitor who has a copy, leads to their copy of it.
     const href = await copyProjectLink(db, context, id, query);
@@ -93,6 +96,7 @@ export default async function ProjectPage({
     loadProjectActivity(db, context, project.id),
   ]);
   const access = accessOf(query.access);
+  const accessQuery = access === undefined ? "" : `?access=${encodeURIComponent(access)}`;
   return (
     <AppPage
       current="inside-projects"
@@ -129,37 +133,45 @@ export default async function ProjectPage({
           ) : null
         }
       />
-      <ProjectScenarios
-        project={project}
-        categories={categories}
-        rateAccess={context.rateAccess}
-        activity={activity}
-        query={access === undefined ? "" : `?access=${encodeURIComponent(access)}`}
-        duplicate={duplicateScenario}
-        compare={{
-          action: getPathname({
-            href: `/projects/${project.id}/compare`,
-            locale: await currentLocale(),
-          }),
-          access,
-        }}
-        action={
-          member ? (
-            <NewScenarioButton
-              action={createNewScenario}
-              projectId={project.id}
-              hasCategories={categories.length > 0}
+      {/* The activity keeps to its own column, so a long one pushes nothing down; below xl, last. */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <ProjectScenarios
+            project={project}
+            categories={categories}
+            rateAccess={context.rateAccess}
+            activity={activity}
+            query={accessQuery}
+            duplicate={duplicateScenario}
+            compare={{
+              action: getPathname({
+                href: `/projects/${project.id}/compare`,
+                locale: await currentLocale(),
+              }),
+              access,
+            }}
+            action={
+              member ? (
+                <NewScenarioButton
+                  action={createNewScenario}
+                  projectId={project.id}
+                  hasCategories={categories.length > 0}
+                />
+              ) : null
+            }
+          />
+          {costs && (
+            <CategoryCosts
+              {...costs}
+              pricingModel={project.pricingModel}
+              action={member ? saveCategory : null}
             />
-          ) : null
-        }
-      />
-      {costs && (
-        <CategoryCosts
-          {...costs}
-          pricingModel={project.pricingModel}
-          action={member ? saveCategory : null}
-        />
-      )}
+          )}
+        </div>
+        <div className="min-w-0 xl:sticky xl:top-4">
+          <ProjectActivity activity={activity} anonymous={anonymous} query={accessQuery} />
+        </div>
+      </div>
     </AppPage>
   );
 }
