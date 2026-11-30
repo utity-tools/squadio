@@ -66,3 +66,50 @@ export function countByStatus(rows: readonly { status: RowStatus }[]): Record<Ro
   for (const { status } of rows) counts[status] += 1;
   return counts;
 }
+
+/** The review's tabs: the rows of one status, or every row. */
+export const REVIEW_TABS = ["error", "warning", "ready", "all"] as const;
+export type ReviewTab = (typeof REVIEW_TABS)[number];
+
+export const inTab = (tab: ReviewTab, status: RowStatus): boolean =>
+  tab === "all" || tab === status;
+
+/** The tab the review opens on: what stops the import, else what to notice, else every row. */
+export const firstTab = (counts: Record<RowStatus, number>): ReviewTab =>
+  counts.error > 0 ? "error" : counts.warning > 0 ? "warning" : "all";
+
+/** Where an issue shows: a cell to fix, or the row when it has none in the file. */
+export type IssuePlace<F extends string> = { row: number; field: F | null };
+
+/** Every place with issues, once each, in reading order: a row's cells, then the row itself. */
+export function issuePlaces<F extends string>(
+  rows: readonly CheckedRow<F, unknown>[],
+  fields: readonly F[],
+): IssuePlace<F>[] {
+  return rows.flatMap((row) => {
+    const columns = new Set(shownIssues(row).map(({ column }) => column));
+    const cells: (F | null)[] = fields.filter((field) => columns.has(field));
+    const onRow = [...columns].some((column) => column === null || !fields.includes(column));
+    return [...cells, ...(onRow ? [null] : [])].map((field) => ({ row: row.row, field }));
+  });
+}
+
+/**
+ * The next place with issues, or the one before, wrapping around; from none, the first or the
+ * last. `from` may have no issue left, such as a cell just fixed: the walk goes on from where it was.
+ */
+export function issueAfter<F extends string>(
+  places: readonly IssuePlace<F>[],
+  fields: readonly F[],
+  from: IssuePlace<F> | null,
+  by: 1 | -1,
+): IssuePlace<F> | null {
+  const ordered = by === 1 ? places : places.toReversed();
+  const first = ordered[0] ?? null;
+  if (from === null) return first;
+  const column = (field: F | null) => (field === null ? fields.length : fields.indexOf(field));
+  const ahead = ordered.find(
+    (place) => (place.row - from.row || column(place.field) - column(from.field)) * by > 0,
+  );
+  return ahead ?? first;
+}

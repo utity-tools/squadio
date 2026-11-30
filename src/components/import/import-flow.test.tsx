@@ -49,6 +49,12 @@ const files = () =>
     ...within(screen.getByRole("group", { name: "Archivos" })).getAllByRole("list")[0]!.children,
   ] as HTMLElement[];
 
+const tab = (name: RegExp) => screen.getByRole("tab", { name });
+/** The verdict over the rows. */
+const verdict = () => screen.getByRole("status");
+/** The annotations under the row. */
+const notes = (name: RegExp) => screen.getByRole("row", { name }).nextElementSibling as HTMLElement;
+
 async function uploadAndMatch(user: ReturnType<typeof userEvent.setup>, text = FILE) {
   await user.upload(screen.getByLabelText("Archivo CSV de categorías y costes"), csv(text));
   await user.click(screen.getByRole("button", { name: "Continuar" }));
@@ -216,10 +222,15 @@ describe("ImportFlow, categories file", () => {
     );
     await user.click(screen.getByRole("button", { name: "Revisar 1 fila" }));
     expect(screen.queryByRole("columnheader", { name: "Seguridad social %" })).toBeNull();
-    expect(screen.getByText("Con aviso").nextSibling).toHaveTextContent("1");
-    const row = screen.getByRole("row", { name: /QA Engineer/ });
-    expect(row).toHaveTextContent(/Vacía: se usa el 31\s%\sde la plantilla\./);
-    expect(row).toHaveTextContent(/Vacía: se usan los 3000\s€ de la plantilla\./);
+    expect(tab(/^Con aviso/)).toHaveTextContent("1");
+    // Its columns are not in the file: the annotations under the row name them.
+    expect(notes(/QA Engineer/)).toHaveTextContent(
+      /Seguridad social %: Vacía: se usa el 31\s%\sde la plantilla\./,
+    );
+    expect(notes(/QA Engineer/)).toHaveTextContent(
+      /Otros costes al año: Vacía: se usan los 3000\s€ de la plantilla\./,
+    );
+    expect(verdict()).toHaveTextContent("Se puede importar: 1 fila con aviso");
   });
 
   it("reviews every row and shows a row's errors only", async () => {
@@ -227,12 +238,20 @@ describe("ImportFlow, categories file", () => {
     render();
     await toReview(user);
     expect(screen.getByRole("heading", { name: "Revisa las filas" })).toHaveFocus();
-    expect(screen.getByText("Listas").nextSibling).toHaveTextContent("2");
-    expect(screen.getByText("Con error").nextSibling).toHaveTextContent("1");
-    const ux = screen.getByRole("row", { name: /UX Designer/ });
-    expect(within(ux).getByText("Entre 0 y 100 %.")).toBeVisible();
-    expect(within(ux).queryByText(/plantilla/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Corrige el error para importar/)).toBeVisible();
+    expect(verdict()).toHaveTextContent("1 fila con error");
+    expect(tab(/^Con error/)).toHaveTextContent("1");
+    expect(tab(/^Con error/)).toHaveAttribute("aria-selected", "true");
+    expect(tab(/^Con aviso/)).toHaveTextContent("0");
+    expect(tab(/^Listas/)).toHaveTextContent("2");
+    expect(tab(/^Todas/)).toHaveTextContent("3");
+    expect(screen.queryByRole("row", { name: /QA Engineer/ })).toBeNull();
+    expect(notes(/UX Designer/)).toHaveTextContent("Seguridad social %: Entre 0 y 100 %.");
+    expect(notes(/UX Designer/)).not.toHaveTextContent(/plantilla/);
+    const cell = screen.getByRole("button", { name: /Corregir Seguridad social % de la fila 4/ });
+    expect(cell).toHaveAccessibleDescription("Seguridad social %: Entre 0 y 100 %.");
+    expect(
+      screen.getByRole("button", { name: "Importar 3 categorías" }),
+    ).toHaveAccessibleDescription("Corrígela para importar. Todo o nada.");
     expect(screen.getByRole("button", { name: "Importar 3 categorías" })).toHaveAttribute(
       "aria-disabled",
       "true",
@@ -251,8 +270,11 @@ describe("ImportFlow, categories file", () => {
     expect(input).toHaveFocus();
     await user.clear(input);
     await user.type(input, "31{Enter}");
-    expect(screen.getByText("Con error").nextSibling).toHaveTextContent("0");
-    // The fixed cell is no longer a button: the focus goes back to the step, never to the page.
+    expect(tab(/^Con error/)).toHaveTextContent("0");
+    expect(verdict()).toHaveTextContent("Las 3 filas están listas");
+    // The row stays, now ready, until another tab is chosen: the table does not jump.
+    expect(screen.getByRole("row", { name: /4 Lista UX Designer/ })).toBeVisible();
+    // No issue is left: the focus goes back to the step, never to the page.
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "Revisa las filas" })).toHaveFocus(),
     );
@@ -275,6 +297,88 @@ describe("ImportFlow, categories file", () => {
     expect(files()[0]).toHaveTextContent("Categorías y costesImportado");
   });
 
+  /** Two rows with three errors to fix, and one with too many cells. */
+  const ERRORS = [
+    "categoria;salario_bruto_anual;tarifa_venta_hora",
+    "QA Engineer;cuarenta mil;-1",
+    "UX Designer;40.000;45;sobra",
+    "Data Engineer;40.000;mucho",
+    "Senior Developer;50.000;60",
+  ].join("\n");
+
+  async function toErrors(user: ReturnType<typeof userEvent.setup>) {
+    await uploadAndMatch(user, ERRORS);
+    await user.click(screen.getByRole("button", { name: "Revisar 4 filas" }));
+  }
+  const fix = (name: RegExp) => screen.getByRole("button", { name });
+  const next = () => screen.getByRole("button", { name: "Siguiente problema" });
+  const previous = () => screen.getByRole("button", { name: "Problema anterior" });
+
+  it("walks the issues in order and wraps around, a row without a cell to fix included", async () => {
+    const user = userEvent.setup();
+    render();
+    await toErrors(user);
+    await user.click(next());
+    expect(fix(/Salario bruto anual de la fila 2/)).toHaveFocus();
+    await user.click(next());
+    expect(fix(/Tarifa de venta por hora de la fila 2/)).toHaveFocus();
+    await user.click(next());
+    expect(document.activeElement).toHaveTextContent("no tiene tantas celdas");
+    await user.click(next());
+    expect(fix(/Tarifa de venta por hora de la fila 4/)).toHaveFocus();
+    await user.click(next());
+    expect(fix(/Salario bruto anual de la fila 2/)).toHaveFocus();
+    await user.click(previous());
+    expect(fix(/Tarifa de venta por hora de la fila 4/)).toHaveFocus();
+  });
+
+  it("goes on to the next issue after a fix, and stays on a cell still wrong", async () => {
+    const user = userEvent.setup();
+    render();
+    await toErrors(user);
+    await user.click(fix(/Salario bruto anual de la fila 2/));
+    await user.keyboard("{Control>}a{/Control}nada{Enter}");
+    await waitFor(() => expect(fix(/Salario bruto anual de la fila 2: nada/)).toHaveFocus());
+    await user.keyboard("{Enter}{Control>}a{/Control}38.000{Enter}");
+    await waitFor(() => expect(fix(/Tarifa de venta por hora de la fila 2/)).toHaveFocus());
+    // Escape drops the fix and stays where it was.
+    await user.keyboard("{Enter}99{Escape}");
+    await waitFor(() => expect(fix(/Tarifa de venta por hora de la fila 2: -1/)).toHaveFocus());
+  });
+
+  it("leaves the focus where a click on another control takes it", async () => {
+    const user = userEvent.setup();
+    render();
+    await toErrors(user);
+    await user.click(fix(/Salario bruto anual de la fila 2/));
+    await user.keyboard("{Control>}a{/Control}38.000");
+    await user.click(tab(/^Todas/));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(tab(/^Todas/)).toHaveFocus();
+    expect(screen.getByRole("row", { name: /QA Engineer/ })).toHaveTextContent("38.000");
+  });
+
+  it("drops a fixed row from its tab once another is chosen, and says when one is empty", async () => {
+    const user = userEvent.setup();
+    render();
+    await toReview(user);
+    await user.click(fix(/Seguridad social % de la fila 4/));
+    await user.keyboard("{Control>}a{/Control}31{Enter}");
+    await user.click(tab(/^Listas/));
+    expect(screen.getByRole("row", { name: /UX Designer/ })).toBeVisible();
+    await user.click(tab(/^Con error/));
+    expect(screen.getByText("Ninguna fila tiene errores.")).toBeVisible();
+    await expectNoAxeViolations();
+  });
+
+  it("names every issue of a cell in its description", async () => {
+    const user = userEvent.setup();
+    render();
+    await toErrors(user);
+    const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("says when the server refuses the rows, and imports nothing", async () => {
     const user = userEvent.setup();
     action.mockResolvedValue({ ok: false, error: "rows-changed" });
@@ -292,6 +396,11 @@ describe("ImportFlow, categories file", () => {
     expect(
       screen.queryByRole("heading", { name: "Categorías importadas" }),
     ).not.toBeInTheDocument();
+
+    // A retry clears the refusal while it runs.
+    action.mockReturnValue(new Promise(() => {}));
+    await user.click(screen.getByRole("button", { name: "Importar 3 categorías" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
 
@@ -334,11 +443,11 @@ describe("ImportFlow, people file", () => {
     await toPeopleReview(user);
     expect(screen.getByRole("columnheader", { name: "Nombre" })).toBeVisible();
     expect(screen.getByRole("columnheader", { name: "Jornada semanal" })).toBeVisible();
-    const cloud = screen.getByRole("row", { name: /Persona 02/ });
-    expect(within(cloud).getByText("No existe: se creará con coste Pendiente.")).toBeVisible();
-    expect(within(cloud).getByText("Aviso")).toBeVisible();
-    const repeated = screen.getByRole("row", { name: /persona 03/ });
-    expect(within(repeated).getByText("Repite la fila 4.")).toBeVisible();
+    expect(notes(/^5 Error persona 03/)).toHaveTextContent("Nombre: Repite la fila 4.");
+    await userEvent.click(tab(/^Con aviso/));
+    expect(notes(/^3 Aviso Persona 02/)).toHaveTextContent(
+      "Categoría: No existe: se creará con coste Pendiente.",
+    );
     expect(screen.getByRole("button", { name: "Importar 4 personas" })).toHaveAttribute(
       "aria-disabled",
       "true",

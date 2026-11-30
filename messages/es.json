@@ -1696,20 +1696,12 @@
     },
     "review": {
       "heading": "Revisa las filas",
-      "rows": "Filas",
-      "ready": "Listas",
-      "warning": "Con aviso",
-      "error": "Con error",
-      "filter": "Filas que se muestran",
-      "all": "Todas · {count}",
-      "issues": "Con error o aviso · {count}",
       "report": "Descargar informe de errores",
       "reportRow": "fila",
       "reportFix": "qué corregir",
       "reportIssue": "{field}: {issue}",
       "caption": "Filas del archivo, con su estado",
       "row": "Fila",
-      "status": "Estado",
       "statuses": {
         "ready": "Lista",
         "warning": "Aviso",
@@ -1718,10 +1710,32 @@
       "empty": "vacía",
       "fix": "Corregir {field} de la fila {row}: {value}",
       "fixInput": "{field} de la fila {row}",
-      "noIssues": "Ninguna fila tiene errores ni avisos.",
       "note": "Haz clic en una celda marcada para corregirla aquí, o arregla tu archivo y vuelve a subirlo. Las celdas vacías no borran lo que ya tenías.",
-      "blocked": "{count, plural, one {Corrige el error para importar} other {Corrige los # errores para importar}}. Todo o nada.",
-      "importing": "Importando…"
+      "blocked": "{count, plural, one {Corrígela para importar} other {Corrígelas para importar}}. Todo o nada.",
+      "importing": "Importando…",
+      "tabs": {
+        "label": "Filas que se muestran",
+        "error": "Con error",
+        "warning": "Con aviso",
+        "ready": "Listas",
+        "all": "Todas"
+      },
+      "verdict": {
+        "error": "{count, plural, one {# fila con error} other {# filas con error}}",
+        "warning": "Se puede importar: {count, plural, one {# fila con aviso} other {# filas con aviso}}",
+        "ready": "{count, plural, one {La fila está lista} other {Las # filas están listas}}"
+      },
+      "none": {
+        "error": "Ninguna fila tiene errores.",
+        "warning": "Ninguna fila tiene avisos.",
+        "ready": "Ninguna fila está lista.",
+        "all": "El archivo no tiene filas."
+      },
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "previousIssue": "Problema anterior",
+      "nextIssue": "Siguiente problema",
+      "fixAction": "Corregir"
     },
     "issues": {
       "cell-count": "Esta fila no tiene tantas celdas como la cabecera. Corrígela en tu archivo.",

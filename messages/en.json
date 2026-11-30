@@ -1696,20 +1696,12 @@
     },
     "review": {
       "heading": "Review the rows",
-      "rows": "Rows",
-      "ready": "Ready",
-      "warning": "With a warning",
-      "error": "With an error",
-      "filter": "Rows shown",
-      "all": "All · {count}",
-      "issues": "With an error or warning · {count}",
       "report": "Download the error report",
       "reportRow": "row",
       "reportFix": "what to fix",
       "reportIssue": "{field}: {issue}",
       "caption": "The file's rows, with their status",
       "row": "Row",
-      "status": "Status",
       "statuses": {
         "ready": "Ready",
         "warning": "Warning",
@@ -1718,10 +1710,32 @@
       "empty": "empty",
       "fix": "Fix {field} of row {row}: {value}",
       "fixInput": "{field} of row {row}",
-      "noIssues": "No row has an error or a warning.",
       "note": "Click a marked cell to fix it here, or fix your file and upload it again. Empty cells never erase what you had.",
-      "blocked": "{count, plural, one {Fix the error to import} other {Fix the # errors to import}}. All or nothing.",
-      "importing": "Importing…"
+      "blocked": "{count, plural, one {Fix it to import} other {Fix them to import}}. All or nothing.",
+      "importing": "Importing…",
+      "tabs": {
+        "label": "Rows shown",
+        "error": "Errors",
+        "warning": "Warnings",
+        "ready": "Ready",
+        "all": "All"
+      },
+      "verdict": {
+        "error": "{count, plural, one {# row with an error} other {# rows with errors}}",
+        "warning": "Ready to import: {count, plural, one {# row with a warning} other {# rows with warnings}}",
+        "ready": "{count, plural, one {The row is ready} other {All # rows are ready}}"
+      },
+      "none": {
+        "error": "No row has an error.",
+        "warning": "No row has a warning.",
+        "ready": "No row is ready.",
+        "all": "The file has no rows."
+      },
+      "previous": "Previous",
+      "next": "Next",
+      "previousIssue": "Previous issue",
+      "nextIssue": "Next issue",
+      "fixAction": "Fix"
     },
     "issues": {
       "cell-count": "This row has a different number of cells from the header. Fix it in your file.",

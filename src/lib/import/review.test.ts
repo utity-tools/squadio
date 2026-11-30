@@ -7,6 +7,10 @@ import {
   columnExamples,
   countByStatus,
   fieldAt,
+  firstTab,
+  inTab,
+  issueAfter,
+  issuePlaces,
   shownIssues,
   withCell,
   withColumn,
@@ -101,5 +105,71 @@ describe("shownIssues and countByStatus", () => {
     ]);
     expect(shownIssues(ready!)).toEqual([]);
     expect(countByStatus(check.rows)).toEqual({ ready: 1, warning: 1, error: 1 });
+  });
+});
+
+describe("the review's tabs", () => {
+  it("open on the errors, else the warnings, else every row", () => {
+    expect(firstTab({ error: 1, warning: 2, ready: 3 })).toBe("error");
+    expect(firstTab({ error: 0, warning: 2, ready: 3 })).toBe("warning");
+    expect(firstTab({ error: 0, warning: 0, ready: 3 })).toBe("all");
+  });
+
+  it("hold the rows of their status, or every row", () => {
+    expect(inTab("error", "error")).toBe(true);
+    expect(inTab("error", "warning")).toBe(false);
+    expect(inTab("all", "ready")).toBe(true);
+  });
+});
+
+describe("issuePlaces and issueAfter", () => {
+  const fields = ["name", "sellRate"] as const;
+  const rows = [
+    {
+      row: 2,
+      errors: [
+        { code: "required", column: "sellRate" },
+        { code: "required", column: "name" },
+        { code: "too-long", column: "name" },
+      ],
+      warnings: [],
+    },
+    // A column the file does not have, and the row's shape, have no cell to fix.
+    {
+      row: 4,
+      errors: [{ code: "cell-count", column: null }],
+      warnings: [{ code: "template-other-costs", column: "name" }],
+    },
+    { row: 5, errors: [], warnings: [{ code: "template-other-costs", column: "name" }] },
+    { row: 6, errors: [], warnings: [] },
+  ] as unknown as Parameters<typeof issuePlaces<(typeof fields)[number]>>[0];
+  const places = issuePlaces(rows, fields);
+
+  it("lists each place once, in reading order, the row itself after its cells", () => {
+    expect(places).toEqual([
+      { row: 2, field: "name" },
+      { row: 2, field: "sellRate" },
+      { row: 4, field: null },
+      { row: 5, field: "name" },
+    ]);
+  });
+
+  it("starts at the first or the last", () => {
+    expect(issueAfter(places, fields, null, 1)).toEqual({ row: 2, field: "name" });
+    expect(issueAfter(places, fields, null, -1)).toEqual({ row: 5, field: "name" });
+  });
+
+  it("walks them and wraps around", () => {
+    const from = { row: 2, field: "sellRate" } as const;
+    expect(issueAfter(places, fields, from, 1)).toEqual({ row: 4, field: null });
+    expect(issueAfter(places, fields, from, -1)).toEqual({ row: 2, field: "name" });
+    expect(issueAfter(places, fields, { row: 5, field: "name" }, 1)).toEqual(places[0]);
+    expect(issueAfter(places, fields, { row: 2, field: "name" }, -1)).toEqual(places[3]);
+  });
+
+  it("goes on from a place that has just been fixed", () => {
+    const fixed = places.slice(1);
+    expect(issueAfter(fixed, fields, { row: 2, field: "name" }, 1)).toEqual(places[1]);
+    expect(issueAfter([], fields, { row: 2, field: "name" }, 1)).toBeNull();
   });
 });

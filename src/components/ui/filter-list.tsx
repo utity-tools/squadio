@@ -60,7 +60,7 @@ export const LIST_HEADER =
   "flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-2 py-1.5";
 
 /** A tab of the box's header: the active one in bold. */
-const LIST_TAB =
+export const LIST_TAB =
   "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground motion-reduce:transition-none";
 
 type FilterListProps<T extends string> = {
@@ -166,7 +166,7 @@ export function FilterList<T extends string>({
 }
 
 /** How many items a tab holds. */
-function TabCount({ count }: { count: number }) {
+export function TabCount({ count }: { count: number }) {
   return (
     <span className="rounded-full bg-foreground/[0.08] px-1.5 text-xs font-medium text-foreground tabular-nums">
       {count}
