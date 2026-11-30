@@ -50,9 +50,17 @@ export function FormSheet({ title, description, closeLabel, footer, children }: 
 }
 
 /** A short form: up to four fields. */
-export function FormDialog({ title, description, closeLabel, footer, children }: FormProps) {
+export function FormDialog({
+  title,
+  description,
+  closeLabel,
+  footer,
+  children,
+  size = "md",
+}: FormProps & { size?: "md" | "lg" }) {
   return (
     <DialogContent
+      size={size}
       closeLabel={closeLabel}
       {...(!description && { "aria-describedby": undefined })}
       onOpenAutoFocus={focusFirstField}
@@ -70,7 +78,9 @@ export function FormDialog({ title, description, closeLabel, footer, children }:
 
 function FormBody({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-6", className)}>
+    <div
+      className={cn("@container flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-6", className)}
+    >
       {children}
     </div>
   );

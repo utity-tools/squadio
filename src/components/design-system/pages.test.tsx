@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ComponentsPage from "@/app/[locale]/design-system/components/page";
 import FoundationsPage from "@/app/[locale]/design-system/foundations/page";
 import NavigationPage from "@/app/[locale]/design-system/navigation/page";
+import DecisionsPage from "@/app/[locale]/design-system/decisions/page";
 import PatternsPage from "@/app/[locale]/design-system/patterns/page";
 import { SITE_PAGES } from "@/lib/design-system/site-index";
 import { renderSite } from "@/test/render-site";
@@ -24,6 +25,7 @@ const pages = {
   components: ComponentsPage,
   patterns: PatternsPage,
   navigation: NavigationPage,
+  decisions: DecisionsPage,
 };
 
 beforeEach(() => {

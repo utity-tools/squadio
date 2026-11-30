@@ -77,6 +77,10 @@
       "navigation": {
         "title": "Navegación",
         "intro": "El marco común de todas las pantallas."
+      },
+      "decisions": {
+        "title": "Decisiones",
+        "intro": "Lo que compromete a la organización o no se deshace. Toda decisión dice dónde estás, qué cambia y pide confirmarlo."
       }
     },
     "sections": {
@@ -309,6 +313,109 @@
         "rules": [
           "Con la barra abierta, el nombre; plegada, las iniciales. El mismo menú en las dos."
         ]
+      },
+      "decision-flow": {
+        "name": "Flujo completo",
+        "rules": [
+          "Guardar una revisión, elegirla y quitar la elección, desde la tarjeta del escenario."
+        ]
+      },
+      "decision-box": {
+        "name": "Caja de decisión",
+        "rules": [
+          "Estado, motivo y siguiente paso, siempre en el mismo sitio.",
+          "Seis estados: borrador, no se puede, listo, con avisos, alternativa y elegido.",
+          "Los botones van siempre a la derecha, con el primario al final. Por debajo de 36 rem de ancho, en un pie propio; a partir de ahí, junto al texto."
+        ],
+        "build": ["El estado se deriva de los datos del escenario: no se guarda."]
+      },
+      "choose": {
+        "name": "Elegir",
+        "rules": [
+          "Primero, la que sale y la que entra, con su margen. Después, solo lo que ha cambiado.",
+          "Vale para elegir un escenario y para elegir una revisión.",
+          "Los cambios informan; solo impide elegir un equipo vacío, un coste que falta o fechas fuera del calendario.",
+          "Si se rechaza, el motivo se dice dentro y el diálogo sigue abierto."
+        ],
+        "build": [
+          "La comprobación devuelve el margen y el estado de las dos.",
+          "Requiere acceso a costes.",
+          "Mientras se elige no se puede cerrar. Al acabar, el foco va a la caja de decisión."
+        ]
+      },
+      "unchoose": {
+        "name": "Quitar la elección",
+        "rules": [
+          "Qué se conserva y qué cambia, en filas.",
+          "No es roja: se puede volver a elegir."
+        ],
+        "build": ["Requiere acceso a costes."]
+      },
+      "save-revision": {
+        "name": "Guardar revisión",
+        "rules": [
+          "La revisión que se va a crear, al lado de la última.",
+          "Si nada ha cambiado, lo dice y no se abre."
+        ],
+        "build": ["Necesita el número siguiente y el resultado de la última revisión."]
+      },
+      "propose": {
+        "name": "Proponer alternativa",
+        "rules": ["Qué se crea, de dónde sale y dónde aparecerá."]
+      },
+      "history": {
+        "name": "Historial",
+        "rules": [
+          "Cada revisión, con su margen y la diferencia con la anterior.",
+          "La elegida lleva el borde de la marca; solo hay una."
+        ],
+        "build": [
+          "La lista necesita el resultado de cada revisión.",
+          "Sin acceso a costes no llegan cifras ni la acción de elegir."
+        ]
+      },
+      "inbox": {
+        "name": "Por decidir",
+        "rules": ["Cada fila dice qué se espera con su verbo, y lo que está en juego."],
+        "build": [
+          "Necesita el resultado de las alternativas. Las cifras, solo con acceso a costes."
+        ]
+      },
+      "change-role": {
+        "name": "Cambiar rol",
+        "rules": ["El rol decide quién ve costes y márgenes: se confirma y dice qué gana o pierde."]
+      },
+      "remove": {
+        "name": "Quitar miembro y revocar invitación",
+        "rules": ["El botón de la fila es neutro; el rojo aparece al confirmar."]
+      },
+      "delete": {
+        "name": "Borrar",
+        "rules": [
+          "No tiene vuelta atrás: cuenta qué se borra y pide escribir el nombre.",
+          "El botón que lo abre lleva el borde y el texto en rojo."
+        ],
+        "build": ["Necesita los recuentos de la organización."]
+      },
+      "example-team": {
+        "name": "Equipo de ejemplo",
+        "rules": [
+          "El ejemplo a la izquierda y lo que crea a la derecha.",
+          "Cada puesto toma una categoría de la organización o se deja fuera."
+        ],
+        "build": ["Todas las altas forman un solo paso del historial de cambios."]
+      },
+      "invitation": {
+        "name": "Invitación",
+        "rules": [
+          "Qué podrá hacer la persona, antes de aceptar.",
+          "Caducada o ya aceptada: caja de decisión."
+        ]
+      },
+      "save-stopped": {
+        "name": "Guardado detenido",
+        "rules": ["Qué está a salvo y qué se pierde al recargar."],
+        "build": ["Necesita saber qué cambios están sin guardar."]
       }
     },
     "samples": {
@@ -654,6 +761,203 @@
         "current": "Actual",
         "southStudio": "Estudio Sur",
         "organizationSettings": "Ajustes de la organización"
+      },
+      "decisionPieces": {
+        "checksUnchanged": "{count} comprobaciones, sin cambios",
+        "unchanged": "{count} sin cambios",
+        "close": "Cerrar",
+        "cancel": "Cancelar"
+      },
+      "decisions": {
+        "noLongerTheChosenOne": "Deja de ser la elegida",
+        "planBRevision1": "Plan B · revisión 1",
+        "tight": "Justo",
+        "becomesTheChosenOne": "Pasa a ser la elegida",
+        "planARevision2": "Plan A · revisión 2",
+        "onTarget": "En objetivo",
+        "team": "Equipo",
+        "rates": "Costes y tarifas",
+        "peoplesLoad": "Carga de las personas",
+        "extraCosts": "Costes extra",
+        "projectTerms": "Condiciones del proyecto",
+        "calculationRules": "Reglas de cálculo",
+        "load": "Carga",
+        "marcOlivaGoesOver100": "Marc Oliva pasa del 100 % en 2 semanas.",
+        "price": "Precio",
+        "itHasGoneUpSince": "Ha subido desde entonces.",
+        "chooseRevisionOfPlanA": "¿Elegir la revisión {number} de Plan A?",
+        "itWillBeTheTeam": "Será el equipo con el que os comprometéis en Portal de clientes.",
+        "chooseRevision": "Elegir la revisión {number}",
+        "choosing": "Eligiendo…",
+        "planARevision": "Plan A · revisión {number}",
+        "twoChangesSinceItWas": "2 cambios desde que se guardó",
+        "nothingHasChangedSinceIt": "Nada ha cambiado desde que se guardó",
+        "theyDoNotPreventChoosing": "No impiden elegirla: la revisión conserva sus valores.",
+        "itCouldNotBeChosen": "No se ha podido elegir",
+        "theScenarioHasChangedIn": "El escenario ha cambiado en otra pestaña. Recarga la página.",
+        "draft": "Borrador",
+        "theTeamIsEmptyThere": "El equipo está vacío: aún no hay nada que elegir.",
+        "startFromAnExample": "Empezar desde un ejemplo",
+        "itCannotBeChosenYet": "No se puede elegir todavía",
+        "theCostOfSeniorAnd": "Falta el coste de Senior y Junior.",
+        "completeCosts": "Completar costes",
+        "readyToChoose": "Listo para elegir",
+        "teamAndCostsComplete": "Hay equipo y todas las categorías tienen coste.",
+        "chooseScenario": "Elegir escenario",
+        "itCanBeChosenWith": "Se puede elegir, con avisos",
+        "marginBelowTarget1Over": "Margen bajo objetivo · 1 sobreasignación.",
+        "alternativeToReview": "Alternativa por revisar",
+        "marcProposedItFromPlan": "Marc la propuso desde Plan B · revisión 1.",
+        "compare": "Comparar",
+        "chosenRevision2": "Elegido · revisión 2",
+        "teamLockedItIsThe": "Equipo bloqueado: es el compromiso del proyecto.",
+        "undoTheChoice": "Quitar la elección",
+        "withChanges": "Con cambios",
+        "withoutChanges": "Sin cambios",
+        "theProjectsFirst": "La primera elección",
+        "withAFailure": "Con fallo",
+        "notPossible": "No se puede",
+        "planACannotBeChosen": "No se puede elegir Plan A",
+        "itsStaffCostCannotBe": "Su coste de personal no se puede calcular todavía.",
+        "theCostOfSeniorAnd2": "Falta el coste de Senior y Junior",
+        "undoTheChoiceOfPlan": "¿Quitar la elección de Plan A?",
+        "customerPortalIsLeftWithout": "Portal de clientes se queda sin escenario elegido.",
+        "undoing": "Quitando…",
+        "stays": "Se conserva",
+        "revision2WithItsTeam": "La revisión 2, con su equipo y su resultado.",
+        "changes": "Cambia",
+        "theTeamCanBeEdited": "El equipo vuelve a poder editarse, con los costes de hoy.",
+        "its4PeopleStopCounting": "Sus 4 personas dejan de contar como ocupadas aquí.",
+        "saveRevision3": "Guardar la revisión 3",
+        "aPictureOfTheTeam": "Una foto del equipo, los costes y el resultado de ahora. No cambia nunca.",
+        "saving": "Guardando…",
+        "latest": "Última",
+        "revision2": "Revisión 2",
+        "now": "Ahora",
+        "revision3": "Revisión 3",
+        "saveRevision": "Guardar revisión",
+        "noChangesSinceRevision2": "Sin cambios desde la revisión 2",
+        "proposeAnAlternative": "Proponer una alternativa",
+        "createsADraftWithThis": "Crea un borrador con el equipo y los costes de esta revisión, que no cambia.",
+        "proposeAlternative": "Proponer alternativa",
+        "proposing": "Proponiendo…",
+        "planAAlternative": "Plan A (alternativa)",
+        "alternative": "Alternativa",
+        "itWillBeInTo": "Aparecerá en «Por decidir» mientras la revisión 2 sea la elegida.",
+        "inSSavedRevision3": "Inés guardó la revisión 3",
+        "today1030": "Hoy, 10:30",
+        "lucAChoseTheScenario": "Lucía eligió el escenario con la revisión 2",
+        "n27Nov0930": "27 nov, 09:30",
+        "lucASavedRevision1": "Lucía guardó la revisión 1",
+        "n25Nov1210": "25 nov, 12:10",
+        "marcProposedThisAlternativeFrom": "Marc propuso esta alternativa desde Plan B · revisión 1",
+        "n24Nov1645": "24 nov, 16:45",
+        "revision": "Revisión {number}",
+        "chosen": "Elegida",
+        "choose": "Elegir",
+        "case": "Caso",
+        "withCosts": "Con costes",
+        "noAccess": "Sin acceso",
+        "empty": "Vacío",
+        "noHistoryYet": "Todavía no hay historial",
+        "saveARevisionBeforeSharing": "Guarda una revisión antes de compartir o elegir.",
+        "customerPortalMarcProposedIt": "Portal de clientes · Marc la propuso ayer",
+        "review": "Revisar",
+        "cloudMigration": "Migración a la nube",
+        "twoScenariosReadyNoneChosen": "2 escenarios listos, ninguno elegido",
+        "bookingApp": "App de reservas",
+        "oneScenarioACostIs": "1 escenario · falta un coste",
+        "complete": "Completar",
+        "youSavedRevision": "Guardaste la revisión {n}",
+        "revisionChosen": "Revisión {number} elegida.",
+        "customerPortal": "Portal de clientes",
+        "chosenRevision": "Elegido · revisión {chosen}",
+        "theChoiceOfPlanA": "Se ha quitado la elección de Plan A.",
+        "toChangeTheTeamUndo": "Para cambiar el equipo, quita la elección o propón una alternativa.",
+        "revision3Saved": "Revisión 3 guardada.",
+        "history": "Historial"
+      },
+      "decisionsPeople": {
+        "members": "Miembros",
+        "owner": "Propietario",
+        "viewer": "Lector",
+        "member": "Miembro",
+        "makeMember": "Hacer miembro",
+        "makeViewer": "Hacer lector",
+        "makeMarcOlivaAMember": "¿Hacer miembro a Marc Oliva?",
+        "makeMarcOlivaAViewer": "¿Hacer lector a Marc Oliva?",
+        "theChangeAppliesFromTheir": "El cambio vale desde su próxima página.",
+        "changing": "Cambiando…",
+        "gains": "Gana",
+        "ratesCostsAndMargins": "Tarifas, costes y márgenes.",
+        "editingTeamsProjectsAndPeople": "Editar equipos, proyectos y personas.",
+        "loses": "Pierde",
+        "keeps": "Conserva",
+        "seeingProjectsScenariosAndTeams": "Ver proyectos, escenarios y equipos.",
+        "remove": "Quitar…",
+        "removeMarcOliva": "¿Quitar a Marc Oliva?",
+        "theyWillNoLongerSee": "Dejará de ver Consultora Norte.",
+        "remove2": "Quitar",
+        "accessAsSoonAsThey": "El acceso, en cuanto vuelva a usar Squadio.",
+        "theirAccountAndTheirOther": "Su cuenta y sus otras organizaciones.",
+        "whatTheyDidHereAs": "Lo que hizo aquí, como «antiguo miembro».",
+        "revoke": "Revocar…",
+        "revokeTheInvitationToPau": "¿Revocar la invitación a pau@ejemplo.test?",
+        "theirLinkWillStopWorking": "Su enlace dejará de funcionar. Podrás invitarle otra vez con uno nuevo.",
+        "revoke2": "Revocar",
+        "revoking": "Revocando…",
+        "deleteTheOrganization": "Borrar la organización",
+        "everythingInItYourAccount": "Todo lo que contiene. Tu cuenta se queda.",
+        "northConsulting": "Consultora Norte",
+        "deleteTheOrganization2": "Borrar la organización…",
+        "deleteNorthConsulting": "¿Borrar Consultora Norte?",
+        "itCannotBeUndone": "No se puede deshacer.",
+        "deleting": "Borrando…",
+        "deleted": "Se borra",
+        "fourProjects9ScenariosAnd": "4 proyectos, 9 escenarios y sus revisiones.",
+        "n14People3CategoriesAnd": "14 personas, 3 categorías y sus costes.",
+        "yourAccountAndYourOther": "Tu cuenta y tus otras organizaciones.",
+        "typeNorthConsultingToConfirm": "Escribe «Consultora Norte» para confirmar",
+        "proofOfConcept": "Prueba de concepto",
+        "threeOpenRoles": "3 vacantes",
+        "webApplication": "Aplicación web",
+        "fiveOpenRoles": "5 vacantes",
+        "maintenance": "Mantenimiento",
+        "startFromAnExample": "Empezar desde un ejemplo",
+        "startFromAnExampleTeam": "Empezar desde un equipo de ejemplo",
+        "openRolesOnlyYouPlace": "Solo vacantes: después pones a las personas. Se deshace de una vez.",
+        "close": "Cerrar",
+        "cancel": "Cancelar",
+        "create": "Crear {size}",
+        "example": "Ejemplo",
+        "leaveOut": "Dejar fuera",
+        "state": "Estado",
+        "open": "Abierta",
+        "expired": "Caducada",
+        "alreadyAccepted": "Ya aceptada",
+        "youAreInvitedToNorth": "Te invitan a Consultora Norte",
+        "lucAFerrerInvitesYou": "Lucía Ferrer te invita como miembro.",
+        "youWillSee": "Verás",
+        "youCanDo": "Podrás",
+        "acceptTheInvitation": "Aceptar la invitación",
+        "itExpiresOn7December": "Caduca el 7 de diciembre.",
+        "thisInvitationHasExpired": "Esta invitación caducó",
+        "youAreAlreadyAMember": "Ya eres miembro",
+        "askLuciaFerrerFor": "Pide una nueva a Lucía Ferrer.",
+        "youAcceptedThisInvitation": "Aceptaste esta invitación.",
+        "goToYourOrganization": "Ir a tu organización",
+        "openNorthConsulting": "Abrir Consultora Norte",
+        "seeTheNotice": "Ver el aviso",
+        "thisPageCanNoLonger": "Esta página ya no puede guardar",
+        "theScenarioHasChangedIn": "El escenario ha cambiado en otra pestaña.",
+        "reloadThePage": "Recargar la página",
+        "reloading": "Recargando…",
+        "safe": "A salvo",
+        "everythingSavedUntil1042": "Todo lo guardado hasta las 10:42.",
+        "lost": "Se pierde",
+        "yourLast2ChangesOn": "Tus 2 últimos cambios, al recargar.",
+        "dangerZone": "Zona de peligro",
+        "removing": "Quitando…"
       }
     }
   }

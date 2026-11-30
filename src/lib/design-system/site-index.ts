@@ -58,6 +58,26 @@ export const SITE_PAGES = [
       { id: "organization-switch", code: "N-04", state: "inDesign" },
     ],
   },
+  {
+    slug: "decisions",
+    group: "product",
+    sections: [
+      { id: "decision-flow", code: "D-01", state: "inDesign" },
+      { id: "decision-box", code: "D-02", state: "inDesign" },
+      { id: "choose", code: "D-03", state: "inDesign" },
+      { id: "unchoose", code: "D-04", state: "inDesign" },
+      { id: "save-revision", code: "D-05", state: "inDesign" },
+      { id: "propose", code: "D-06", state: "inDesign" },
+      { id: "history", code: "D-07", state: "inDesign" },
+      { id: "inbox", code: "D-08", state: "inDesign" },
+      { id: "change-role", code: "D-09", state: "inDesign" },
+      { id: "remove", code: "D-10", state: "inDesign" },
+      { id: "delete", code: "D-11", state: "inDesign" },
+      { id: "example-team", code: "D-12", state: "inDesign" },
+      { id: "invitation", code: "D-13", state: "inDesign" },
+      { id: "save-stopped", code: "D-14", state: "inDesign" },
+    ],
+  },
 ] as const satisfies readonly {
   slug: string;
   group: "base" | "product";
