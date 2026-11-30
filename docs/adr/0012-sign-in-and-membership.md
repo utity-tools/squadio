@@ -276,3 +276,18 @@ Decided when the code lands, as amendments here (settled on 2026-11-03, see
     route for tests, which would ship in the production build.
   - **`pnpm test:e2e:linux`** runs the tests in a container, which joins Docker Compose's network
     and forwards its port 5434 to Postgres, so the tests and the server use the same database URL.
+- **2026-11-30, v0.7 (starting in one form):** the page offers one form instead of a form per way,
+  after GitHub's «Create a new repository» ([ADR 0017](0017-visual-identity-v07.md)): the name, how
+  to start, and one button whose words follow the choice.
+  - **One Server Action, `startOrganization`,** takes the way from the form and validates it on the
+    server; anything else is refused. Who acts and which copy is adopted still come from the session
+    and the cookie.
+  - **From a spreadsheet is the default,** also when there is a copy: adopting it stays an explicit
+    choice.
+  - **The name is required,** except for the copy: left blank, it takes the example's name in the
+    page's language.
+  - **Each way lands where it goes on:** the spreadsheet on the import, the other two on Inicio,
+    which shows «Primeros pasos». The browser's loaded pages are refreshed first, since they
+    answered an account without an organization.
+  - **E2E can sign in an account without an organization** (`signInAsNewcomer`), and deletes what
+    it starts.
