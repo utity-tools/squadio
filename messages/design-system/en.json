@@ -85,6 +85,10 @@
       "actions": {
         "title": "Actions",
         "intro": "What can be undone or repeated: a click or a form, without confirmation."
+      },
+      "editor": {
+        "title": "Editor",
+        "intro": "Where the team is built and its cost is seen."
       }
     },
     "sections": {
@@ -446,6 +450,65 @@
         "name": "Invite",
         "rules": ["Creating the invitation and copying its link, in the same dialog."],
         "build": ["The link only works for the invited account."]
+      },
+      "editor-bar": {
+        "name": "Bar",
+        "rules": ["Always in this order: scenario, saving and actions."]
+      },
+      "scenario-card": {
+        "name": "Scenario card",
+        "rules": ["Project, name, decision box and tabs.", "The box tells the state, not a chip."]
+      },
+      "result": {
+        "name": "Result",
+        "rules": [
+          "One figure, its status and a bar against the target.",
+          "If something is missing, “Pending” in the figure's place and how to complete it in the bar's."
+        ],
+        "build": ["Without rate access only hours and people are shown, with no gap for the money."]
+      },
+      "tree-card": {
+        "name": "Tree card",
+        "rules": [
+          "Four fixed rows: role, person, category and figures.",
+          "A warning takes the allocation's place: the card never changes its height."
+        ],
+        "build": ["The node's size and the layout are worked out from the root's font size."]
+      },
+      "bench": {
+        "name": "Bench",
+        "rules": [
+          "The same outline as the tree's card.",
+          "Twelve weeks in bars and, beside them, the load in words.",
+          "Free in grey, busy in light blue and over 100% in strong blue. Never red: the load informs, it is not an error."
+        ]
+      },
+      "drag": {
+        "name": "Drag and drop",
+        "rules": [
+          "What is carried keeps its shape and its gap stays marked.",
+          "The destination fills in and says what dropping will do."
+        ],
+        "build": ["With the keyboard, through the card's menu: “Move to…” and “Add a report…”."]
+      },
+      "team-table": {
+        "name": "Team table",
+        "rules": [
+          "Four columns: who, allocation, dates and effective hours.",
+          "The indent says who each one reports to. On a phone, each row is a card."
+        ],
+        "build": ["A tree grid's keyboard: arrows to move and Enter for the actions."]
+      },
+      "canvas-tools": {
+        "name": "Canvas tools",
+        "rules": ["First the view and then the zoom, in the same column.", "The table has no zoom."]
+      },
+      "team-notices": {
+        "name": "Team notices",
+        "rules": [
+          "Icon, what is going on and remedy, by severity.",
+          "Grey informs, amber warns and red prevents."
+        ]
       }
     },
     "samples": {
@@ -1066,6 +1129,106 @@
         "seesTheMoneyAndEdits": "Sees the money and edits.",
         "viewer": "Viewer",
         "readsOnlyNoMoney": "Reads only, no money."
+      },
+      "editor": {
+        "saved": "Saved",
+        "saving": "Saving…",
+        "itCouldNotBeSaved": "It could not be saved",
+        "retry": "Retry",
+        "saving2": "Saving",
+        "failure": "Failure",
+        "draft": "Draft",
+        "undo": "Undo",
+        "redo": "Redo",
+        "duplicate": "Duplicate",
+        "addToTheTeam": "Add to the team",
+        "openRole": "Open role",
+        "normal": "Normal",
+        "selected": "Selected",
+        "overAllocation": "Over-allocation",
+        "theCostIsMissing": "The cost is missing",
+        "datesOutOfThePeriod": "Dates out of the period",
+        "outOfPeriod": "Out of period",
+        "lockedChosen": "Locked: chosen",
+        "itCanBeDroppedHere": "It can be dropped here",
+        "longText": "Long text",
+        "headOfArchitectureAndPlatform": "Head of architecture and platform",
+        "onTheTeam": "On the team",
+        "todayTooMuch": "{percent} today, too much",
+        "today": "{percent} today",
+        "bench": "Bench",
+        "searchPerson": "Search person",
+        "category": "Category",
+        "allCategories": "All categories",
+        "n15People": "15 people",
+        "seniorDeveloper4": "Senior Developer · 4",
+        "theGapItLeaves": "The gap it leaves",
+        "whatYouCarry": "What you carry",
+        "destination": "Destination",
+        "willReportToLucia": "Will report to Lucía Ferrer",
+        "notPossibleHere": "Not possible here",
+        "cost": "Cost {percent}",
+        "target": "Target {percent}",
+        "whatItIsNetMargin": "What it is: net margin",
+        "netMargin": "Net margin",
+        "revenueTotalCost": "revenue − total cost",
+        "whatIsLeftAfterAll": "What is left after all the costs.",
+        "pending": "Pending",
+        "twoCostsAreMissing": "2 costs are missing",
+        "onTarget": "On target",
+        "belowTarget": "Below target",
+        "completeSeniorAndJunior": "Complete Senior and Junior",
+        "revenue": "Revenue",
+        "staffCost": "Staff cost",
+        "extraCosts": "Extra costs",
+        "overheadAndBuffer": "Overhead and buffer",
+        "incomplete": "Incomplete",
+        "effectiveRate": "Effective rate",
+        "effectiveHours": "Effective hours",
+        "team": "Team",
+        "fourPeople": "4 people",
+        "profitAndLoss": "Profit and loss",
+        "customerPortal": "Customer portal",
+        "fixedPrice2Feb31": "Fixed price · 2 Feb – 31 Mar 2027",
+        "readyToChoose": "Ready to choose",
+        "teamAndCostsComplete": "There is a team and every category has a cost.",
+        "chooseScenario": "Choose scenario",
+        "scenarioCard": "Scenario card",
+        "result": "Result",
+        "history": "History",
+        "theScenariosRevisions": "The scenario's revisions.",
+        "details": "Details",
+        "projectPricingModelAndPeriod": "Project, pricing model and period.",
+        "tree": "Tree",
+        "table": "Table",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "seeAll": "See all",
+        "complete": "Complete",
+        "theCostOfSeniorAnd": "The cost of Senior and Junior is missing: it cannot be chosen.",
+        "see": "See",
+        "marcOlivaGoesOver100": "Marc Oliva goes over 100% for 2 weeks.",
+        "twoAssignmentsEndAfterThe": "2 assignments end after the planned period.",
+        "undoTheChoice": "Undo the choice",
+        "teamLockedItShowsThe": "Team locked: it shows the chosen revision."
+      },
+      "editorTable": {
+        "theWholeProject": "The whole project",
+        "overAllocationFor2Weeks": "Over-allocation for 2 weeks",
+        "oneMar30Jun": "1 Mar – 30 Jun",
+        "theCostIsMissing": "The cost is missing",
+        "actionsOf": "Actions of {name}",
+        "edit": "Edit…",
+        "addAReport": "Add a report…",
+        "moveTo": "Move to…",
+        "removeFromTheTeam": "Remove from the team",
+        "team": "Team",
+        "allocation": "Allocation",
+        "dates": "Dates",
+        "hours": "Hours",
+        "reportsOf": "Reports of {role}",
+        "openRole": "Open role",
+        "threePeople1OpenRole": "3 people · 1 open role"
       }
     }
   }
