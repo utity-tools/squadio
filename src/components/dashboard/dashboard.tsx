@@ -6,16 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Panel, PanelTitle } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
 import type { CategoryOccupancy } from "@/lib/bench/category-occupancy";
+import { firstSteps } from "@/lib/portfolio/first-steps";
 import { homeFigures, riskiestProjects } from "@/lib/portfolio/home";
 import { type Portfolio, categoryNames, projectMargin } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
 
+import { FirstSteps, type NewProjectButtons } from "./first-steps";
 import { Inbox } from "./inbox";
 
-// Inicio (design boards 01 and 14, and board 04's «Qué verás aquí» for an empty organization):
-// the organization at a glance (docs/domain.md). Money is restricted (ADR 0005): without rate
-// access there is no margin, no status and no correction, not even their count. «Primeros pasos»
-// and «Editado recientemente» are not here yet: they need stored state v0.3 adds.
+// Inicio (ADR 0017; docs/domain.md, "The organization at a glance"): what needs the reader, the
+// riskiest projects and today's occupancy, with «Primeros pasos» on top while any is open. Money is
+// restricted (ADR 0005): without rate access there is no margin, no status and no correction, not
+// even their count. «Editado recientemente» is not here: it needs stored state.
 
 /** How many projects Inicio lists; «Ver todos» leads to the rest. */
 const SHOWN_PROJECTS = 5;
@@ -28,14 +30,24 @@ type DashboardProps = {
   today: string;
   /** Whether the reader may choose a scenario. */
   canDecide: boolean;
+  /** «Nuevo proyecto», for those who may create one. */
+  newProject?: NewProjectButtons;
 };
 
-export function Dashboard({ portfolio, organization, today, canDecide }: DashboardProps) {
+export function Dashboard({
+  portfolio,
+  organization,
+  today,
+  canDecide,
+  newProject,
+}: DashboardProps) {
   const t = useTranslations("Dashboard");
   const format = useFormatter();
 
   if (portfolio.projects.length === 0) {
-    return <DashboardEmpty organization={organization} rateAccess={portfolio.rateAccess} />;
+    return (
+      <DashboardEmpty portfolio={portfolio} organization={organization} newProject={newProject} />
+    );
   }
   const figures = homeFigures(portfolio);
   // Noon UTC, formatted in UTC: the calendar day as Madrid has it, whatever the server's zone. The
@@ -65,10 +77,20 @@ export function Dashboard({ portfolio, organization, today, canDecide }: Dashboa
             })}
           </p>
         </div>
-        <Button asChild>
-          <Link href="/projects">{t("seeProjects")}</Link>
-        </Button>
+        {newProject ? (
+          // While a step is open, its action is the page's primary one.
+          firstSteps(portfolio).every(({ done }) => done) ? (
+            newProject.next
+          ) : (
+            newProject.later
+          )
+        ) : (
+          <Button asChild variant="outline">
+            <Link href="/projects">{t("seeProjects")}</Link>
+          </Button>
+        )}
       </div>
+      {newProject && <FirstSteps portfolio={portfolio} newProject={newProject} />}
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[2_1_min(560px,100%)] flex-col gap-5">
           <Inbox portfolio={portfolio} canDecide={canDecide} />
@@ -152,14 +174,12 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
   );
 }
 
-/** An organization without projects: board 04's «Qué verás aquí», without «Primeros pasos». */
+/** An organization without projects: «Primeros pasos», or board 04's «Qué verás aquí». */
 function DashboardEmpty({
+  portfolio,
   organization,
-  rateAccess,
-}: {
-  organization: string;
-  rateAccess: boolean;
-}) {
+  newProject,
+}: Pick<DashboardProps, "portfolio" | "organization" | "newProject">) {
   const t = useTranslations("Dashboard");
   const titleId = useId();
 
@@ -169,10 +189,16 @@ function DashboardEmpty({
         <h1 className="text-[26px] font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">{t("empty.subtitle", { organization })}</p>
       </div>
-      <Panel aria-labelledby={titleId} className="max-w-xl bg-muted shadow-none">
-        <PanelTitle id={titleId}>{t("empty.title")}</PanelTitle>
-        <p>{rateAccess ? t("empty.description") : t("empty.descriptionWithoutRates")}</p>
-      </Panel>
+      {newProject ? (
+        <FirstSteps portfolio={portfolio} newProject={newProject} />
+      ) : (
+        <Panel aria-labelledby={titleId} className="max-w-xl bg-muted shadow-none">
+          <PanelTitle id={titleId}>{t("empty.title")}</PanelTitle>
+          <p>
+            {portfolio.rateAccess ? t("empty.description") : t("empty.descriptionWithoutRates")}
+          </p>
+        </Panel>
+      )}
     </>
   );
 }
