@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { copyId } from "@/lib/visitors/copy-id";
 
@@ -28,6 +28,9 @@ const FILE = [
 const fileInput = (page: Page) => page.getByLabel("Archivo CSV de categorías y costes");
 const primary = (page: Page, name: string | RegExp) =>
   page.getByRole("main").getByRole("button", { name });
+
+/** The annotations under a row, which is another row (ADR 0017's checks). */
+const notes = (row: Locator) => row.locator("xpath=following-sibling::tr[1]");
 
 async function expectAccessible(page: Page) {
   for (const colorScheme of ["light", "dark"] as const) {
@@ -75,7 +78,13 @@ test("a member imports categories from «Categorías y costes», fixing a cell o
   // 3. Review: one error, its report, and the fix in place.
   await expect(page.getByRole("heading", { name: "Revisa las filas" })).toBeFocused();
   const ux = page.getByRole("row", { name: /UX Designer/ });
-  await expect(ux.getByText("Entre 0 y 100 %.")).toBeVisible();
+  await expect(page.getByRole("status").getByText("1 fila con error")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Con error 1" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("row", { name: /QA Engineer/ })).toHaveCount(0);
+  await expect(notes(ux)).toContainText("Seguridad social %: Entre 0 y 100 %.");
   await expect(primary(page, "Importar 3 categorías")).toHaveAttribute("aria-disabled", "true");
   await expectAccessible(page);
 
@@ -86,8 +95,13 @@ test("a member imports categories from «Categorías y costes», fixing a cell o
   expect(report).toContain("4;UX Designer;40.000;131;3.000;55;");
   expect(report).not.toContain("QA Engineer");
 
-  // With the keyboard: the cell's button opens an input, Enter keeps the fix.
-  await ux.getByRole("button", { name: /Corregir Seguridad social % de la fila 4/ }).focus();
+  // With the keyboard: «Siguiente problema» goes to the cell's button, which opens an input, and
+  // Enter keeps the fix.
+  await page.getByRole("button", { name: "Siguiente problema" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    ux.getByRole("button", { name: /Corregir Seguridad social % de la fila 4/ }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   const input = page.getByRole("textbox", { name: "Seguridad social % de la fila 4" });
   await expect(input).toBeFocused();
@@ -96,6 +110,13 @@ test("a member imports categories from «Categorías y costes», fixing a cell o
   await expect(
     page.getByText(/2 categorías nuevas y 1 que ya existe y se actualizará/),
   ).toBeVisible();
+
+  // No error is left: the focus goes to the step, and the fixed row stays until another tab.
+  await expect(page.getByRole("heading", { name: "Revisa las filas" })).toBeFocused();
+  await expect(ux).toBeVisible();
+  await page.getByRole("tab", { name: /^Con aviso/ }).click();
+  await expect(notes(page.getByRole("row", { name: /QA Engineer/ }))).toContainText(/plantilla/);
+  await expect(ux).toHaveCount(0);
 
   // 4. Import.
   await primary(page, "Importar 3 categorías").click();
@@ -203,7 +224,7 @@ test("a member imports the people after the categories, as the second file", asy
   await primary(page, "Revisar 3 filas").click();
 
   const cloud = page.getByRole("row", { name: /Persona 21/ });
-  await expect(cloud.getByText("No existe: se creará con coste Pendiente.")).toBeVisible();
+  await expect(notes(cloud)).toContainText("No existe: se creará con coste Pendiente.");
   await expect(
     page.getByText(
       "2 personas nuevas, 1 que ya existe y se actualizará y 1 categoría nueva, sin coste.",
@@ -248,7 +269,7 @@ test("an owner imports the people alone from «Personas», fixing a repeated nam
   await primary(page, "Revisar 2 filas").click();
 
   const repeated = page.getByRole("row", { name: /persona 30/ });
-  await expect(repeated.getByText("Repite la fila 2.")).toBeVisible();
+  await expect(notes(repeated)).toContainText("Repite la fila 2.");
   await expect(primary(page, "Importar 2 personas")).toHaveAttribute("aria-disabled", "true");
 
   await repeated.getByRole("button", { name: /Corregir Nombre de la fila 3/ }).focus();

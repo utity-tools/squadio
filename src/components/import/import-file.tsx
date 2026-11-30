@@ -170,6 +170,7 @@ export function ImportFile<K extends ImportKind>({
   }
 
   function submit() {
+    setError(null);
     startTransition(async () => {
       const result = await send(rows, locale);
       if (result.ok) {
@@ -237,6 +238,30 @@ export function ImportFile<K extends ImportKind>({
           describe={describe}
           onFix={(row, field, value) => setRows((now) => withCell(now, row, field, value))}
           onReport={report}
+          planId={hintId}
+          plan={
+            check.ok
+              ? t(`kinds.${messages}.plan`, {
+                  creates: check.creates,
+                  updates: check.updates,
+                  newCategories,
+                })
+              : t("review.blocked", { count: errors })
+          }
+          action={
+            <Primary unavailable={!check.ok || pending} reason={hintId} onPress={submit}>
+              {pending
+                ? t("review.importing")
+                : t(`kinds.${messages}.import`, { count: rows.length })}
+            </Primary>
+          }
+          refusal={
+            error && (
+              <Alert tone="bad" role="alert">
+                {t(`errors.${error}`)}
+              </Alert>
+            )
+          }
         />
       )}
       {step === "import" && done && (
@@ -253,12 +278,6 @@ export function ImportFile<K extends ImportKind>({
             </Button>
           </div>
         </section>
-      )}
-
-      {error && (
-        <Alert tone="bad" role="alert">
-          {t(`errors.${error}`)}
-        </Alert>
       )}
 
       {step !== "import" && (
@@ -310,24 +329,6 @@ export function ImportFile<K extends ImportKind>({
               >
                 {t("reviewRows", { count: loaded.file.rows.length })}
               </Primary>
-            )}
-            {step === "review" && (
-              <>
-                <p id={hintId} className="text-[13px] text-muted-foreground">
-                  {check.ok
-                    ? t(`kinds.${messages}.plan`, {
-                        creates: check.creates,
-                        updates: check.updates,
-                        newCategories,
-                      })
-                    : t("review.blocked", { count: errors })}
-                </p>
-                <Primary unavailable={!check.ok || pending} reason={hintId} onPress={submit}>
-                  {pending
-                    ? t("review.importing")
-                    : t(`kinds.${messages}.import`, { count: rows.length })}
-                </Primary>
-              </>
             )}
           </div>
         </footer>
