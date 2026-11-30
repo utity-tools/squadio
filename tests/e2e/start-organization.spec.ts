@@ -121,3 +121,25 @@ test("with the demo's changes, a blank name takes the example's, under /en too",
     page.getByRole("button", { name: /Squadio example/ }).filter({ visible: true }),
   ).toBeVisible();
 });
+
+test("deleting the account waits folded, and opens from the keyboard", async ({
+  page,
+  signInAsNewcomer,
+}) => {
+  await signInAsNewcomer();
+  await openForm(page);
+  const open = page.getByRole("button", { name: "Borrar tu cuenta…" });
+  await expect(open).toBeHidden();
+  await page.getByText("¿No vas a seguir? Borrar tu cuenta").focus();
+  await page.keyboard.press("Enter");
+  await expect(open).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    await expectNoAxeViolations(page);
+  }
+  await open.click();
+  await expect(page.getByRole("alertdialog", { name: "¿Borrar tu cuenta?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+});

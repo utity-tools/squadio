@@ -1272,7 +1272,8 @@
         "adopt": "Create with the example"
       },
       "namePlaceholder": "For example, North Consulting",
-      "nameHelp": "If you leave it blank, it will be called “{name}”."
+      "nameHelp": "If you leave it blank, it will be called “{name}”.",
+      "leave": "Not continuing? Delete your account"
     }
   },
   "Members": {
