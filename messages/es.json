@@ -435,13 +435,24 @@
     "capValue": "Tope de {amount}",
     "noCap": "Sin tope",
     "scenarios": "Escenarios",
-    "columns": {
-      "scenario": "Escenario",
-      "team": "Equipo",
-      "effectiveHours": "Horas efectivas",
+    "effectiveHours": "{hours} efectivas",
+    "running": {
+      "title": "En marcha",
+      "only": "Único escenario, sin elegir",
+      "none": "Ningún escenario en marcha",
+      "noneDetail": "Hay {count} escenarios: compáralos y elige uno.",
+      "pointsAt": "Revisión {number} · {date}",
       "netMargin": "Margen neto",
-      "status": "Estado",
-      "actions": "Acciones"
+      "compare": "Comparar",
+      "open": "Abrir el escenario"
+    },
+    "branches": {
+      "all": "{count, plural, one {# escenario} other {# escenarios}}",
+      "others": "{count, plural, one {# escenario más} other {# escenarios más}}"
+    },
+    "origin": {
+      "from": "de <link>{scenario} · revisión {number}</link>",
+      "deleted": "de una revisión ya eliminada"
     },
     "team": "{people, plural, one {# persona} other {# personas}}{openRoles, plural, =0 {} one { · # vacante} other { · # vacantes}}",
     "openRolesOnly": "{openRoles, plural, one {# vacante} other {# vacantes}}",

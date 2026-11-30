@@ -70,27 +70,27 @@ test("duplicating from the project's page names the copy after the ones it has",
   page,
 }) => {
   await page.goto(`/projects/${PORTAL}`);
-  const table = page.getByRole("table", { name: "Escenarios" });
-  await expectHydrated(table.getByRole("button", { name: "Duplicar Plan A" }));
+  const scenarios = page.getByRole("region", { name: "Escenarios" });
+  await expectHydrated(scenarios.getByRole("button", { name: "Duplicar Plan A" }));
   await expectNoAxeViolations(page);
 
-  await table.getByRole("button", { name: "Duplicar Plan A" }).click();
+  await scenarios.getByRole("button", { name: "Duplicar Plan A" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia)" })).toBeVisible();
 
   // Back on the project, now the visitor's copy of it: a second copy is numbered.
   await page.goBack();
-  await expect(table.getByRole("link", { name: "Plan A (copia)" })).toBeVisible();
-  await expectHydrated(table.getByRole("button", { name: "Duplicar Plan A", exact: true }));
-  await table.getByRole("button", { name: "Duplicar Plan A", exact: true }).click();
+  await expect(scenarios.getByRole("link", { name: "Plan A (copia)" })).toBeVisible();
+  await expectHydrated(scenarios.getByRole("button", { name: "Duplicar Plan A", exact: true }));
+  await scenarios.getByRole("button", { name: "Duplicar Plan A", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia 2)" })).toBeVisible();
 
   // Back again, the button that made it is ready, and a copy of a copy is numbered with Plan A.
   await page.goBack();
-  await expect(table.getByRole("link", { name: "Plan A (copia 2)" })).toBeVisible();
-  await expect(table.getByRole("button", { name: "Duplicar Plan A", exact: true })).toHaveText(
+  await expect(scenarios.getByRole("link", { name: "Plan A (copia 2)" })).toBeVisible();
+  await expect(scenarios.getByRole("button", { name: "Duplicar Plan A", exact: true })).toHaveText(
     "Duplicar",
   );
-  const ofCopy = table.getByRole("button", { name: "Duplicar Plan A (copia)", exact: true });
+  const ofCopy = scenarios.getByRole("button", { name: "Duplicar Plan A (copia)", exact: true });
   await expectHydrated(ofCopy);
   await ofCopy.click();
   await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia 3)" })).toBeVisible();
@@ -101,6 +101,6 @@ test("without rate access nothing offers to duplicate", async ({ page }) => {
   await expect(duplicateButton(page)).toHaveCount(0);
 
   await page.goto(`/projects/${PORTAL}?access=none`);
-  await expect(page.getByRole("table", { name: "Escenarios" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Escenarios" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Duplicar/ })).toHaveCount(0);
 });
