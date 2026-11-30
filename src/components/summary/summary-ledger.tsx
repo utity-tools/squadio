@@ -117,14 +117,14 @@ export function SummaryEmpty({
         aria-label={t("headline.netMargin")}
         className="flex flex-col gap-1.5 rounded-xl border bg-muted px-4.5 py-4"
       >
-        <p className="text-[13px] whitespace-nowrap text-muted-foreground">
+        <p className="text-small whitespace-nowrap text-muted-foreground">
           <TermInfo term="netMargin" name={t("headline.netMargin")} />
           {t("headline.netMargin")}
         </p>
-        <p className="text-sm text-muted-foreground">{t("empty.margin")}</p>
+        <p className="text-body text-muted-foreground">{t("empty.margin")}</p>
       </section>
       {pricingModel === "fixed" && revenue && (
-        <table className="w-full text-sm">
+        <table className="w-full text-body">
           <tbody>
             <tr>
               <th scope="row" className="py-[7px] pe-3 text-start align-baseline font-normal">
@@ -132,7 +132,7 @@ export function SummaryEmpty({
                   <TermInfo term="revenue" name={t("lines.revenue")} />
                   {t("lines.revenue")}
                 </span>{" "}
-                <span className="inline-block text-xs whitespace-nowrap text-muted-foreground">
+                <span className="inline-block text-caption whitespace-nowrap text-muted-foreground">
                   <span aria-hidden>· </span>
                   {t("lines.revenueHint.fixed")}
                 </span>
@@ -144,7 +144,7 @@ export function SummaryEmpty({
           </tbody>
         </table>
       )}
-      <p className="text-xs text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         {t(
           pricingModel === "fixed" && typeof revenue?.cents !== "number"
             ? "empty.note.noPrice"
@@ -157,7 +157,7 @@ export function SummaryEmpty({
 
 /** The rail's «Resultado» heading: on screen, or heard only. */
 const headingClass = (heading: NonNullable<SummaryLedgerProps["heading"]>) =>
-  heading === "hidden" ? "sr-only" : "text-[15px] font-semibold";
+  heading === "hidden" ? "sr-only" : "text-heading font-semibold";
 
 /** "Complete · 9 of 9 lines", or "Partial · 6 of 9 lines" while some line is pending. */
 function Completeness({ ledger }: { ledger: Ledger }) {
@@ -169,7 +169,7 @@ function Completeness({ ledger }: { ledger: Ledger }) {
   return (
     <p
       className={cn(
-        "flex items-center gap-1.5 text-xs",
+        "flex items-center gap-1.5 text-caption",
         done ? "text-status-ok-text" : "text-status-warn-text",
       )}
     >
@@ -205,7 +205,7 @@ function Headline({ ledger }: { ledger: Ledger }) {
             <span className="flex flex-wrap items-baseline gap-x-3">
               <CountUp value={cents} format={euros} />
               {typeof basisPoints === "number" && (
-                <span className="text-lg font-medium text-muted-foreground">
+                <span className="text-title font-medium text-muted-foreground">
                   <CountUp value={basisPoints} format={percent} />
                 </span>
               )}
@@ -216,14 +216,14 @@ function Headline({ ledger }: { ledger: Ledger }) {
         }
       >
         {typeof cents !== "number" && (
-          <p className="text-sm text-status-warn-text">{whyNoAmount(cents)}</p>
+          <p className="text-body text-status-warn-text">{whyNoAmount(cents)}</p>
         )}
         {typeof basisPoints === "object" && basisPoints.state === "notApplicable" && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-body text-muted-foreground">
             {t("headline.percentNotApplicable", { reason: t("reasons.noRevenue") })}
           </p>
         )}
-        <p className="flex flex-wrap items-center gap-2 text-sm">
+        <p className="flex flex-wrap items-center gap-2 text-body">
           {headline.status && (
             <Chip tone={STATUS_TONE[headline.status]}>
               {t(`headline.status.${headline.status}`)}
@@ -277,7 +277,7 @@ function MarginBarView({ bar, status }: { bar: MarginBar; status: Status | null 
           />
         )}
       </div>
-      <p className="flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground">
+      <p className="flex flex-wrap justify-between gap-x-2 text-caption text-muted-foreground">
         <span>{t("cost", { percent: percent(bar.costBasisPoints) })}</span>
         <span>{t("target", { percent: percent(bar.targetBasisPoints) })}</span>
         <span>{t("margin", { percent: percent(bar.marginBasisPoints) })}</span>
@@ -311,7 +311,7 @@ function Value({
     // The reason wraps in the narrow rail; the space keeps the two apart for every screen reader.
     <span className="inline-flex flex-col font-sans whitespace-normal">
       <span className="font-semibold text-status-warn-text">{t(amount.state)} </span>
-      <span className="text-xs font-normal text-muted-foreground">
+      <span className="text-caption font-normal text-muted-foreground">
         {whyNoAmount(amount, { ownRate })}
       </span>
     </span>
@@ -320,7 +320,7 @@ function Value({
 
 /** A fold's summary: a chevron that turns on open, in muted 13 px. */
 const foldSummary =
-  "flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden";
+  "flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md text-small text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden";
 const chevron =
   "size-3.5 transition-transform duration-(--duration-fast) motion-reduce:transition-none";
 
@@ -358,10 +358,10 @@ function Statement({
 
   return (
     <section aria-labelledby={id} className="flex flex-col">
-      <h3 id={id} className="mb-2 text-sm font-semibold">
+      <h3 id={id} className="mb-2 text-body font-semibold">
         {t("title")}
       </h3>
-      <table aria-labelledby={id} className="w-full text-sm">
+      <table aria-labelledby={id} className="w-full text-body">
         <tbody>{rows(opening)}</tbody>
       </table>
       {folded.length > 0 && (
@@ -374,7 +374,7 @@ function Statement({
             {t("breakdown", { count: folded.length })}
           </summary>
           <div className="mb-2 flex flex-col gap-3 border-s ps-3">
-            <table className="w-full text-[13px]">
+            <table className="w-full text-small">
               <caption className="sr-only">{t("breakdownCaption")}</caption>
               <tbody>{rows(folded)}</tbody>
             </table>
@@ -383,7 +383,7 @@ function Statement({
           </div>
         </details>
       )}
-      <table aria-label={t("closing")} className="w-full text-sm">
+      <table aria-label={t("closing")} className="w-full text-body">
         <tbody>{rows(closing)}</tbody>
       </table>
     </section>
@@ -432,7 +432,7 @@ function ResultLine({ line, pricingModel }: { line: LedgerLine; pricingModel: Pr
     <tr
       className={cn(
         subtotal && "border-t font-semibold",
-        line.key === "netMargin" && "border-t-2 border-foreground text-[15px] font-semibold",
+        line.key === "netMargin" && "border-t-2 border-foreground text-heading font-semibold",
         line.key === "directMargin" && "text-muted-foreground",
       )}
     >
@@ -449,7 +449,7 @@ function ResultLine({ line, pricingModel }: { line: LedgerLine; pricingModel: Pr
           {subtotal && (
             <span
               id={tagId}
-              className="block text-[10px] font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+              className="block text-caption font-semibold text-muted-foreground uppercase"
             >
               {t("subtotal")}
             </span>
@@ -462,7 +462,7 @@ function ResultLine({ line, pricingModel }: { line: LedgerLine; pricingModel: Pr
         {hint && (
           <span
             id={hintId}
-            className="inline-block text-xs font-normal whitespace-nowrap text-muted-foreground"
+            className="inline-block text-caption font-normal whitespace-nowrap text-muted-foreground"
           >
             <span aria-hidden>· </span>
             {hint}
@@ -490,7 +490,7 @@ function CategoryTable({ categories }: { categories: CategoryLine[] }) {
   const t = useTranslations("Summary.categories");
   const { euros, cents, hours } = useSummaryFormat();
   // Figures a size below the names, and headers that may break, so the narrowest rail fits them.
-  const figure = "py-2 ps-1 text-end align-top text-xs whitespace-nowrap tabular-nums";
+  const figure = "py-2 ps-1 text-end align-top text-caption whitespace-nowrap tabular-nums";
 
   return (
     <details className="group/categories">
@@ -498,9 +498,9 @@ function CategoryTable({ categories }: { categories: CategoryLine[] }) {
         <ChevronRightIcon aria-hidden className={cn(chevron, "group-open/categories:rotate-90")} />
         {t("summary", { count: categories.length })}
       </summary>
-      <table className="mt-2 w-full text-[13px]">
+      <table className="mt-2 w-full text-small">
         <caption className="sr-only">{t("title")}</caption>
-        <thead className="text-xs text-muted-foreground">
+        <thead className="text-caption text-muted-foreground">
           <tr>
             <th scope="col" className="pb-1 text-start font-medium wrap-anywhere">
               {t("category")}
@@ -539,7 +539,7 @@ function CategoryTable({ categories }: { categories: CategoryLine[] }) {
               {/* Rule j's warning has a row of its own, so it is not read as a header. */}
               {line.activePeople !== null && (
                 <tr>
-                  <td colSpan={4} className="pb-2 text-xs">
+                  <td colSpan={4} className="pb-2 text-caption">
                     <span className="flex gap-1">
                       <TriangleAlertIcon
                         aria-hidden
@@ -595,10 +595,10 @@ function SummaryWarnings({ warnings }: { warnings: SummaryWarning[] }) {
         >
           <TriangleAlertIcon aria-hidden className="size-5 shrink-0 text-status-warn" />
           <div className="flex flex-col gap-1">
-            <h3 className="text-sm font-semibold text-status-warn-text">
+            <h3 className="text-body font-semibold text-status-warn-text">
               {t(`${key(warning)}.title`)}
             </h3>
-            <p className="text-sm">{description(warning)}</p>
+            <p className="text-body">{description(warning)}</p>
           </div>
         </li>
       ))}

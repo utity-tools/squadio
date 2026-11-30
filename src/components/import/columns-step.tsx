@@ -75,14 +75,14 @@ export function ColumnsStep<K extends ImportKind>({
         id={`${id}-heading`}
         ref={headingRef}
         tabIndex={-1}
-        className="text-lg font-semibold outline-none"
+        className="text-title font-semibold outline-none"
       >
         {t("columns.heading")}
       </h2>
       {/* The file and its columns in one bordered box, the file's line as its header. */}
       <div className="overflow-hidden rounded-[12px] border">
         <div className={LIST_HEADER}>
-          <p className="flex min-w-0 items-center gap-2 px-2 text-[13px]">
+          <p className="flex min-w-0 items-center gap-2 px-2 text-small">
             <FileSpreadsheetIcon
               aria-hidden="true"
               className="size-4 shrink-0 text-muted-foreground"
@@ -143,7 +143,7 @@ export function ColumnsStep<K extends ImportKind>({
                           ))}
                         </select>
                         {isSuggested && (
-                          <span className="shrink-0 rounded-sm tint-brand px-1.5 py-0.5 text-xs font-semibold text-brand-text">
+                          <span className="shrink-0 rounded-sm tint-brand px-1.5 py-0.5 text-caption font-semibold text-brand-text">
                             {t("columns.suggested")}
                           </span>
                         )}
@@ -162,7 +162,7 @@ export function ColumnsStep<K extends ImportKind>({
             {t("columns.missing", { fields: list(missing), count: missing.length })}
           </Alert>
         ) : (
-          <p className="flex items-start gap-2.5 rounded-[10px] bg-muted px-3.5 py-3 text-[13px]">
+          <p className="flex items-start gap-2.5 rounded-[10px] bg-muted px-3.5 py-3 text-small">
             <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-status-ok-text" />
             <span>
               {t("columns.ready", { fields: list(required) })}

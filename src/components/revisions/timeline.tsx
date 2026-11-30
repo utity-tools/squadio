@@ -88,14 +88,14 @@ export function Timeline({ steps, label }: { steps: readonly TimelineStep[]; lab
             >
               <Icon className="size-3.5" />
             </span>
-            <div className="flex min-w-0 flex-col gap-1 pt-1 text-sm leading-snug text-muted-foreground">
+            <div className="flex min-w-0 flex-col gap-1 pt-1 text-body leading-snug text-muted-foreground">
               <p>
                 {step.text}
                 {step.tags && (
                   <span className="ms-1.5 inline-flex gap-1 align-middle">{step.tags}</span>
                 )}
               </p>
-              <p className="text-xs">
+              <p className="text-caption">
                 <time dateTime={step.at.toISOString()}>
                   {format.dateTime(step.at, {
                     dateStyle: "medium",

@@ -4,7 +4,7 @@ import { Tabs } from "radix-ui";
 import type { ReactNode } from "react";
 
 const TAB =
-  "-mb-px border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground motion-reduce:transition-none";
+  "-mb-px border-b-2 border-transparent px-1 pb-2 text-body font-medium text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground motion-reduce:transition-none";
 
 /** The tabs of a card in the right panel, a scenario's or a revision's; it opens on the first. */
 export function CardTabs({

@@ -36,7 +36,7 @@ export function PageError({ error, retry, of = "page", exit }: PageErrorProps) {
       <span className="flex size-10 items-center justify-center rounded-[10px] tint-bad text-status-bad-text">
         <TriangleAlertIcon aria-hidden className="size-5" />
       </span>
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">{t("title")}</h1>
+      <h1 className="text-page font-semibold text-balance">{t("title")}</h1>
       <p className="max-w-md text-balance text-muted-foreground">{t("description")}</p>
       <div className="mt-1 flex flex-wrap justify-center gap-2">
         <Button onClick={() => retry()}>{tShared("retry")}</Button>
@@ -77,7 +77,7 @@ function Reference({ value }: { value: string }) {
   };
 
   return (
-    <div className="mt-2 flex items-center gap-2 text-[13px] text-muted-foreground">
+    <div className="mt-2 flex items-center gap-2 text-small text-muted-foreground">
       <span>
         {t("reference")} <span className="font-mono select-all">{value}</span>
       </span>

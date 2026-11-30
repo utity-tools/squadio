@@ -183,7 +183,7 @@ function PersonFormBody({
     <form noValidate onSubmit={submit} className="flex min-h-full flex-col">
       {person && <input type="hidden" name="personId" value={person.id} />}
       <header className="flex flex-col gap-1 border-b px-6 pe-14 pt-6 pb-4">
-        <SheetTitle className="text-xl">{t(person ? "titleEdit" : "titleAdd")}</SheetTitle>
+        <SheetTitle className="text-title">{t(person ? "titleEdit" : "titleAdd")}</SheetTitle>
         <SheetDescription>{t("description")}</SheetDescription>
       </header>
 
@@ -241,7 +241,7 @@ function PersonFormBody({
                 {/* The label names the unit already. */}
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-sm text-muted-foreground"
+                  className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-body text-muted-foreground"
                 >
                   {t("hoursUnit")}
                 </span>
@@ -250,7 +250,7 @@ function PersonFormBody({
           </Field>
         </div>
         {(categoryPending || small) && (
-          <div aria-live="polite" className="-mt-2 flex flex-col gap-1 text-[13px]">
+          <div aria-live="polite" className="-mt-2 flex flex-col gap-1 text-small">
             {categoryPending && <p className="text-muted-foreground">{t("pending")}</p>}
             {small && (
               <p className="text-status-warn-text">
@@ -285,22 +285,22 @@ function PersonFormBody({
             className="mt-0.5 size-4 accent-primary"
           />
           <div className="flex flex-col gap-0.5">
-            <label htmlFor={activeId} className="text-sm font-medium">
+            <label htmlFor={activeId} className="text-body font-medium">
               {t("active")}
             </label>
-            <p id={`${activeId}-help`} className="text-[13px] text-muted-foreground">
+            <p id={`${activeId}-help`} className="text-small text-muted-foreground">
               {t("activeHelp")}
             </p>
           </div>
         </div>
 
         {state.error && (
-          <p role="alert" className="text-[13px] text-status-bad-text">
+          <p role="alert" className="text-small text-status-bad-text">
             {t(`errors.${state.error}`)}
           </p>
         )}
         {!person && (
-          <p role="status" className="text-[13px] text-status-ok-text empty:hidden">
+          <p role="status" className="text-small text-status-ok-text empty:hidden">
             {lastSaved && tPeople("saved", { name: lastSaved })}
           </p>
         )}
@@ -308,7 +308,7 @@ function PersonFormBody({
 
       <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t bg-popover px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {!person && (
-          <label className="me-auto flex items-center gap-2 text-sm">
+          <label className="me-auto flex items-center gap-2 text-body">
             <input
               type="checkbox"
               checked={another}

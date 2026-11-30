@@ -81,13 +81,13 @@ export function InvitationsPanel({
   return (
     <div className="flex w-full max-w-xl flex-col gap-6 text-left">
       <section aria-labelledby={ids.heading} className="flex flex-col gap-3 rounded-lg border p-5">
-        <h2 id={ids.heading} className="text-lg font-semibold">
+        <h2 id={ids.heading} className="text-title font-semibold">
           {t("invite.heading")}
         </h2>
-        <p className="text-sm text-muted-foreground">{t("invite.intro")}</p>
+        <p className="text-body text-muted-foreground">{t("invite.intro")}</p>
         <form action={inviteAction} noValidate className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.email} className="text-sm font-medium">
+            <label htmlFor={ids.email} className="text-body font-medium">
               {t("invite.email")}
             </label>
             <input
@@ -105,7 +105,7 @@ export function InvitationsPanel({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.role} className="text-sm font-medium">
+            <label htmlFor={ids.role} className="text-body font-medium">
               {t("invite.role")}
             </label>
             <select
@@ -124,12 +124,12 @@ export function InvitationsPanel({
                 </option>
               ))}
             </select>
-            <p id={ids.roleHint} className="text-[13px] text-muted-foreground">
+            <p id={ids.roleHint} className="text-small text-muted-foreground">
               {t("invite.roleHint")}
             </p>
           </div>
           {state.error && (
-            <p id={ids.error} role="alert" className="text-[13px] text-status-bad-text">
+            <p id={ids.error} role="alert" className="text-small text-status-bad-text">
               {t(`errors.${state.error}`)}
               {state.error === "pending" && state.invitationId && (
                 <>
@@ -141,7 +141,7 @@ export function InvitationsPanel({
               )}
             </p>
           )}
-          <p role="status" className="text-[13px] text-muted-foreground empty:hidden">
+          <p role="status" className="text-small text-muted-foreground empty:hidden">
             {created ? t("invite.created") : ""}
           </p>
           {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
@@ -211,15 +211,15 @@ function PendingInvitations({
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-lg font-semibold">
+      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-title font-semibold">
         {t("invitations.heading")}
       </h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-body text-muted-foreground">
         {t("invitations.private")}
         {!signUpOpen && <> {t("invitations.signUpOff")}</>}
       </p>
       {state.error && (
-        <p role="alert" className="text-[13px] text-status-bad-text">
+        <p role="alert" className="text-small text-status-bad-text">
           {t(`revokeErrors.${state.error}`)}
         </p>
       )}
@@ -227,7 +227,7 @@ function PendingInvitations({
         {copied === null ? "" : t("invitations.copied")}
       </span>
       {invitations.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("invitations.empty")}</p>
+        <p className="text-body text-muted-foreground">{t("invitations.empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y rounded-lg border">
           {invitations.map((invitation) => (
@@ -243,14 +243,14 @@ function PendingInvitations({
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="font-medium break-all">{invitation.email}</span>
-                <span className="text-sm">{t(`roles.${invitation.role}`)}</span>
-                <span className="ml-auto text-sm text-muted-foreground">
+                <span className="text-body">{t(`roles.${invitation.role}`)}</span>
+                <span className="ml-auto text-body text-muted-foreground">
                   {t("invitations.expires", {
                     date: format.dateTime(invitation.expiresAt, { dateStyle: "medium" }),
                   })}
                 </span>
               </div>
-              <span className="font-mono text-xs break-all text-muted-foreground select-all">
+              <span className="font-mono text-caption break-all text-muted-foreground select-all">
                 {invitation.link}
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -265,7 +265,7 @@ function PendingInvitations({
                 </Button>
                 {copied === invitation.id && (
                   // Seen here; the status above says it to a screen reader.
-                  <span aria-hidden className="text-[13px] text-muted-foreground">
+                  <span aria-hidden className="text-small text-muted-foreground">
                     {t("invitations.copied")}
                   </span>
                 )}

@@ -266,7 +266,7 @@ export function ReviewStep<K extends ImportKind>({
                     variant="link"
                     tabIndex={-1}
                     aria-hidden="true"
-                    className="h-auto p-0 text-[13px] text-brand-text"
+                    className="h-auto p-0 text-small text-brand-text"
                     onClick={() => edit({ row: row.row, field })}
                   >
                     {t("fixAction")}
@@ -286,7 +286,7 @@ export function ReviewStep<K extends ImportKind>({
         id={`${id}-heading`}
         ref={headingRef}
         tabIndex={-1}
-        className="text-lg font-semibold outline-none"
+        className="text-title font-semibold outline-none"
       >
         {t("heading")}
       </h2>
@@ -365,7 +365,7 @@ export function ReviewStep<K extends ImportKind>({
           {REVIEW_TABS.map((value) => (
             <Tabs.Content key={value} value={value}>
               {shown.length === 0 ? (
-                <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                <p className="px-4 py-8 text-center text-body text-muted-foreground">
                   {t(`none.${value}`)}
                 </p>
               ) : (
@@ -398,7 +398,7 @@ export function ReviewStep<K extends ImportKind>({
           ))}
         </div>
       </Tabs.Root>
-      <p className="text-[13px] text-muted-foreground">{t("note")}</p>
+      <p className="text-small text-muted-foreground">{t("note")}</p>
     </section>
   );
 }

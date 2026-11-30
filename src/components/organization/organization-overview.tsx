@@ -20,24 +20,24 @@ export function OrganizationOverview({ name, example, projects }: OrganizationOv
   const t = useTranslations("Organization");
   return (
     <div className="flex w-full max-w-2xl flex-col gap-6 text-left">
-      <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
+      <h1 className="text-page font-semibold">{name}</h1>
       <Link
         href="/organization/members"
-        className="self-start text-sm underline underline-offset-4"
+        className="self-start text-body underline underline-offset-4"
       >
         {t("membersLink")}
       </Link>
       {example && (
-        <p className="rounded-lg border border-amber-500/60 bg-amber-500/10 px-4 py-3 text-sm text-foreground">
+        <p className="rounded-lg border border-amber-500/60 bg-amber-500/10 px-4 py-3 text-body text-foreground">
           {t("exampleBanner")}
         </p>
       )}
       <section aria-labelledby="organization-projects" className="flex flex-col gap-3">
-        <h2 id="organization-projects" className="text-lg font-semibold">
+        <h2 id="organization-projects" className="text-title font-semibold">
           {t("projectsHeading")}
         </h2>
         {projects.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noProjects")}</p>
+          <p className="text-body text-muted-foreground">{t("noProjects")}</p>
         ) : (
           <ul className="flex flex-col gap-4">
             {projects.map((project) => (
@@ -46,11 +46,11 @@ export function OrganizationOverview({ name, example, projects }: OrganizationOv
                   {t("project", { name: project.name, client: project.client })}
                 </p>
                 {project.scenarios.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{t("noScenarios")}</p>
+                  <p className="text-body text-muted-foreground">{t("noScenarios")}</p>
                 ) : (
                   <ul className="flex flex-col gap-1 ps-4">
                     {project.scenarios.map((scenario) => (
-                      <li key={scenario.id} className="text-sm">
+                      <li key={scenario.id} className="text-body">
                         <Link
                           href={`/scenarios/${scenario.id}`}
                           className="underline underline-offset-4 hover:text-foreground"

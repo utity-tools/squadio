@@ -102,7 +102,7 @@ export function Figure({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-xs whitespace-nowrap text-muted-foreground">
+      <dt className="text-caption whitespace-nowrap text-muted-foreground">
         {info && <TermInfo term={info} name={term} />}
         {term}
       </dt>

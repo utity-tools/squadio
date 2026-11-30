@@ -28,7 +28,7 @@ export function ImportSteps({
   return (
     <ol
       aria-label={t("label", { file })}
-      className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]"
+      className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-small"
     >
       {IMPORT_STEPS.map((step, index) => {
         const done = index < at;
@@ -46,7 +46,7 @@ export function ImportSteps({
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-5 items-center justify-center rounded-full border text-[11px]",
+                "flex size-5 items-center justify-center rounded-full border text-caption",
                 isCurrent && "border-transparent bg-brand-solid text-brand-solid-foreground",
               )}
             >

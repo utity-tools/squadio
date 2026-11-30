@@ -84,7 +84,7 @@ function DeleteDialog({ kind, action, confirmName }: DeleteDialogProps) {
           <input type="hidden" name="locale" value={locale} />
           {confirmName !== undefined && (
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={inputId} className="text-sm font-medium">
+              <label htmlFor={inputId} className="text-body font-medium">
                 {t("typeName", { name: confirmName })}
               </label>
               <input
@@ -100,7 +100,7 @@ function DeleteDialog({ kind, action, confirmName }: DeleteDialogProps) {
             </div>
           )}
           {state.error && (
-            <p id={errorId} role="alert" className="text-[13px] text-status-bad-text">
+            <p id={errorId} role="alert" className="text-small text-status-bad-text">
               {t(`errors.${state.error}`)}
             </p>
           )}
@@ -147,13 +147,13 @@ export function DangerZone({
       aria-labelledby={headingId}
       className="flex w-full max-w-2xl flex-col gap-4 rounded-lg border border-destructive/40 p-5 text-left"
     >
-      <h2 id={headingId} className="text-lg font-semibold">
+      <h2 id={headingId} className="text-title font-semibold">
         {t("heading")}
       </h2>
       {organizationName !== null && (
         <div className="flex flex-col gap-2">
           <h3 className="font-medium">{t("organization.heading")}</h3>
-          <p className="text-sm text-muted-foreground">{t("organization.intro")}</p>
+          <p className="text-body text-muted-foreground">{t("organization.intro")}</p>
           <DeleteDialog
             kind="organization"
             action={deleteOrganization}
@@ -163,7 +163,7 @@ export function DangerZone({
       )}
       <div className="flex flex-col gap-2">
         <h3 className="font-medium">{t("account.heading")}</h3>
-        <p className="text-sm text-muted-foreground">{t("account.intro")}</p>
+        <p className="text-body text-muted-foreground">{t("account.intro")}</p>
         <DeleteDialog kind="account" action={deleteAccount} />
       </div>
     </section>

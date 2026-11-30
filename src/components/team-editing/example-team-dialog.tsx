@@ -115,14 +115,14 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
           </DialogHeader>
           <div className="grid gap-4 md:grid-cols-[220px_1fr]">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-medium">{t("examples")}</legend>
+              <legend className="mb-2 text-body font-medium">{t("examples")}</legend>
               {EXAMPLE_TEAMS.map((example) => {
                 const selected = example.id === team.id;
                 return (
                   <label
                     key={example.id}
                     className={cn(
-                      "flex cursor-pointer gap-2.5 rounded-lg border p-2.5 text-sm has-focus-visible:outline-2 has-focus-visible:outline-ring",
+                      "flex cursor-pointer gap-2.5 rounded-lg border p-2.5 text-body has-focus-visible:outline-2 has-focus-visible:outline-ring",
                       selected && "border-primary ring-1 ring-primary",
                     )}
                   >
@@ -139,7 +139,7 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
                       <span className="text-muted-foreground">
                         {t(`teams.${example.id}.summary`)}
                       </span>
-                      <span className="text-xs">
+                      <span className="text-caption">
                         {t("size", {
                           roles: example.roles.length,
                           people: format.number(fullTimeEquivalents(example), {
@@ -154,7 +154,7 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
             </fieldset>
             <div className="flex min-w-0 flex-col gap-3">
               <Structure team={team} />
-              <table className="w-full text-sm">
+              <table className="w-full text-body">
                 <caption className="sr-only">{t("rolesCaption")}</caption>
                 <thead>
                   <tr className="border-b text-left text-muted-foreground">
@@ -190,7 +190,7 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
               </table>
             </div>
           </div>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-small text-muted-foreground">
             {basis.project.plannedPeriod ? t("datesPlanned") : t("datesNextMonth")} {t("undoNote")}
           </p>
           {problem.alert}
@@ -293,7 +293,7 @@ function RoleRow({
           <option value={OMIT}>{t("omit")}</option>
         </select>
         {matched === null && (
-          <p id={hintId} className="mt-1 text-xs text-muted-foreground">
+          <p id={hintId} className="mt-1 text-caption text-muted-foreground">
             {t("noMatch", { role: role.projectRole })}
           </p>
         )}
@@ -313,7 +313,7 @@ function Structure({ team }: { team: ExampleTeam }) {
       <ul className={cn("flex flex-col gap-1.5", parent !== null && "ms-4 mt-1.5 border-s ps-3")}>
         {roles.map((role) => (
           <li key={role.key}>
-            <span className="inline-flex gap-2 rounded-md border border-dashed bg-background px-2 py-1 text-[13px]">
+            <span className="inline-flex gap-2 rounded-md border border-dashed bg-background px-2 py-1 text-small">
               {role.projectRole}
               <span className="text-muted-foreground tabular-nums">
                 {format.number(role.allocation / 100, { style: "percent" })}
@@ -327,7 +327,7 @@ function Structure({ team }: { team: ExampleTeam }) {
   };
   return (
     <div className="rounded-lg bg-muted p-3">
-      <h3 className="mb-2 text-sm font-medium">{t("structure")}</h3>
+      <h3 className="mb-2 text-body font-medium">{t("structure")}</h3>
       {branch(null)}
     </div>
   );

@@ -138,7 +138,7 @@ export function EditMemberDialog({
   }
 
   const label = (field: keyof MemberForm, text: string) => (
-    <label htmlFor={ids[field]} className="text-sm font-medium">
+    <label htmlFor={ids[field]} className="text-body font-medium">
       {text}
     </label>
   );

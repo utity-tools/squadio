@@ -18,7 +18,7 @@ import { type Portfolio, type PortfolioProject, shownScenario } from "@/lib/port
 import { cn } from "@/lib/utils";
 
 const TAB =
-  "-mb-px inline-flex items-center gap-1.5 border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground motion-reduce:transition-none";
+  "-mb-px inline-flex items-center gap-1.5 border-b-2 border-transparent px-1 pb-2 text-body font-medium text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground motion-reduce:transition-none";
 
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
@@ -91,7 +91,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
 
 function Count({ children }: { children: number }) {
   return (
-    <span className="rounded-full bg-foreground/[0.08] px-1.5 text-xs font-medium text-foreground tabular-nums">
+    <span className="rounded-full bg-foreground/[0.08] px-1.5 text-caption font-medium text-foreground tabular-nums">
       {children}
     </span>
   );
@@ -125,7 +125,7 @@ function Corrections({ corrections, empty }: { corrections: Correction[]; empty:
 }
 
 function Items({ empty, children }: { empty: string; children: ReactNode[] }) {
-  if (children.length === 0) return <p className="pt-3 text-sm text-muted-foreground">{empty}</p>;
+  if (children.length === 0) return <p className="pt-3 text-body text-muted-foreground">{empty}</p>;
   return <ul className="divide-y">{children}</ul>;
 }
 
@@ -160,8 +160,8 @@ function Item({
         <Icon className="size-3.5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-semibold wrap-anywhere">{title}</span>
-        <span className="text-[13px] wrap-anywhere text-muted-foreground">{detail}</span>
+        <span className="text-body font-semibold wrap-anywhere">{title}</span>
+        <span className="text-small wrap-anywhere text-muted-foreground">{detail}</span>
       </div>
       <Button asChild variant="outline" size="sm" className="shrink-0">
         <Link href={href}>{children}</Link>

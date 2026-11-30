@@ -36,8 +36,8 @@ export function ProjectHeader({ project, action }: ProjectHeaderProps) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h1 className="text-[26px] font-semibold tracking-tight wrap-anywhere">{project.name}</h1>
-        <dl className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <h1 className="text-page font-semibold wrap-anywhere">{project.name}</h1>
+        <dl className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body text-muted-foreground">
           <div className="flex items-center gap-2">
             <dt className="sr-only">{t("client")}</dt>
             <dd>{project.client}</dd>
@@ -67,7 +67,7 @@ export function ProjectHeader({ project, action }: ProjectHeaderProps) {
           )}
         </dl>
         {project.description && (
-          <p className="max-w-prose text-sm wrap-anywhere whitespace-pre-line">
+          <p className="max-w-prose text-body wrap-anywhere whitespace-pre-line">
             {project.description}
           </p>
         )}

@@ -74,7 +74,7 @@ export function OrganizationSwitcher({
             aria-busy={pending}
             className={cn(
               "min-w-0 justify-start gap-2 max-lg:h-11",
-              placement === "menu" && "min-h-11 w-full text-[15px]",
+              placement === "menu" && "min-h-11 w-full text-heading",
             )}
           >
             {/* Its name is what it shows, after a hidden prefix (WCAG 2.5.3, label in name). */}
@@ -107,7 +107,7 @@ export function OrganizationSwitcher({
                     <span
                       aria-hidden
                       className={cn(
-                        "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold",
+                        "inline-flex size-6 shrink-0 items-center justify-center rounded-md text-caption font-semibold",
                         organization.id === activeId
                           ? "tint-brand text-brand-text"
                           : "bg-muted text-muted-foreground",
@@ -132,7 +132,7 @@ export function OrganizationSwitcher({
         </DropdownMenuContent>
       </DropdownMenu>
       {failed && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body text-destructive">
           {t("switchFailed")}
         </p>
       )}
@@ -151,7 +151,7 @@ export function DemoOrganization({ copy }: { copy: boolean }) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm",
+        "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-body",
         placement === "menu" && "min-h-11 px-2.5",
       )}
     >
@@ -161,7 +161,7 @@ export function DemoOrganization({ copy }: { copy: boolean }) {
         {t("demo")}
       </Chip>
       <span
-        className={cn("text-[13px] text-muted-foreground", placement === "bar" && "max-lg:sr-only")}
+        className={cn("text-small text-muted-foreground", placement === "bar" && "max-lg:sr-only")}
       >
         {copy ? t("fictitiousCopy") : t("fictitious")}
       </span>

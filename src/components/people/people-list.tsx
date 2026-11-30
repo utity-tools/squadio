@@ -95,13 +95,13 @@ export function PeopleList({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="flex items-baseline gap-2 text-[26px] font-semibold tracking-tight">
+          <h1 className="flex items-baseline gap-2 text-page font-semibold">
             {t("title")}
-            <span className="text-base font-normal text-muted-foreground">
+            <span className="text-heading font-normal text-muted-foreground">
               {t("count", { count: people.length })}
             </span>
           </h1>
-          <p className="text-sm text-muted-foreground">{t("description")}</p>
+          <p className="text-body text-muted-foreground">{t("description")}</p>
         </div>
         {action && (
           <div className="flex flex-wrap items-center gap-2">
@@ -119,7 +119,7 @@ export function PeopleList({
       </div>
 
       {people.length === 0 ? (
-        <div className="flex flex-col gap-1 rounded-[12px] border border-dashed p-6 text-sm">
+        <div className="flex flex-col gap-1 rounded-[12px] border border-dashed p-6 text-body">
           <p className="font-medium">{t("empty")}</p>
           {categories.length === 0 && <p className="text-muted-foreground">{t("needsCategory")}</p>}
         </div>
@@ -202,7 +202,7 @@ export function PeopleList({
                   <span className="font-semibold wrap-anywhere">{person.name}</span>
                   {!person.active && <Chip tone="muted">{t("inactive")}</Chip>}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-small text-muted-foreground">
                   <span>{names.get(person.categoryId)}</span>
                   {person.area !== null && <span>· {person.area}</span>}
                   <span>· {t("hours", { hours: format.number(person.weeklyHours) })}</span>
@@ -227,13 +227,13 @@ export function PeopleList({
           onClear={() => setQuery(read(new URLSearchParams()))}
         />
       )}
-      <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-small text-muted-foreground">
         <InfoTip label={t("occupancyInfo")} title={t("columns.occupancy")}>
           {t("occupancyNote")}
         </InfoTip>
         {t("openRoles")}
       </p>
-      <p role="status" className="text-[13px] text-status-ok-text empty:hidden">
+      <p role="status" className="text-small text-status-ok-text empty:hidden">
         {saved && t("saved", { name: saved })}
       </p>
     </div>
@@ -249,7 +249,7 @@ function Occupancy({ percent }: { percent: number }) {
     <div className="flex w-28 shrink-0 flex-col items-end gap-1">
       <span
         className={cn(
-          "text-sm whitespace-nowrap tabular-nums",
+          "text-body whitespace-nowrap tabular-nums",
           percent === 0 ? "text-muted-foreground" : "font-semibold",
           over && "text-status-warn-text",
         )}

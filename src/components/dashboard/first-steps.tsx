@@ -33,11 +33,11 @@ export function FirstSteps({ portfolio, newProject }: FirstStepsProps) {
           <h2 id={titleId} className="font-semibold">
             {t("title")}
           </h2>
-          <span className="text-[13px] whitespace-nowrap text-muted-foreground tabular-nums">
+          <span className="text-small whitespace-nowrap text-muted-foreground tabular-nums">
             {t("progress", { done, total: steps.length })}
           </span>
         </div>
-        <p className="text-[13px] text-muted-foreground">{t("intro")}</p>
+        <p className="text-small text-muted-foreground">{t("intro")}</p>
         <span aria-hidden className="h-1 overflow-hidden rounded-full bg-muted">
           <span
             className="block h-full rounded-full bg-brand"
@@ -81,7 +81,7 @@ function Step({
       <span
         aria-hidden
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
+          "flex size-6 shrink-0 items-center justify-center rounded-full border text-caption",
           isNext && "border-transparent bg-brand-solid text-brand-solid-foreground",
         )}
       >
@@ -99,7 +99,7 @@ function Step({
           {step.done && <span className="sr-only"> · {t("done")}</span>}
         </span>
         {!step.done && (
-          <span className="text-[13px] text-muted-foreground">{t(`${step.key}.description`)}</span>
+          <span className="text-small text-muted-foreground">{t(`${step.key}.description`)}</span>
         )}
       </div>
       {!step.done && <div className="flex flex-wrap items-center gap-2">{children}</div>}

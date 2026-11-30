@@ -39,11 +39,11 @@ export function OwnOrganizations({ organizations, activeId, switchTo }: OwnOrgan
 
   return (
     <section aria-labelledby={headingId} className="flex w-full max-w-2xl flex-col gap-3 text-left">
-      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-lg font-semibold">
+      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-title font-semibold">
         {t("organizationsHeading")}
       </h2>
       {failed && (
-        <p role="alert" className="text-[13px] text-status-bad-text">
+        <p role="alert" className="text-small text-status-bad-text">
           {t("switchFailed")}
         </p>
       )}
@@ -52,7 +52,7 @@ export function OwnOrganizations({ organizations, activeId, switchTo }: OwnOrgan
           <li key={organization.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <span className="font-medium">{organization.name}</span>
             {organization.id === activeId ? (
-              <span className="text-sm text-muted-foreground">{t("activeOrganization")}</span>
+              <span className="text-body text-muted-foreground">{t("activeOrganization")}</span>
             ) : (
               <Button
                 type="button"

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 export function controlClassName({ numeric = false }: { numeric?: boolean } = {}) {
   return cn(
-    "h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm text-foreground transition-[border-color,box-shadow] duration-(--duration-fast) ease-snappy placeholder:text-muted-foreground motion-reduce:transition-none",
+    "h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-body text-foreground transition-[border-color,box-shadow] duration-(--duration-fast) ease-snappy placeholder:text-muted-foreground motion-reduce:transition-none",
     // The app-wide 2 px focus outline rings it; the border joins in.
     "focus-visible:border-ring",
     "aria-invalid:border-status-bad aria-invalid:ring-3 aria-invalid:ring-status-bad/18",
@@ -48,12 +48,12 @@ export function Field({ label, help, error, optional = false, className, childre
 
   return (
     <div data-slot="field" className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="flex justify-between gap-2 text-sm font-medium">
+      <label htmlFor={id} className="flex justify-between gap-2 text-body font-medium">
         <span>{label}</span>
         {/* A space, so the name reads "Description Optional" rather than run together. */}
         {optional && " "}
         {optional && (
-          <span className="text-[13px] font-normal text-muted-foreground">{t("optional")}</span>
+          <span className="text-small font-normal text-muted-foreground">{t("optional")}</span>
         )}
       </label>
       {children({
@@ -64,7 +64,7 @@ export function Field({ label, help, error, optional = false, className, childre
       {note && (
         <p
           id={noteId}
-          className={cn("text-[13px]", error ? "text-status-bad-text" : "text-muted-foreground")}
+          className={cn("text-small", error ? "text-status-bad-text" : "text-muted-foreground")}
         >
           {note}
         </p>

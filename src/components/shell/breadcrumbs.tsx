@@ -21,7 +21,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 
   return (
     <nav aria-label={t("breadcrumb")} className="min-w-0">
-      <ol className="flex flex-wrap items-center gap-1 text-[13px] text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-1 text-small text-muted-foreground">
         {items.map((item, index) => {
           const last = index === items.length - 1;
           // On phones the parent stays; with a page to go to, it reads as a link back.

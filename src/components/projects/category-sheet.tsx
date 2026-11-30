@@ -129,9 +129,9 @@ function CategoryFormBody({ action, category, onSaved, small }: CategoryFormBody
       {category && <input type="hidden" name="categoryId" value={category.id} />}
       <input type="hidden" name="salaryPeriod" value={period} />
       <header className="flex flex-col gap-1 border-b px-6 pe-14 pt-6 pb-4">
-        <SheetTitle className="text-xl">{t(category ? "titleEdit" : "titleAdd")}</SheetTitle>
+        <SheetTitle className="text-title">{t(category ? "titleEdit" : "titleAdd")}</SheetTitle>
         <SheetDescription>{t(category ? "descriptionEdit" : "descriptionAdd")}</SheetDescription>
-        {small && <p className="text-[13px] text-status-warn-text">{t("small")}</p>}
+        {small && <p className="text-small text-status-warn-text">{t("small")}</p>}
       </header>
 
       <div className="flex flex-1 flex-col gap-5 px-6 py-5">
@@ -150,7 +150,7 @@ function CategoryFormBody({ action, category, onSaved, small }: CategoryFormBody
         </Field>
 
         <div className="flex flex-col gap-1.5">
-          <span id={periodId} className="text-sm font-medium">
+          <span id={periodId} className="text-body font-medium">
             {t("salaryPeriod")}
           </span>
           <Segmented
@@ -247,7 +247,7 @@ function CategoryFormBody({ action, category, onSaved, small }: CategoryFormBody
         </Field>
 
         {state.error && (
-          <p role="alert" className="text-[13px] text-status-bad-text">
+          <p role="alert" className="text-small text-status-bad-text">
             {t(`errors.${state.error}`)}
           </p>
         )}
@@ -294,7 +294,7 @@ function AmountInput({ control, name, defaultValue, suffix = "€" }: AmountInpu
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-sm text-muted-foreground"
+        className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-body text-muted-foreground"
       >
         {suffix}
       </span>

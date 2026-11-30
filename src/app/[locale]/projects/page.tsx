@@ -72,5 +72,5 @@ async function ProjectsContent({
 }
 
 function Title({ children }: { children: ReactNode }) {
-  return <h1 className="text-[26px] font-semibold tracking-tight">{children}</h1>;
+  return <h1 className="text-page font-semibold">{children}</h1>;
 }

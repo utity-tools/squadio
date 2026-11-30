@@ -36,7 +36,7 @@ export function ShownScenarioName({ shown }: { shown: ShownScenario }) {
       {shown.state === "chosen" ? (
         <ChosenChip />
       ) : (
-        <span className="text-xs text-muted-foreground">{t("notChosen")}</span>
+        <span className="text-caption text-muted-foreground">{t("notChosen")}</span>
       )}
     </span>
   );
@@ -69,5 +69,5 @@ export function MarginState({ margin }: { margin: Margin }) {
   const amount =
     typeof margin.netMarginCents !== "number" ? margin.netMarginCents : margin.netMarginBasisPoints;
   if (typeof amount === "number") return null;
-  return <span className="text-[13px] text-muted-foreground">{whyNoAmount(amount)}</span>;
+  return <span className="text-small text-muted-foreground">{whyNoAmount(amount)}</span>;
 }

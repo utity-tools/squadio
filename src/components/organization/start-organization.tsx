@@ -66,7 +66,7 @@ export function StartOrganization({ canAdopt, action }: StartOrganizationProps) 
       <input type="hidden" name="locale" value={locale} />
       {canAdopt && <input type="hidden" name="exampleName" value={t("exampleName")} />}
       <div className="flex max-w-md flex-col gap-1.5">
-        <label htmlFor={nameId} className="text-sm font-semibold">
+        <label htmlFor={nameId} className="text-body font-semibold">
           {t("nameLabel")}
           {way !== "adopt" && (
             <span aria-hidden className="text-status-bad-text">
@@ -88,19 +88,19 @@ export function StartOrganization({ canAdopt, action }: StartOrganizationProps) 
           className={controlClassName()}
         />
         {nameError && (
-          <p id={noteId} role="alert" className="text-[13px] text-status-bad-text">
+          <p id={noteId} role="alert" className="text-small text-status-bad-text">
             {t(`errors.${nameError}`)}
           </p>
         )}
         {help && (
-          <p id={noteId} className="text-[13px] text-muted-foreground">
+          <p id={noteId} className="text-small text-muted-foreground">
             {t("start.nameHelp", { name: t("exampleName") })}
           </p>
         )}
       </div>
 
       <fieldset aria-labelledby={waysId} className="border-t pt-5">
-        <legend id={waysId} className="float-left mb-2.5 w-full text-sm font-semibold">
+        <legend id={waysId} className="float-left mb-2.5 w-full text-body font-semibold">
           {t("start.ways")}
         </legend>
         <div className="clear-both grid gap-2.5 sm:grid-cols-2">
@@ -123,7 +123,7 @@ export function StartOrganization({ canAdopt, action }: StartOrganizationProps) 
           {t(`start.submit.${way}`)}
         </Button>
         {state.error && !invalid && (
-          <p role="alert" className="text-[13px] text-status-bad-text">
+          <p role="alert" className="text-small text-status-bad-text">
             {t(`errors.${state.error}`)}
           </p>
         )}
@@ -164,7 +164,7 @@ function WayCard({ way, checked, onChange }: WayCardProps) {
       />
       <span className="flex flex-col items-start gap-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span id={titleId} className="text-sm font-semibold">
+          <span id={titleId} className="text-body font-semibold">
             {t(`${way}.title`)}
           </span>
           {recommended && (
@@ -173,7 +173,7 @@ function WayCard({ way, checked, onChange }: WayCardProps) {
             </Chip>
           )}
         </span>
-        <span id={descriptionId} className="text-[13px] text-muted-foreground">
+        <span id={descriptionId} className="text-small text-muted-foreground">
           {t(`${way}.description`)}
         </span>
       </span>
@@ -194,10 +194,10 @@ function TemplateValues() {
   ];
   return (
     <div className="flex flex-col gap-2 border-t pt-5">
-      <p className="text-sm">{t("template")}</p>
+      <p className="text-body">{t("template")}</p>
       <ul className="flex flex-wrap gap-1.5">
         {values.map((value) => (
-          <li key={value} className="rounded-sm bg-muted px-2 py-0.5 text-[13px] tabular-nums">
+          <li key={value} className="rounded-sm bg-muted px-2 py-0.5 text-small tabular-nums">
             {value}
           </li>
         ))}

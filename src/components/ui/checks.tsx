@@ -42,12 +42,12 @@ export function Verdict({ tone, title, detail, detailId, actions }: VerdictProps
         <div className="flex min-w-0 flex-col gap-0.5">
           <p
             role="status"
-            className={cn("text-sm", tone ? "font-semibold" : "text-muted-foreground")}
+            className={cn("text-body", tone ? "font-semibold" : "text-muted-foreground")}
           >
             {title}
           </p>
           {detail && (
-            <p id={detailId} className="text-[13px] text-muted-foreground">
+            <p id={detailId} className="text-small text-muted-foreground">
               {detail}
             </p>
           )}

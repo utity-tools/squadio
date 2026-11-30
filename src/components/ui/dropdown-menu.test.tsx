@@ -49,6 +49,6 @@ describe("DropdownMenu", () => {
   it("labels groups in small capitals", () => {
     render(<Menu />);
 
-    expect(screen.getByText("Asignación")).toHaveClass("text-[11px]", "uppercase");
+    expect(screen.getByText("Asignación")).toHaveClass("text-caption", "uppercase");
   });
 });

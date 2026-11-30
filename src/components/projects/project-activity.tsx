@@ -69,14 +69,14 @@ export function ProjectActivity({ activity, anonymous, query = "" }: ProjectActi
     <Panel aria-labelledby={titleId} className="wrap-anywhere shadow-none">
       <PanelTitle id={titleId}>{t("title")}</PanelTitle>
       {steps.length === 0 ? (
-        <div className="flex flex-col gap-0.5 text-sm">
+        <div className="flex flex-col gap-0.5 text-body">
           <p className="font-medium">{t("empty")}</p>
           <p className="text-muted-foreground">{t("emptyHint")}</p>
         </div>
       ) : (
         <Timeline steps={steps} label={t("title")} />
       )}
-      {activity.more && <p className="text-[13px] text-muted-foreground">{t("more")}</p>}
+      {activity.more && <p className="text-small text-muted-foreground">{t("more")}</p>}
     </Panel>
   );
 }

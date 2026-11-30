@@ -45,14 +45,14 @@ export function InvitationView({ invitationId, invitation, accept }: InvitationV
 
   return (
     <div className="flex w-full max-w-md flex-col gap-4 text-left">
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">
+      <h1 className="text-page font-semibold text-balance">
         {t("heading", { organization: invitation.organizationName })}
       </h1>
       <p>{t("intro", { inviter: invitation.inviterName, role: t(`roles.${invitation.role}`) })}</p>
-      <p className="text-sm text-muted-foreground">{t(`roleHints.${invitation.role}`)}</p>
+      <p className="text-body text-muted-foreground">{t(`roleHints.${invitation.role}`)}</p>
       {refusal === null ? (
         <>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-body text-muted-foreground">
             {t("expires", {
               date: format.dateTime(invitation.expiresAt, { dateStyle: "medium" }),
             })}
@@ -61,7 +61,7 @@ export function InvitationView({ invitationId, invitation, accept }: InvitationV
             <input type="hidden" name="invitationId" value={invitationId} />
             <input type="hidden" name="locale" value={locale} />
             {state.error && (
-              <p role="alert" className="text-[13px] text-status-bad-text">
+              <p role="alert" className="text-small text-status-bad-text">
                 {isRefusal(state.error) ? t(`refusals.${state.error}`) : t(`errors.${state.error}`)}
               </p>
             )}
@@ -80,7 +80,7 @@ export function InvitationView({ invitationId, invitation, accept }: InvitationV
         </>
       ) : (
         <>
-          <p className="rounded-lg border px-4 py-3 text-sm">{t(`refusals.${refusal}`)}</p>
+          <p className="rounded-lg border px-4 py-3 text-body">{t(`refusals.${refusal}`)}</p>
           {refusal === "already-member" && (
             <Button asChild variant="outline" className="self-start">
               <Link href="/organization">{t("toOrganization")}</Link>

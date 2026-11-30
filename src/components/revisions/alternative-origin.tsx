@@ -29,7 +29,7 @@ export function AlternativeOrigin({ origin, anonymous, query = "" }: Alternative
   // One line in the scenario's card, as a pull request's «wants to merge … from …» (ADR 0017):
   // who proposed it, from which revision, as a reference to it, and when.
   return (
-    <p role="note" className="text-[13px] leading-relaxed text-muted-foreground">
+    <p role="note" className="text-small leading-relaxed text-muted-foreground">
       <GitBranchIcon aria-hidden className="me-1 inline size-3.5 align-[-2px] text-alt" />
       {revision ? (
         t.rich("proposed", {

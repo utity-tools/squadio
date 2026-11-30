@@ -216,7 +216,10 @@ export function TeamTable({
             {card.category}
             {/* Read as two parts, like the tree's card. */}
             <span className="sr-only">, </span>
-            <span data-missing-rate="" className="ms-1 inline-flex items-center gap-0.5 text-xs">
+            <span
+              data-missing-rate=""
+              className="ms-1 inline-flex items-center gap-0.5 text-caption"
+            >
               <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0 text-status-warn" />
               {t("missingRate")}
             </span>
@@ -244,7 +247,10 @@ export function TeamTable({
             {card.outsidePeriod && (
               <>
                 <span className="sr-only">, </span>
-                <span data-outside-period="" className="mt-0.5 flex items-start gap-0.5 text-xs">
+                <span
+                  data-outside-period=""
+                  className="mt-0.5 flex items-start gap-0.5 text-caption"
+                >
                   <TriangleAlertIcon
                     aria-hidden
                     className="mt-px size-3.5 shrink-0 text-status-warn"
@@ -260,7 +266,10 @@ export function TeamTable({
                   The table has no room for the weeks: it says how many, and a screen reader hears
                   them all. The tree's tooltip and the bench list them too.
                 */}
-                <span data-over-allocated="" className="mt-0.5 flex items-start gap-0.5 text-xs">
+                <span
+                  data-over-allocated=""
+                  className="mt-0.5 flex items-start gap-0.5 text-caption"
+                >
                   <TriangleAlertIcon
                     aria-hidden
                     className="mt-0.5 size-3 shrink-0 text-status-bad"
@@ -296,7 +305,7 @@ export function TeamTable({
           onKeyDown={onKeyDown}
           aria-label={t("label")}
           aria-describedby={instructions}
-          className="w-full border-collapse text-sm"
+          className="w-full border-collapse text-body"
         >
           <thead role="rowgroup">
             <tr role="row" className="border-b">
@@ -308,7 +317,7 @@ export function TeamTable({
                   // Headers wrap to two lines, aligned on the bottom one.
                   className={cn(
                     padding(index),
-                    "text-start align-bottom text-xs font-medium text-muted-foreground",
+                    "text-start align-bottom text-caption font-medium text-muted-foreground",
                     NUMERIC.has(column) && "text-end",
                   )}
                 >

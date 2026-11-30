@@ -25,7 +25,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[locale]/
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
+      <h1 className="text-page font-semibold">{t("heading")}</h1>
       <Suspense>
         <SignInOptions searchParams={searchParams} />
       </Suspense>
@@ -70,7 +70,7 @@ async function SignInOptions({
     <>
       <p className="max-w-md text-balance text-muted-foreground">{t("intro")}</p>
       {error !== undefined && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body text-destructive">
           {t("failed")}
         </p>
       )}

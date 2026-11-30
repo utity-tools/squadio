@@ -96,16 +96,16 @@ async function OrganizationContent() {
     // One left-aligned column, as GitHub's «Create a new repository» (ADR 0017).
     <div className="flex w-full max-w-2xl flex-col gap-6 text-left">
       <div className="flex flex-col gap-1 border-b pb-5">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("startHeading")}</h1>
+        <h1 className="text-page font-semibold">{t("startHeading")}</h1>
         <p className="text-muted-foreground">{t("startIntro")}</p>
       </div>
       <StartOrganization canAdopt={canAdopt} action={startOrganization} />
       {/* Leaving is a quiet way out, not a red box beside the form. */}
-      <details className="border-t pt-5 text-[13px] text-muted-foreground">
+      <details className="border-t pt-5 text-small text-muted-foreground">
         <summary className="w-fit cursor-pointer rounded-sm py-1 hover:underline">
           {t("start.leave")}
         </summary>
-        <div className="mt-3 text-base text-foreground">
+        <div className="mt-3 text-heading text-foreground">
           <DangerZone
             organizationName={null}
             deleteOrganization={deleteOrganization}

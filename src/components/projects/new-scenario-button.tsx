@@ -52,12 +52,12 @@ export function NewScenarioButton({ action, projectId, hasCategories }: NewScena
         {t(pending ? "creating" : "create")}
       </Button>
       {!hasCategories && (
-        <p id={hintId} className="text-[13px] text-muted-foreground">
+        <p id={hintId} className="text-small text-muted-foreground">
           {t("needsCategory")}
         </p>
       )}
       {state.error && (
-        <p role="alert" className="text-[13px] text-status-bad-text">
+        <p role="alert" className="text-small text-status-bad-text">
           {t(`errors.${state.error}`)}
         </p>
       )}
