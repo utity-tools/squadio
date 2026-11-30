@@ -15,7 +15,13 @@ export default async function Loading() {
         <div aria-hidden className="flex flex-col gap-5">
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-5 w-96 max-w-full" />
-          <Skeleton className="h-48 w-full rounded-xl" />
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="flex flex-col gap-6">
+              <Skeleton className="h-44 w-full rounded-xl" />
+              <Skeleton className="h-32 w-full rounded-xl" />
+            </div>
+            <Skeleton className="h-64 w-full rounded-xl" />
+          </div>
         </div>
       </main>
     </AppShell>

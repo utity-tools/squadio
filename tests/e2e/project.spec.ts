@@ -140,6 +140,37 @@ test("without rate access shows the project and its scenarios, and no money", as
   expect((await response?.text()) ?? "").not.toMatch(MONEY);
 });
 
+test("says what happened on the project, in its own column, with or without rate access", async ({
+  page,
+}) => {
+  for (const access of ["", "?access=none"]) {
+    await page.goto(`/projects/${MOBILE}${access}`);
+    const activity = page.getByRole("list", { name: "Actividad" });
+    await expect(activity.getByRole("listitem")).toHaveText([
+      /visitante propuso la alternativa Delivery plan \(alternative\)/,
+      /visitante eligió Delivery plan con la revisión 1.*Elegida/,
+    ]);
+    await expect(activity.getByRole("link", { name: "revisión 1" })).toHaveAttribute(
+      "href",
+      new RegExp(`^/revisions/[^?]+${access.replace("?", "\\?")}$`),
+    );
+  }
+
+  await page.goto(`/projects/${PORTAL}`);
+  await expect(page.getByText("Todavía no hay actividad")).toBeVisible();
+
+  // Wide, beside the scenarios; narrow, after them.
+  const sideBySide = async () => {
+    const activity = await page.getByRole("region", { name: "Actividad" }).boundingBox();
+    const main = await scenarios(page).boundingBox();
+    return activity !== null && main !== null && activity.x >= main.x + main.width;
+  };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await sideBySide()).toBe(true);
+  await page.setViewportSize({ width: 1024, height: 900 });
+  expect(await sideBySide()).toBe(false);
+});
+
 for (const [what, id] of [
   ["an id that is not a UUID", "portal"],
   ["a project that is not in the organization", demoId(999)],

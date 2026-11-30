@@ -460,6 +460,19 @@
     "noScenarios": "This project has no scenarios yet",
     "noScenariosDescription": "A scenario is one way to build the team. When there are several, you choose the one you commit to.",
     "note": "Only the chosen scenario is a commitment: it is the one that books people's occupancy.",
+    "activity": {
+      "title": "Activity",
+      "empty": "No activity yet",
+      "emptyHint": "The revisions saved, shared or chosen, and the alternatives proposed, show here.",
+      "more": "Each scenario has its full history.",
+      "reason": {
+        "saved": "<who>{author}</who> saved <link>revision {number}</link> of <scenario>{name}</scenario>",
+        "shared": "<who>{author}</who> shared <link>revision {number}</link> of <scenario>{name}</scenario>",
+        "chosen": "<who>{author}</who> chose <scenario>{name}</scenario> with <link>revision {number}</link>",
+        "migrated": "<link>Revision {number}</link> of <scenario>{name}</scenario> came from an earlier version of Squadio"
+      },
+      "origin": "<who>{author}</who> proposed the alternative <scenario>{name}</scenario>"
+    },
     "categories": {
       "title": "Categories and costs",
       "description": "The profiles the team needs. They belong to the whole organization: the ones you create here serve your next projects too.",
