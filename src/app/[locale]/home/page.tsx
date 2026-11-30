@@ -45,6 +45,8 @@ async function DashboardContent({
       portfolio={portfolio}
       organization={access.name ?? shell("demoOrganization")}
       today={today}
+      // Choosing needs rate access and editing; a visitor chooses in their copy (ADR 0011, 0015).
+      canDecide={access.context.rateAccess && access.context.readOnly !== true}
     />
   );
 }

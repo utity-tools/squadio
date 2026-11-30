@@ -244,11 +244,23 @@
     "seeProjects": "Ver proyectos",
     "projects": "Proyectos",
     "seeAll": "Ver todos",
+    "inbox": {
+      "title": "Te necesita",
+      "titleReadOnly": "Pendiente de la organización",
+      "decide": "Por decidir",
+      "fix": "Por corregir",
+      "warn": "Avisos",
+      "decideTitle": "{project}: sin escenario elegido",
+      "decideDetail": "{client} · {count, plural, =0 {sin escenarios todavía} one {un escenario, {only}, sin elegir} other {# escenarios para comparar}}",
+      "alternativeTitle": "{scenario}: alternativa por revisar",
+      "alternativeDetail": "{project} · propuesta a partir del escenario elegido, {chosen}",
+      "openProject": "Abrir<hidden> {project}</hidden>",
+      "openScenario": "Abrir<hidden> {scenario} de {project}</hidden>",
+      "noDecide": "Nada por decidir.",
+      "noFix": "Nada que corregir.",
+      "noWarn": "Sin avisos."
+    },
     "corrections": {
-      "title": "Correcciones pendientes · {count}",
-      "none": "Nada que corregir.",
-      "missing": "Falta",
-      "warning": "Aviso",
       "missingCost": "Coste de {category}",
       "missingSellRate": "Tarifa de venta de {category}",
       "missingPrice": "Precio de {project}",
@@ -263,9 +275,7 @@
         "missingPrice": "ingresos y márgenes pendientes",
         "missingPeriod": "costes y márgenes pendientes",
         "budgetCapExceeded": "los ingresos superan el tope"
-      },
-      "openScenario": "Abrir el escenario<hidden>: {scenario} de {project}</hidden>",
-      "openProject": "Abrir el proyecto<hidden>: {project}</hidden>"
+      }
     },
     "occupancy": {
       "title": "Ocupación hoy por categoría",

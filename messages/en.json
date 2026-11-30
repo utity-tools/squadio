@@ -244,11 +244,23 @@
     "seeProjects": "See projects",
     "projects": "Projects",
     "seeAll": "See all",
+    "inbox": {
+      "title": "Needs you",
+      "titleReadOnly": "Waiting on the organization",
+      "decide": "To decide",
+      "fix": "To fix",
+      "warn": "Warnings",
+      "decideTitle": "{project}: no chosen scenario",
+      "decideDetail": "{client} · {count, plural, =0 {no scenarios yet} one {one scenario, {only}, not chosen} other {# scenarios to compare}}",
+      "alternativeTitle": "{scenario}: alternative to review",
+      "alternativeDetail": "{project} · proposed from the chosen scenario, {chosen}",
+      "openProject": "Open<hidden> {project}</hidden>",
+      "openScenario": "Open<hidden> {scenario} in {project}</hidden>",
+      "noDecide": "Nothing to decide.",
+      "noFix": "Nothing to fix.",
+      "noWarn": "No warnings."
+    },
     "corrections": {
-      "title": "Pending corrections · {count}",
-      "none": "Nothing to correct.",
-      "missing": "Missing",
-      "warning": "Warning",
       "missingCost": "Cost of {category}",
       "missingSellRate": "Sell rate of {category}",
       "missingPrice": "Price of {project}",
@@ -263,9 +275,7 @@
         "missingPrice": "revenue and margins pending",
         "missingPeriod": "costs and margins pending",
         "budgetCapExceeded": "revenue is over the cap"
-      },
-      "openScenario": "Open the scenario<hidden>: {scenario} in {project}</hidden>",
-      "openProject": "Open the project<hidden>: {project}</hidden>"
+      }
     },
     "occupancy": {
       "title": "Occupancy today by category",
