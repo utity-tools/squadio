@@ -50,6 +50,9 @@ export function LandingFooter() {
             <a href={`${REPOSITORY}/tree/main/docs/adr`} className={linkClass}>
               {t("decisions")}
             </a>
+            <Link href="/design-system" className={linkClass}>
+              {t("designSystem")}
+            </Link>
           </div>
         </nav>
       </div>

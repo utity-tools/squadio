@@ -139,7 +139,7 @@ describe("Landing", () => {
     expect(close.getByRole("link")).toHaveAccessibleName("Probar la demo, sin cuenta");
   });
 
-  it("ends with a footer that leads to the demo, the code and the decisions", () => {
+  it("ends with a footer that leads to the demo, the code, the decisions and the design system", () => {
     renderWithIntl(<Landing />);
 
     const footer = within(screen.getByRole("contentinfo"));
@@ -151,6 +151,10 @@ describe("Landing", () => {
     expect(footer.getByRole("link", { name: "Decisiones (ADR)" })).toHaveAttribute(
       "href",
       "https://github.com/utity-tools/squadio/tree/main/docs/adr",
+    );
+    expect(footer.getByRole("link", { name: "Sistema de diseño" })).toHaveAttribute(
+      "href",
+      "/design-system",
     );
     expect(footer.getByText(/proyecto de portfolio/)).toBeInTheDocument();
   });

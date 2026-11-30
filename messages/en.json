@@ -228,6 +228,7 @@
       "tryDemo": "Try the demo",
       "code": "Code on GitHub",
       "decisions": "Decisions (ADRs)",
+      "designSystem": "Design system",
       "note": "squadio · portfolio project · the demo's data is fictional",
       "language": "Language",
       "languages": {

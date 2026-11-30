@@ -228,6 +228,7 @@
       "tryDemo": "Probar la demo",
       "code": "Código en GitHub",
       "decisions": "Decisiones (ADR)",
+      "designSystem": "Sistema de diseño",
       "note": "squadio · proyecto de portfolio · datos de la demo ficticios",
       "language": "Idioma",
       "languages": {
