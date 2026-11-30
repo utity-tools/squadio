@@ -65,6 +65,10 @@
       "foundations": {
         "title": "Fundamentos",
         "intro": "Los valores y las reglas de los que sale todo lo demás."
+      },
+      "components": {
+        "title": "Componentes",
+        "intro": "Las piezas con las que se monta cualquier pantalla."
       }
     },
     "sections": {
@@ -150,6 +154,73 @@
         "rules": [
           "Todo lo que se mide va en rem: crece con la letra que cada persona elige en su navegador.",
           "En px, solo las líneas finas: bordes, contornos y sombras."
+        ]
+      },
+      "buttons": {
+        "name": "Botones",
+        "rules": [
+          "Un solo primario por pantalla.",
+          "Tamaño default; sm dentro de filas y barras; lg en páginas independientes.",
+          "El rojo relleno aparece solo dentro de una confirmación.",
+          "Mientras espera conserva el foco (aria-disabled) y dice el verbo en curso."
+        ]
+      },
+      "chips": {
+        "name": "Chips",
+        "rules": [
+          "Un chip por estado, siempre con palabra.",
+          "El del margen lleva además un punto."
+        ]
+      },
+      "fields": {
+        "name": "Campos",
+        "rules": [
+          "Etiqueta arriba, ayuda abajo; el error sustituye a la ayuda.",
+          "Se marca lo opcional, no lo obligatorio.",
+          "Las cifras se alinean a la derecha."
+        ]
+      },
+      "notices": {
+        "name": "Avisos, vacíos y carga",
+        "rules": [
+          "Un aviso va junto a lo que explica.",
+          "Un vacío dice qué pasa y qué hacer.",
+          "La carga dibuja la silueta de lo que llega."
+        ]
+      },
+      "tables": {
+        "name": "Tablas, cifras y paneles",
+        "rules": ["Una sola tabla base.", "Las cifras, a la derecha y con dígitos tabulares."]
+      },
+      "inputs": {
+        "name": "Selección, fecha y texto largo",
+        "rules": [
+          "Iguales en cualquier dispositivo. La etiqueta entera se pulsa.",
+          "La fecha usa el calendario del dispositivo."
+        ],
+        "build": ["Son controles nativos: conservan el teclado y el envío de formularios."]
+      },
+      "menus": {
+        "name": "Menús, pestañas y ayuda",
+        "rules": [
+          "Dos tipos de pestaña: en línea para las partes de una ficha, en la cabecera para filtrar una lista.",
+          "Un menú de filtro enseña lo que hay puesto.",
+          "La ayuda va siempre antes del término que explica."
+        ],
+        "build": [
+          "Los menús y la ayuda ya están en la app; las pestañas en línea llegarán con el rediseño."
+        ]
+      },
+      "toasts": {
+        "name": "Aviso de resultado",
+        "rules": [
+          "Dice qué ha pasado, abajo a la derecha, lejos de la barra lateral y sin quitar el foco.",
+          "Se va a los 6 segundos; con el ratón o el foco encima, espera. Un fallo no se va solo.",
+          "Uno cada vez: el nuevo sustituye al anterior."
+        ],
+        "build": [
+          "Deshacer solo se ofrece en los cambios del equipo.",
+          "El error de un campo va en el campo y el de un diálogo, en el diálogo."
         ]
       }
     },
@@ -303,6 +374,99 @@
           "tree": "Tarjetas del árbol",
           "treeWhy": "React Flow calcula el dibujo en px"
         }
+      },
+      "components": {
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "secondary": "Secundario",
+        "ghost": "Discreto",
+        "link": "Enlace",
+        "delete": "Borrar",
+        "add": "Añadir",
+        "disabled": "Desactivado",
+        "saving": "Guardando…",
+        "small": "Pequeño",
+        "large": "Grande",
+        "menu": "Menú",
+        "duplicate": "Duplicar",
+        "rename": "Renombrar",
+        "view": "Vista",
+        "tree": "Árbol",
+        "table": "Tabla",
+        "chips": {
+          "chosen": "Elegido",
+          "alternative": "Alternativa",
+          "draft": "Borrador",
+          "ok": "En objetivo",
+          "warn": "Justo",
+          "bad": "Por debajo",
+          "pending": "Pendiente",
+          "error": "Error",
+          "open": "Puesto abierto",
+          "demo": "Demo",
+          "muted": "Inactiva"
+        },
+        "name": "Nombre",
+        "nameHelp": "Como lo verá tu equipo.",
+        "project": "Portal de clientes",
+        "description": "Descripción",
+        "week": "Horas por semana",
+        "weekError": "Escribe un número entre 1 y 40.",
+        "category": "Categoría",
+        "senior": "Sénior",
+        "junior": "Júnior",
+        "readOnly": "Solo lectura",
+        "organization": "Consultora Norte",
+        "noAccess": "Sin acceso",
+        "ratesTitle": "Faltan costes",
+        "ratesText": "Dos categorías no tienen coste: el margen está pendiente.",
+        "failedTitle": "No se ha podido guardar",
+        "failedText": "Comprueba la conexión y vuelve a intentarlo.",
+        "emptyTitle": "Aún no hay proyectos",
+        "emptyText": "Crea el primero para montar un equipo.",
+        "newProject": "Nuevo proyecto",
+        "line": "Línea",
+        "planA": "Plan A",
+        "planB": "Plan B",
+        "revenue": "Ingresos",
+        "cost": "Coste",
+        "margin": "Margen",
+        "rate": "Tarifa efectiva",
+        "pending": "Pendiente",
+        "panel": "Panel",
+        "panelText": "Una sección de una página.",
+        "whatMargin": "Qué es: margen",
+        "marginFormula": "ingresos − coste",
+        "marginText": "Lo que queda después de los costes.",
+        "unchecked": "Sin marcar",
+        "checked": "Marcada",
+        "role": "Rol",
+        "member": "Miembro",
+        "viewer": "Lector",
+        "start": "Inicio",
+        "left": "Quedan 382 caracteres.",
+        "file": "Ficha",
+        "result": "Resultado",
+        "resultText": "El contenido no salta al cambiar.",
+        "history": "Historial",
+        "historyText": "Tres revisiones.",
+        "details": "Detalles",
+        "detailsText": "Precio cerrado.",
+        "order": "Orden",
+        "risk": "Riesgo",
+        "all": "Todas",
+        "whatRate": "Qué es: tarifa efectiva",
+        "rateFormula": "ingresos ÷ horas efectivas",
+        "rateText": "Lo que deja cada hora de verdad trabajada.",
+        "saveRevision": "Guardar revisión",
+        "saved": "Revisión 3 guardada.",
+        "remove": "Quitar del equipo",
+        "removed": "Marc Oliva ya no está en el equipo.",
+        "fail": "Con fallo",
+        "failed": "No se ha podido duplicar.",
+        "retry": "Reintentar",
+        "undo": "Deshacer",
+        "close": "Cerrar"
       }
     }
   }

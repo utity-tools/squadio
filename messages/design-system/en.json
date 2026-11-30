@@ -65,6 +65,10 @@
       "foundations": {
         "title": "Foundations",
         "intro": "The values and rules everything else comes from."
+      },
+      "components": {
+        "title": "Components",
+        "intro": "The pieces any screen is built from."
       }
     },
     "sections": {
@@ -148,6 +152,68 @@
         "rules": [
           "Everything measured is in rem: it grows with the text size each person chooses in their browser.",
           "Only hairlines are in px: borders, outlines and shadows."
+        ]
+      },
+      "buttons": {
+        "name": "Buttons",
+        "rules": [
+          "One primary per screen.",
+          "Size default; sm inside rows and bars; lg on standalone pages.",
+          "Filled red appears only inside a confirmation.",
+          "While it waits it keeps the focus (aria-disabled) and says the verb in progress."
+        ]
+      },
+      "chips": {
+        "name": "Chips",
+        "rules": ["One chip per status, always with a word.", "The margin's has a dot too."]
+      },
+      "fields": {
+        "name": "Fields",
+        "rules": [
+          "Label above, help below; the error takes the help's place.",
+          "What is optional is marked, not what is required.",
+          "Figures align to the right."
+        ]
+      },
+      "notices": {
+        "name": "Alerts, empty states and loading",
+        "rules": [
+          "An alert sits next to what it explains.",
+          "An empty state says what is going on and what to do.",
+          "Loading draws the outline of what is coming."
+        ]
+      },
+      "tables": {
+        "name": "Tables, figures and panels",
+        "rules": ["A single base table.", "Figures on the right, with tabular digits."]
+      },
+      "inputs": {
+        "name": "Selection, date and long text",
+        "rules": [
+          "The same on every device. The whole label can be pressed.",
+          "The date uses the device's calendar."
+        ],
+        "build": ["They are native controls: they keep the keyboard and the form's submission."]
+      },
+      "menus": {
+        "name": "Menus, tabs and help",
+        "rules": [
+          "Two kinds of tab: on a line for a card's parts, in the header to filter a list.",
+          "A filter's menu shows what is set.",
+          "Help always comes before the term it explains."
+        ],
+        "build": ["Menus and help are in the app already; tabs on a line come with the redesign."]
+      },
+      "toasts": {
+        "name": "Result notice",
+        "rules": [
+          "It says what has happened, at the bottom right, away from the sidebar and without taking the focus.",
+          "It leaves after 6 seconds; under the mouse or the focus, it waits. A failure does not leave on its own.",
+          "One at a time: the new one replaces the last."
+        ],
+        "build": [
+          "Undo is offered only for changes to the team.",
+          "A field's error goes in the field and a dialog's in the dialog."
         ]
       }
     },
@@ -301,6 +367,99 @@
           "tree": "The tree's cards",
           "treeWhy": "React Flow works out its drawing in px"
         }
+      },
+      "components": {
+        "save": "Save",
+        "cancel": "Cancel",
+        "secondary": "Secondary",
+        "ghost": "Quiet",
+        "link": "Link",
+        "delete": "Delete",
+        "add": "Add",
+        "disabled": "Disabled",
+        "saving": "Saving…",
+        "small": "Small",
+        "large": "Large",
+        "menu": "Menu",
+        "duplicate": "Duplicate",
+        "rename": "Rename",
+        "view": "View",
+        "tree": "Tree",
+        "table": "Table",
+        "chips": {
+          "chosen": "Chosen",
+          "alternative": "Alternative",
+          "draft": "Draft",
+          "ok": "On target",
+          "warn": "Tight",
+          "bad": "Below target",
+          "pending": "Pending",
+          "error": "Error",
+          "open": "Open role",
+          "demo": "Demo",
+          "muted": "Inactive"
+        },
+        "name": "Name",
+        "nameHelp": "As your team will see it.",
+        "project": "Customer portal",
+        "description": "Description",
+        "week": "Hours per week",
+        "weekError": "Enter a number between 1 and 40.",
+        "category": "Category",
+        "senior": "Senior",
+        "junior": "Junior",
+        "readOnly": "Read only",
+        "organization": "North Consulting",
+        "noAccess": "No access",
+        "ratesTitle": "Costs are missing",
+        "ratesText": "Two categories have no cost: the margin is pending.",
+        "failedTitle": "It could not be saved",
+        "failedText": "Check the connection and try again.",
+        "emptyTitle": "No projects yet",
+        "emptyText": "Create the first one to build a team.",
+        "newProject": "New project",
+        "line": "Line",
+        "planA": "Plan A",
+        "planB": "Plan B",
+        "revenue": "Revenue",
+        "cost": "Cost",
+        "margin": "Margin",
+        "rate": "Effective rate",
+        "pending": "Pending",
+        "panel": "Panel",
+        "panelText": "A section of a page.",
+        "whatMargin": "What it is: margin",
+        "marginFormula": "revenue − cost",
+        "marginText": "What is left after the costs.",
+        "unchecked": "Not checked",
+        "checked": "Checked",
+        "role": "Role",
+        "member": "Member",
+        "viewer": "Viewer",
+        "start": "Start",
+        "left": "382 characters left.",
+        "file": "Details card",
+        "result": "Result",
+        "resultText": "The content does not jump on a change.",
+        "history": "History",
+        "historyText": "Three revisions.",
+        "details": "Details",
+        "detailsText": "Fixed price.",
+        "order": "Order",
+        "risk": "Risk",
+        "all": "All",
+        "whatRate": "What it is: effective rate",
+        "rateFormula": "revenue ÷ effective hours",
+        "rateText": "What each hour really worked brings in.",
+        "saveRevision": "Save revision",
+        "saved": "Revision 3 saved.",
+        "remove": "Remove from the team",
+        "removed": "Marc Oliva is no longer on the team.",
+        "fail": "With a failure",
+        "failed": "It could not be duplicated.",
+        "retry": "Retry",
+        "undo": "Undo",
+        "close": "Close"
       }
     }
   }
