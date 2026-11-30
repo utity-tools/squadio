@@ -179,7 +179,7 @@ function RowName({ children, level = 0 }: { children: ReactNode; level?: 0 | 1 }
     <TableHead
       scope="row"
       className={cn(
-        "sticky left-0 z-10 h-auto max-w-40 border-r bg-card py-1.5 align-top font-normal wrap-anywhere whitespace-normal text-foreground",
+        "sticky left-0 z-raised h-auto max-w-40 border-r bg-card py-1.5 align-top font-normal wrap-anywhere whitespace-normal text-foreground",
         level === 1 && "pl-6 text-muted-foreground",
       )}
     >
@@ -254,7 +254,7 @@ function Section({
         <Table aria-labelledby={titleId} className="min-w-140">
           <TableHeader>
             <TableRow>
-              <TableHead scope="col" className="sticky left-0 z-10 border-r">
+              <TableHead scope="col" className="sticky left-0 z-raised border-r">
                 {t("line")}
               </TableHead>
               {columns.map((column, index) => (

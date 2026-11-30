@@ -20,7 +20,7 @@ export function BarRefusal({
 }) {
   const t = useTranslations("ScenarioCard");
   return (
-    <span className="absolute end-0 top-full z-30 mt-2 flex w-max max-w-72 items-start gap-1 rounded-md border bg-popover py-1 ps-3 pe-1 text-start text-small text-status-bad-text shadow-md">
+    <span className="absolute end-0 top-full z-popover mt-2 flex w-max max-w-72 items-start gap-1 rounded-md border bg-popover py-1 ps-3 pe-1 text-start text-small text-status-bad-text shadow-md">
       <span role="alert" className="py-0.5">
         {children}
       </span>

@@ -5,7 +5,7 @@ import { Slot } from "radix-ui";
 
 const buttonVariants = cva(
   // ADR 0014: 36 px, radius 8, a 120 ms press on the snappy curve, still for reduced motion.
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent text-body font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-(--duration-fast) ease-snappy active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:active:scale-100 aria-invalid:border-status-bad aria-invalid:ring-status-bad/20 motion-reduce:transition-none motion-reduce:active:scale-100 dark:aria-invalid:ring-status-bad/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent text-body font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-(--duration-fast) ease-snappy active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:active:scale-100 aria-invalid:border-status-bad aria-invalid:ring-status-bad/20 motion-reduce:transition-none motion-reduce:active:scale-100 dark:aria-invalid:ring-status-bad/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

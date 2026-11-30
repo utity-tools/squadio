@@ -34,14 +34,14 @@ function AlertDialogContent({
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay
         data-slot="alert-dialog-overlay"
-        className="fixed inset-0 z-50 animate-scrim-in bg-scrim"
+        className="fixed inset-0 z-overlay animate-scrim-in bg-scrim"
       />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         // As a Dialog's confirmation (ADR 0014): 440 px over --scrim, radius 14, the largest
         // shadow, the gentle entrance that reduced motion stills.
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100%-3rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] animate-dialog-in gap-6 overflow-y-auto rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg outline-none sm:max-w-standalone",
+          "fixed top-[50%] left-[50%] z-overlay grid max-h-[calc(100%-3rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] animate-dialog-in gap-6 overflow-y-auto rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg outline-none sm:max-w-standalone",
           className,
         )}
         // Radix starts on a Cancel; the design starts on the action, the one way on.

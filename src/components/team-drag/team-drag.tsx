@@ -189,7 +189,7 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
             }}
             aria-hidden
             data-drag-ghost=""
-            className="pointer-events-none fixed top-0 left-0 z-50 max-w-48 truncate rounded-md border bg-card px-2 py-1 text-body font-medium text-card-foreground shadow-md"
+            className="pointer-events-none fixed top-0 left-0 z-overlay max-w-48 truncate rounded-md border bg-card px-2 py-1 text-body font-medium text-card-foreground shadow-md"
           >
             {drag.label}
           </div>,

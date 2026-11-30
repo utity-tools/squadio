@@ -5,6 +5,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 // drop, or be dropped by, `text-muted-foreground`.
 const twMerge = extendTailwindMerge({
   extend: {
+    classGroups: { z: ["z-raised", "z-popover", "z-overlay"] },
     theme: {
       text: ["caption", "small", "body", "heading", "title", "page", "display"],
       container: ["standalone", "form", "settings", "page", "dialog", "dialog-wide"],

@@ -173,6 +173,9 @@
   --shadow-md: var(--elevation-md), var(--highlight);
   --shadow-lg: var(--elevation-lg), var(--highlight);
   --ease-snappy: var(--motion-ease);
+  /* A transition that names no duration or curve takes the system's. */
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--motion-ease);
   /* A dialog grows in from 98 % and its veil fades in, in 180 ms (ADR 0014). */
   --animate-dialog-in: dialog-in var(--duration-base) var(--motion-ease);
   --animate-scrim-in: scrim-in var(--duration-base) var(--motion-ease);
@@ -255,6 +258,20 @@
     scroll-padding-top: 5rem;
   }
 
+  /* Under a finger, what can be pressed is 44 px (ADR 0017). Links inside a text are not
+     controls. A menu's items and a segment's width, sized by a utility, say it in theirs. */
+  @media (pointer: coarse) {
+    [data-slot="button"]:not([data-variant="link"]),
+    [data-slot="segmented-item"],
+    select,
+    input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]) {
+      min-height: 2.75rem;
+    }
+    [data-slot="button"]:not([data-variant="link"]) {
+      min-width: 2.75rem;
+    }
+  }
+
   body {
     @apply bg-background font-sans text-foreground;
   }
@@ -308,6 +325,17 @@
 }
 @utility tint-brand {
   background-color: color-mix(in oklab, var(--brand) 12%, var(--background));
+}
+
+/* Three layers: what sticks or rises in its place, what floats over a bar, what covers the page. */
+@utility z-raised {
+  z-index: 10;
+}
+@utility z-popover {
+  z-index: 30;
+}
+@utility z-overlay {
+  z-index: 50;
 }
 
 @utility scroll-shadow-x {
