@@ -26,6 +26,15 @@ async function open(action: NewProjectAction = succeeding(), locale: "es" | "en"
 }
 
 describe("NewProjectSheet", () => {
+  it("can be quiet, where another action is the main one", () => {
+    renderWithIntl(<NewProjectSheet action={succeeding()} trigger="new" quiet />);
+
+    expect(screen.getByRole("button", { name: "Nuevo proyecto" })).toHaveAttribute(
+      "data-variant",
+      "outline",
+    );
+  });
+
   it("opens with a fixed price chosen and an optional price that leaves revenue pending", async () => {
     await open();
 

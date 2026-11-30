@@ -417,4 +417,97 @@ describe("Dashboard", () => {
       unmount();
     }
   });
+
+  describe("«Primeros pasos»", () => {
+    const newProject = { next: <button>Nuevo proyecto</button>, later: <button>Más tarde</button> };
+    const fresh: Portfolio = {
+      ...empty,
+      categories: [],
+      anyCategoryCosted: false,
+      activePeople: 0,
+    };
+    const render = (shown: Portfolio) =>
+      renderWithIntl(<Dashboard portfolio={shown} {...props} newProject={newProject} />);
+    const steps = () => screen.getByRole("region", { name: "Primeros pasos" });
+
+    it("lists the four steps of an empty organization, the first one next", () => {
+      render(fresh);
+
+      expect(steps()).toHaveTextContent("0 de 4");
+      const items = within(steps()).getAllByRole("listitem");
+      expect(items).toHaveLength(4);
+      expect(items[0]).toHaveAttribute("aria-current", "step");
+      expect(items[1]).not.toHaveAttribute("aria-current");
+      expect(within(items[0]!).getByRole("link", { name: "Importar categorías" })).toHaveAttribute(
+        "href",
+        "/import",
+      );
+      expect(within(items[1]!).getByRole("link", { name: "Importar personas" })).toHaveAttribute(
+        "href",
+        "/import?file=people",
+      );
+      expect(
+        within(items[1]!).getByRole("link", { name: "Añadir personas a mano" }),
+      ).toHaveAttribute("href", "/people");
+      expect(within(items[2]!).getByRole("button", { name: "Más tarde" })).toBeInTheDocument();
+      expect(screen.queryByRole("region", { name: "Qué verás aquí" })).toBeNull();
+    });
+
+    it("ticks a step done, in words too, without its actions, and makes the next one primary", () => {
+      render({ ...fresh, anyCategoryCosted: true, activePeople: 1 });
+
+      expect(steps()).toHaveTextContent("2 de 4");
+      const items = within(steps()).getAllByRole("listitem");
+      expect(items[0]).toHaveTextContent("Categorías y costes · Hecho");
+      expect(within(items[0]!).queryByRole("link")).toBeNull();
+      expect(items[2]).toHaveAttribute("aria-current", "step");
+      expect(within(items[2]!).getByRole("button", { name: "Nuevo proyecto" })).toBeInTheDocument();
+    });
+
+    it("leads to choosing in the only project, or to those left to decide", () => {
+      const started = (count: number): Portfolio => ({
+        ...portfolio,
+        projects: projects.slice(0, count),
+      });
+      const { unmount } = render(started(1));
+      expect(within(steps()).getByRole("link", { name: "Abrir el proyecto" })).toHaveAttribute(
+        "href",
+        "/projects/portal",
+      );
+      unmount();
+
+      render(started(2));
+      expect(within(steps()).getByRole("link", { name: "Ver proyectos" })).toHaveAttribute(
+        "href",
+        "/projects?tab=decide",
+      );
+      expect(inbox()).toBeInTheDocument();
+      // One primary action: the next step's. The header's «Nuevo proyecto» steps back.
+      expect(screen.getByRole("button", { name: "Más tarde" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Nuevo proyecto" })).toBeNull();
+    });
+
+    it("offers «Nuevo proyecto» once, and goes when the four are done", () => {
+      render(portfolio);
+
+      expect(screen.queryByRole("region", { name: "Primeros pasos" })).toBeNull();
+      expect(screen.getAllByRole("button", { name: "Nuevo proyecto" })).toHaveLength(1);
+      expect(screen.queryByRole("link", { name: "Ver proyectos" })).toBeNull();
+    });
+
+    it("is not for someone who may not create projects", () => {
+      renderWithIntl(<Dashboard portfolio={fresh} {...props} />);
+
+      expect(screen.queryByRole("region", { name: "Primeros pasos" })).toBeNull();
+    });
+
+    it("speaks English, and has no accessibility violations", async () => {
+      renderWithIntl(<Dashboard portfolio={fresh} {...props} newProject={newProject} />, {
+        locale: "en",
+      });
+
+      expect(screen.getByRole("region", { name: "First steps" })).toHaveTextContent("0 of 4");
+      await expectNoAxeViolations();
+    });
+  });
 });

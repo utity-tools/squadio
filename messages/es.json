@@ -286,6 +286,33 @@
       "title": "Qué verás aquí",
       "description": "Cuando tengas proyectos, este Inicio te enseña sus márgenes, lo que falta por corregir y la ocupación de hoy.",
       "descriptionWithoutRates": "Cuando tengas proyectos, este Inicio te enseña sus escenarios elegidos y la ocupación de hoy."
+    },
+    "steps": {
+      "title": "Primeros pasos",
+      "progress": "{done} de {total}",
+      "intro": "Cuatro pasos y tendrás tu primer escenario elegido.",
+      "done": "Hecho",
+      "categories": {
+        "title": "Categorías y costes",
+        "description": "Los perfiles de tu consultora y lo que cuesta cada uno. Nunca salarios de personas.",
+        "action": "Importar categorías"
+      },
+      "people": {
+        "title": "Personas",
+        "description": "Tu equipo, cada persona con su categoría y su jornada.",
+        "action": "Importar personas",
+        "byHand": "Añadir personas a mano"
+      },
+      "project": {
+        "title": "Tu primer proyecto",
+        "description": "El encargo de un cliente y cómo se cobra."
+      },
+      "choose": {
+        "title": "Elige un escenario",
+        "description": "Monta el equipo en un escenario, mira su margen y elígelo.",
+        "action": "Ver proyectos",
+        "actionOnly": "Abrir el proyecto"
+      }
     }
   },
   "Projects": {

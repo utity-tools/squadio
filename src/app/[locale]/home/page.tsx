@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Dashboard } from "@/components/dashboard/dashboard";
+import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { AppPage } from "@/components/shell/app-page";
 import { db } from "@/db/client";
 import { loadPortfolio } from "@/db/load-portfolio";
@@ -11,6 +12,8 @@ import { currentOrganizationAccess } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
 import { madridToday } from "@/lib/bench/occupancy";
+
+import { createNewProject } from "../projects/actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Dashboard");
@@ -40,13 +43,21 @@ async function DashboardContent({
   const today = madridToday(new Date());
   const portfolio = await loadPortfolio(db, access.context, today);
   const shell = await getTranslations("Shell");
+  // As on Proyectos: a member with rate access who may edit creates projects (ADR 0005, 0015).
+  const canDecide = access.context.rateAccess && access.context.readOnly !== true;
+  const newProject = access.member &&
+    canDecide && {
+      next: <NewProjectSheet action={createNewProject} trigger="new" />,
+      later: <NewProjectSheet action={createNewProject} trigger="new" quiet />,
+    };
   return (
     <Dashboard
       portfolio={portfolio}
       organization={access.name ?? shell("demoOrganization")}
       today={today}
       // Choosing needs rate access and editing; a visitor chooses in their copy (ADR 0011, 0015).
-      canDecide={access.context.rateAccess && access.context.readOnly !== true}
+      canDecide={canDecide}
+      {...(newProject && { newProject })}
     />
   );
 }

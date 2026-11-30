@@ -286,6 +286,33 @@
       "title": "What you will see here",
       "description": "Once you have projects, this Home shows their margins, what is left to correct and today's occupancy.",
       "descriptionWithoutRates": "Once you have projects, this Home shows their chosen scenarios and today's occupancy."
+    },
+    "steps": {
+      "title": "First steps",
+      "progress": "{done} of {total}",
+      "intro": "Four steps to your first chosen scenario.",
+      "done": "Done",
+      "categories": {
+        "title": "Categories and costs",
+        "description": "Your consultancy's profiles and what each one costs. Never anyone's salary.",
+        "action": "Import categories"
+      },
+      "people": {
+        "title": "People",
+        "description": "Your team, each person with their category and weekly hours.",
+        "action": "Import people",
+        "byHand": "Add people by hand"
+      },
+      "project": {
+        "title": "Your first project",
+        "description": "A client’s piece of work and how it is charged."
+      },
+      "choose": {
+        "title": "Choose a scenario",
+        "description": "Build the team in a scenario, look at its margin and choose it.",
+        "action": "See projects",
+        "actionOnly": "Open the project"
+      }
     }
   },
   "Projects": {

@@ -56,8 +56,10 @@ type NewProjectSheetProps = { action: NewProjectAction } & (
       /** «Nuevo proyecto» above the list, «Crear proyecto» in the empty state (board 05). */
       trigger: "new" | "create";
       project?: never;
+      /** Outlined and small, where another action is the main one. */
+      quiet?: boolean;
     }
-  | { trigger: "edit"; project: EditedProject }
+  | { trigger: "edit"; project: EditedProject; quiet?: never }
 );
 
 /**
@@ -66,14 +68,19 @@ type NewProjectSheetProps = { action: NewProjectAction } & (
  * optional planned period. Creating leads to the new project's page; editing closes the sheet once
  * saved. Until then the sheet stays open, so a failure is read in it with what was typed kept.
  */
-export function NewProjectSheet({ action, trigger, project }: NewProjectSheetProps) {
+export function NewProjectSheet({ action, trigger, project, quiet }: NewProjectSheetProps) {
   const t = useTranslations("Projects.new");
   const [open, setOpen] = useState(false);
   const label = { new: t("open"), create: t("openEmpty"), edit: t("edit.open") }[trigger];
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant={trigger === "edit" ? "outline" : "default"}>{label}</Button>
+        <Button
+          variant={trigger === "edit" || quiet ? "outline" : "default"}
+          size={quiet ? "sm" : "default"}
+        >
+          {label}
+        </Button>
       </SheetTrigger>
       <SheetContent
         closeLabel={t("close")}

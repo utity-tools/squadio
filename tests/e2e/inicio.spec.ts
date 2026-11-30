@@ -1,7 +1,12 @@
-import { type Page, expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { drizzle } from "drizzle-orm/node-postgres";
+
+import { projects } from "@/db/schema";
+import { withOrganization } from "@/db/tenant";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { expect, test } from "./support/signed-in";
 
 // Inicio at /home (boards 01 and 14, decisions of 2026-11-05): the demo organization at a glance.
 // `/` is the public landing (home.spec.ts). Needs the demo organization.
@@ -187,3 +192,66 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
   }
 }
+
+test("an owner with everything set up creates projects from Inicio, with no first steps", async ({
+  page,
+  signInAs,
+}) => {
+  await signInAs("owner");
+  await page.goto("/home");
+
+  await expect(inbox(page)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Primeros pasos" })).toHaveCount(0);
+  const create = page.getByRole("button", { name: "Nuevo proyecto" });
+  await expectHydrated(create);
+  await create.click();
+  await expect(page.getByRole("dialog", { name: "Nuevo proyecto" })).toBeVisible();
+});
+
+test("an owner without projects finds the first steps, the third one next", async ({
+  page,
+  signInAs,
+  database,
+}) => {
+  const { organizationId } = await signInAs("owner");
+  await withOrganization(drizzle(database), { organizationId, rateAccess: true }, (tx) =>
+    tx.delete(projects),
+  );
+  await page.goto("/home");
+
+  const steps = page.getByRole("region", { name: "Primeros pasos" });
+  await expect(steps).toContainText("2 de 4");
+  await expect(steps.getByRole("listitem").nth(0)).toContainText("Hecho");
+  await expect(steps.getByRole("listitem").nth(2)).toHaveAttribute("aria-current", "step");
+  await expect(steps.getByRole("link", { name: "Ver proyectos" })).toHaveAttribute(
+    "href",
+    "/projects?tab=decide",
+  );
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    await expectNoAxeViolations(page);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  const create = steps.getByRole("button", { name: "Nuevo proyecto" });
+  await expectHydrated(create);
+  await create.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Nuevo proyecto" })).toBeVisible();
+});
+
+test("a viewer reads what is left to decide, with no money, first steps or new project", async ({
+  page,
+  signInAs,
+}) => {
+  await signInAs("viewer");
+  await page.goto("/home");
+
+  await expect(page.getByRole("region", { name: "Por decidir 4" })).toBeVisible();
+  await expect(inbox(page)).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Primeros pasos" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Nuevo proyecto" })).toHaveCount(0);
+  await expect(page.getByRole("main")).not.toContainText("€");
+});
