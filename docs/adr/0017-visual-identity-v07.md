@@ -107,3 +107,39 @@ start of an organization. Each slice brings its tests and rewrites the ones it c
   Slice 11 took the start of an organization (2026-11-30): one form that does not promise the
   template's settings can be changed, since no page edits them yet, and whose chips read the
   template's own constants ([ADR 0012](0012-sign-in-and-membership.md)'s amendment).
+
+## Amendments
+
+### 2026-11-30: the foundations of one design system
+
+The owner held the v0.7 release back until the redesign covers the whole app, and approved a design
+system built in a second local lab. Its foundations come first; the components and the screens
+follow in slices 12 to 24, and the landing keeps its own sizes until its redesign.
+
+- **Type:** seven sizes, by name, none under 12 px: `caption` (12), `small` (13), `body` (14),
+  `heading` (16), `title` (18), `page` (26) and `display` (34 to 52, fluid). Tailwind's own names
+  (`text-sm`) and hand-written sizes are gone. `cn` knows the names: to tailwind-merge an unknown
+  `text-small` reads as a colour.
+- **Measures:** gaps and padding come from 2, 4, 6, 8, 12, 16, 24, 32 and 48 px, written in rem, as
+  every other measure is, so the app grows with the reader's text. Px stays for hairlines (borders,
+  outlines, a shadow's offset) and the React Flow canvas. Columns have names: `standalone`, `form`,
+  `dialog`, `dialog-wide`, `settings` and `page`. Room kept on one side for something drawn over
+  the padding is the one exception to the steps.
+- **Colour:** `--input` is darker, so a control's border reaches 3:1 in both themes (it was the
+  border's grey). There is one red, `--status-bad`: the `destructive` token is gone, and a button's
+  `destructive` variant paints it. `--subtle` is a half-strength muted surface.
+- **Depth:** panels lose ADR 0014's faintest shadow, because they do not float.
+- **Icons:** one per concept, imported by its Lucide name with the `Icon` suffix (ESLint checks it).
+- **Motion:** a transition that names no duration or curve takes 120 ms and `ease-snappy`; a
+  button's press animates `scale`, and a count follows the same curve.
+- **Layers:** `z-raised` (sticks or rises in its place), `z-popover` (floats over a bar) and
+  `z-overlay` (covers the page), and no other.
+- **Touch:** under a coarse pointer buttons, fields, segments and a menu's items are at least 44 px
+  tall, and buttons and segments as wide. The canvas's nodes, which zoom, do not count.
+- **Voice:** what failed is told without blame or "we": «No se ha podido… Vuelve a intentarlo.» and
+  "… could not be… Try again."
+
+`src/app/design-scale.test.ts` reads the classes of every component but the landing's and refuses a
+size, step, px measure, layer or red outside the system; `theme-tokens.test.ts` checks `--input`;
+`tests/e2e/touch-targets.spec.ts` measures the 44 px.
+Left for later slices: the tree's cards clip their text at a 20 px root font (slice 22).
