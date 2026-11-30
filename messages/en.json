@@ -457,7 +457,6 @@
         "fullyLoaded": "Fully loaded cost",
         "costPerHour": "Cost per hour",
         "sellRate": "Sell rate",
-        "status": "Status",
         "actions": "Actions"
       },
       "perHour": "{amount}/h",
@@ -465,7 +464,11 @@
       "complete": "Complete",
       "pending": "Pending",
       "missingCost": "Missing the cost and the sell rate",
-      "small": "Small category: its cost may reveal a salary",
+      "small": "Small",
+      "smallReason": "Its cost may reveal a salary",
+      "count": "{count, plural, one {# category} other {# categories}}",
+      "pendingCount": "{count} pending",
+      "smallCount": "{count} small",
       "edit": "Edit {name}",
       "empty": "No categories yet. Create the first one to give the team's people and open roles a cost.",
       "note": {

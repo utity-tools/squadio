@@ -1,4 +1,6 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoAxeViolations } from "@/test/axe";
@@ -41,7 +43,51 @@ const render = (props: Partial<Parameters<typeof CategoryCosts>[0]> = {}) =>
     />,
   );
 
+const fold = () => screen.getByRole("heading", { name: "Categorías y costes" }).closest("details")!;
+
 describe("CategoryCosts", () => {
+  it("folds under its title, which counts what needs attention", async () => {
+    render();
+    const summary = fold().querySelector("summary")!;
+    expect(fold()).not.toHaveAttribute("open");
+    expect(summary).toHaveTextContent("2 categorías");
+    expect(within(summary).getByText("1 pendiente")).toHaveAttribute("data-tone", "pending");
+    expect(within(summary).getByText("1 pequeña")).toHaveAttribute("data-tone", "warn");
+
+    await userEvent.setup().click(summary);
+    expect(fold()).toHaveAttribute("open");
+  });
+
+  it("counts nothing that needs no attention", () => {
+    render({ categories: [categories[0]!], people: [] });
+    const summary = fold().querySelector("summary")!;
+    expect(summary).toHaveTextContent("1 categoría");
+    expect(summary).not.toHaveTextContent(/pendiente|pequeña/);
+  });
+
+  it("starts open with no categories, and stays so once it has one", async () => {
+    function Page() {
+      const [saved, setSaved] = useState<typeof categories>([]);
+      return (
+        <>
+          <CategoryCosts
+            netAnnualHours={1550}
+            categories={saved}
+            people={people}
+            pricingModel="fixed"
+            action={action}
+          />
+          <button onClick={() => setSaved(categories)}>save</button>
+        </>
+      );
+    }
+    renderWithIntl(<Page />);
+    expect(fold()).toHaveAttribute("open");
+    await userEvent.setup().click(screen.getByRole("button", { name: "save" }));
+    expect(screen.getByRole("row", { name: /DevOps Engineer/ })).toBeInTheDocument();
+    expect(fold()).toHaveAttribute("open");
+  });
+
   it("shows each category's fully loaded cost, cost per hour and sell rate", () => {
     render();
     const row = screen.getByRole("row", { name: /DevOps Engineer/ });
@@ -61,7 +107,7 @@ describe("CategoryCosts", () => {
 
   it("warns about a category with 1 or 2 active people only", () => {
     render();
-    const warning = "Categoría pequeña: su coste puede revelar un salario";
+    const warning = "Su coste puede revelar un salario";
     expect(
       within(screen.getByRole("row", { name: /DevOps Engineer/ })).getByText(warning),
     ).toBeInTheDocument();

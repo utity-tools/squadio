@@ -15,6 +15,10 @@ const MOBILE = demoId(103);
 const GUIDE_SCENARIO = demoId(200);
 
 const scenarios = (page: Page) => page.getByRole("table", { name: "Escenarios" });
+const costsFold = (page: Page) =>
+  page.locator("summary").filter({
+    has: page.getByRole("heading", { name: /^(Categorías y costes|Categories and costs)$/ }),
+  });
 const MONEY = /Cents\\*"\s*:/;
 
 test("the projects list leads to a project's page, under Proyectos in the trail", async ({
@@ -54,12 +58,17 @@ test("shows the organization's categories with their costs, read only", async ({
   await page.goto(`/projects/${PORTAL}`);
 
   const costs = page.getByRole("table", { name: "Categorías y costes" });
+  await expect(page.getByText("6 categorías", { exact: true })).toBeVisible();
+  await expect(page.getByText("1 pendiente", { exact: true })).toBeVisible();
+  await expect(costs).toBeHidden();
+  // Folded under its title (ADR 0017); the keyboard opens it.
+  await costsFold(page).focus();
+  await page.keyboard.press("Enter");
   await expect(costs.getByRole("columnheader")).toHaveText([
     /Categoría/,
     /Coste completo/,
     /Coste por hora/,
     /Tarifa de venta/,
-    /Estado/,
   ]);
   const devOps = costs.getByRole("row", { name: /DevOps Engineer/ });
   await expect(devOps).toContainText(/68\.500\s€/);
@@ -67,7 +76,7 @@ test("shows the organization's categories with their costs, read only", async ({
   await expect(devOps).toContainText(/62,00\s€\/h/);
   await expect(devOps).toContainText("Completa");
   // The demo's two DevOps engineers: their category's cost may reveal a salary (rule j).
-  await expect(devOps).toContainText("Categoría pequeña");
+  await expect(devOps).toContainText("Su coste puede revelar un salario");
   await expect(page.getByRole("main")).toContainText("solo hace falta para comparar");
 });
 
