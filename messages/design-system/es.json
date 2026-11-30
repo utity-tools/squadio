@@ -89,6 +89,10 @@
       "editor": {
         "title": "Editor",
         "intro": "Donde se monta el equipo y se ve su coste."
+      },
+      "home": {
+        "title": "Inicio y proyecto",
+        "intro": "Las piezas de Inicio, de las listas y de la página de un proyecto."
       }
     },
     "sections": {
@@ -524,6 +528,53 @@
           "Icono, qué pasa y remedio, por gravedad.",
           "Gris informa, ámbar avisa y rojo impide."
         ]
+      },
+      "cards": {
+        "name": "Tarjetas",
+        "rules": ["Misma cabecera de 3,5 rem: título a la izquierda y acción a la derecha."],
+        "build": ["Sin acceso a costes, la columna del dinero no existe."]
+      },
+      "first-steps": {
+        "name": "Primeros pasos",
+        "rules": [
+          "Solo el paso que toca lleva botón y fondo.",
+          "Desaparece al elegir el primer escenario."
+        ]
+      },
+      "list-rows": {
+        "name": "Filas de las listas",
+        "rules": ["Una rejilla: icono, nombre y detalle, estado, cifra."]
+      },
+      "scenario-rows": {
+        "name": "Escenarios de un proyecto",
+        "rules": [
+          "La elegida, arriba y con el borde de la marca; sus alternativas cuelgan de ella."
+        ]
+      },
+      "compare": {
+        "name": "Comparar",
+        "rules": [
+          "Arriba, la cifra que manda y su diferencia con la referencia. Debajo, solo lo que cambia.",
+          "Con precio cerrado manda la tarifa efectiva; con tiempo y materiales, el margen neto."
+        ],
+        "build": [
+          "Si falta una cifra, se dice cuál y no hay diferencia.",
+          "Sin acceso a costes quedan Horas y Personas."
+        ]
+      },
+      "categories": {
+        "name": "Categorías y costes",
+        "rules": [
+          "Plegado, cuenta cuántas hay y qué falta. Lo pendiente se completa desde su fila."
+        ]
+      },
+      "activity": {
+        "name": "Actividad",
+        "rules": ["Línea temporal con quién y qué."]
+      },
+      "origin": {
+        "name": "Alternativa y revisión",
+        "rules": ["La caja de decisión dice el origen, si es de solo lectura y qué se puede hacer."]
       }
     },
     "samples": {
@@ -1244,6 +1295,119 @@
         "reportsOf": "A cargo de {role}",
         "openRole": "Vacante",
         "threePeople1OpenRole": "3 personas · 1 vacante"
+      },
+      "home": {
+        "customerPortal": "Portal de clientes",
+        "clientNorthFixedPrice": "Cliente Norte · Precio cerrado",
+        "chosen": "Elegido",
+        "onTarget": "En objetivo",
+        "cloudMigration": "Migración a la nube",
+        "clientSouthTimeAndMaterials": "Cliente Sur · Tiempo y materiales",
+        "twoScenarios": "2 escenarios",
+        "noneChosen": "Sin elegir",
+        "tight": "Justo",
+        "bookingApp": "App de reservas",
+        "clientEastFixedPrice": "Cliente Este · Precio cerrado",
+        "draft": "Borrador",
+        "pending": "Pendiente",
+        "aCostIsMissing": "Falta un coste",
+        "projects": "Proyectos",
+        "seeAllProjects": "Ver todos",
+        "loadToday": "Ocupación hoy",
+        "createYourOrganization": "Crea tu organización",
+        "done": "Hecho",
+        "addCategoriesAndCosts": "Añade categorías y costes",
+        "threeCategories": "3 categorías",
+        "addThePeople": "Añade a las personas",
+        "fromASpreadsheetOrBy": "Desde una hoja de cálculo o a mano",
+        "import": "Importar",
+        "createAProject": "Crea un proyecto",
+        "aClientsAssignment": "El encargo de un cliente",
+        "newProject": "Nuevo proyecto",
+        "chooseAScenario": "Elige un escenario",
+        "theTeamYouCommitTo": "El equipo con el que te comprometes",
+        "firstSteps": "Primeros pasos",
+        "twoOf5": "2 de 5",
+        "people": "Personas",
+        "addPerson": "Añadir persona",
+        "seniorDeveloperPlatform40H": "Senior Developer · Plataforma · 40 h",
+        "frontendDeveloper30H": "Frontend Developer · 30 h",
+        "juniorDeveloper40H": "Junior Developer · 40 h",
+        "edit": "Editar",
+        "compare": "Comparar {name}",
+        "duplicate": "Duplicar {name}",
+        "open": "Abrir",
+        "chosenRev2": "Elegido · rev. 2",
+        "fourPeople1860H": "4 personas · 1.860 h",
+        "planAAlternative": "Plan A (alternativa)",
+        "alternative": "Alternativa",
+        "fourPeople1837H": "4 personas · 1.837 h · desde la revisión 2",
+        "fivePeople2065H": "5 personas · 2.065 h",
+        "newScenario": "Nuevo escenario",
+        "categoriesAndCosts": "Categorías y costes",
+        "onePending": "1 pendiente",
+        "oneSmall": "1 pequeña",
+        "category": "Categoría",
+        "fullCost": "Coste completo",
+        "costHour": "Coste/hora",
+        "sellHour": "Venta/hora",
+        "itsCostIsMissing": "Falta su coste",
+        "complete": "Completar",
+        "addCategory": "Añadir categoría",
+        "lucAChosePlanA": "Lucía eligió Plan A con la revisión 2",
+        "n27Nov0930": "27 nov, 09:30",
+        "marcProposedPlanAAlternative": "Marc propuso Plan A (alternativa)",
+        "n26Nov1645": "26 nov, 16:45",
+        "inSSavedRevision1": "Inés guardó la revisión 1 de Plan B",
+        "n25Nov1210": "25 nov, 12:10",
+        "activity": "Actividad",
+        "alternativeToReview": "Alternativa por revisar",
+        "marcProposedItFromPlan": "Marc la propuso desde Plan B · revisión 1.",
+        "compare2": "Comparar",
+        "chooseScenario": "Elegir escenario",
+        "revision1ReadOnly": "Revisión 1 · solo lectura",
+        "lucASavedItOn": "Lucía la guardó el 25 nov. Hay una más nueva.",
+        "seeRevision2": "Ver la revisión 2",
+        "chooseThisRevision": "Elegir esta revisión",
+        "revision2TheChosenOne": "Revisión 2 · la elegida",
+        "itIsCustomerPortalsCommitment": "Es el compromiso de Portal de clientes.",
+        "proposeAlternative": "Proponer alternativa",
+        "revisionWithoutATeam": "Revisión sin equipo",
+        "itWasSavedEmptyIt": "Se guardó vacía: no se puede elegir.",
+        "openTheScenario": "Abrir el escenario",
+        "actions": "Acciones",
+        "inactive": "Inactiva"
+      },
+      "compare": {
+        "chosen": "Elegido",
+        "onTarget": "En objetivo",
+        "open": "Abrir",
+        "draft": "Borrador",
+        "tight": "Justo",
+        "choose": "Elegir",
+        "alternative": "Alternativa",
+        "result": "Resultado",
+        "revenue": "Ingresos",
+        "staffCost": "Coste de personal",
+        "extraCosts": "Costes extra",
+        "netMargin": "Margen neto",
+        "hours": "Horas",
+        "effectiveHours": "Horas efectivas",
+        "openRoles": "Vacantes",
+        "joins": "Entra",
+        "leaves": "Sale",
+        "changes": "Cambia",
+        "lines": "Líneas",
+        "onlyWhatChanges": "Solo lo que cambia",
+        "all": "Todo",
+        "allTheLines": "Todas las líneas",
+        "equalLinesFolded": "{same} líneas iguales, plegadas",
+        "comparison": "Comparación",
+        "reference": "Referencia",
+        "againstPlanA": "Frente a Plan A",
+        "people": "Personas",
+        "wasInPlanA": "Estaba en Plan A",
+        "notThere": "No está"
       }
     }
   }
