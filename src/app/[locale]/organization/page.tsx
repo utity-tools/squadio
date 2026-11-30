@@ -22,13 +22,7 @@ import { assertLocale, currentLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
 import { VISITOR_COOKIE } from "@/lib/visitors/token";
 
-import {
-  adoptVisitorsCopy,
-  deleteOrganization,
-  deleteOwnAccount,
-  startAndImport,
-  startEmptyOrganization,
-} from "./actions";
+import { deleteOrganization, deleteOwnAccount, startOrganization } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Organization");
@@ -102,12 +96,9 @@ async function OrganizationContent() {
     <>
       <h1 className="text-2xl font-semibold tracking-tight">{t("startHeading")}</h1>
       <p className="max-w-md text-balance text-muted-foreground">{t("startIntro")}</p>
-      <StartOrganization
-        canAdopt={canAdopt}
-        createEmpty={startEmptyOrganization}
-        createAndImport={startAndImport}
-        adopt={adoptVisitorsCopy}
-      />
+      <div className="w-full max-w-2xl">
+        <StartOrganization canAdopt={canAdopt} action={startOrganization} />
+      </div>
       <DangerZone
         organizationName={null}
         deleteOrganization={deleteOrganization}

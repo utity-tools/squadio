@@ -99,3 +99,41 @@ export async function endSyntheticMember(pool: Pool, member: SyntheticMember): P
     await pool.query(`delete from auth."user" where id = $1`, [member.userId]);
   }
 }
+
+export type SyntheticAccount = Pick<SyntheticMember, "userId" | "email" | "cookie">;
+
+/** Writes an account without an organization, as after its first sign-in, and a session of it. */
+export async function startSyntheticAccount(
+  pool: Pool,
+  { secret }: { secret: string },
+): Promise<SyntheticAccount> {
+  const userId = randomUUID();
+  const email = `new-${randomUUID()}@squadio.example`;
+  const token = randomBytes(24).toString("base64url");
+  await drizzle(pool).transaction(async (tx) => {
+    await tx.execute(
+      sql`insert into auth."user" (id, name, email, email_verified)
+          values (${userId}, 'Synthetic newcomer', ${email}, true)`,
+    );
+    await tx.execute(
+      sql`insert into auth.session (token, user_id, expires_at)
+          values (${token}, ${userId}, ${new Date(Date.now() + DAY_MS)})`,
+    );
+  });
+  return { userId, email, cookie: signSessionToken(token, secret) };
+}
+
+/** Deletes the account, and first every organization it started, with its rows. */
+export async function endSyntheticAccount(pool: Pool, account: SyntheticAccount): Promise<void> {
+  try {
+    const { rows } = await pool.query<{ id: string }>(
+      `select organization_id as id from auth.member where user_id = $1 and role = 'owner'`,
+      [account.userId],
+    );
+    for (const { id } of rows) {
+      await drizzle(pool).transaction((tx) => deleteOrganizationWithRows(tx, id));
+    }
+  } finally {
+    await pool.query(`delete from auth."user" where id = $1`, [account.userId]);
+  }
+}

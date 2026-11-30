@@ -11,11 +11,13 @@ import { adoptVisitorCopy, createEmptyOrganization } from "@/db/start-organizati
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { organizationNameSchema } from "@/lib/organizations/name";
+import { START_WAYS, type StartWay } from "@/lib/organizations/start";
 import { VISITOR_COOKIE } from "@/lib/visitors/token";
 
 // ADR 0012, "Starting an organization" and "Deleting": the Server Actions behind the organization
 // page's forms. Who acts comes from the session, read on the server; the copy adopted, from the
-// cookie's token. The start forms send a name and nothing else; the delete forms, nothing at all.
+// cookie's token. The start form sends a name, a way
+// and the locale; the delete forms, nothing at all.
 
 /** Why starting an organization did not happen; the form says so. */
 export type StartError = "blank" | "too-long" | "no-copy" | "signed-out" | "failed";
@@ -31,6 +33,7 @@ function describe(error: unknown): string {
 
 /** The page's locale, sent by the form: `next/root-params` cannot be read inside an action. */
 const localeSchema = z.enum(routing.locales).catch(routing.defaultLocale);
+const localeOf = (form: FormData) => localeSchema.parse(form.get("locale"));
 
 type Start = (
   starter: { userId: string; sessionId: string },
@@ -38,12 +41,13 @@ type Start = (
 ) => Promise<{ ok: true } | { ok: false; reason: "no-copy" }>;
 
 async function start(
+  typedName: unknown,
   form: FormData,
   run: Start,
-  label: string,
+  way: StartWay,
   href: "/home" | "/import",
 ): Promise<StartState> {
-  const name = organizationNameSchema.safeParse(form.get("name"));
+  const name = organizationNameSchema.safeParse(typedName);
   if (!name.success) {
     return { error: name.error.issues[0]?.message === "too-long" ? "too-long" : "blank" };
   }
@@ -53,63 +57,62 @@ async function start(
     const result = await run(session, name.data);
     if (!result.ok) return { error: result.reason };
   } catch (error) {
-    console.error(`${label} failed: ${describe(error)}`);
+    console.error(`startOrganization (${way}) failed: ${describe(error)}`);
     return { error: "failed" };
   }
   // Pages the browser already loaded or prefetched answered an account without an organization.
   refresh();
   // Outside the try: redirect throws to navigate.
-  redirect({ href, locale: localeSchema.parse(form.get("locale")) });
+  redirect({ href, locale: localeOf(form) });
   return { error: null };
 }
 
+/** The ways to start one; any other is refused. */
+const waySchema = z.enum(START_WAYS);
+
 /**
- * Creates an empty organization with the Consultancy template's settings, then leads to Inicio,
- * whose «Primeros pasos» says what comes next (ADR 0017).
+ * Starts the organization the form asks for (ADR 0012): empty, with the Consultancy template's
+ * settings; the same, but leading to the import of its categories (ADR 0016); or by adopting the
+ * visitor's copy the cookie leads to, named the example when the name is left blank.
  */
-export async function startEmptyOrganization(
+export async function startOrganization(
   _previous: StartState,
   form: FormData,
 ): Promise<StartState> {
-  return start(
-    form,
-    (starter, name) => createEmptyOrganization(db, starter, name),
-    "startEmpty",
-    "/home",
-  );
+  const way = waySchema.safeParse(form.get("way"));
+  if (!way.success) return { error: "failed" };
+  switch (way.data) {
+    case "import":
+    case "empty":
+      return start(
+        form.get("name"),
+        form,
+        (starter, name) => createEmptyOrganization(db, starter, name),
+        way.data,
+        way.data === "import" ? "/import" : "/home",
+      );
+    case "adopt":
+      return start(adoptedName(form), form, adoptCopy, way.data, "/home");
+  }
 }
 
 /**
- * Creates an empty organization, as `startEmptyOrganization` does, then leads to the import of
- * its categories (ADR 0016): the third way to start one.
+ * The name sent for an adopted copy, or, if it was left blank, the example's, which the form sends
+ * in the page's language: an action cannot read messages (src/i18n/server-actions.test.ts).
  */
-export async function startAndImport(_previous: StartState, form: FormData): Promise<StartState> {
-  return start(
-    form,
-    (starter, name) => createEmptyOrganization(db, starter, name),
-    "startAndImport",
-    "/import",
-  );
+function adoptedName(form: FormData) {
+  const name = form.get("name");
+  return typeof name === "string" && name.trim() === "" ? form.get("exampleName") : name;
 }
 
-/** Adopts the visitor's copy the cookie leads to, clears the cookie and leads to Inicio. */
-export async function adoptVisitorsCopy(
-  _previous: StartState,
-  form: FormData,
-): Promise<StartState> {
-  return start(
-    form,
-    async (starter, name) => {
-      const jar = await cookies();
-      const result = await adoptVisitorCopy(db, starter, jar.get(VISITOR_COOKIE)?.value, name);
-      // The copy is the organization's now; the cookie would lead nowhere.
-      if (result.ok) jar.delete(VISITOR_COOKIE);
-      return result;
-    },
-    "adoptCopy",
-    "/home",
-  );
-}
+/** Adopts the visitor's copy the cookie leads to, then clears the cookie. */
+const adoptCopy: Start = async (starter, name) => {
+  const jar = await cookies();
+  const result = await adoptVisitorCopy(db, starter, jar.get(VISITOR_COOKIE)?.value, name);
+  // The copy is the organization's now; the cookie would lead nowhere.
+  if (result.ok) jar.delete(VISITOR_COOKIE);
+  return result;
+};
 
 /** Why deleting did not happen; the dialog says so. */
 export type DeleteError = "signed-out" | "no-organization" | "failed";
@@ -149,6 +152,6 @@ export async function deleteOwnAccount(
     return { error: "failed" };
   }
   // Outside the try: redirect throws to navigate.
-  redirect({ href: "/", locale: localeSchema.parse(form.get("locale")) });
+  redirect({ href: "/", locale: localeOf(form) });
   return { error: null };
 }

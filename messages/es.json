@@ -1194,13 +1194,7 @@
   "Organization": {
     "title": "Tu organización",
     "startHeading": "Empieza tu organización",
-    "startIntro": "Tu organización guarda tus propias categorías, personas y proyectos. Solo tú puedes verla.",
-    "emptyHeading": "Una organización vacía",
-    "emptyIntro": "Empieza con los parámetros de la plantilla Consultora: 1550 horas netas anuales, semanas de 40 horas, un 15 % de overhead, un 10 % de buffer y un 25 % de margen objetivo, y sin categorías, personas ni proyectos.",
-    "createEmpty": "Crear una organización vacía",
-    "adoptHeading": "Tus cambios en la demo",
-    "adoptIntro": "Has editado la demo. Puedes quedarte con el ejemplo y tus cambios como una organización nueva. Sus datos siguen siendo los datos sintéticos de la demo, y la demo vuelve a estar como estaba para ti.",
-    "adopt": "Crear una organización nueva con este ejemplo y mis cambios",
+    "startIntro": "Tu organización guarda tus propias categorías, personas y proyectos. Solo tú y quien invites podéis verla.",
     "exampleName": "Ejemplo de Squadio",
     "nameLabel": "Nombre de la organización",
     "errors": {
@@ -1249,9 +1243,37 @@
     "workIn": "Trabajar aquí",
     "workInLabel": "Trabajar aquí: {name}",
     "switchFailed": "No pudimos cambiar de organización. Inténtalo de nuevo.",
-    "importHeading": "Desde una hoja de cálculo",
-    "importIntro": "Crea la organización con la plantilla Consultora y trae tus categorías y sus costes desde un CSV.",
-    "createAndImport": "Crear e importar"
+    "start": {
+      "ways": "¿Cómo quieres empezar?",
+      "recommended": "Recomendado",
+      "import": {
+        "title": "Desde una hoja de cálculo",
+        "description": "Trae tus categorías con sus costes y después tus personas desde dos CSV."
+      },
+      "empty": {
+        "title": "Vacía",
+        "description": "Empieza de cero y añade categorías, personas y proyectos a mano."
+      },
+      "adopt": {
+        "title": "Con tus cambios en la demo",
+        "description": "Quédate con el ejemplo sintético y lo que has editado en él. La demo vuelve a estar como estaba para ti."
+      },
+      "template": "Todas empiezan con la plantilla Consultora:",
+      "templateValues": {
+        "hours": "{hours, number} h netas al año",
+        "week": "{hours, number} h a la semana",
+        "overhead": "{percent} de overhead",
+        "buffer": "{percent} de buffer",
+        "margin": "{percent} de margen objetivo"
+      },
+      "submit": {
+        "import": "Crear e importar",
+        "empty": "Crear organización",
+        "adopt": "Crear con el ejemplo"
+      },
+      "namePlaceholder": "Por ejemplo, Consultora Norte",
+      "nameHelp": "Si lo dejas en blanco, se llamará «{name}»."
+    }
   },
   "Members": {
     "title": "Miembros",

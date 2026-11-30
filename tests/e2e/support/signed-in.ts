@@ -4,8 +4,11 @@ import { Pool } from "pg";
 
 import {
   SESSION_COOKIE,
+  type SyntheticAccount,
   type SyntheticMember,
+  endSyntheticAccount,
   endSyntheticMember,
+  startSyntheticAccount,
   startSyntheticMember,
 } from "./session";
 
@@ -52,6 +55,11 @@ type TestFixtures = {
     role: Role,
     options?: { in?: BrowserContext; into?: SyntheticMember },
   ) => Promise<SyntheticMember>;
+  /**
+   * Signs the test's context in as a new account without an organization. What it starts is
+   * deleted when the test ends.
+   */
+  signInAsNewcomer: () => Promise<SyntheticAccount>;
 };
 type WorkerFixtures = { database: Pool };
 
@@ -67,6 +75,30 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: "worker" },
   ],
+  signInAsNewcomer: async ({ context, database, baseURL }, provide) => {
+    const secret = required("BETTER_AUTH_SECRET");
+    if (!baseURL) throw new Error("Signed-in E2E tests need the config's baseURL.");
+    const started: SyntheticAccount[] = [];
+    await provide(async () => {
+      const account = await startSyntheticAccount(database, { secret });
+      started.push(account);
+      await context.addCookies([
+        {
+          name: SESSION_COOKIE,
+          value: account.cookie,
+          url: baseURL,
+          httpOnly: true,
+          sameSite: "Lax",
+        },
+      ]);
+      return account;
+    });
+    const ended = await Promise.allSettled(
+      started.map((account) => endSyntheticAccount(database, account)),
+    );
+    const failed = ended.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
+    if (failed.length > 0) throw new AggregateError(failed, "Could not delete a test's accounts");
+  },
   signInAs: async ({ context, database, baseURL }, provide) => {
     const secret = required("BETTER_AUTH_SECRET");
     if (!baseURL) throw new Error("Signed-in E2E tests need the config's baseURL.");

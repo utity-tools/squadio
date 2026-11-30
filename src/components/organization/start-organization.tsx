@@ -1,134 +1,207 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useId } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 
+import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { controlClassName } from "@/components/ui/field";
+import { CONSULTANCY_CONFIG, CONSULTANCY_COST_CONFIG } from "@/lib/organizations/consultancy";
 import { MAX_ORGANIZATION_NAME } from "@/lib/organizations/name";
+import { START_WAYS, type StartWay } from "@/lib/organizations/start";
+import { cn } from "@/lib/utils";
 
-/** What a start form's Server Action returns: why it did not start one, or null. */
+/** What the form's Server Action returns: why it did not start one, or null. */
 export type StartFormState = {
   error: "blank" | "too-long" | "no-copy" | "signed-out" | "failed" | null;
 };
 
 export type StartAction = (previous: StartFormState, form: FormData) => Promise<StartFormState>;
 
-const FIELD = controlClassName();
-
 const INITIAL: StartFormState = { error: null };
-
-type StartFormProps = {
-  heading: string;
-  intro: string;
-  submit: string;
-  defaultName?: string;
-  action: StartAction;
-};
-
-/** One way to start an organization: a name and a button, and why it failed, if it did. */
-function StartForm({ heading, intro, submit, defaultName, action }: StartFormProps) {
-  const t = useTranslations("Organization");
-  const locale = useLocale();
-  const [state, formAction, pending] = useActionState(action, INITIAL);
-  const id = useId();
-  const nameId = `${id}-name`;
-  const errorId = `${id}-error`;
-  const headingId = `${id}-heading`;
-  const invalid = state.error === "blank" || state.error === "too-long";
-
-  return (
-    <section
-      aria-labelledby={headingId}
-      className="flex w-full max-w-md flex-col gap-3 rounded-lg border p-5 text-left"
-    >
-      <h2 id={headingId} className="text-lg font-semibold">
-        {heading}
-      </h2>
-      <p className="text-sm text-muted-foreground">{intro}</p>
-      <form action={formAction} noValidate className="flex flex-col gap-3">
-        {/* The action leads on in the page's locale: it cannot read it itself. */}
-        <input type="hidden" name="locale" value={locale} />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={nameId} className="text-sm font-medium">
-            {t("nameLabel")}
-          </label>
-          <input
-            id={nameId}
-            name="name"
-            required
-            maxLength={MAX_ORGANIZATION_NAME}
-            defaultValue={defaultName}
-            autoComplete="organization"
-            aria-invalid={invalid || undefined}
-            aria-describedby={state.error ? errorId : undefined}
-            className={FIELD}
-          />
-        </div>
-        {state.error && (
-          <p id={errorId} role="alert" className="text-[13px] text-status-bad-text">
-            {t(`errors.${state.error}`)}
-          </p>
-        )}
-        {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
-        <Button
-          type="submit"
-          aria-disabled={pending}
-          className="self-start aria-disabled:opacity-50"
-          onClick={(event) => {
-            if (pending) event.preventDefault();
-          }}
-        >
-          {submit}
-        </Button>
-      </form>
-    </section>
-  );
-}
 
 type StartOrganizationProps = {
   /** The visitor's cookie leads to a copy of the demo, which can be adopted (ADR 0012). */
   canAdopt: boolean;
-  createEmpty: StartAction;
-  /** Creates an empty organization, then leads to the import of its categories (ADR 0016). */
-  createAndImport: StartAction;
-  adopt: StartAction;
+  action: StartAction;
 };
 
 /**
- * The ways to start an organization: adopting the visitor's copy, when there is one, empty, or
- * from a spreadsheet.
+ * Starting an organization as GitHub's «Create a new repository» (ADR 0017): its name, how to
+ * start, the template's settings and one button whose words follow the choice.
  */
-export function StartOrganization({
-  canAdopt,
-  createEmpty,
-  createAndImport,
-  adopt,
-}: StartOrganizationProps) {
+export function StartOrganization({ canAdopt, action }: StartOrganizationProps) {
   const t = useTranslations("Organization");
+  const locale = useLocale();
+  const [state, formAction, pending] = useActionState(action, INITIAL);
+  const [way, setWay] = useState<StartWay>("import");
+  const id = useId();
+  const nameId = `${id}-name`;
+  const noteId = `${id}-note`;
+  const waysId = `${id}-ways`;
+  const nameError = state.error === "blank" || state.error === "too-long" ? state.error : null;
+  const invalid = nameError !== null;
+  const nameInput = useRef<HTMLInputElement>(null);
+  // Every refusal of the name leads back to it, the second time too: each answer is a new state.
+  useEffect(() => {
+    if (state.error === "blank" || state.error === "too-long") nameInput.current?.focus();
+  }, [state]);
+  const help = way === "adopt" && !invalid;
+
   return (
-    <div className="flex w-full flex-col items-center gap-4">
-      {canAdopt && (
-        <StartForm
-          heading={t("adoptHeading")}
-          intro={t("adoptIntro")}
-          submit={t("adopt")}
-          defaultName={t("exampleName")}
-          action={adopt}
+    <form
+      action={formAction}
+      noValidate
+      // Sent by hand, or React would empty the fields when the action answers with an error.
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (pending) return;
+        const form = new FormData(event.currentTarget);
+        startTransition(() => formAction(form));
+      }}
+      className="flex w-full flex-col gap-6 text-left"
+    >
+      {/* The action leads on in the page's locale: it cannot read it itself. */}
+      <input type="hidden" name="locale" value={locale} />
+      {canAdopt && <input type="hidden" name="exampleName" value={t("exampleName")} />}
+      <div className="flex max-w-md flex-col gap-1.5">
+        <label htmlFor={nameId} className="text-sm font-semibold">
+          {t("nameLabel")}
+          {way !== "adopt" && (
+            <span aria-hidden className="text-status-bad-text">
+              {" "}
+              *
+            </span>
+          )}
+        </label>
+        <input
+          ref={nameInput}
+          id={nameId}
+          name="name"
+          required={way !== "adopt"}
+          maxLength={MAX_ORGANIZATION_NAME}
+          autoComplete="organization"
+          placeholder={way === "adopt" ? t("exampleName") : t("start.namePlaceholder")}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid || help ? noteId : undefined}
+          className={controlClassName()}
         />
+        {nameError && (
+          <p id={noteId} role="alert" className="text-[13px] text-status-bad-text">
+            {t(`errors.${nameError}`)}
+          </p>
+        )}
+        {help && (
+          <p id={noteId} className="text-[13px] text-muted-foreground">
+            {t("start.nameHelp", { name: t("exampleName") })}
+          </p>
+        )}
+      </div>
+
+      <fieldset aria-labelledby={waysId} className="border-t pt-5">
+        <legend id={waysId} className="float-left mb-2.5 w-full text-sm font-semibold">
+          {t("start.ways")}
+        </legend>
+        <div className="clear-both grid gap-2.5 sm:grid-cols-2">
+          {START_WAYS.filter((value) => value !== "adopt" || canAdopt).map((value) => (
+            <WayCard
+              key={value}
+              way={value}
+              checked={way === value}
+              onChange={() => setWay(value)}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <TemplateValues />
+
+      <div className="flex flex-wrap items-center gap-3 border-t pt-5">
+        {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
+        <Button type="submit" aria-disabled={pending} className="aria-disabled:opacity-50">
+          {t(`start.submit.${way}`)}
+        </Button>
+        {state.error && !invalid && (
+          <p role="alert" className="text-[13px] text-status-bad-text">
+            {t(`errors.${state.error}`)}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}
+
+type WayCardProps = { way: StartWay; checked: boolean; onChange: () => void };
+
+/** One way to start, as a card to choose. */
+function WayCard({ way, checked, onChange }: WayCardProps) {
+  const t = useTranslations("Organization.start");
+  const id = useId();
+  const titleId = `${id}-title`;
+  const recommendedId = `${id}-recommended`;
+  const descriptionId = `${id}-description`;
+  const recommended = way === "import";
+  return (
+    <label
+      className={cn(
+        "flex cursor-pointer items-start gap-2.5 rounded-lg border p-3.5 transition-colors duration-(--duration-fast) motion-reduce:transition-none",
+        "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+        checked ? "border-primary ring-1 ring-primary" : "hover:bg-accent",
+        way === "adopt" && "sm:col-span-2",
       )}
-      <StartForm
-        heading={t("emptyHeading")}
-        intro={t("emptyIntro")}
-        submit={t("createEmpty")}
-        action={createEmpty}
+    >
+      <input
+        type="radio"
+        name="way"
+        value={way}
+        checked={checked}
+        onChange={onChange}
+        // Named by the title alone; the rest describes it.
+        aria-labelledby={titleId}
+        aria-describedby={recommended ? `${recommendedId} ${descriptionId}` : descriptionId}
+        className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none"
       />
-      <StartForm
-        heading={t("importHeading")}
-        intro={t("importIntro")}
-        submit={t("createAndImport")}
-        action={createAndImport}
-      />
+      <span className="flex flex-col items-start gap-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span id={titleId} className="text-sm font-semibold">
+            {t(`${way}.title`)}
+          </span>
+          {recommended && (
+            <Chip tone="demo" id={recommendedId}>
+              {t("recommended")}
+            </Chip>
+          )}
+        </span>
+        <span id={descriptionId} className="text-[13px] text-muted-foreground">
+          {t(`${way}.description`)}
+        </span>
+      </span>
+    </label>
+  );
+}
+
+/** What every organization starts with: the Consultancy template, as the code holds it. */
+function TemplateValues() {
+  const t = useTranslations("Organization.start");
+  const { percent } = useSummaryFormat();
+  const values = [
+    t("templateValues.hours", { hours: CONSULTANCY_CONFIG.netAnnualHours }),
+    t("templateValues.week", { hours: CONSULTANCY_CONFIG.defaultWeeklyHours }),
+    t("templateValues.overhead", { percent: percent(CONSULTANCY_COST_CONFIG.overhead) }),
+    t("templateValues.buffer", { percent: percent(CONSULTANCY_COST_CONFIG.buffer) }),
+    t("templateValues.margin", { percent: percent(CONSULTANCY_COST_CONFIG.targetMargin) }),
+  ];
+  return (
+    <div className="flex flex-col gap-2 border-t pt-5">
+      <p className="text-sm">{t("template")}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {values.map((value) => (
+          <li key={value} className="rounded-sm bg-muted px-2 py-0.5 text-[13px] tabular-nums">
+            {value}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
