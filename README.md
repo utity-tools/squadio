@@ -48,7 +48,7 @@ Spanish is the default locale; drop `/en` from a link to see it in Spanish.
   <img src="docs/images/example-team-dark.png" alt="Plan A's team emptied, in the dark theme, and the picker of example teams: Product with a platform chosen, its structure of six open roles, and each role matched to one of the organization's categories" width="49%">
 </p>
 <p>
-  <img src="docs/images/import-light.png" alt="Importing a categories file, in its review step: three rows, one ready, one with a warning for its empty cells and one with an error to fix in place, and the import held until it is fixed" width="49%">
+  <img src="docs/images/import-light.png" alt="Importing a categories file, in its review step: both files with their steps, a verdict that holds the import until one row with an error is fixed, and that row with its cell outlined and the issue as a note under it" width="49%">
 </p>
 <p>
   <img src="docs/images/inicio-light.png" alt="Home: what needs the reader, in tabs to decide, to fix and warnings, above the riskiest projects with their margins, and today's occupancy by category beside them" width="49%">
