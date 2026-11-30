@@ -71,7 +71,7 @@ export function ScenarioShell({
           {/* The dot grid stays lighter than any border (canvas brief, "Themes and contrast"). */}
           <main
             aria-label={t("team")}
-            className="min-h-96 bg-[radial-gradient(color-mix(in_oklab,var(--border)_60%,transparent)_1px,transparent_1px)] bg-size-[16px_16px] md:min-h-0 md:flex-1 md:overflow-auto"
+            className="min-h-96 bg-[radial-gradient(color-mix(in_oklab,var(--border)_60%,transparent)_1px,transparent_1px)] bg-size-[1rem_1rem] md:min-h-0 md:flex-1 md:overflow-auto"
           >
             {team}
           </main>

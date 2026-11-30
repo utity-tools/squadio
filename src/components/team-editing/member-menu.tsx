@@ -69,7 +69,7 @@ export function MemberMenu({
             aria-label={t("actions", { name })}
             onPointerDown={onTriggerPress}
             className={cn(
-              "inline-flex size-6 items-center justify-center rounded-md border bg-background text-muted-foreground shadow-xs hover:bg-muted hover:text-foreground",
+              "inline-flex size-6 items-center justify-center rounded-md border bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
               className,
             )}
           >

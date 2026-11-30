@@ -46,4 +46,11 @@ describe("the design scale", () => {
       ),
     ).toEqual([]);
   });
+
+  it("has one red, and no shadow under what does not float", () => {
+    expect(offenders(/(?<![\w-])(?:[a-z-]+:)*(?:bg|text|border|ring)-destructive[\w/-]*/g)).toEqual(
+      [],
+    );
+    expect(offenders(/(?<![\w-])shadow-xs/g)).toEqual([]);
+  });
 });

@@ -146,7 +146,7 @@ export function UploadStep({
           "rounded-lg border transition-colors duration-(--duration-fast) motion-reduce:transition-none",
           loaded
             ? "bg-card"
-            : "flex min-h-36 flex-col items-center justify-center gap-1.5 border-dashed bg-muted/30 px-6 py-6 text-center",
+            : "flex min-h-36 flex-col items-center justify-center gap-1.5 border-dashed bg-subtle px-6 py-6 text-center",
           dragging && "border-solid border-brand bg-brand-soft/40",
         )}
       >
@@ -248,7 +248,7 @@ export function UploadStep({
                       <th
                         key={header}
                         scope="col"
-                        className="bg-muted/50 px-3 py-2 text-left font-mono font-normal whitespace-nowrap text-muted-foreground"
+                        className="bg-subtle px-3 py-2 text-left font-mono font-normal whitespace-nowrap text-muted-foreground"
                       >
                         {header}
                       </th>

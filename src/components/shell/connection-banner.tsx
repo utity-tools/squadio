@@ -63,14 +63,14 @@ export function ConnectionBanner() {
   return (
     <div role="status">
       {!online && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-status-warn/40 tint-warn px-4 py-2 text-body">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-status-warn/50 tint-warn px-4 py-2 text-body">
           <WifiOffIcon aria-hidden className="size-4 shrink-0 text-status-warn-text" />
           <span className="font-semibold text-status-warn-text">{t("offline")}</span>{" "}
           <span className="text-foreground">{t("offlineDetail")}</span>
         </p>
       )}
       {online && back && (
-        <p className="flex items-center gap-2 border-b border-status-ok/40 tint-ok px-4 py-2 text-body">
+        <p className="flex items-center gap-2 border-b border-status-ok/50 tint-ok px-4 py-2 text-body">
           <WifiIcon aria-hidden className="size-4 shrink-0 text-status-ok-text" />
           <span className="font-semibold text-status-ok-text">{t("back")}</span>
         </p>

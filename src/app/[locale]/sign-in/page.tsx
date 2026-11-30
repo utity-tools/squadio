@@ -70,7 +70,7 @@ async function SignInOptions({
     <>
       <p className="max-w-md text-balance text-muted-foreground">{t("intro")}</p>
       {error !== undefined && (
-        <p role="alert" className="text-body text-destructive">
+        <p role="alert" className="text-body text-status-bad-text">
           {t("failed")}
         </p>
       )}

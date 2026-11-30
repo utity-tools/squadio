@@ -14,7 +14,7 @@ describe("Panel", () => {
     );
 
     const panel = screen.getByRole("region", { name: "Coste por categoría" });
-    expect(panel).toHaveClass("rounded-xl", "border", "bg-card", "shadow-xs");
+    expect(panel).toHaveClass("rounded-xl", "border", "bg-card");
     expect(screen.getByRole("heading", { level: 2 })).toHaveClass("text-heading");
   });
 });
@@ -24,7 +24,7 @@ describe("Kpi", () => {
     render(<Kpi label="Margen" value="18,4 %" />);
 
     const card = screen.getByText("Margen").closest("[data-slot=kpi]");
-    expect(card).toHaveClass("rounded-xl", "border", "bg-card", "shadow-xs");
+    expect(card).toHaveClass("rounded-xl", "border", "bg-card");
     expect(screen.getByText("18,4 %")).toHaveClass("tabular-nums", "text-page");
     expect(screen.getByText("18,4 %")).not.toHaveClass("font-mono");
   });

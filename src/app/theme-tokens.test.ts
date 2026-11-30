@@ -32,7 +32,6 @@ const textPairs: [string, string][] = [
   ["primary-foreground", "primary"],
   ["secondary-foreground", "secondary"],
   ["accent-foreground", "accent"],
-  ["destructive-foreground", "destructive"],
   ["muted-foreground", "muted"],
   ["muted-foreground", "background"],
   ["muted-foreground", "card"],
@@ -52,7 +51,7 @@ const textPairs: [string, string][] = [
 
 const uiPairs: [string, string][] = [
   ...surfaces.map((surface): [string, string] => ["ring", surface]),
-  ...surfaces.map((surface): [string, string] => ["destructive", surface]),
+  ...surfaces.map((surface): [string, string] => ["input", surface]),
   ...[...statuses, "brand"].flatMap((fill) =>
     surfaces.map((surface): [string, string] => [fill, surface]),
   ),
@@ -95,6 +94,18 @@ describe.each(Object.entries(themes))("the %s theme", (_, theme) => {
     expect(ratio("selected", "background")).toBeGreaterThanOrEqual(1.25);
   });
 });
+
+// The destructive button's hover: its fill mixed with black, so its words stay at 4.5:1.
+it.each(Object.entries(themes))(
+  "keeps the red button's words readable on hover (%s)",
+  (_, theme) => {
+    expect(css).toContain(
+      "--color-status-bad-hover: color-mix(in oklab, var(--status-bad) 90%, black);",
+    );
+    const hover = mixOklab(theme["status-bad"]!, "oklch(0 0 0)", 0.9);
+    expect(contrastRatio(theme["status-bad-foreground"]!, hover)).toBeGreaterThanOrEqual(4.5);
+  },
+);
 
 // The tints behind status chips, alerts and pending cards: the fill at 12 % over the page, the
 // mix the contrast test above checks.

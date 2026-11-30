@@ -145,7 +145,7 @@ export function DangerZone({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex w-full max-w-2xl flex-col gap-4 rounded-lg border border-destructive/40 p-4 text-left"
+      className="flex w-full max-w-2xl flex-col gap-4 rounded-lg border border-status-bad/50 p-4 text-left"
     >
       <h2 id={headingId} className="text-title font-semibold">
         {t("heading")}

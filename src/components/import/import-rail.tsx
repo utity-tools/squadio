@@ -39,7 +39,7 @@ export function ImportRail({ kind, step, previousDone }: ImportRailProps) {
               aria-current={isCurrent ? "step" : undefined}
               className={cn(
                 "flex flex-col gap-2 px-4 py-3 [&+li]:border-t md:[&+li]:border-t-0 md:[&+li]:border-l",
-                isCurrent ? "bg-card" : "bg-muted/50",
+                isCurrent ? "bg-card" : "bg-subtle",
               )}
             >
               <div className="flex items-center justify-between gap-2">

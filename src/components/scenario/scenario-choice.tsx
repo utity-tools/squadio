@@ -192,7 +192,7 @@ export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
             </p>
           )}
           {refusal && (
-            <p key={refusal.attempt} role="alert" className="text-body text-destructive">
+            <p key={refusal.attempt} role="alert" className="text-body text-status-bad-text">
               {t(`refused.${refusal.reason}`)}
             </p>
           )}

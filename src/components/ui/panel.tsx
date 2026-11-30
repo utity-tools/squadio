@@ -2,9 +2,9 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-const CARD = "flex min-w-0 flex-col rounded-xl border bg-card text-card-foreground shadow-xs";
+const CARD = "flex min-w-0 flex-col rounded-xl border bg-card text-card-foreground";
 
-/** A section of a page: bordered, radius 14, the faintest shadow (ADR 0014). */
+/** A section of a page: bordered, radius 14, no shadow: it does not float. */
 function Panel({ className, ...props }: React.ComponentProps<"section">) {
   return (
     <section data-slot="panel" className={cn(CARD, "gap-3 px-4 py-4", className)} {...props} />

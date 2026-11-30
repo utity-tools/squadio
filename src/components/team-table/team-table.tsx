@@ -354,7 +354,7 @@ export function TeamTable({
                   }
                   className={cn(
                     "cursor-pointer border-b focus-visible:-outline-offset-2",
-                    isSelected ? "bg-selected text-selected-foreground" : "hover:bg-muted/50",
+                    isSelected ? "bg-selected text-selected-foreground" : "hover:bg-subtle",
                   )}
                 >
                   {COLUMNS.map((column, index) => (

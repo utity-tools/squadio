@@ -132,7 +132,7 @@ export function OrganizationSwitcher({
         </DropdownMenuContent>
       </DropdownMenu>
       {failed && (
-        <p role="alert" className="text-body text-destructive">
+        <p role="alert" className="text-body text-status-bad-text">
           {t("switchFailed")}
         </p>
       )}
