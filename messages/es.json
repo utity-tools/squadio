@@ -381,7 +381,7 @@
           "no-organization": "Tu cuenta ya no pertenece a ninguna organización.",
           "read-only": "Tu rol es de lector: puedes ver los datos de la organización, pero no cambiarlos.",
           "no-rate-access": "Crear proyectos necesita acceso a tarifas.",
-          "failed": "No se ha podido crear el proyecto. Inténtalo de nuevo."
+          "failed": "No se ha podido crear el proyecto. Vuelve a intentarlo."
         }
       },
       "edit": {
@@ -396,7 +396,7 @@
           "read-only": "Tu rol es de lector: puedes ver los datos de la organización, pero no cambiarlos.",
           "no-rate-access": "Editar proyectos necesita acceso a tarifas.",
           "not-found": "Este proyecto ya no existe en tu organización.",
-          "failed": "No se ha podido guardar el proyecto. Inténtalo de nuevo."
+          "failed": "No se ha podido guardar el proyecto. Vuelve a intentarlo."
         }
       }
     },
@@ -540,7 +540,7 @@
           "read-only": "Tu rol es de lector: puedes ver los datos de la organización, pero no cambiarlos.",
           "no-rate-access": "Guardar costes necesita acceso a tarifas.",
           "not-found": "Esta categoría ya no existe.",
-          "failed": "No se ha podido guardar la categoría. Inténtalo de nuevo."
+          "failed": "No se ha podido guardar la categoría. Vuelve a intentarlo."
         },
         "small": "Categoría pequeña: su coste puede revelar un salario"
       },
@@ -556,7 +556,7 @@
         "no-organization": "Tu cuenta ya no pertenece a ninguna organización.",
         "read-only": "Tu rol es de lector: puedes ver los datos de la organización, pero no cambiarlos.",
         "not-found": "Este proyecto ya no existe.",
-        "failed": "No se ha podido crear el escenario. Inténtalo de nuevo.",
+        "failed": "No se ha podido crear el escenario. Vuelve a intentarlo.",
         "no-categories": "Crea antes una categoría: el equipo se monta con ellas."
       }
     }
@@ -611,7 +611,7 @@
         "read-only": "Tu rol es de lector: puedes ver los datos de la organización, pero no cambiarlos.",
         "no-rate-access": "Guardar personas necesita acceso a tarifas.",
         "not-found": "Esta persona ya no existe.",
-        "failed": "No se ha podido guardar la persona. Inténtalo de nuevo."
+        "failed": "No se ha podido guardar la persona. Vuelve a intentarlo."
       }
     },
     "import": "Importar desde una hoja de cálculo",
@@ -809,8 +809,8 @@
     "weeksFor": "de {name}"
   },
   "ScenarioError": {
-    "title": "No hemos podido abrir este escenario",
-    "description": "Algo ha fallado al leerlo. Prueba otra vez dentro de un momento."
+    "title": "No se ha podido abrir este escenario",
+    "description": "Algo ha fallado al leerlo. Vuelve a intentarlo dentro de un momento."
   },
   "ErrorPage": {
     "retry": "Reintentar",
@@ -822,8 +822,8 @@
     "copied": "Referencia copiada"
   },
   "PageError": {
-    "title": "No hemos podido abrir esta página",
-    "description": "Algo ha fallado al leerla. Prueba otra vez dentro de un momento."
+    "title": "No se ha podido abrir esta página",
+    "description": "Algo ha fallado al leerla. Vuelve a intentarlo dentro de un momento."
   },
   "TeamTree": {
     "label": "Árbol del equipo",
@@ -843,7 +843,7 @@
       "description": "Sus asignaciones aparecerán aquí."
     },
     "layoutError": {
-      "title": "No podemos dibujar este equipo",
+      "title": "No se ha podido dibujar este equipo",
       "assignment": "{title} ({person})",
       "duplicateId": "La asignación {name} aparece dos veces.",
       "unknownReportsTo": "{name} depende de una asignación que no está en este escenario.",
@@ -1242,7 +1242,7 @@
     "activeOrganization": "en la que trabajas",
     "workIn": "Trabajar aquí",
     "workInLabel": "Trabajar aquí: {name}",
-    "switchFailed": "No pudimos cambiar de organización. Inténtalo de nuevo.",
+    "switchFailed": "No se ha podido cambiar de organización. Vuelve a intentarlo.",
     "start": {
       "ways": "¿Cómo quieres empezar?",
       "recommended": "Recomendado",
@@ -1317,13 +1317,13 @@
       "pending": "Ya hay una invitación pendiente para ese email.",
       "pendingLink": "Ver la invitación",
       "limit": "Hay 20 invitaciones pendientes, el máximo. Revoca alguna antes de invitar.",
-      "failed": "No pudimos crear la invitación. Inténtalo de nuevo."
+      "failed": "No se ha podido crear la invitación. Vuelve a intentarlo."
     },
     "revokeErrors": {
       "signed-out": "Tu sesión ha terminado. Vuelve a iniciar sesión.",
       "not-owner": "Solo el propietario puede revocar invitaciones.",
       "not-found": "Esa invitación ya no está pendiente.",
-      "failed": "No pudimos revocar la invitación. Inténtalo de nuevo."
+      "failed": "No se ha podido revocar la invitación. Vuelve a intentarlo."
     },
     "manage": {
       "makeViewer": "Hacer lector",
@@ -1345,7 +1345,7 @@
       "signed-out": "Tu sesión ha terminado. Vuelve a iniciar sesión.",
       "not-owner": "Solo el propietario puede cambiar roles y quitar miembros.",
       "not-found": "Esa persona ya no está en la organización, o su rol no se puede cambiar.",
-      "failed": "No pudimos guardar el cambio. Inténtalo de nuevo."
+      "failed": "No se ha podido guardar el cambio. Vuelve a intentarlo."
     }
   },
   "Invitation": {
@@ -1373,7 +1373,7 @@
     "errors": {
       "signed-out": "Tu sesión ha terminado. Vuelve a entrar.",
       "not-found": "Esta invitación ya no está disponible.",
-      "failed": "No pudimos aceptar la invitación. Inténtalo de nuevo."
+      "failed": "No se ha podido aceptar la invitación. Vuelve a intentarlo."
     }
   },
   "Field": {
@@ -1418,7 +1418,7 @@
       "too-many": "Este proyecto ya tiene 20 escenarios, el máximo.",
       "no-rate-access": "Duplicar copia costes, y necesita acceso a tarifas.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
-      "failed": "No se ha podido duplicar el escenario. Inténtalo de nuevo."
+      "failed": "No se ha podido duplicar el escenario. Vuelve a intentarlo."
     }
   },
   "Comparison": {
@@ -1629,7 +1629,7 @@
       "not-found": "Este escenario ya no existe. Recarga la página.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
       "busy": "Espera a que termine lo que está en curso.",
-      "failed": "No se ha podido guardar la revisión. Inténtalo de nuevo."
+      "failed": "No se ha podido guardar la revisión. Vuelve a intentarlo."
     }
   },
   "AlternativeOrigin": {
@@ -1649,7 +1649,7 @@
       "no-rate-access": "Proponer una alternativa copia costes, y necesita acceso a tarifas.",
       "template": "La demo no se puede cambiar. Recarga la página.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
-      "failed": "No se ha podido proponer la alternativa. Inténtalo de nuevo."
+      "failed": "No se ha podido proponer la alternativa. Vuelve a intentarlo."
     }
   },
   "Import": {
@@ -1733,7 +1733,7 @@
       "empty": "vacía",
       "fix": "Corregir {field} de la fila {row}: {value}",
       "fixInput": "{field} de la fila {row}",
-      "note": "Haz clic en una celda marcada para corregirla aquí, o arregla tu archivo y vuelve a subirlo. Las celdas vacías no borran lo que ya tenías.",
+      "note": "Pulsa una celda marcada para corregirla aquí, o arregla tu archivo y vuelve a subirlo. Las celdas vacías no borran lo que ya tenías.",
       "blocked": "{count, plural, one {Corrígela para importar} other {Corrígelas para importar}}. Todo o nada.",
       "importing": "Importando…",
       "tabs": {

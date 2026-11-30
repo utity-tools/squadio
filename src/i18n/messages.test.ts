@@ -36,4 +36,12 @@ describe("messages", () => {
       ).toBe(true);
     }
   });
+
+  // "No se ha podido… Vuelve a intentarlo." and "… could not be… Try again.": neither blames
+  // anyone, and no error speaks as "we".
+  it("tells what failed in one voice", () => {
+    expect(JSON.stringify(es)).not.toMatch(/nténtalo de nuevo|pudimos|hemos podido|No podemos/);
+    // A missing page is an answer, not a failure: "We couldn't find this page" stays.
+    expect(JSON.stringify(en)).not.toMatch(/[Ww]e (?:can't|cannot|couldn't (?!find))|Please try/);
+  });
 });

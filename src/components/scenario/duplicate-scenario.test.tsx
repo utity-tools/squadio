@@ -71,7 +71,7 @@ describe("DuplicateButton", () => {
     for (let attempt = 0; attempt < 2; attempt++) {
       await user.click(screen.getByRole("button", { name: "Duplicar" }));
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "No se ha podido duplicar el escenario. Inténtalo de nuevo.",
+        "No se ha podido duplicar el escenario. Vuelve a intentarlo.",
       );
     }
   });

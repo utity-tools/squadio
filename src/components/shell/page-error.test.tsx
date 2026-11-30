@@ -26,10 +26,10 @@ describe("PageError", () => {
     renderWithIntl(<PageError error={new Error("secret detail")} retry={() => {}} />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "No hemos podido abrir esta página" }),
+      screen.getByRole("heading", { level: 1, name: "No se ha podido abrir esta página" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent(
-      "Algo ha fallado al leerla. Prueba otra vez dentro de un momento.",
+      "Algo ha fallado al leerla. Vuelve a intentarlo dentro de un momento.",
     );
     expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument();
   });
@@ -38,7 +38,7 @@ describe("PageError", () => {
     renderWithIntl(<PageError of="scenario" error={new Error("down")} retry={() => {}} />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "No hemos podido abrir este escenario" }),
+      screen.getByRole("heading", { level: 1, name: "No se ha podido abrir este escenario" }),
     ).toBeInTheDocument();
   });
 

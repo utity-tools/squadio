@@ -70,7 +70,7 @@ describe("ProposeAlternative", () => {
     for (let attempt = 0; attempt < 2; attempt++) {
       await user.click(screen.getByRole("button", { name: "Proponer alternativa" }));
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "No se ha podido proponer la alternativa. Inténtalo de nuevo.",
+        "No se ha podido proponer la alternativa. Vuelve a intentarlo.",
       );
     }
   });

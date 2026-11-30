@@ -24,7 +24,7 @@ describe("ScenarioError", () => {
     renderWithIntl(<ScenarioError error={new Error("secret detail")} retry={() => {}} />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "No hemos podido abrir este escenario" }),
+      screen.getByRole("heading", { level: 1, name: "No se ha podido abrir este escenario" }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument();
   });
