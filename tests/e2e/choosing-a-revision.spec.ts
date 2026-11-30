@@ -31,7 +31,7 @@ const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" }
 const revisionLines = historySteps;
 const chooseButton = (page: Page) =>
   banner(page).getByRole("button", { name: "Elegir esta revisión" });
-const chosenChip = (page: Page) => banner(page).getByText("Revisión elegida", { exact: true });
+const chosenChip = (page: Page) => rail(page).getByText("Revisión elegida", { exact: true });
 const tree = (page: Page) => page.getByRole("application", { name: "Árbol del equipo" });
 const node = (page: Page, name: string) =>
   tree(page).getByRole("button", { name: new RegExp(`^${name}\\s*,`) });
@@ -116,6 +116,27 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   await page.getByRole("dialog").getByRole("button", { name: "Quitar la elección" }).click();
   await expect(node(page, "Project manager")).toBeVisible();
   await expect(node(page, "DevOps engineer")).toHaveCount(0);
+});
+
+test("chosen with the panel hidden, the focus goes to the revision's name", async ({ page }) => {
+  await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
+  await expectHydrated(node(page, "Project manager"));
+  await banner(page).getByRole("button", { name: "Guardar revisión" }).click();
+  await expectOnCopy(page, GUIDE_SCENARIO);
+  await openHistory(page);
+  await revisionLines(page).first().getByRole("link", { name: "revisión 1", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan A · Revisión 1");
+  await expectHydrated(chooseButton(page));
+
+  await page.getByRole("button", { name: "Ocultar el panel" }).click();
+  await expect(rail(page)).toBeHidden();
+  await chooseButton(page).click();
+  const dialog = page.getByRole("dialog", { name: "¿Elegir la revisión 1?" });
+  await expect(dialog.getByRole("listitem")).toHaveCount(6);
+  await dialog.getByRole("button", { name: "Elegir la revisión 1" }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
 test("a member reads that the demo's delivery revision is the chosen one, with nothing to choose", async ({

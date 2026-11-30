@@ -1,13 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Tabs } from "radix-ui";
 import { type ReactNode, useId } from "react";
 
 import { useDayRange } from "@/components/format/use-day-range";
 import { Link } from "@/i18n/navigation";
 import type { OpenScenario } from "@/lib/scenarios/scenario-view";
 
+import { CardTabs } from "./card-tabs";
 import { useScenarioView } from "./scenario-editor";
 import { ScenarioStateChip } from "./scenario-state-chip";
 
@@ -25,9 +25,6 @@ type Slots = {
 };
 
 export type ScenarioCardViewProps = Slots & Pick<OpenScenario, "project" | "scenario" | "span">;
-
-const TAB =
-  "-mb-px border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground motion-reduce:transition-none";
 
 /**
  * The scenario's card, at the top of the right panel (ADR 0017), as a pull request's header: what
@@ -50,6 +47,26 @@ export function ScenarioCardView({
   const pricing = header(`pricingModels.${project.pricingModel}`);
   const terms = span ? `${pricing} · ${dayRange(span.start, span.end)}` : pricing;
   const nameId = useId();
+  const details = (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      <dt className="text-muted-foreground">{t("project")}</dt>
+      <dd>{project.name}</dd>
+      <dt className="text-muted-foreground">{header("pricingModel")}</dt>
+      <dd>{pricing}</dd>
+      {span && (
+        <>
+          <dt className="text-muted-foreground">{header("span")}</dt>
+          <dd>
+            {dayRange(span.start, span.end)}
+            <span className="text-muted-foreground">
+              {" · "}
+              {header("workingDays", { count: span.workingDays })}
+            </span>
+          </dd>
+        </>
+      )}
+    </dl>
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -85,41 +102,14 @@ export function ScenarioCardView({
         {origin}
       </div>
 
-      <Tabs.Root defaultValue="result" className="flex flex-col gap-5">
-        <Tabs.List aria-label={t("tabsLabel")} className="flex gap-5 border-b">
-          <Tabs.Trigger value="result" className={TAB}>
-            {t("result")}
-          </Tabs.Trigger>
-          <Tabs.Trigger value="history" className={TAB}>
-            {t("history")}
-          </Tabs.Trigger>
-          <Tabs.Trigger value="details" className={TAB}>
-            {t("details")}
-          </Tabs.Trigger>
-        </Tabs.List>
-        <Tabs.Content value="result">{result}</Tabs.Content>
-        <Tabs.Content value="history">{history}</Tabs.Content>
-        <Tabs.Content value="details">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">{t("project")}</dt>
-            <dd>{project.name}</dd>
-            <dt className="text-muted-foreground">{header("pricingModel")}</dt>
-            <dd>{pricing}</dd>
-            {span && (
-              <>
-                <dt className="text-muted-foreground">{header("span")}</dt>
-                <dd>
-                  {dayRange(span.start, span.end)}
-                  <span className="text-muted-foreground">
-                    {" · "}
-                    {header("workingDays", { count: span.workingDays })}
-                  </span>
-                </dd>
-              </>
-            )}
-          </dl>
-        </Tabs.Content>
-      </Tabs.Root>
+      <CardTabs
+        label={t("tabsLabel")}
+        tabs={[
+          { value: "result", label: t("result"), content: result },
+          { value: "history", label: t("history"), content: history },
+          { value: "details", label: t("details"), content: details },
+        ]}
+      />
     </div>
   );
 }

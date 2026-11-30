@@ -7,7 +7,6 @@ import { ScenarioSummary, type ScenarioSummaryProps } from "@/components/scenari
  * their formatters to the count-up, which a server component cannot hand to a client one.
  */
 export function RevisionSummary({ scenario }: Pick<ScenarioSummaryProps, "scenario">) {
-  // No card names this rail yet, so its heading shows: v0.7 slice 7 hides it when the page gets
-  // tabs, as the scenario card's.
-  return <ScenarioSummary scenario={scenario} heading="visible" />;
+  // The card's «Resultado» tab names it on screen, so its heading is heard only.
+  return <ScenarioSummary scenario={scenario} heading="hidden" />;
 }

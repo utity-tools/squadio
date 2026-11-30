@@ -108,6 +108,21 @@ describe("HistoryTimeline", () => {
     }
   });
 
+  it("marks the revision the page shows, when it is one", () => {
+    const { unmount } = renderWithIntl(
+      <HistoryTimeline revisions={lines} anonymous="visitor" current={FIRST} />,
+    );
+    const [newest, first] = steps();
+    expect(within(first!).getByText("Esta")).toHaveAttribute("data-slot", "chip");
+    expect(within(first!).getByRole("link")).toHaveAttribute("aria-current", "page");
+    expect(within(newest!).queryByText("Esta")).toBeNull();
+    expect(within(newest!).getByRole("link")).not.toHaveAttribute("aria-current");
+    unmount();
+
+    renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" />);
+    expect(screen.queryByText("Esta")).toBeNull();
+  });
+
   it("links each revision to its page, keeping the query", () => {
     renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" query="?access=none" />);
 

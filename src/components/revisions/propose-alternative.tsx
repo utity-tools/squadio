@@ -2,8 +2,9 @@
 
 import { GitBranchPlusIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 
+import { BarRefusal } from "@/components/scenario/bar-refusal";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 
@@ -43,6 +44,7 @@ export function ProposeAlternative({
   const [opening, startOpening] = useTransition();
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const hintId = useId();
+  const button = useRef<HTMLButtonElement>(null);
   const busy = sending || opening;
 
   const propose = async () => {
@@ -69,26 +71,33 @@ export function ProposeAlternative({
   };
 
   return (
-    <span className="inline-flex flex-col items-end gap-1">
+    <span className="relative inline-flex">
       <Button
+        ref={button}
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
         aria-disabled={busy || undefined}
         aria-describedby={hintId}
         onClick={propose}
+        title={t("button")}
         className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
       >
         <GitBranchPlusIcon aria-hidden="true" />
-        {t(busy ? "proposing" : "button")}
+        <span className="lg:sr-only">{t(busy ? "proposing" : "button")}</span>
       </Button>
       <span id={hintId} className="sr-only">
         {t("hint")}
       </span>
       {refusal && (
-        <span role="alert" className="max-w-64 text-right text-[13px] text-status-bad-text">
+        <BarRefusal
+          onDismiss={() => {
+            setRefusal(null);
+            button.current?.focus();
+          }}
+        >
           {t(`errors.${refusal}`)}
-        </span>
+        </BarRefusal>
       )}
     </span>
   );
