@@ -23,6 +23,8 @@ vi.mock("@/i18n/navigation", () => ({
 
 const scenario = (overrides: Partial<PortfolioScenario> & { id: string; name: string }) => ({
   chosen: false,
+  revisionId: null,
+  derivedFromRevisionId: null,
   people: 3,
   openRoles: 1,
   effectiveHours: 2380.5,

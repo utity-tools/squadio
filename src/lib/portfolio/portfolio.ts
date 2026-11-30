@@ -23,6 +23,10 @@ export type PortfolioScenario = {
   id: string;
   name: string;
   chosen: boolean;
+  /** The revision it points at, only when it is chosen. Open, like the next. */
+  revisionId: string | null;
+  /** The revision it is an alternative of; null when it is not one, or that one was deleted. */
+  derivedFromRevisionId: string | null;
   /** Assignments with a person. */
   people: number;
   openRoles: number;
@@ -51,6 +55,8 @@ export type Portfolio = {
   projects: PortfolioProject[];
   /** Every category of the organization, in name order. */
   categories: { id: string; name: string }[];
+  /** Whether some category has a rate. Restricted: null without rate access. */
+  anyCategoryCosted: boolean | null;
   activePeople: number;
   occupancy: CategoryOccupancy[];
 };

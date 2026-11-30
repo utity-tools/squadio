@@ -27,6 +27,8 @@ const scenario = (
   id,
   name,
   chosen,
+  revisionId: null,
+  derivedFromRevisionId: null,
   people: 3,
   openRoles: 1,
   effectiveHours: 2380,
@@ -71,6 +73,7 @@ const portfolio: Portfolio = {
   rateAccess: true,
   projects,
   categories: [{ id: "data", name: "Data Engineer" }],
+  anyCategoryCosted: true,
   activePeople: 15,
   occupancy: [],
 };

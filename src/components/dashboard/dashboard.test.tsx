@@ -27,6 +27,8 @@ const scenario = (
   id,
   name,
   chosen,
+  revisionId: chosen ? `${id}-revision` : null,
+  derivedFromRevisionId: null,
   people: 3,
   openRoles: 0,
   effectiveHours: 1000,
@@ -88,6 +90,7 @@ const portfolio: Portfolio = {
     { id: "pm", name: "Project Manager" },
     { id: "senior", name: "Senior Developer" },
   ],
+  anyCategoryCosted: true,
   activePeople: 15,
   occupancy: [
     { category: { id: "pm", name: "Project Manager" }, percent: 60 },
