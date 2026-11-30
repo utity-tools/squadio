@@ -144,7 +144,7 @@ describe("ScenarioRevision", () => {
     ["conflict", "El escenario ha cambiado en otra pestaña. Recarga la página."],
     ["not-found", "Este escenario ya no existe. Recarga la página."],
     ["limit", "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana."],
-    ["invalid", "No se ha podido guardar la revisión. Inténtalo de nuevo."],
+    ["invalid", "No se ha podido guardar la revisión. Vuelve a intentarlo."],
   ])("says why it was refused: %s", async (reason, message) => {
     renderInEditor(ratesBasis, async () => ({ ok: false, reason }));
     await userEvent.setup().click(screen.getByRole("button", { name: "Guardar revisión" }));

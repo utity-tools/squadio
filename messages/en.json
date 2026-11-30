@@ -809,7 +809,7 @@
     "weeksFor": "for {name}"
   },
   "ScenarioError": {
-    "title": "We couldn't open this scenario",
+    "title": "This scenario could not be opened",
     "description": "Something went wrong while reading it. Try again in a moment."
   },
   "ErrorPage": {
@@ -822,7 +822,7 @@
     "copied": "Reference copied"
   },
   "PageError": {
-    "title": "We couldn't open this page",
+    "title": "This page could not be opened",
     "description": "Something went wrong while reading it. Try again in a moment."
   },
   "TeamTree": {
@@ -843,7 +843,7 @@
       "description": "Its assignments will show here."
     },
     "layoutError": {
-      "title": "We can't draw this team",
+      "title": "This team could not be drawn",
       "assignment": "{title} ({person})",
       "duplicateId": "The assignment {name} appears twice.",
       "unknownReportsTo": "{name} reports to an assignment that is not in this scenario.",
@@ -1169,7 +1169,7 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "signedInAs": "Signed in as",
-    "signOutFailed": "We couldn't sign you out. Try again.",
+    "signOutFailed": "You could not be signed out. Try again.",
     "leave": "Sign out",
     "accountOf": "Account: {name}",
     "language": "Language",
@@ -1185,7 +1185,7 @@
     "intro": "Sign in with your GitHub or Google account. Squadio only keeps your name, your email, the link to your profile picture and your GitHub or Google ID and, for each session, the IP address and browser you sign in from.",
     "github": "Continue with GitHub",
     "google": "Continue with Google",
-    "failed": "We couldn't sign you in. Try again.",
+    "failed": "You could not be signed in. Try again.",
     "closed": "You can't sign in with an account yet. Meanwhile you can try the demo, no account needed.",
     "tryDemo": "Try the demo",
     "signedIn": "You're signed in as {name}.",
@@ -1202,7 +1202,7 @@
       "too-long": "Use 100 characters or fewer.",
       "no-copy": "There is no copy of the demo to keep any more. Edit the demo again, or create an empty organization.",
       "signed-out": "Your session has ended. Sign in again.",
-      "failed": "We couldn't create the organization. Try again."
+      "failed": "The organization could not be created. Try again."
     },
     "exampleBanner": "This organization holds the demo's synthetic example, not your own data.",
     "projectsHeading": "Projects",
@@ -1234,7 +1234,7 @@
       "errors": {
         "signed-out": "Your session has ended. Sign in again.",
         "no-organization": "You no longer have an organization to delete.",
-        "failed": "Could not delete. Try again."
+        "failed": "The deletion could not be completed. Try again."
       }
     },
     "membersLink": "See the members",
@@ -1242,7 +1242,7 @@
     "activeOrganization": "the one you work in",
     "workIn": "Work here",
     "workInLabel": "Work here: {name}",
-    "switchFailed": "We couldn't switch organizations. Try again.",
+    "switchFailed": "The organization could not be switched. Try again.",
     "start": {
       "ways": "How do you want to start?",
       "recommended": "Recommended",
@@ -1317,13 +1317,13 @@
       "pending": "There is already a pending invitation for that email.",
       "pendingLink": "See the invitation",
       "limit": "20 invitations are pending, the most there can be. Revoke one before inviting.",
-      "failed": "We couldn't create the invitation. Try again."
+      "failed": "The invitation could not be created. Try again."
     },
     "revokeErrors": {
       "signed-out": "Your session has ended. Sign in again.",
       "not-owner": "Only the owner can revoke invitations.",
       "not-found": "That invitation is no longer pending.",
-      "failed": "We couldn't revoke the invitation. Try again."
+      "failed": "The invitation could not be revoked. Try again."
     },
     "manage": {
       "makeViewer": "Make viewer",
@@ -1345,7 +1345,7 @@
       "signed-out": "Your session has ended. Sign in again.",
       "not-owner": "Only the owner can change roles and remove members.",
       "not-found": "That person is no longer in the organization, or their role can't be changed.",
-      "failed": "We couldn't save the change. Try again."
+      "failed": "The change could not be saved. Try again."
     }
   },
   "Invitation": {
@@ -1373,7 +1373,7 @@
     "errors": {
       "signed-out": "Your session has ended. Sign in again.",
       "not-found": "This invitation is no longer available.",
-      "failed": "We couldn't accept the invitation. Try again."
+      "failed": "The invitation could not be accepted. Try again."
     }
   },
   "Field": {
@@ -1399,7 +1399,7 @@
     "closeMenu": "Close the menu",
     "yourOrganizations": "Your organizations",
     "organizationSettings": "Organization settings",
-    "switchFailed": "Could not switch organizations. Try again.",
+    "switchFailed": "The organization could not be switched. Try again.",
     "demo": "Demo",
     "demoOrganization": "Demo Consultancy",
     "fictitious": "Fictitious names and figures",

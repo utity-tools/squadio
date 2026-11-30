@@ -162,7 +162,7 @@ describe("ScenarioTeam", () => {
 
     const alert = screen.getByRole("alert");
     expect(
-      within(alert).getByRole("heading", { level: 2, name: "We can't draw this team" }),
+      within(alert).getByRole("heading", { level: 2, name: "This team could not be drawn" }),
     ).toBeInTheDocument();
     expect(alert).toHaveTextContent(
       "These assignments report to each other in a loop: " +

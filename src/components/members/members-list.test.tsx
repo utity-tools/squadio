@@ -149,7 +149,7 @@ describe("MembersList, for the owner", () => {
     await user.click(within(dialog).getByRole("button", { name: "Quitar" }));
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "No pudimos guardar el cambio. Inténtalo de nuevo.",
+      "No se ha podido guardar el cambio. Vuelve a intentarlo.",
     );
   });
 

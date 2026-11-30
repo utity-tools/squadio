@@ -70,7 +70,7 @@ describe("OwnOrganizations", () => {
     await user.click(screen.getByRole("button", { name: "Trabajar aquí: Other Synthetic" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "No pudimos cambiar de organización.",
+      "No se ha podido cambiar de organización.",
     );
   });
 
