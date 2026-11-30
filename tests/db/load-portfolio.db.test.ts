@@ -7,7 +7,7 @@ import { copyOrganization } from "@/db/copy-organization";
 import { DEMO_IDS, DEMO_ORGANIZATION_ID, seedDemo } from "@/db/demo-seed";
 import { loadPortfolio, loadProject } from "@/db/load-portfolio";
 import { memberProjectContext } from "@/db/project-context";
-import { assignments, categoryRates, projectPricing, projects } from "@/db/schema";
+import { assignments, categories, categoryRates, projectPricing, projects } from "@/db/schema";
 import { loadScenario } from "@/db/load-scenario";
 import { type AccessContext, withOrganization } from "@/db/tenant";
 import { categoryOccupancy } from "@/lib/bench/category-occupancy";
@@ -169,6 +169,52 @@ describe("loadPortfolio", () => {
     expect(price("Internal tooling")).toEqual({ cents: null });
   });
 
+  it("says which revision a chosen scenario points at, and which one an alternative is of", async () => {
+    for (const context of [withRates, withoutRates]) {
+      const portfolio = await loadPortfolio(app, context, SOME_DAY);
+      const pointers = portfolio.projects
+        .flatMap((project) => project.scenarios)
+        .filter((scenario) => scenario.revisionId ?? scenario.derivedFromRevisionId)
+        .map(({ name, revisionId, derivedFromRevisionId }) => [
+          name,
+          revisionId,
+          derivedFromRevisionId,
+        ]);
+
+      expect(pointers).toEqual([
+        ["Delivery plan", DEMO_IDS.deliveryRevision, null],
+        ["Delivery plan (alternative)", null, DEMO_IDS.deliveryRevision],
+        ["Run plan", DEMO_IDS.upkeepRevision, null],
+      ]);
+    }
+  });
+
+  it("keeps an organization's alternatives to itself, each of its own revision", async () => {
+    const alternativesOf = async (organizationId: string) =>
+      (await loadPortfolio(app, { organizationId, rateAccess: false }, SOME_DAY)).projects
+        .flatMap((project) => project.scenarios)
+        .map((scenario) => scenario.derivedFromRevisionId)
+        .filter((id) => id !== null);
+
+    expect(await alternativesOf(copy)).toEqual([copyId(DEMO_IDS.deliveryRevision, copy)]);
+    expect(await alternativesOf(other)).toEqual([copyId(DEMO_IDS.deliveryRevision, other)]);
+    expect(await alternativesOf(empty)).toEqual([]);
+  });
+
+  it("says whether some category has a rate, with rate access only", async () => {
+    expect((await loadPortfolio(app, withRates, SOME_DAY)).anyCategoryCosted).toBe(true);
+    expect((await loadPortfolio(app, withoutRates, SOME_DAY)).anyCategoryCosted).toBeNull();
+
+    const uncosted: AccessContext = {
+      organizationId: await newOrganization(app),
+      rateAccess: true,
+    };
+    await withOrganization(app, uncosted, (tx) =>
+      tx.insert(categories).values({ organizationId: uncosted.organizationId, name: "Consultant" }),
+    );
+    expect((await loadPortfolio(app, uncosted, SOME_DAY)).anyCategoryCosted).toBe(false);
+  });
+
   it("gathers the demo's corrections once per missing input", async () => {
     const found = corrections(await loadPortfolio(app, withRates, SOME_DAY));
 
@@ -294,6 +340,7 @@ describe("loadPortfolio", () => {
       rateAccess: true,
       projects: [],
       categories: [],
+      anyCategoryCosted: false,
       activePeople: 0,
       occupancy: [],
     });

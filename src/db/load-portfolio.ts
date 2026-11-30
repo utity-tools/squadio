@@ -51,6 +51,7 @@ async function readStructure(tx: TenantTransaction) {
         projectId: scenarios.projectId,
         name: scenarios.name,
         chosen: scenarios.chosen,
+        derivedFromRevisionId: scenarios.derivedFromRevisionId,
       })
       .from(scenarios)
       .orderBy(asc(scenarios.name), asc(scenarios.id)),
@@ -287,6 +288,8 @@ async function portfolioIn(
       id: scenario.id,
       name: scenario.name,
       chosen: scenario.chosen,
+      revisionId: revision?.revisionId ?? null,
+      derivedFromRevisionId: scenario.derivedFromRevisionId,
       people,
       openRoles: team.length - people,
     };
@@ -330,6 +333,7 @@ async function portfolioIn(
           .map((scenario) => costed(project, scenario)),
       })),
     categories: structure.categories,
+    anyCategoryCosted: money && money.rates.length > 0,
     activePeople: structure.people.filter((person) => person.active).length,
     occupancy: categoryOccupancy(structure.categories, structure.people, busy),
   };

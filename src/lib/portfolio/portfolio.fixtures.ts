@@ -50,12 +50,18 @@ export const overCap: ScenarioMoney = {
 
 export function scenario(
   id: string,
-  { chosen = false, money = onTarget as ScenarioMoney | null } = {},
+  {
+    chosen = false,
+    money = onTarget as ScenarioMoney | null,
+    derivedFromRevisionId = null as string | null,
+  } = {},
 ): PortfolioScenario {
   return {
     id,
     name: id.toUpperCase(),
     chosen,
+    revisionId: chosen ? `${id}-revision` : null,
+    derivedFromRevisionId,
     people: 2,
     openRoles: 1,
     effectiveHours: 1983.27,
@@ -81,5 +87,12 @@ export function project(
 }
 
 export function portfolio(projects: PortfolioProject[], rateAccess = true): Portfolio {
-  return { rateAccess, projects, categories, activePeople: 15, occupancy: [] };
+  return {
+    rateAccess,
+    projects,
+    categories,
+    anyCategoryCosted: rateAccess || null,
+    activePeople: 15,
+    occupancy: [],
+  };
 }
