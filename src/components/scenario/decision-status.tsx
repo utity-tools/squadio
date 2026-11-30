@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlertIcon, CircleCheckIcon, CircleXIcon } from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { setRail } from "./rail-toggle";
 import { useScenarioView } from "./scenario-editor";
 
-const icons = { ok: CircleCheckIcon, warn: CircleAlertIcon, bad: CircleXIcon };
+const icons = { ok: CircleCheckIcon, warn: TriangleAlertIcon, bad: CircleAlertIcon };
 const tones = { ok: "text-status-ok", warn: "text-status-warn", bad: "text-status-bad" };
 
 /** The status in words, with an icon of its tone; it shows the card and moves the focus there. */

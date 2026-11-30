@@ -1,4 +1,4 @@
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -243,7 +243,7 @@ function MissingVisual() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-start gap-3 rounded-[10px] border border-dashed border-status-warn tint-warn px-3.5 py-3">
-        <TriangleAlert className="mt-0.5 size-4.5 shrink-0 text-status-warn-text" />
+        <TriangleAlertIcon className="mt-0.5 size-4.5 shrink-0 text-status-warn-text" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm font-semibold text-status-warn-text">
             {ts("missing.rate", {

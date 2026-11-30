@@ -1,4 +1,4 @@
-import { File } from "lucide-react";
+import { FileIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Eyebrow, SectionTitle, StepNumber } from "./landing-section";
@@ -27,7 +27,7 @@ export function LandingProblem() {
               key={file}
               className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-[13px] shadow-xs"
             >
-              <File className="size-3.5 text-status-ok-text" />
+              <FileIcon className="size-3.5 text-status-ok-text" />
               {t(`files.${file}`)}
             </span>
           ))}

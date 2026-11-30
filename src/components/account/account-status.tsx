@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogIn, LogOut } from "lucide-react";
+import { ChevronDownIcon, LogInIcon, LogOutIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 
@@ -53,7 +53,7 @@ export function AccountStatusView({ account, signUp }: AccountStatusViewProps) {
   if (placement === "menu") {
     return (
       <Link href="/sign-in" className={menuItemClass}>
-        <LogIn aria-hidden />
+        <LogInIcon aria-hidden />
         {t("signIn")}
       </Link>
     );
@@ -123,7 +123,7 @@ function AccountMenu({ account }: { account: Account }) {
                 and the initials are not words. */}
             <span className="sr-only">{t("accountOf", { name: account.name })}</span>
             <Avatar name={account.name} className="size-7 text-caption" />
-            <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
+            <ChevronDownIcon aria-hidden className="size-4 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -153,7 +153,7 @@ function AccountMenu({ account }: { account: Account }) {
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void signOut()}>
-            <LogOut aria-hidden />
+            <LogOutIcon aria-hidden />
             {t("signOut")}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -209,7 +209,7 @@ function MenuAccount({ account }: { account: Account }) {
         className={cn(menuItemClass, "aria-disabled:opacity-50")}
         onClick={signOut}
       >
-        <LogOut aria-hidden />
+        <LogOutIcon aria-hidden />
         {t("leave")}
       </button>
       {failed && (

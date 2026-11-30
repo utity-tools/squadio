@@ -1,4 +1,4 @@
-import { Check, ChartLine, Lock } from "lucide-react";
+import { CheckIcon, ChartLineIcon, LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -121,11 +121,11 @@ function DesktopMock() {
         {t("notes.drag")}
       </Note>
       <Note className="-end-7.5 top-24">
-        <ChartLine className="size-3.5 text-status-ok-text" />
+        <ChartLineIcon className="size-3.5 text-status-ok-text" />
         {t("notes.recalculated")}
       </Note>
       <Note className="end-24 -bottom-4.5">
-        <Lock className="size-3.5" />
+        <LockIcon className="size-3.5" />
         {t("notes.byCategory")}
       </Note>
     </div>
@@ -152,7 +152,7 @@ function TopBar() {
       </div>
       <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5 text-status-ok-text">
-          <Check className="size-3.5" />
+          <CheckIcon className="size-3.5" />
           {t("saved")}
         </span>
         <span className="inline-flex rounded-md border border-input p-0.5">

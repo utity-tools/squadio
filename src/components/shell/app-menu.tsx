@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { MenuIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 
@@ -64,7 +64,7 @@ export function AppMenu({ organization, sections, account }: AppMenuProps) {
           aria-label={t("openMenu")}
           className="size-11 lg:hidden"
         >
-          <Menu aria-hidden className="size-5" />
+          <MenuIcon aria-hidden className="size-5" />
         </Button>
       </SheetTrigger>
       <SheetContent closeLabel={t("closeMenu")} aria-describedby={undefined} onClick={closeOnLink}>
