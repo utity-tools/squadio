@@ -1,12 +1,13 @@
 "use client";
 
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, FileSpreadsheetIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { type Ref, useId } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/field";
+import { LIST_HEADER } from "@/components/ui/filter-list";
 import {
   Table,
   TableBody,
@@ -70,84 +71,91 @@ export function ColumnsStep<K extends ImportKind>({
 
   return (
     <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2
-          id={`${id}-heading`}
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-lg font-semibold outline-none"
-        >
-          {t("columns.heading")}
-        </h2>
-        <Button
-          type="button"
-          variant="link"
-          className="h-auto p-0 text-[13px] underline"
-          onClick={onChangeFile}
-        >
-          {t("columns.change")}
-        </Button>
-      </div>
-      <p className="font-mono text-[13px]">
-        {t("columns.summary", {
-          file: name,
-          rows: file.rows.length,
-          columns: file.header.length,
-          separator: file.separator,
-        })}
-      </p>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead scope="col">{t("columns.column")}</TableHead>
-            <TableHead scope="col">{t("columns.examples")}</TableHead>
-            <TableHead scope="col" className="w-[34%]">
-              {t("columns.field")}
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {file.header.map((header, index) => {
-            const column = header === "" ? t("columns.unnamed", { number: index + 1 }) : header;
-            const field = fieldAt(columns, index);
-            const isSuggested = field !== undefined && suggested[field] === index;
-            return (
-              // The header's position is its identity: two columns may share a name.
-              <TableRow key={index}>
-                <TableCell className="font-medium">{column}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {columnExamples(file.rows, index).join(" · ")}
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <select
-                      aria-label={t("columns.fieldFor", { column })}
-                      value={field ?? ""}
-                      onChange={(event) =>
-                        // The options are this file's fields, or "" to leave the column out.
-                        onMatch(index, (event.target.value || null) as ImportField<K> | null)
-                      }
-                      className={SELECT}
-                    >
-                      <option value="">{t("columns.leaveOut")}</option>
-                      {fields.map((option) => (
-                        <option key={option} value={option}>
-                          {label(option)}
-                        </option>
-                      ))}
-                    </select>
-                    {isSuggested && (
-                      <span className="shrink-0 rounded-sm tint-brand px-1.5 py-0.5 text-xs font-semibold text-brand-text">
-                        {t("columns.suggested")}
-                      </span>
-                    )}
-                  </div>
-                </TableCell>
+      <h2
+        id={`${id}-heading`}
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-lg font-semibold outline-none"
+      >
+        {t("columns.heading")}
+      </h2>
+      {/* The file and its columns in one bordered box, the file's line as its header. */}
+      <div className="overflow-hidden rounded-[12px] border">
+        <div className={LIST_HEADER}>
+          <p className="flex min-w-0 items-center gap-2 px-2 text-[13px]">
+            <FileSpreadsheetIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+            <span className="truncate font-semibold">{name}</span>
+            <span className="text-muted-foreground">
+              ·{" "}
+              {t("upload.fileMeta", {
+                rows: file.rows.length,
+                columns: file.header.length,
+                separator: file.separator,
+              })}
+            </span>
+          </p>
+          <Button type="button" variant="ghost" size="sm" onClick={onChangeFile}>
+            {t("columns.change")}
+          </Button>
+        </div>
+        <div className="overflow-x-auto">
+          <Table className="rounded-none border-0">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("columns.column")}</TableHead>
+                <TableHead scope="col">{t("columns.examples")}</TableHead>
+                <TableHead scope="col" className="w-[34%]">
+                  {t("columns.field")}
+                </TableHead>
               </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+            </TableHeader>
+            <TableBody>
+              {file.header.map((header, index) => {
+                const column = header === "" ? t("columns.unnamed", { number: index + 1 }) : header;
+                const field = fieldAt(columns, index);
+                const isSuggested = field !== undefined && suggested[field] === index;
+                return (
+                  // The header's position is its identity: two columns may share a name.
+                  <TableRow key={index}>
+                    <TableCell className="font-medium">{column}</TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {columnExamples(file.rows, index).join(" · ")}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <select
+                          aria-label={t("columns.fieldFor", { column })}
+                          value={field ?? ""}
+                          onChange={(event) =>
+                            // The options are this file's fields, or "" to leave the column out.
+                            onMatch(index, (event.target.value || null) as ImportField<K> | null)
+                          }
+                          className={SELECT}
+                        >
+                          <option value="">{t("columns.leaveOut")}</option>
+                          {fields.map((option) => (
+                            <option key={option} value={option}>
+                              {label(option)}
+                            </option>
+                          ))}
+                        </select>
+                        {isSuggested && (
+                          <span className="shrink-0 rounded-sm tint-brand px-1.5 py-0.5 text-xs font-semibold text-brand-text">
+                            {t("columns.suggested")}
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
       <div role="status">
         {missing.length > 0 ? (
           <Alert tone="warn" id={missingId}>

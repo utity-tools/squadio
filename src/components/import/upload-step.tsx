@@ -1,12 +1,11 @@
 "use client";
 
-import { DownloadIcon, UploadIcon } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
-import { type Ref, useId, useRef, useState } from "react";
+import { ChevronRightIcon, DownloadIcon, FileSpreadsheetIcon, UploadIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { type Ref, useEffect, useId, useRef, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Panel, PanelTitle } from "@/components/ui/panel";
 import { fieldsOf, type ImportKind } from "@/lib/import/columns";
 import {
   type CsvFile,
@@ -54,7 +53,6 @@ const TEMPLATES = Object.fromEntries(
     return [kind, { text, file: readCsv(text) }];
   }),
 ) as Record<ImportKind, { text: string; file: ReturnType<typeof readCsv> }>;
-const SHOWN_COLUMNS = 3;
 
 type UploadStepProps = {
   /** Which file this is: it names the template and the input. */
@@ -66,7 +64,10 @@ type UploadStepProps = {
   onLoaded: (loaded: LoadedFile) => void;
 };
 
-/** Board 10: drop or choose a CSV, or start from the template. */
+/**
+ * Board 10, as GitHub uploads files (ADR 0017): a quiet drop area that becomes the chosen file, and
+ * the template under it, its columns folded.
+ */
 export function UploadStep({
   kind,
   headingRef,
@@ -75,13 +76,20 @@ export function UploadStep({
   onLoaded,
 }: UploadStepProps) {
   const t = useTranslations("Import");
-  const format = useFormatter();
   const input = useRef<HTMLInputElement>(null);
+  const change = useRef<HTMLButtonElement>(null);
+  const choosing = useRef(false);
   const [refusal, setRefusal] = useState<UploadRefusal | null>(null);
   const [dragging, setDragging] = useState(false);
   const id = useId();
   const { text: template, file: templateFile } = TEMPLATES[kind];
   const fields = fieldsOf(kind);
+
+  // The button that chose the file went with the drop area: the one that changes it takes the focus.
+  useEffect(() => {
+    if (loaded && choosing.current) change.current?.focus();
+    choosing.current = false;
+  }, [loaded]);
 
   async function take(file: File | undefined) {
     if (!file) return;
@@ -105,150 +113,183 @@ export function UploadStep({
       >
         {t("upload.heading")}
       </h2>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-3">
-          <div
-            data-dragging={dragging || undefined}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              void take(event.dataTransfer.files[0]);
-            }}
-            className={cn(
-              "flex min-h-52 flex-col items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-brand-text/60 tint-brand px-6 py-8 text-center",
-              dragging && "border-solid",
-            )}
-          >
-            <span className="flex size-11 items-center justify-center rounded-lg bg-card shadow-xs">
-              <UploadIcon aria-hidden="true" className="size-5 text-brand-text" />
+      {/* GitHub's «Upload files»: a quiet drop area that becomes the file once chosen. */}
+      <input
+        ref={input}
+        type="file"
+        accept=".csv,text/csv"
+        aria-label={t(`kinds.${kind}.input`)}
+        tabIndex={-1}
+        className="sr-only"
+        onChange={(event) => {
+          void take(event.target.files?.[0]);
+          // The same file chosen again, after fixing it, is read again.
+          event.target.value = "";
+        }}
+      />
+      <div
+        data-dragging={dragging || undefined}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          // Still over the area, on one of its children.
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          void take(event.dataTransfer.files[0]);
+        }}
+        className={cn(
+          "rounded-[12px] border transition-colors duration-(--duration-fast) motion-reduce:transition-none",
+          loaded
+            ? "bg-card"
+            : "flex min-h-36 flex-col items-center justify-center gap-1.5 border-dashed bg-muted/30 px-6 py-6 text-center",
+          dragging && "border-solid border-brand bg-brand-soft/40",
+        )}
+      >
+        {loaded ? (
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-status-ok/15">
+              <FileSpreadsheetIcon aria-hidden="true" className="size-5 text-status-ok-text" />
             </span>
-            <p className="text-base font-semibold">{t(`kinds.${kind}.drop`)}</p>
-            <p className="text-sm text-muted-foreground">
-              {t("upload.or")}{" "}
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{loaded.name}</p>
+              <p className="text-[13px] text-muted-foreground">
+                {t("upload.fileMeta", {
+                  rows: loaded.file.rows.length,
+                  columns: loaded.file.header.length,
+                  separator: loaded.file.separator,
+                })}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              ref={change}
+              onClick={() => input.current?.click()}
+            >
+              {t("columns.change")}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <UploadIcon aria-hidden="true" className="mb-1 size-5 text-muted-foreground" />
+            <p className="text-sm">
+              <span className="font-semibold">{t(`kinds.${kind}.drop`)}</span> {t("upload.or")}{" "}
               <Button
                 type="button"
                 variant="link"
                 className="h-auto p-0 text-sm text-brand-text underline"
-                onClick={() => input.current?.click()}
+                onClick={() => {
+                  choosing.current = true;
+                  input.current?.click();
+                }}
               >
                 {t("upload.choose")}
-              </Button>{" "}
-              · {t("upload.limits", { rows: MAX_IMPORT_ROWS })}
+              </Button>
             </p>
-            <p className="text-[13px] text-muted-foreground">{t("upload.separators")}</p>
-            <input
-              ref={input}
-              type="file"
-              accept=".csv,text/csv"
-              aria-label={t(`kinds.${kind}.input`)}
-              tabIndex={-1}
-              className="sr-only"
-              onChange={(event) => {
-                void take(event.target.files?.[0]);
-                // The same file chosen again, after fixing it, is read again.
-                event.target.value = "";
-              }}
-            />
-          </div>
-          {refusal && (
-            <Alert tone="bad" role="alert">
-              {refusal === "header-only"
-                ? t(`kinds.${kind}.headerOnly`)
-                : t(`upload.refusals.${refusal}`, { rows: MAX_IMPORT_ROWS })}
-            </Alert>
-          )}
-          {/* Always there, so the file's name is announced when it arrives. */}
-          <p role="status" className="font-mono text-[13px] empty:hidden">
-            {loaded && !refusal
-              ? t("upload.chosen", { file: loaded.name, rows: loaded.file.rows.length })
-              : null}
-          </p>
-        </div>
-        <Panel aria-labelledby={`${id}-template`}>
-          <PanelTitle id={`${id}-template`} className="font-semibold">
-            {t("template.heading")}
-          </PanelTitle>
-          <p className="text-sm text-muted-foreground">{t(`kinds.${kind}.templateIntro`)}</p>
+            <p className="text-[13px] text-muted-foreground">
+              {t("upload.limits", { rows: MAX_IMPORT_ROWS })} · {t("upload.separators")}
+            </p>
+          </>
+        )}
+      </div>
+      {refusal && (
+        <Alert tone="bad" role="alert">
+          {refusal === "header-only"
+            ? t(`kinds.${kind}.headerOnly`)
+            : t(`upload.refusals.${refusal}`, { rows: MAX_IMPORT_ROWS })}
+        </Alert>
+      )}
+      {/* Always there, so the file's name is announced when it arrives. */}
+      <p role="status" className="sr-only">
+        {loaded ? t("upload.chosen", { file: loaded.name, rows: loaded.file.rows.length }) : null}
+      </p>
+
+      <div className="flex flex-col gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-muted-foreground">{t("template.lead")}</span>
           <Button
             type="button"
-            variant="outline"
-            className="self-start"
+            variant="link"
+            className="h-auto p-0 text-sm text-brand-text underline"
             onClick={() => downloadCsv(t(`kinds.${kind}.templateFile`), template)}
           >
             <DownloadIcon aria-hidden="true" />
             {t(`kinds.${kind}.templateDownload`)}
           </Button>
-          {templateFile.ok && (
-            <>
-              {/* Narrow windows scroll it: the keyboard reaches the scroller, so every column. */}
-              <div
-                role="group"
-                aria-label={t("template.caption")}
-                tabIndex={0}
-                className="overflow-x-auto rounded-md border"
-              >
-                <table className="w-full text-[13px]">
-                  <caption className="sr-only">{t("template.caption")}</caption>
-                  <thead>
-                    <tr>
-                      {templateFile.header.slice(0, SHOWN_COLUMNS).map((header) => (
-                        <th
-                          key={header}
-                          scope="col"
-                          className="bg-muted px-3 py-2 text-left font-mono font-normal text-muted-foreground"
+        </div>
+        <p className="text-[13px] text-muted-foreground">{t(`kinds.${kind}.templateIntro`)}</p>
+        {templateFile.ok && (
+          <details className="group rounded-[12px] border">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-[13px] font-medium select-none focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              <ChevronRightIcon
+                aria-hidden="true"
+                className="size-4 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+              />
+              {t("template.show")}
+            </summary>
+            {/* Narrow windows scroll it: the keyboard reaches the scroller, so every column. */}
+            <div
+              role="group"
+              aria-label={t("template.caption")}
+              tabIndex={0}
+              className="overflow-x-auto border-t"
+            >
+              <table className="w-full text-[13px]">
+                <caption className="sr-only">{t("template.caption")}</caption>
+                <thead>
+                  <tr>
+                    {templateFile.header.map((header) => (
+                      <th
+                        key={header}
+                        scope="col"
+                        className="bg-muted/50 px-3 py-2 text-left font-mono font-normal whitespace-nowrap text-muted-foreground"
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {templateFile.rows.map((row) => (
+                    <tr key={row.row} className="border-t">
+                      {row.cells.map((cell, index) => (
+                        <td
+                          key={templateFile.header[index]}
+                          className={cn(
+                            "px-3 py-2 whitespace-nowrap",
+                            fields[index] !== undefined &&
+                              isNumeric(kind, fields[index]) &&
+                              "text-right tabular-nums",
+                          )}
                         >
-                          {header}
-                        </th>
+                          {cell}
+                        </td>
                       ))}
                     </tr>
-                  </thead>
-                  <tbody>
-                    {templateFile.rows.map((row) => (
-                      <tr key={row.row} className="border-t">
-                        {row.cells.slice(0, SHOWN_COLUMNS).map((cell, index) => (
-                          <td
-                            key={templateFile.header[index]}
-                            className={cn(
-                              "px-3 py-2",
-                              fields[index] !== undefined &&
-                                isNumeric(kind, fields[index]) &&
-                                "text-right tabular-nums",
-                            )}
-                          >
-                            {cell}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-[13px] text-muted-foreground">
-                {t("template.more", {
-                  columns: format.list(templateFile.header.slice(SHOWN_COLUMNS), {
-                    type: "conjunction",
-                  }),
-                })}
-              </p>
-            </>
-          )}
-        </Panel>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        )}
       </div>
-      <Panel aria-labelledby={`${id}-how`} className="bg-muted/60 shadow-none">
-        <PanelTitle id={`${id}-how`} className="font-semibold">
-          {t("how.heading")}
-        </PanelTitle>
-        <ol className="grid list-decimal gap-3 pl-5 text-sm text-muted-foreground md:grid-cols-4">
-          {(["first", "match", "review", "all"] as const).map((key) => (
-            <li key={key}>{t(`how.${key}`)}</li>
-          ))}
-        </ol>
-      </Panel>
+
+      <ol
+        aria-label={t("how.heading")}
+        className="flex flex-col gap-1 text-[13px] text-muted-foreground md:flex-row md:flex-wrap md:gap-x-5"
+      >
+        {(["first", "match", "review", "all"] as const).map((key, index) => (
+          <li key={key}>
+            {index + 1}. {t(`how.${key}`)}
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
