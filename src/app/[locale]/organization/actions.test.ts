@@ -63,7 +63,7 @@ beforeEach(() => {
 });
 
 describe("startEmptyOrganization", () => {
-  it("creates it for the session's account with the trimmed name, and reloads the page", async () => {
+  it("creates it for the session's account with the trimmed name, and leads to Inicio", async () => {
     mocks.createEmptyOrganization.mockResolvedValue({ ok: true, organizationId: "o" });
     expect(await startEmptyOrganization(initial, named("  Synthetic Consulting "))).toEqual({
       error: null,
@@ -73,7 +73,17 @@ describe("startEmptyOrganization", () => {
       expect.objectContaining(starter),
       "Synthetic Consulting",
     );
-    expect(mocks.refresh).toHaveBeenCalledOnce();
+    // Pages already loaded said there was no organization: they are dropped before leaving.
+    expect(mocks.refresh).toHaveBeenCalledBefore(mocks.redirect);
+    expect(mocks.redirect).toHaveBeenCalledWith({ href: "/home", locale: "es" });
+  });
+
+  it("leads to Inicio in the form's locale", async () => {
+    mocks.createEmptyOrganization.mockResolvedValue({ ok: true, organizationId: "o" });
+    const form = named("Synthetic Consulting");
+    form.set("locale", "en");
+    await startEmptyOrganization(initial, form);
+    expect(mocks.redirect).toHaveBeenCalledWith({ href: "/home", locale: "en" });
   });
 
   it("refuses a blank, missing or too long name without touching the database", async () => {
@@ -116,6 +126,7 @@ describe("startAndImport", () => {
       expect.objectContaining(starter),
       "Synthetic Consulting",
     );
+    expect(mocks.refresh).toHaveBeenCalledBefore(mocks.redirect);
     expect(mocks.redirect).toHaveBeenCalledWith({ href: "/import", locale: "en" });
   });
 
@@ -131,7 +142,7 @@ describe("startAndImport", () => {
 });
 
 describe("adoptVisitorsCopy", () => {
-  it("adopts the cookie's copy, then clears the cookie and reloads the page", async () => {
+  it("adopts the cookie's copy, then clears the cookie and leads to Inicio", async () => {
     mocks.cookies.get.mockReturnValue({ value: "token" });
     mocks.adoptVisitorCopy.mockResolvedValue({ ok: true, organizationId: "o" });
     expect(await adoptVisitorsCopy(initial, named("Squadio example"))).toEqual({ error: null });
@@ -142,7 +153,8 @@ describe("adoptVisitorsCopy", () => {
       "Squadio example",
     );
     expect(mocks.cookies.delete).toHaveBeenCalledWith("squadio_visitor");
-    expect(mocks.refresh).toHaveBeenCalledOnce();
+    expect(mocks.refresh).toHaveBeenCalledBefore(mocks.redirect);
+    expect(mocks.redirect).toHaveBeenCalledWith({ href: "/home", locale: "es" });
   });
 
   it("keeps the cookie and says so when there is no copy to adopt", async () => {
@@ -151,6 +163,7 @@ describe("adoptVisitorsCopy", () => {
       error: "no-copy",
     });
     expect(mocks.cookies.delete).not.toHaveBeenCalled();
+    expect(mocks.redirect).not.toHaveBeenCalled();
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 });
