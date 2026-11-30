@@ -155,7 +155,6 @@ would copy the components or wait for a published package, and either way would 
 - **Each section** is «Disponible» (in the app already) or «En diseño» (a later slice brings it), and
   has a code that is written, not counted, so a new section renames none. Pieces «En diseño» stay in
   `src/components/design-system` until a slice builds them in `components/ui`.
-- **Out of search engines** until it covers the whole app, and not linked from the landing until its
-  product pages are in.
+- **Out of search engines** until everything in it is «Disponible»; the landing's footer links to it.
 - **True to the app:** its samples use the app's components, its own code follows the scale test, and
   `src/lib/design-system/foundations.test.ts` checks every value it shows against `globals.css`.
