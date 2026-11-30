@@ -11,6 +11,7 @@ import ActionsPage from "@/app/[locale]/design-system/actions/page";
 import EditorPage from "@/app/[locale]/design-system/editor/page";
 import HomePage from "@/app/[locale]/design-system/home/page";
 import ImportPage from "@/app/[locale]/design-system/import/page";
+import StatesPage from "@/app/[locale]/design-system/states/page";
 import PatternsPage from "@/app/[locale]/design-system/patterns/page";
 import { SITE_PAGES } from "@/lib/design-system/site-index";
 import { renderSite } from "@/test/render-site";
@@ -34,6 +35,7 @@ const pages = {
   editor: EditorPage,
   home: HomePage,
   import: ImportPage,
+  states: StatesPage,
 };
 
 beforeEach(() => {

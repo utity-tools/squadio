@@ -97,6 +97,10 @@
       "import": {
         "title": "Importación",
         "intro": "De un archivo CSV a categorías y personas, todo o nada."
+      },
+      "states": {
+        "title": "Estados",
+        "intro": "Cuando falta algo, falla o todavía no ha llegado."
       }
     },
     "sections": {
@@ -602,6 +606,33 @@
           "El veredicto arriba, con la acción.",
           "La celda se corrige en su sitio y el motivo va en su fila."
         ]
+      },
+      "errors": {
+        "name": "Errores",
+        "rules": [
+          "Código, qué pasa, qué hacer, un botón principal y una salida, junto a la pantalla que falta en esbozo.",
+          "Dentro de la app se conserva la barra lateral."
+        ],
+        "build": [
+          "«Sin acceso» solo si no queda nada más que enseñar: lo normal es ocultar el dinero."
+        ]
+      },
+      "empty": {
+        "name": "Vacíos",
+        "rules": [
+          "La pantalla que habría en esbozo, título, frase y botón, en el mismo sitio en todos."
+        ]
+      },
+      "loading": {
+        "name": "Carga",
+        "rules": [
+          "La silueta de lo que llega, en su sitio exacto. Lo que ya se sabe, como los títulos, se lee desde el principio.",
+          "El giro es solo para un botón que espera."
+        ]
+      },
+      "connection": {
+        "name": "Conexión",
+        "rules": ["Una banda en la columna de la página. La de vuelta se va sola."]
       }
     },
     "samples": {
@@ -1485,6 +1516,49 @@
         "headerRole": "puesto",
         "headerHours": "horas",
         "headerArea": "area"
+      },
+      "states": {
+        "error404": "Error 404",
+        "thisPageDoesNotExist": "No encontramos esta página",
+        "theAddressMayBeWrong": "Puede que la dirección esté mal o que la página ya no exista.",
+        "backToTheStart": "Volver al inicio",
+        "openTheDemo": "Abrir la demo",
+        "somethingHasFailed": "Algo ha fallado",
+        "thisPageCouldNotBe": "No se ha podido abrir esta página",
+        "tryAgainInAMoment": "Prueba otra vez dentro de un momento.",
+        "retry": "Reintentar",
+        "goToHome": "Ir a Inicio",
+        "reference850929351": "Referencia 850929351",
+        "noAccess": "Sin acceso",
+        "youHaveNoAccessTo": "No tienes acceso a los costes",
+        "youAreAViewerYou": "Tu rol es de lector: puedes ver el equipo y las horas.",
+        "seeTheTeam": "Ver el equipo",
+        "backToTheProject": "Volver al proyecto",
+        "error": "Error",
+        "failure": "Fallo",
+        "noProjectsYet": "Aún no hay proyectos",
+        "createTheFirstOneTo": "Crea el primero para montar un equipo.",
+        "newProject": "Nuevo proyecto",
+        "noPeopleYet": "Aún no hay personas",
+        "addThemByHandOr": "Añádelas a mano o impórtalas de una hoja de cálculo.",
+        "addPerson": "Añadir persona",
+        "theTeamIsEmpty": "El equipo está vacío",
+        "dragSomeoneFromTheBench": "Arrastra a alguien desde el banquillo o parte de un ejemplo.",
+        "startFromAnExample": "Empezar desde un ejemplo",
+        "noScenariosYet": "Aún no hay escenarios",
+        "createOneToSeeCost": "Crea uno para ver costes y margen.",
+        "newScenario": "Nuevo escenario",
+        "noPersonMatches": "Ninguna persona coincide",
+        "tryAnotherNameOrClear": "Prueba con otro nombre o quita los filtros.",
+        "clearFilters": "Quitar filtros",
+        "nothingToDecide": "Nada por decidir",
+        "everyProjectHasAChosen": "Todos los proyectos tienen un escenario elegido.",
+        "projects": "Proyectos",
+        "netMargin": "Margen neto",
+        "noConnection": "Sin conexión",
+        "nothingCanBeSavedUntil": "No se puede guardar hasta que vuelva.",
+        "connectionRecovered": "Conexión recuperada",
+        "savingYourChanges": "Guardando tus cambios…"
       }
     }
   }
