@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { MenuIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type MouseEvent, useEffect, useState } from "react";
 
@@ -55,7 +55,7 @@ export function LandingMenu() {
           aria-label={t("header.menu.open")}
           className="size-11 md:hidden"
         >
-          <Menu aria-hidden className="size-5" />
+          <MenuIcon aria-hidden className="size-5" />
         </Button>
       </SheetTrigger>
       <SheetContent

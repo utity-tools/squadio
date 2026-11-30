@@ -1,6 +1,6 @@
 "use client";
 
-import { GitBranchPlusIcon } from "lucide-react";
+import { GitBranchIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 
@@ -83,7 +83,7 @@ export function ProposeAlternative({
         title={t("button")}
         className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
       >
-        <GitBranchPlusIcon aria-hidden="true" />
+        <GitBranchIcon aria-hidden="true" />
         <span className="lg:sr-only">{t(busy ? "proposing" : "button")}</span>
       </Button>
       <span id={hintId} className="sr-only">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
@@ -15,7 +15,7 @@ import {
   writeThemePreference,
 } from "./theme";
 
-const icons = { system: Monitor, light: Sun, dark: Moon } satisfies Record<
+const icons = { system: MonitorIcon, light: SunIcon, dark: MoonIcon } satisfies Record<
   ThemePreference,
   unknown
 >;

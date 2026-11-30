@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export function LandingHero() {
         >
           <Chip tone="demo">{t("news.label")}</Chip>{" "}
           <span className="min-w-0">{t("news.text")}</span>
-          <ChevronRight aria-hidden className="size-3.5 shrink-0" />
+          <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
         </a>
         <h1
           id="hero-title"
@@ -51,7 +51,7 @@ export function LandingHero() {
           >
             <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>
               {t("tryDemo")}
-              <ArrowRight aria-hidden className="size-4.5" />
+              <ArrowRightIcon aria-hidden className="size-4.5" />
             </Link>
           </Button>
           <Button

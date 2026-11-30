@@ -1,6 +1,6 @@
 "use client";
 
-import { Building, ChevronDown } from "lucide-react";
+import { BuildingIcon, ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
@@ -86,7 +86,7 @@ export function OrganizationSwitcher({
                 <Chip tone="demo">{t("demo")}</Chip>
               </>
             )}
-            <ChevronDown aria-hidden className="ms-auto size-4 text-muted-foreground" />
+            <ChevronDownIcon aria-hidden className="ms-auto size-4 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-72 max-w-[calc(100vw-2rem)]">
@@ -125,7 +125,7 @@ export function OrganizationSwitcher({
           )}
           <DropdownMenuItem asChild className="max-lg:min-h-11">
             <Link href="/organization">
-              <Building aria-hidden />
+              <BuildingIcon aria-hidden />
               {t("organizationSettings")}
             </Link>
           </DropdownMenuItem>

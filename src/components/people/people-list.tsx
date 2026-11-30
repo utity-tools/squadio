@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpDownIcon, FileSpreadsheetIcon, ListFilterIcon, UserIcon } from "lucide-react";
+import { ArrowUpDownIcon, UploadIcon, ListFilterIcon, UserIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -110,7 +110,7 @@ export function PeopleList({
               href={{ pathname: "/import", query: { file: "people" } }}
               className={buttonVariants({ variant: "outline" })}
             >
-              <FileSpreadsheetIcon aria-hidden="true" />
+              <UploadIcon aria-hidden="true" />
               {t("import")}
             </Link>
             {canAdd && sheet()}

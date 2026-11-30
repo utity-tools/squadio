@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  Building,
-  Folder,
-  House,
+  BuildingIcon,
+  FolderIcon,
+  HouseIcon,
   type LucideIcon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Tags,
-  Users,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
+  TagsIcon,
+  UsersIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, createContext, use, useEffect, useId, useSyncExternalStore } from "react";
@@ -33,11 +33,11 @@ import {
 // The icons of the design system's map ("De la maqueta al repo"), by section. A section shows up
 // only once its page exists: never disabled, never "coming soon".
 const icons = {
-  home: House,
-  projects: Folder,
-  people: Users,
-  categories: Tags,
-  organization: Building,
+  home: HouseIcon,
+  projects: FolderIcon,
+  people: UsersIcon,
+  categories: TagsIcon,
+  organization: BuildingIcon,
 } satisfies Record<string, LucideIcon>;
 
 export type SidebarIcon = keyof typeof icons;
@@ -100,7 +100,7 @@ export function AppSidebar({ scope, children, top, bottom }: AppSidebarProps) {
       className="text-muted-foreground"
       onClick={() => writeSidebarState(scope, folded ? "expanded" : "collapsed")}
     >
-      {folded ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
+      {folded ? <PanelLeftOpenIcon aria-hidden /> : <PanelLeftCloseIcon aria-hidden />}
     </Button>
   );
 

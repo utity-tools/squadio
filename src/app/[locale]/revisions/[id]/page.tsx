@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SquarePenIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -131,7 +131,7 @@ export default async function RevisionPage({
           <>
             <Button asChild variant="ghost" size="sm" title={t("openScenario")}>
               <Link href={`/scenarios/${revision.scenarioId}${suffix}`}>
-                <SquarePenIcon aria-hidden />
+                <PencilIcon aria-hidden />
                 <span className="lg:sr-only">{t("openScenario")}</span>
               </Link>
             </Button>

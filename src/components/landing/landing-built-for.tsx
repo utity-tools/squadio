@@ -1,4 +1,4 @@
-import { Calculator, Calendar, Lock, type LucideIcon, Ticket } from "lucide-react";
+import { CalculatorIcon, CalendarIcon, LockIcon, type LucideIcon, TicketIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Eyebrow, SectionTitle } from "./landing-section";
@@ -7,10 +7,10 @@ const FEATURES: readonly {
   key: "salaries" | "pricing" | "overhead" | "dates";
   Icon: LucideIcon;
 }[] = [
-  { key: "salaries", Icon: Lock },
-  { key: "pricing", Icon: Ticket },
-  { key: "overhead", Icon: Calculator },
-  { key: "dates", Icon: Calendar },
+  { key: "salaries", Icon: LockIcon },
+  { key: "pricing", Icon: TicketIcon },
+  { key: "overhead", Icon: CalculatorIcon },
+  { key: "dates", Icon: CalendarIcon },
 ];
 
 /**

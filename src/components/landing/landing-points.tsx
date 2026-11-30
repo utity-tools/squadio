@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 const POINTS = ["pricing", "overhead", "dates", "keyboard"] as const;
@@ -11,7 +11,7 @@ export function LandingPoints() {
       <ul className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4 px-6 py-5.5 text-[15px]">
         {POINTS.map((point) => (
           <li key={point} className="flex items-center gap-2.5">
-            <Check aria-hidden className="size-4.5 shrink-0 text-brand-text" />
+            <CheckIcon aria-hidden className="size-4.5 shrink-0 text-brand-text" />
             {t(`items.${point}`)}
           </li>
         ))}

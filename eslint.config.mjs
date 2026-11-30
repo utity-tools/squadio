@@ -22,6 +22,14 @@ const eslintConfig = defineConfig([
       "no-restricted-imports": [
         "error",
         {
+          // One name per icon, apart from the domain's words (`Users`, `Folder`).
+          patterns: [
+            {
+              group: ["lucide-react"],
+              importNamePattern: "^(?!.*Icon$)",
+              message: "Import Lucide icons by their name with the `Icon` suffix.",
+            },
+          ],
           paths: ["process", "node:process"].map((name) => ({
             name,
             importNames: ["env"],

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRightIcon, FileSpreadsheetIcon } from "lucide-react";
+import { ChevronRightIcon, UploadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
@@ -88,7 +88,7 @@ export function CategoryCosts({
               <div className="flex flex-wrap items-center gap-2">
                 {/* ADR 0016: or bring them all from a spreadsheet. */}
                 <Link href="/import" className={buttonVariants({ variant: "outline" })}>
-                  <FileSpreadsheetIcon aria-hidden="true" />
+                  <UploadIcon aria-hidden="true" />
                   {t("import")}
                 </Link>
                 <CategorySheet action={action} onSaved={setSaved} />
