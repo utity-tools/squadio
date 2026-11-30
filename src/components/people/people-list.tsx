@@ -119,7 +119,7 @@ export function PeopleList({
       </div>
 
       {people.length === 0 ? (
-        <div className="flex flex-col gap-1 rounded-[12px] border border-dashed p-6 text-body">
+        <div className="flex flex-col gap-1 rounded-lg border border-dashed p-6 text-body">
           <p className="font-medium">{t("empty")}</p>
           {categories.length === 0 && <p className="text-muted-foreground">{t("needsCategory")}</p>}
         </div>

@@ -78,7 +78,7 @@ export function AppMenu({ organization, sections, account }: AppMenuProps) {
             <ul className="flex flex-col gap-0.5">{sections}</ul>
           </nav>
           <div className="mt-auto flex flex-col gap-1 border-t pt-3">
-            <div className="flex min-h-11 items-center justify-between gap-3 px-2.5 [&_[role=radio]]:h-11">
+            <div className="flex min-h-11 items-center justify-between gap-3 px-3 [&_[role=radio]]:h-11">
               <span aria-hidden className="text-body text-muted-foreground">
                 {theme("label")}
               </span>

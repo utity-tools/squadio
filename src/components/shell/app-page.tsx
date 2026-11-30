@@ -40,7 +40,7 @@ export function AppPage({ current, crumbs, children }: AppPageProps) {
         </Suspense>
       }
     >
-      <main className="flex w-full max-w-310 flex-1 flex-col gap-5 px-8 py-7 max-sm:px-4 max-sm:py-5">
+      <main className="flex w-full max-w-page flex-1 flex-col gap-6 px-8 py-8 max-sm:px-4 max-sm:py-6">
         {children}
       </main>
     </AppShell>

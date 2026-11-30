@@ -83,7 +83,7 @@ export function ImportFlow({
         imported !== null && (
           <p
             role="status"
-            className="flex items-start gap-2.5 rounded-[10px] tint-ok px-3.5 py-3 text-small"
+            className="flex items-start gap-2 rounded-lg tint-ok px-4 py-3 text-small"
           >
             <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-status-ok-text" />
             <span>

@@ -28,7 +28,7 @@ export function UncoveredPeriodNote({ uncovered }: { uncovered: UncoveredPeriod 
       data-uncovered-period=""
       className="flex items-center gap-1.5 text-caption text-status-warn-text"
     >
-      <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0 text-status-warn" />
+      <TriangleAlertIcon aria-hidden className="size-4 shrink-0 text-status-warn" />
       {t("uncovered", {
         side: startsLate === null ? "end" : endsEarly === null ? "start" : "both",
         start: startsLate ?? 0,

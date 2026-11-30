@@ -181,7 +181,7 @@ function MenuAccount({ account }: { account: Account }) {
 
   return (
     <>
-      <div className="flex min-w-0 items-center gap-3 px-2.5 py-1">
+      <div className="flex min-w-0 items-center gap-3 px-3 py-1">
         <Avatar name={account.name} className="size-8 text-caption" />
         <div className="min-w-0">
           <p className="truncate text-body font-medium">
@@ -190,7 +190,7 @@ function MenuAccount({ account }: { account: Account }) {
           <p className="truncate text-small text-muted-foreground">{account.email}</p>
         </div>
       </div>
-      <div className="flex min-h-11 items-center justify-between gap-3 px-2.5 [&_[role=radio]]:h-11">
+      <div className="flex min-h-11 items-center justify-between gap-3 px-3 [&_[role=radio]]:h-11">
         <span aria-hidden className="text-body text-muted-foreground">
           {t("language")}
         </span>
@@ -213,7 +213,7 @@ function MenuAccount({ account }: { account: Account }) {
         {t("leave")}
       </button>
       {failed && (
-        <p role="alert" className="px-2.5 text-body text-destructive">
+        <p role="alert" className="px-3 text-body text-destructive">
           {t("signOutFailed")}
         </p>
       )}

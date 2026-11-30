@@ -18,4 +18,9 @@ describe("cn", () => {
     );
     expect(cn("text-body text-foreground", "text-caption")).toBe("text-foreground text-caption");
   });
+
+  it("knows the containers' names", () => {
+    expect(cn("max-w-form", "max-w-page")).toBe("max-w-page");
+    expect(cn("max-w-dialog", "max-w-lg")).toBe("max-w-lg");
+  });
 });

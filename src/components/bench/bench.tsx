@@ -238,7 +238,7 @@ function BenchCard({
       <span className="font-medium wrap-break-word">{person.name}</span>
       {person.onTeam && (
         <span className="inline-flex items-center gap-1 text-caption text-muted-foreground">
-          <UserCheckIcon aria-hidden className="size-3.5" />
+          <UserCheckIcon aria-hidden className="size-4" />
           {t("onTeam")}
         </span>
       )}
@@ -255,7 +255,7 @@ function BenchCard({
       </div>
       {over && (
         <p className="flex items-center gap-1 text-caption font-medium">
-          <TriangleAlertIcon aria-hidden className="size-3.5 text-status-bad" />
+          <TriangleAlertIcon aria-hidden className="size-4 text-status-bad" />
           {t("overAllocated")}
         </p>
       )}
@@ -283,7 +283,7 @@ function OpenRoleCard({ category }: { category: BenchGroup["category"] }) {
       className="border-2 border-dashed border-muted-foreground"
     >
       <span className="flex items-center gap-1 font-medium">
-        <UserRoundSearchIcon aria-hidden className="size-3.5 shrink-0" />
+        <UserRoundSearchIcon aria-hidden className="size-4 shrink-0" />
         {/* The group's heading shows the category; a screen reader hears it with the card. */}
         <span aria-hidden>{t("openRole")}</span>
         <span className="sr-only">{t("openRoleOf", { category: category.name })}</span>
@@ -358,7 +358,7 @@ function DraggableCard({
           data-drag-grip=""
           className="absolute inset-y-0 start-0 flex w-6 touch-none items-center justify-center text-muted-foreground"
         >
-          <GripVerticalIcon className="size-3.5" />
+          <GripVerticalIcon className="size-4" />
         </span>
       )}
       {children}

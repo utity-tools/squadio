@@ -149,7 +149,7 @@ describe("ScenarioTeam", () => {
 
     const heading = screen.getByRole("heading", { name: "Este escenario aún no tiene equipo" });
     const card = heading.closest("[data-slot=empty-team]");
-    expect(card).toHaveClass("rounded-[14px]", "border", "bg-background");
+    expect(card).toHaveClass("rounded-xl", "border", "bg-background");
     expect(card?.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     await expectNoAxeViolations();
   });

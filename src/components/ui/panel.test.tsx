@@ -6,7 +6,7 @@ import { Kpi, Panel, PanelTitle } from "./panel";
 // Structure is drawn with borders and the faintest shadow (ADR 0014): radius 14, --card.
 
 describe("Panel", () => {
-  it("is a bordered card with the faintest shadow and its title", () => {
+  it("is a bordered card without a shadow, and its title", () => {
     render(
       <Panel aria-labelledby="t">
         <PanelTitle id="t">Coste por categoría</PanelTitle>

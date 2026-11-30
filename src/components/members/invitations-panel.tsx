@@ -80,7 +80,7 @@ export function InvitationsPanel({
 
   return (
     <div className="flex w-full max-w-xl flex-col gap-6 text-left">
-      <section aria-labelledby={ids.heading} className="flex flex-col gap-3 rounded-lg border p-5">
+      <section aria-labelledby={ids.heading} className="flex flex-col gap-3 rounded-lg border p-4">
         <h2 id={ids.heading} className="text-title font-semibold">
           {t("invite.heading")}
         </h2>

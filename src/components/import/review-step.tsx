@@ -163,7 +163,7 @@ export function ReviewStep<K extends ImportKind>({
       <TableRow key={row.row} className={cn(issues.length > 0 && "[&>td]:border-b-0", marker)}>
         <TableCell className="text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <CheckIcon tone={tone} className="size-3.5" />
+            <CheckIcon tone={tone} className="size-4" />
             {row.row} <span className="sr-only">{t(`statuses.${status}`)}</span>
           </span>
         </TableCell>
@@ -232,7 +232,7 @@ export function ReviewStep<K extends ImportKind>({
       cells,
       <TableRow key={`${row.row}-notes`} className={marker}>
         <TableCell colSpan={fields.length + 1} className="pt-0">
-          <ul role="list" className="flex flex-col gap-1.5 pl-5">
+          <ul role="list" className="flex flex-col gap-1.5 pl-6">
             {issues.map(({ issue, field, noteId }) => (
               <li
                 key={noteId}
@@ -244,13 +244,13 @@ export function ReviewStep<K extends ImportKind>({
                   },
                 })}
                 className={cn(
-                  "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-2.5 py-1.5 focus-visible:outline-2 focus-visible:outline-ring",
+                  "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-ring",
                   status === "error"
                     ? "border-status-bad/40 bg-status-bad/5"
                     : "border-status-warn/40 bg-status-warn/5",
                 )}
               >
-                <CheckIcon tone={tone} className="size-3.5" />
+                <CheckIcon tone={tone} className="size-4" />
                 <span id={noteId} className="min-w-0 flex-1">
                   {issue.column !== null && (
                     <>
@@ -292,7 +292,7 @@ export function ReviewStep<K extends ImportKind>({
       </h2>
       <div
         className={cn(
-          "rounded-[12px] border",
+          "rounded-lg border",
           worst === "error" && "border-status-bad/50",
           worst === "warning" && "border-status-warn/50",
           worst === "ready" && "border-status-ok/50",
@@ -327,7 +327,7 @@ export function ReviewStep<K extends ImportKind>({
           at.current = null;
         }}
       >
-        <div className="overflow-hidden rounded-[12px] border">
+        <div className="overflow-hidden rounded-lg border">
           <div className={LIST_HEADER}>
             <Tabs.List aria-label={t("tabs.label")} className="flex flex-wrap gap-1">
               {REVIEW_TABS.map((value) => (

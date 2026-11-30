@@ -51,7 +51,7 @@ function SheetContent({
         className={cn(
           // 300 px, or the window less a 48 px strip of the page; the safe areas stay clear. It
           // slides in from its edge in 240 ms, and the global reduced-motion rule stills it.
-          "fixed inset-y-0 end-0 z-50 flex w-[min(300px,calc(100%-3rem))] animate-sheet-in flex-col gap-4 overflow-y-auto border-s bg-popover ps-4 pe-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-popover-foreground shadow-lg outline-none",
+          "fixed inset-y-0 end-0 z-50 flex w-[min(18.75rem,calc(100%-3rem))] animate-sheet-in flex-col gap-4 overflow-y-auto border-s bg-popover ps-4 pe-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-popover-foreground shadow-lg outline-none",
           className,
         )}
         {...props}

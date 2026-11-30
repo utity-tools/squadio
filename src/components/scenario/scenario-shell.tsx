@@ -60,7 +60,7 @@ export function ScenarioShell({
         <div className="min-w-0">{header}</div>
         <div className="ms-auto flex flex-wrap items-center justify-end gap-3">{actions}</div>
       </section>
-      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] md:min-h-0 md:grid-cols-[minmax(0,1fr)_clamp(280px,22vw,330px)] md:grid-rows-[minmax(0,1fr)] [:root[data-rail=hidden]_&]:md:grid-cols-[minmax(0,1fr)_0]">
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] md:min-h-0 md:grid-cols-[minmax(0,1fr)_clamp(17.5rem,22vw,20.625rem)] md:grid-rows-[minmax(0,1fr)] [:root[data-rail=hidden]_&]:md:grid-cols-[minmax(0,1fr)_0]">
         <div
           className={cn(
             "relative flex min-w-0 flex-col md:col-start-1 md:min-h-0",

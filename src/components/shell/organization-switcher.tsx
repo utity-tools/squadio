@@ -102,7 +102,7 @@ export function OrganizationSwitcher({
                   <DropdownMenuRadioItem
                     key={organization.id}
                     value={organization.id}
-                    className="min-h-9 gap-2.5 pl-2 max-lg:min-h-11 [&>span:first-child]:start-auto [&>span:first-child]:end-2"
+                    className="min-h-9 gap-2 pl-2 max-lg:min-h-11 [&>span:first-child]:start-auto [&>span:first-child]:end-2"
                   >
                     <span
                       aria-hidden
@@ -152,7 +152,7 @@ export function DemoOrganization({ copy }: { copy: boolean }) {
     <div
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-body",
-        placement === "menu" && "min-h-11 px-2.5",
+        placement === "menu" && "min-h-11 px-3",
       )}
     >
       <span className="truncate font-medium">{t("demoOrganization")}</span>

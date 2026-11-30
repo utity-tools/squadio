@@ -30,13 +30,13 @@ function Ledger() {
 }
 
 describe("Table", () => {
-  it("draws a bordered table with radius 12", () => {
+  it("draws a bordered table with radius 10", () => {
     render(<Ledger />);
 
     expect(screen.getByRole("table", { name: "Coste" })).toHaveClass(
       "border-separate",
       "border-spacing-0",
-      "rounded-[12px]",
+      "rounded-lg",
       "border",
     );
   });

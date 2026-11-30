@@ -174,7 +174,7 @@ export function SidebarLink({ href, icon, label, current = false }: SidebarLinkP
     <Link
       href={href}
       aria-current={ariaCurrent}
-      className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-body text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-accent hover:text-foreground motion-reduce:transition-none sidebar-folded:size-10 sidebar-folded:justify-center sidebar-folded:px-0 [&[aria-current]]:bg-selected [&[aria-current]]:font-semibold [&[aria-current]]:text-selected-foreground"
+      className="flex h-9 items-center gap-2 rounded-lg px-3 text-body text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-accent hover:text-foreground motion-reduce:transition-none sidebar-folded:size-10 sidebar-folded:justify-center sidebar-folded:px-0 [&[aria-current]]:bg-selected [&[aria-current]]:font-semibold [&[aria-current]]:text-selected-foreground"
     >
       <Icon aria-hidden className="size-4.5 shrink-0" />
       <span className="truncate sidebar-folded:sr-only">{label}</span>

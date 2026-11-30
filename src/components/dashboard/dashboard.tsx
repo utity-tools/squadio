@@ -91,8 +91,8 @@ export function Dashboard({
         )}
       </div>
       {newProject && <FirstSteps portfolio={portfolio} newProject={newProject} />}
-      <div className="flex flex-wrap items-start gap-5">
-        <div className="flex min-w-0 flex-[2_1_min(560px,100%)] flex-col gap-5">
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[2_1_min(35rem,100%)] flex-col gap-6">
           <Inbox portfolio={portfolio} canDecide={canDecide} />
           <ProjectsPanel portfolio={portfolio} />
         </div>
@@ -119,7 +119,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
           {t("seeAll")}
         </Link>
       </div>
-      <ul aria-label={t("projects")} className="divide-y overflow-hidden rounded-[12px] border">
+      <ul aria-label={t("projects")} className="divide-y overflow-hidden rounded-lg border">
         {riskiestProjects(portfolio, SHOWN_PROJECTS).map((project) => (
           <li key={project.id}>
             <ProjectRow
@@ -143,12 +143,12 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
   const titleId = useId();
 
   return (
-    <Panel aria-labelledby={titleId} className="flex-[1_1_300px]">
+    <Panel aria-labelledby={titleId} className="flex-[1_1_18.75rem]">
       <PanelTitle id={titleId}>{t("title")}</PanelTitle>
-      <p className="rounded-lg bg-muted px-2.5 py-2 text-caption text-muted-foreground">
+      <p className="rounded-lg bg-muted px-3 py-2 text-caption text-muted-foreground">
         {t("note")}
       </p>
-      <ul className="flex flex-col gap-2.5 text-small">
+      <ul className="flex flex-col gap-2 text-small">
         {occupancy.map(({ category, percent }) => (
           <li
             key={category.id}

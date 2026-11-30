@@ -93,7 +93,7 @@ function EmptyTeam() {
     >
       <div
         data-slot="empty-team"
-        className="flex max-w-[380px] flex-col items-center gap-3 rounded-[14px] border bg-background p-7 text-center"
+        className="flex max-w-[23.75rem] flex-col items-center gap-3 rounded-xl border bg-background p-6 text-center"
       >
         <EmptyArt variant="add" />
         <h2 className="text-title font-semibold">{t("title")}</h2>

@@ -135,7 +135,7 @@ export function EmptyArt({ variant, className }: EmptyArtProps) {
           aria-hidden="true"
           className="absolute -right-2 bottom-0 flex size-9 items-center justify-center rounded-xl bg-card text-brand-text shadow-md"
         >
-          <SearchIcon className="size-4.5" strokeWidth={2.2} />
+          <SearchIcon className="size-5" strokeWidth={2.2} />
         </span>
       )}
     </span>

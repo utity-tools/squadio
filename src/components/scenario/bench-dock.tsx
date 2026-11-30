@@ -135,9 +135,9 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
         >
           <span className="flex h-4 w-12 items-center justify-center rounded-md border border-input bg-background">
             {tall ? (
-              <ChevronsDownIcon aria-hidden className="size-3.5" />
+              <ChevronsDownIcon aria-hidden className="size-4" />
             ) : (
-              <ChevronsUpIcon aria-hidden className="size-3.5" />
+              <ChevronsUpIcon aria-hidden className="size-4" />
             )}
           </span>
         </button>

@@ -74,7 +74,7 @@ export function Timeline({ steps, label }: { steps: readonly TimelineStep[]; lab
         const Icon = step.icon;
         const last = index === steps.length - 1;
         return (
-          <li key={step.key} className="relative flex gap-3 pb-5 last:pb-0">
+          <li key={step.key} className="relative flex gap-3 pb-6 last:pb-0">
             {/* The thread between the steps, under the dots. */}
             {!last && (
               <span aria-hidden className="absolute start-3.5 top-8 bottom-0 w-px bg-border" />
@@ -86,7 +86,7 @@ export function Timeline({ steps, label }: { steps: readonly TimelineStep[]; lab
                 DOT[step.tone],
               )}
             >
-              <Icon className="size-3.5" />
+              <Icon className="size-4" />
             </span>
             <div className="flex min-w-0 flex-col gap-1 pt-1 text-body leading-snug text-muted-foreground">
               <p>

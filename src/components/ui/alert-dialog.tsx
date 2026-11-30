@@ -41,7 +41,7 @@ function AlertDialogContent({
         // As a Dialog's confirmation (ADR 0014): 440 px over --scrim, radius 14, the largest
         // shadow, the gentle entrance that reduced motion stills.
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100%-3rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] animate-dialog-in gap-5 overflow-y-auto rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg outline-none sm:max-w-[440px]",
+          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100%-3rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] animate-dialog-in gap-6 overflow-y-auto rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg outline-none sm:max-w-standalone",
           className,
         )}
         // Radix starts on a Cancel; the design starts on the action, the one way on.
@@ -87,14 +87,14 @@ function AlertDialogHeader({
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn("flex items-start gap-3.5", className)}
+      className={cn("flex items-start gap-3", className)}
       {...props}
     >
       <span
         data-slot="alert-dialog-icon"
         aria-hidden
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-[18px]",
+          "flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg:not([class*='size-'])]:size-5",
           tones[tone],
         )}
       >

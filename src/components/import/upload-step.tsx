@@ -103,7 +103,7 @@ export function UploadStep({
   }
 
   return (
-    <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-5">
+    <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-6">
       <h2
         id={`${id}-heading`}
         ref={headingRef}
@@ -143,7 +143,7 @@ export function UploadStep({
           void take(event.dataTransfer.files[0]);
         }}
         className={cn(
-          "rounded-[12px] border transition-colors duration-(--duration-fast) motion-reduce:transition-none",
+          "rounded-lg border transition-colors duration-(--duration-fast) motion-reduce:transition-none",
           loaded
             ? "bg-card"
             : "flex min-h-36 flex-col items-center justify-center gap-1.5 border-dashed bg-muted/30 px-6 py-6 text-center",
@@ -225,8 +225,8 @@ export function UploadStep({
         </div>
         <p className="text-small text-muted-foreground">{t(`kinds.${kind}.templateIntro`)}</p>
         {templateFile.ok && (
-          <details className="group rounded-[12px] border">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-small font-medium select-none focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-lg border">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-small font-medium select-none focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
               <ChevronRightIcon
                 aria-hidden="true"
                 className="size-4 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
@@ -282,7 +282,7 @@ export function UploadStep({
 
       <ol
         aria-label={t("how.heading")}
-        className="flex flex-col gap-1 text-small text-muted-foreground md:flex-row md:flex-wrap md:gap-x-5"
+        className="flex flex-col gap-1 text-small text-muted-foreground md:flex-row md:flex-wrap md:gap-x-6"
       >
         {(["first", "match", "review", "all"] as const).map((key, index) => (
           <li key={key}>

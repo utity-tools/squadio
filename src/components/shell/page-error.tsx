@@ -33,7 +33,7 @@ export function PageError({ error, retry, of = "page", exit }: PageErrorProps) {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-      <span className="flex size-10 items-center justify-center rounded-[10px] tint-bad text-status-bad-text">
+      <span className="flex size-10 items-center justify-center rounded-lg tint-bad text-status-bad-text">
         <TriangleAlertIcon aria-hidden className="size-5" />
       </span>
       <h1 className="text-page font-semibold text-balance">{t("title")}</h1>

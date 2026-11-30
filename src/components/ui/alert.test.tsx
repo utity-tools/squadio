@@ -16,7 +16,7 @@ describe("Alert", () => {
     );
 
     const alert = screen.getByTestId("alert");
-    expect(alert).toHaveClass("tint-warn", "border-dashed", "border-status-warn", "rounded-[10px]");
+    expect(alert).toHaveClass("tint-warn", "border-dashed", "border-status-warn", "rounded-lg");
     expect(screen.getByText("Correcciones pendientes")).toHaveClass("text-status-warn-text");
     expect(alert.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });

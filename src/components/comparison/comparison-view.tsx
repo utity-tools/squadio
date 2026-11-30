@@ -249,7 +249,7 @@ function Section({
         role="group"
         aria-labelledby={titleId}
         tabIndex={0}
-        className="overflow-x-auto rounded-[12px]"
+        className="overflow-x-auto rounded-lg"
       >
         <Table aria-labelledby={titleId} className="min-w-140">
           <TableHeader>

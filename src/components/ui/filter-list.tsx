@@ -114,7 +114,7 @@ export function FilterList<T extends string>({
           if (next) onTab(next.tab);
         }}
       >
-        <div className="overflow-hidden rounded-[12px] border">
+        <div className="overflow-hidden rounded-lg border">
           <div className={LIST_HEADER}>
             <Tabs.List aria-label={tabsLabel} className="flex flex-wrap gap-1">
               {tabs.map(({ tab: value, label: name, count }) => (
@@ -135,7 +135,7 @@ export function FilterList<T extends string>({
                 <EmptyState
                   level={2}
                   compact
-                  className="py-10"
+                  className="py-12"
                   art={<EmptyArt variant="search" className="size-16" />}
                   title={empty.title}
                   description={empty.description}
