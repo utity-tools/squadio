@@ -17,6 +17,7 @@ import { OptionCard } from "@/components/ui/option-card";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { UnitInput } from "@/components/ui/unit-input";
+import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
 
@@ -150,31 +151,15 @@ function Outcome({ label, value, note }: { label: string; value: string; note?: 
 }
 
 export function Project() {
-  const t = useSay();
   return (
     <Doc id="project-form">
-      <Panel
-        open={t("newProject")}
-        title={t("newProject")}
-        description={t("aClientsAssignmentAndHow")}
-        submit={t("createProject")}
-      >
-        <Text label={t("name")} />
-        <Text label={t("client")} />
-        <Options
-          legend={t("pricingModel")}
-          options={[
-            [t("fixedPrice"), t("oneTotalAmount")],
-            [t("timeAndMaterials"), t("byTheHour")],
-          ]}
+      <div>
+        <NewProjectSheet
+          action={async () => ({ saved: true, error: null, errors: {} })}
+          trigger="new"
+          quiet
         />
-        <Text label={t("price")} unit="€" optional help={t("withoutAPriceRevenueAnd")} />
-        <div className="grid gap-4 @sm:grid-cols-2">
-          <Text label={t("home")} type="date" optional />
-          <Text label={t("end")} type="date" optional />
-        </div>
-        <Text label={t("description")} optional help={t("forWhoeverReadsTheProposal")} />
-      </Panel>
+      </div>
     </Doc>
   );
 }
