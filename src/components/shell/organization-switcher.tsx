@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link, useRouter } from "@/i18n/navigation";
+import { answered } from "@/lib/actions/answered";
 import { initials } from "@/lib/format/initials";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +58,7 @@ export function OrganizationSwitcher({
     if (id === activeId || pending) return;
     setFailed(false);
     startTransition(async () => {
-      const result = await switchTo(id);
+      const result = await answered(switchTo, () => ({ ok: false }))(id);
       // The page the person was on may belong to the other organization: its own page does not.
       if (result.ok) router.push("/organization");
       else setFailed(true);

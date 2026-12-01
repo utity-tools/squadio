@@ -5,6 +5,7 @@ import { type FormEvent, startTransition, useActionState, useId } from "react";
 
 import type { CreateScenarioState } from "@/app/[locale]/projects/[id]/actions";
 import { Button } from "@/components/ui/button";
+import { answered } from "@/lib/actions/answered";
 
 export type NewScenarioAction = (
   previous: CreateScenarioState,
@@ -27,7 +28,10 @@ type NewScenarioButtonProps = {
 export function NewScenarioButton({ action, projectId, hasCategories }: NewScenarioButtonProps) {
   const t = useTranslations("Project.newScenario");
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState(action, INITIAL);
+  const [state, formAction, pending] = useActionState(
+    answered(action, () => ({ error: "failed" })),
+    INITIAL,
+  );
   const hintId = useId();
   const unavailable = !hasCategories || pending;
 

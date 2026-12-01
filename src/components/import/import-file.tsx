@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/checks";
 import { Link, useRouter } from "@/i18n/navigation";
+import { answered } from "@/lib/actions/answered";
 import {
   type ColumnMatch,
   fieldsOf,
@@ -173,7 +174,10 @@ export function ImportFile<K extends ImportKind>({
   function submit() {
     setError(null);
     startTransition(async () => {
-      const result = await send(rows, locale);
+      const result = await answered(send, () => ({ ok: false as const, error: "failed" as const }))(
+        rows,
+        locale,
+      );
       if (result.ok) {
         setDone({
           creates: result.creates,

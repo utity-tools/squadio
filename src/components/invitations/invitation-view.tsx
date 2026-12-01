@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import type { InvitationView as View } from "@/db/accept-invitation";
 import { Link } from "@/i18n/navigation";
+import { answered } from "@/lib/actions/answered";
 
 /** What accepting returns: why it did not happen, or null (it navigates away when it does). */
 export type AcceptFormState = {
@@ -40,7 +41,10 @@ export function InvitationView({ invitationId, invitation, accept }: InvitationV
   const t = useTranslations("Invitation");
   const format = useFormatter();
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState(accept, INITIAL);
+  const [state, formAction, pending] = useActionState(
+    answered(accept, () => ({ error: "failed" })),
+    INITIAL,
+  );
   const { refusal } = invitation;
 
   return (

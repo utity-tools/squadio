@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { answered } from "@/lib/actions/answered";
 import {
   MAX_PROJECT_TEXT,
   type NewProject,
@@ -44,6 +45,7 @@ export type NewProjectAction = (
 ) => Promise<NewProjectState>;
 
 const INITIAL: NewProjectState = { saved: false, error: null, errors: {} };
+const FAILED: NewProjectState = { saved: false, error: "failed", errors: {} };
 
 /**
  * The project being edited: its id, sent with the form, what it holds now, and its scenarios'
@@ -143,7 +145,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
     // Not the form's `action`: React would reset the fields after it, losing what was typed.
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
-      const next = await action(state, data);
+      const next = await answered(action, () => FAILED)(state, data);
       setState(next);
       if (next.saved) onSaved();
     });
