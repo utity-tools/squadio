@@ -30,7 +30,11 @@ beforeEach(async () => {
 /** Makes a visitor's copy through a real first save; returns its organization and token. */
 async function makeCopy() {
   let token = "";
-  const cookies: CookieJar = { get: () => undefined, set: (_name, value) => (token = value) };
+  const cookies: CookieJar = {
+    firstWrite: "counted",
+    get: () => undefined,
+    set: (_name, value) => (token = value),
+  };
   const result = await saveForVisitor(app, cookies, {
     scenarioId: DEMO_IDS.guideScenario,
     baseVersion: 1,

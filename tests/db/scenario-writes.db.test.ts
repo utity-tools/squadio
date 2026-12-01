@@ -55,9 +55,9 @@ afterAll(async () => {
 });
 
 /** A cookie jar without a visitor's cookie, which records what a write sets. */
-function jar() {
+function jar(firstWrite: CookieJar["firstWrite"] = "counted") {
   const sets: string[] = [];
-  const cookies: CookieJar = { get: () => undefined, set: (name) => sets.push(name) };
+  const cookies: CookieJar = { firstWrite, get: () => undefined, set: (name) => sets.push(name) };
   return { cookies, sets };
 }
 
@@ -157,8 +157,8 @@ describe("saveScenarioFor", () => {
     expect(await claims()).toEqual([]);
   });
 
-  it("edits the demo as a visitor does, even signed in: a copy and its cookie (ADR 0012)", async () => {
-    const { cookies, sets } = jar();
+  it("makes no copy of the demo for a signed-in account (ADR 0012, amended 2026-12-01)", async () => {
+    const { cookies, sets } = jar("signed-in");
     const result = await saveScenarioFor(
       app,
       { member: adaMember, jar: cookies },
@@ -169,10 +169,9 @@ describe("saveScenarioFor", () => {
       },
     );
 
-    const [copy] = await claims();
-    expect(result.ok).toBe(true);
-    expect(copy?.organization_id).not.toBe(ada.organizationId);
-    expect(sets).toEqual([VISITOR_COOKIE]);
+    expect(result).toEqual({ ok: false, reason: "signed-in" });
+    expect(await claims()).toEqual([]);
+    expect(sets).toEqual([]);
     expect(await allocationOf(DEMO_ORGANIZATION_ID, DEMO_IDS.guide.senior)).toBe(100);
   });
 

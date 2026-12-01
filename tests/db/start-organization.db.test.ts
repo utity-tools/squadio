@@ -50,7 +50,11 @@ async function signedIn(label = "starter") {
 /** Makes a visitor's copy through a real first save; returns the cookie's token. */
 async function visitorWithACopy() {
   let token = "";
-  const cookies: CookieJar = { get: () => undefined, set: (_name, value) => (token = value) };
+  const cookies: CookieJar = {
+    firstWrite: "counted",
+    get: () => undefined,
+    set: (_name, value) => (token = value),
+  };
   const result = await saveForVisitor(app, cookies, {
     scenarioId: DEMO_IDS.guideScenario,
     baseVersion: 1,

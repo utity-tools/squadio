@@ -35,6 +35,7 @@ export async function duplicateForVisitor(
     db,
     jar,
     rateAccess,
+    request,
     (tx, copy) => {
       const scenarioId = copy
         ? translateId(request.scenarioId, copy.templateIds, copy.organizationId)

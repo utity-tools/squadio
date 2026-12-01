@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto";
 
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import { copyId } from "@/lib/visitors/copy-id";
+import { type FirstWrite, SESSION_COOKIES } from "@/lib/visitors/first-write";
 import { VISITOR_COOKIE, VISITOR_COOKIE_MAX_AGE, hashToken, newToken } from "@/lib/visitors/token";
 
-import { DEMO_ORGANIZATION_ID, editContextFor } from "./access";
+import { DEMO_ORGANIZATION_ID, demoAccessContext, editContextFor } from "./access";
 import { copyOrganization } from "./copy-organization";
 import { VISITOR_COPY_NAME, insertOrganization } from "./organizations";
-import { assignments, categories, people, projects, scenarios } from "./schema";
+import { assignments, categories, people, projects, scenarioRevisions, scenarios } from "./schema";
 import { type TenantTransaction, setAccessContext, withOrganization } from "./tenant";
 
 // ADR 0011: what a visitor's write does around the write itself, a save, a choice or a revision.
@@ -18,8 +19,12 @@ import { type TenantTransaction, setAccessContext, withOrganization } from "./te
 // one, a single transaction claims a copy, copies the demo template and makes the write there, naming the
 // copy's ids; a refused write or the daily limit leaves no copy and no cookie.
 
-/** The cookie operations a write needs: Next's `cookies()` in the action, a fake in tests. */
+/**
+ * What a write needs of its request: the cookie operations, Next's `cookies()`, and whether it may
+ * make a copy (currentWriter in request-access.ts); a fake in tests.
+ */
 export type CookieJar = {
+  firstWrite: FirstWrite;
   get(name: string): { value: string } | undefined;
   set(
     name: string,
@@ -52,7 +57,14 @@ export type VisitorWriteResult<Refused> =
   /** The copy went away, or the cookie led to none: it was cleared. */
   | { ok: false; reason: "not-found" }
   /** The day's new copies ran out: nothing was written, and the page still reads the template. */
-  | { ok: false; reason: "limit" };
+  | { ok: false; reason: "limit" }
+  /** The session cookie leads to no session: it was cleared, and no copy was made. */
+  | { ok: false; reason: "signed-out" }
+  /** A signed-in account makes no copy of the demo. */
+  | { ok: false; reason: "signed-in" };
+
+/** What a write is about, under the id the page sent: what tells the demo's from anything else. */
+export type WriteTarget = { scenarioId: string } | { revisionId: string };
 
 /** Thrown inside a write's transaction to roll it back and return a result. */
 class Rollback<Refused> extends Error {
@@ -67,9 +79,53 @@ function setCookie(jar: CookieJar, token: string) {
   jar.set(VISITOR_COOKIE, token, { ...COOKIE_OPTIONS, maxAge: VISITOR_COOKIE_MAX_AGE });
 }
 
-/** Expires the cookie: the same name and path, so the browser drops the one it holds. */
-function clearCookie(jar: CookieJar) {
-  jar.set(VISITOR_COOKIE, "", { ...COOKIE_OPTIONS, maxAge: 0 });
+/** Expires a cookie: the same name and path, so the browser drops the one it holds. */
+function clearCookie(jar: CookieJar, name: string) {
+  jar.set(name, "", { ...COOKIE_OPTIONS, maxAge: 0 });
+}
+
+/** Whether the demo template holds what a write is about. */
+async function inTemplate(db: NodePgDatabase, target: WriteTarget): Promise<boolean> {
+  return withOrganization(db, { ...demoAccessContext, rateAccess: false }, async (tx) => {
+    const rows =
+      "scenarioId" in target
+        ? await tx
+            .select({ id: scenarios.id })
+            .from(scenarios)
+            .where(eq(scenarios.id, target.scenarioId))
+        : await tx
+            .select({ id: scenarioRevisions.id })
+            .from(scenarioRevisions)
+            .where(eq(scenarioRevisions.id, target.revisionId));
+    return rows.length > 0;
+  });
+}
+
+/**
+ * Refuses a first write the firewall does not count (ADR 0011, "Abuse"), or returns null when it
+ * may make a copy. A cookie that leads nowhere goes, and the next write, without it, meets the
+ * limit. Without this, any made-up cookie, or an action sent as a form, would skip the limit.
+ */
+async function refuseUncounted(
+  db: NodePgDatabase,
+  jar: CookieJar,
+  target: WriteTarget,
+): Promise<{ ok: false; reason: "not-found" | "signed-out" | "signed-in" } | null> {
+  const named = jar.get(VISITOR_COOKIE) !== undefined;
+  if (named || jar.firstWrite === "stale-visitor") clearCookie(jar, VISITOR_COOKIE);
+  switch (jar.firstWrite) {
+    case "signed-in":
+      // What is not the demo's is simply not there for this account.
+      return { ok: false, reason: (await inTemplate(db, target)) ? "signed-in" : "not-found" };
+    case "signed-out":
+      for (const name of SESSION_COOKIES) clearCookie(jar, name);
+      return { ok: false, reason: "signed-out" };
+    case "stale-visitor":
+    case "uncounted":
+      return { ok: false, reason: "not-found" };
+    case "counted":
+      return named ? { ok: false, reason: "not-found" } : null;
+  }
 }
 
 async function claim(tx: TenantTransaction, token: string, organizationId: string) {
@@ -98,18 +154,10 @@ export async function writeForVisitor<Refused extends { ok: false }>(
   db: NodePgDatabase,
   jar: CookieJar,
   rateAccess: boolean,
+  target: WriteTarget,
   write: (tx: TenantTransaction, copy: TemplateCopy | null) => Promise<Written | Refused>,
 ): Promise<VisitorWriteResult<Refused>> {
-  const cookie = jar.get(VISITOR_COOKIE)?.value;
-  const visitor = await editContextFor(db, cookie);
-
-  // A cookie that leads to no copy, forged or left from a copy the clean-up deleted, makes none:
-  // the firewall limits first writes by IP only without the cookie, so any made-up value would skip
-  // it. The cookie goes, and the page's next write, without it, meets the limit.
-  if (!visitor && cookie !== undefined) {
-    clearCookie(jar);
-    return { ok: false, reason: "not-found" };
-  }
+  const visitor = await editContextFor(db, jar.get(VISITOR_COOKIE)?.value);
 
   if (visitor) {
     const { token } = visitor;
@@ -132,6 +180,9 @@ export async function writeForVisitor<Refused extends { ok: false }>(
       throw error;
     }
   }
+
+  const refused = await refuseUncounted(db, jar, target);
+  if (refused) return refused;
 
   const fresh = newToken();
   const copy = randomUUID();

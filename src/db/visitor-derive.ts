@@ -32,10 +32,16 @@ export async function deriveForVisitor(
   const request = deriveInputSchema.parse(input);
   // The write refuses it too; refusing first spares a copy that would be rolled back.
   if (!rateAccess) return { ok: false, reason: "no-rate-access" };
-  return writeForVisitor<Exclude<DeriveResult, { ok: true }>>(db, jar, rateAccess, (tx, copy) => {
-    const revisionId = copy
-      ? translateId(request.revisionId, copy.templateIds, copy.organizationId)
-      : request.revisionId;
-    return deriveAlternativeIn(tx, { revisionId }, suffix, { derivedBy: null });
-  });
+  return writeForVisitor<Exclude<DeriveResult, { ok: true }>>(
+    db,
+    jar,
+    rateAccess,
+    request,
+    (tx, copy) => {
+      const revisionId = copy
+        ? translateId(request.revisionId, copy.templateIds, copy.organizationId)
+        : request.revisionId;
+      return deriveAlternativeIn(tx, { revisionId }, suffix, { derivedBy: null });
+    },
+  );
 }

@@ -1,9 +1,10 @@
 import "server-only";
 
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { currentSession } from "@/auth/session";
+import { firstWriteOf } from "@/lib/visitors/first-write";
 import { VISITOR_COOKIE } from "@/lib/visitors/token";
 
 import {
@@ -15,6 +16,7 @@ import {
 } from "./access";
 import { organization } from "./auth-schema";
 import { db } from "./client";
+import type { Writer } from "./scenario-writes";
 import type { AccessContext } from "./tenant";
 
 /**
@@ -37,6 +39,24 @@ export async function currentAccessContext(
 export async function currentMember(): Promise<Member | null> {
   const session = await currentSession();
   return session && memberOf(db, session);
+}
+
+/**
+ * Who a Server Action writes for: the signed-in account's membership, if any, its cookies, and
+ * whether the request may make a visitor's copy (ADR 0011, "Abuse").
+ */
+export async function currentWriter(): Promise<Writer> {
+  const session = await currentSession();
+  const jar = await cookies();
+  return {
+    member: session && (await memberOf(db, session)),
+    jar: {
+      // The raw request's headers, so clearing a cookie on the way changes nothing.
+      firstWrite: firstWriteOf(await headers(), session !== null),
+      get: (name) => jar.get(name),
+      set: (name, value, options) => void jar.set(name, value, options),
+    },
+  };
 }
 
 /** What a page about the whole organization reads with, and the organization's name. */

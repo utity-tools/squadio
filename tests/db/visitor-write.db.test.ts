@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { seedDemo } from "@/db/demo-seed";
+import { DEMO_IDS, seedDemo } from "@/db/demo-seed";
 import { type CookieJar, writeForVisitor } from "@/db/visitor-write";
 import { VISITOR_COOKIE, newToken } from "@/lib/visitors/token";
 
@@ -34,16 +34,23 @@ describe("writeForVisitor with a cookie that leads to no copy", () => {
   ])("makes no copy, never writes and clears the cookie: %s", async (_label, cookie) => {
     const sets: { name: string; value: string; maxAge: number }[] = [];
     const jar: CookieJar = {
+      firstWrite: "counted",
       get: (name) => (name === VISITOR_COOKIE ? { value: cookie } : undefined),
       set: (name, value, options) => sets.push({ name, value, maxAge: options.maxAge }),
     };
     const before = await organizations();
     let wrote = false;
 
-    const result = await writeForVisitor(app, jar, false, () => {
-      wrote = true;
-      return Promise.resolve({ ok: true, version: 2, scenarioId: "unused" });
-    });
+    const result = await writeForVisitor(
+      app,
+      jar,
+      false,
+      { scenarioId: DEMO_IDS.guideScenario },
+      () => {
+        wrote = true;
+        return Promise.resolve({ ok: true, version: 2, scenarioId: "unused" });
+      },
+    );
 
     expect(result).toEqual({ ok: false, reason: "not-found" });
     expect(wrote).toBe(false);
