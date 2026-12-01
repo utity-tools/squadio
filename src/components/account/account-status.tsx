@@ -44,7 +44,7 @@ type AccountStatusViewProps = {
  * The account at the sidebar's foot (design system, N-01 and N-03): the avatar and the name open
  * its name and email, the theme, the language and «Cerrar sesión». Without an account, the theme
  * switch is in its place, with an outline «Entrar» while accounts are open. In the ☰ menu it is a
- * 44 px «Salir» or «Entrar» row.
+ * 44 px «Cerrar sesión» or «Entrar» row.
  */
 export function AccountStatusView({ account, signUp }: AccountStatusViewProps) {
   const t = useTranslations("Account");
@@ -132,6 +132,10 @@ type AccountMenuViewProps = { account: Account } & Pick<
   ReturnType<typeof useSignOut>,
   "pending" | "failed"
 > & { signOut: () => void };
+
+function MenuAccount({ account }: { account: Account }) {
+  return <MenuAccountView account={account} {...useSignOut()} />;
+}
 
 /** The sidebar's account and its menu; what signing out does is its owner's. */
 export function AccountMenuView({ account, signOut, pending, failed }: AccountMenuViewProps) {
@@ -230,17 +234,16 @@ export function AccountMenuView({ account, signOut, pending, failed }: AccountMe
 }
 
 /**
- * The account in the ☰ menu: who is signed in, the language and «Salir», marked unavailable rather
- * than disabled while it signs out.
+ * The account in the ☰ menu: who is signed in, the language and «Cerrar sesión», marked unavailable
+ * rather than disabled while it signs out. What signing out does is its owner's.
  */
-function MenuAccount({ account }: { account: Account }) {
+export function MenuAccountView({ account, signOut, pending, failed }: AccountMenuViewProps) {
   const t = useTranslations("Account");
   const { locale, changeLanguage } = useChangeLanguage();
-  const { signOut, pending, failed } = useSignOut();
 
   return (
     <>
-      <div className="flex min-w-0 items-center gap-3 px-3 py-1">
+      <div className="flex min-h-11 min-w-0 items-center gap-3 px-3 py-1">
         <Avatar name={account.name} className="size-8 text-caption" />
         <div className="min-w-0">
           <p className="truncate text-body font-medium">
@@ -266,10 +269,10 @@ function MenuAccount({ account }: { account: Account }) {
         aria-disabled={pending}
         aria-busy={pending}
         className={cn(menuItemClass, "aria-disabled:opacity-50")}
-        onClick={signOut}
+        onClick={() => signOut()}
       >
         <LogOutIcon aria-hidden />
-        {t("leave")}
+        {t("signOut")}
       </button>
       {failed && (
         <p role="alert" className="px-3 text-body text-status-bad-text">

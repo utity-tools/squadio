@@ -22,7 +22,8 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 // Below lg there is no sidebar (design boards 28–30): a ☰ button at the end of the top bar opens
-// a side panel with the logo, the sections, the theme and the account, in 44 px items.
+// a side panel with the logo and the sections, and the organization, the theme and the account at
+// its foot (design system, N-03), in 44 px items.
 
 let wide = false;
 const medias: { query: string; matches: boolean; listeners: Set<() => void> }[] = [];
@@ -63,7 +64,8 @@ function renderMenu() {
           <SidebarLink href="/organization" icon="organization" label="Organización" />
         </>
       }
-      account={<button type="button">Salir</button>}
+      organization={<button type="button">Consultora Norte</button>}
+      account={<button type="button">Cerrar sesión</button>}
     />,
   );
 }
@@ -88,7 +90,18 @@ describe("AppMenu", () => {
     expect(home).toHaveClass("min-h-11");
     expect(within(nav).getByRole("link", { name: "Organización" })).toHaveClass("min-h-11");
     expect(within(panel).getByRole("radiogroup", { name: "Tema" })).toBeInTheDocument();
-    expect(within(panel).getByRole("button", { name: "Salir" })).toBeInTheDocument();
+    expect(home).toHaveClass("text-body", "[&[aria-current]]:font-semibold");
+    // The sections on top; at the foot the organization, the theme and the account (N-03).
+    const order = [
+      nav,
+      within(panel).getByRole("button", { name: "Consultora Norte" }),
+      within(panel).getByRole("radiogroup", { name: "Tema" }),
+      within(panel).getByRole("button", { name: "Cerrar sesión" }),
+    ];
+    for (const [index, element] of order.slice(1).entries()) {
+      expect(order[index]!.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+    expect(order[1]!.closest(".mt-auto")).toBe(order[3]!.closest(".mt-auto"));
     // No tooltips here: every label is on screen.
     await userEvent.hover(home);
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();

@@ -10,8 +10,8 @@ import { AppMenu } from "./app-menu";
 import { AppSidebar, SidebarLink } from "./app-sidebar";
 import { Breadcrumbs } from "./breadcrumbs";
 import { ConnectionBanner } from "./connection-banner";
-import { ShellPlacement } from "./placement";
 import type { SidebarScope } from "./sidebar-state";
+import { TopBarRow } from "./top-bar";
 
 type AppShellProps = {
   /** The app's pages, where the sidebar starts open, or the scenario editor, where it is folded. */
@@ -90,24 +90,26 @@ export function AppShell({
       data-sidebar-scope={scope}
       className={cn("flex min-h-dvh flex-1 flex-col", scope === "editor" && "md:max-h-dvh")}
     >
-      <header className="flex min-h-14 items-center gap-3 border-b bg-background py-1 ps-4 pe-2 lg:hidden">
-        <Link
-          href="/home"
-          aria-label={t("homeLink")}
-          className="-mx-2 flex min-h-11 items-center rounded-md px-2"
-        >
-          <Logo wordmark="from-sm" />
-        </Link>
-        <span aria-hidden className="h-6 w-px bg-border max-sm:hidden" />
-        <div className="min-w-0 flex-1">
-          <ShellPlacement value="bar">
-            {crumbs ??
-              (current && current !== "inside-projects" && (
-                <Breadcrumbs items={[{ label: t(current) }]} />
-              ))}
-          </ShellPlacement>
-        </div>
-        <AppMenu organization={organization} sections={nav} account={account} />
+      <header className="lg:hidden">
+        <TopBarRow
+          className="border-b"
+          logo={
+            <Link
+              href="/home"
+              aria-label={t("homeLink")}
+              className="-mx-2 flex min-h-11 items-center rounded-md px-2"
+            >
+              <Logo wordmark="from-sm" />
+            </Link>
+          }
+          trail={
+            crumbs ??
+            (current && current !== "inside-projects" && (
+              <Breadcrumbs items={[{ label: t(current) }]} />
+            ))
+          }
+          menu={<AppMenu organization={organization} sections={nav} account={account} />}
+        />
       </header>
       <div className="flex min-h-0 flex-1">
         <AppSidebar

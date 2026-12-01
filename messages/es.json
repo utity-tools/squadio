@@ -1188,7 +1188,6 @@
     "signOut": "Cerrar sesión",
     "signedInAs": "Has entrado como",
     "signOutFailed": "No se ha podido cerrar la sesión. Vuelve a intentarlo.",
-    "leave": "Salir",
     "accountOf": "Cuenta: {name}",
     "language": "Idioma",
     "languages": {

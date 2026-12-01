@@ -67,9 +67,10 @@ describe("AppShell", () => {
     );
 
     const bar = topBar();
-    expect(bar).toHaveClass("min-h-14", "lg:hidden");
+    expect(bar).toHaveClass("lg:hidden");
+    expect(bar.firstElementChild).toHaveClass("min-h-14");
     // One row, whatever its words: the trail is cut instead.
-    expect(bar).not.toHaveClass("flex-wrap");
+    expect(bar.firstElementChild).not.toHaveClass("flex-wrap");
     expect(within(bar).getByRole("link", { name: "Squadio, Inicio" })).toHaveAttribute(
       "href",
       "/home",

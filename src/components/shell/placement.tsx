@@ -19,7 +19,7 @@ export const useShellPlacement = () => use(PlacementContext);
 
 /** A 44 px row of the ☰ menu (`.mitem` in the design's CSS), for links and buttons alike. */
 export const menuItemClass =
-  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-heading text-foreground transition-colors duration-(--duration-fast) hover:bg-accent [&[aria-current]]:bg-selected [&[aria-current]]:font-medium [&[aria-current]]:text-selected-foreground motion-reduce:transition-none [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&[aria-current]_svg]:text-selected-foreground";
+  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-body text-foreground transition-colors duration-(--duration-fast) hover:bg-accent [&[aria-current]]:bg-selected [&[aria-current]]:font-semibold [&[aria-current]]:text-selected-foreground motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&[aria-current]_svg]:text-selected-foreground";
 
 /**
  * What went wrong with a piece at the sidebar's foot, floating beside it: folded, a rail has no
