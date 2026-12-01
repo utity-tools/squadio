@@ -1,12 +1,16 @@
-import { type Page, expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+import type { Page } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
+import { deny } from "./support/deny";
 import { expectHydrated } from "./support/hydration";
 import { scenarioCard } from "./support/scenario-card";
+import { expect, test } from "./support/signed-in";
 
 // The app's one frame (ADR 0017): from lg no top bar, and a sidebar that is the page's banner,
-// with the logo on top and the organization, the theme and the account at its foot; open on the
-// app's pages and folded to a 56 px icon rail in the scenario editor. Each place remembers the
+// with the logo on top and the organization and the account at its foot (signed out, the theme in
+// the account's place); open on the app's pages and folded to a 56 px icon rail in the scenario editor. Each place remembers the
 // person's choice. Below lg (boards 28–30) a 56 px top bar and its ☰ menu replace the sidebar.
 // Needs the demo organization for the scenario page.
 const GUIDE_SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
@@ -46,7 +50,7 @@ test("a visitor's sidebar names the demo, with its chip and its fictitious figur
   await page.goto("/home");
 
   const banner = page.getByRole("banner");
-  await expect(banner.getByText("Consultora Demo")).toBeVisible();
+  await expect(banner.getByText("Consultora Demo").first()).toBeVisible();
   await expect(banner.getByText("Demo", { exact: true })).toBeVisible();
   await expect(banner.getByText("Nombres y cifras ficticios")).toBeVisible();
 });
@@ -63,12 +67,25 @@ test("the sidebar is open on Inicio, marks it, and folds to a rail it remembers"
 
   const fold = page.getByRole("button", { name: "Plegar la barra lateral" });
   await expectHydrated(fold);
+  const icons = () =>
+    sidebarOf(page)
+      .locator("svg")
+      .evaluateAll((all) => all.map((icon) => icon.getBoundingClientRect().toJSON()));
+  const open = await icons();
   await fold.click();
 
   const unfold = page.getByRole("button", { name: "Desplegar la barra lateral" });
   await expect(unfold).toHaveAttribute("aria-expanded", "false");
   await expect.poll(() => widthOf(page)).toBe(56);
-  expect((await home.boundingBox())?.width).toBe(40);
+  // Folding moves no icon: the same column and the same height.
+  expect(await icons()).toEqual(open);
+  // The demo stays, as its initials, which say what they are.
+  const demo = page.getByRole("banner").getByRole("button", { name: "Consultora Demo" });
+  await expect(demo).toBeVisible();
+  await demo.hover();
+  await expect(page.getByRole("tooltip")).toHaveText(
+    "Consultora Demo · Nombres y cifras ficticios",
+  );
 
   // Remembered, and right from the first paint.
   await page.reload();
@@ -223,3 +240,129 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expectNoAxeViolations(page);
   });
 }
+
+for (const state of ["open", "folded"] as const) {
+  test(`signed in, the ${state} sidebar's foot holds the organization and the account's menu`, async ({
+    page,
+    signInAs,
+  }) => {
+    const { email } = await signInAs("owner");
+    await page.goto("/home");
+    const banner = page.getByRole("banner");
+    const fold = page.getByRole("button", { name: "Plegar la barra lateral" });
+    const organization = banner.getByRole("button", { name: /^Organización: / });
+    const account = banner.getByRole("button", { name: /^Cuenta: / });
+    await expect(account).toBeVisible();
+    await expect(banner.getByRole("radiogroup", { name: "Tema" })).toHaveCount(0);
+    if (state === "folded") {
+      const avatar = account.locator("span[aria-hidden]").first();
+      const before = await avatar.boundingBox();
+      await expectHydrated(fold);
+      await fold.click();
+      await expect.poll(() => widthOf(page)).toBe(56);
+      expect(await avatar.boundingBox()).toEqual(before);
+    }
+    // In this order, and inside the sidebar.
+    const unfold = page.getByRole("button", { name: /^(Plegar|Desplegar) la barra/ });
+    const boxes = await Promise.all(
+      [organization, account, unfold].map(async (row) => (await row.boundingBox())!),
+    );
+    const tops = boxes.map(({ y }) => y);
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    for (const { x, width } of boxes) expect(x + width).toBeLessThanOrEqual(await widthOf(page));
+
+    await expectHydrated(organization);
+    await organization.click();
+    await expect(page.getByRole("menuitem", { name: "Ajustes de la organización" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(organization).toBeFocused();
+
+    // By keyboard: the theme applies at once and the menu stays to choose another.
+    await account.focus();
+    await page.keyboard.press("Enter");
+    const menu = page.getByRole("menu");
+    await expect(menu.getByText(email)).toBeVisible();
+    for (const [name, theme] of [
+      ["Oscuro", "dark"],
+      ["Claro", "light"],
+    ] as const) {
+      const option = menu.getByRole("menuitemradio", { name });
+      await option.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(option).toBeChecked();
+      await expectNoAxeViolations(page, '[role="menu"]');
+    }
+    await page.keyboard.press("Escape");
+    await expect(account).toBeFocused();
+  });
+}
+
+test("a sign-out that does not happen says so beside the folded sidebar", async ({
+  page,
+  signInAs,
+}) => {
+  await signInAs("owner");
+  await page.goto("/home");
+  const fold = page.getByRole("button", { name: "Plegar la barra lateral" });
+  await expectHydrated(fold);
+  await fold.click();
+  const account = page.getByRole("button", { name: /^Cuenta: / });
+  const signOut = async () => {
+    await account.click();
+    await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
+  };
+  await page.route("**/api/auth/sign-out", (route) => route.abort());
+  await signOut();
+
+  const alert = page.getByRole("banner").getByRole("alert");
+  await expect(alert).toHaveText("No se ha podido cerrar la sesión. Vuelve a intentarlo.");
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  expect((await alert.boundingBox())!.x).toBeGreaterThanOrEqual(56);
+
+  // Better Auth only signs out from NEXT_PUBLIC_APP_URL's origin, so the build must have the
+  // address the tests open. Sent again once requests pass, it signs out: the theme takes the account's place.
+  await page.unrouteAll();
+  await signOut();
+  await expect(account).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("radiogroup", { name: "Tema" })).toBeVisible();
+});
+
+test("a switch denied from the folded sidebar says so beside it, and then switches", async ({
+  page,
+  browser,
+  database,
+  signInAs,
+}) => {
+  const otherContext = await browser.newContext();
+  const other = await signInAs("owner", { in: otherContext });
+  const mine = await signInAs("owner");
+  const otherName = `Synthetic ${randomUUID()}`;
+  await database.query(`update auth.organization set name = $1 where id = $2`, [
+    otherName,
+    other.organizationId,
+  ]);
+  await database.query(
+    `insert into auth.member (organization_id, user_id, role) values ($1, $2, 'viewer')`,
+    [other.organizationId, mine.userId],
+  );
+  await page.goto("/home");
+  const fold = page.getByRole("button", { name: "Plegar la barra lateral" });
+  await expectHydrated(fold);
+  await fold.click();
+  const organization = page.getByRole("button", { name: /^Organización: / });
+  await deny(page);
+  await organization.click();
+  await page.getByRole("menuitemradio", { name: otherName }).click();
+
+  const alert = page.getByRole("banner").getByRole("alert");
+  await expect(alert).toHaveText("No se ha podido cambiar de organización. Vuelve a intentarlo.");
+  await expect(alert).toBeInViewport({ ratio: 1 });
+
+  await page.unrouteAll();
+  await organization.click();
+  await page.getByRole("menuitemradio", { name: otherName }).click();
+  await expect(page).toHaveURL(/\/organization$/);
+  await expect(page.getByRole("heading", { level: 1, name: otherName })).toBeVisible();
+  await otherContext.close();
+});
