@@ -6,6 +6,7 @@ import { renderWithIntl } from "@/test/render";
 
 import { SidebarLink } from "./app-sidebar";
 import { AppMenu } from "./app-menu";
+import { useCloseMenu } from "./placement";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
@@ -138,6 +139,24 @@ describe("AppMenu", () => {
     });
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("closes for a piece that leads to another page, as the organization switched", async () => {
+    function Switch() {
+      const close = useCloseMenu();
+      return (
+        <button type="button" onClick={close}>
+          Cambiar
+        </button>
+      );
+    }
+    renderWithIntl(<AppMenu sections={null} organization={<Switch />} />);
+    const open = screen.getByRole("button", { name: "Abrir el menú" });
+    await userEvent.click(open);
+    await userEvent.click(screen.getByRole("button", { name: "Cambiar" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(open).toHaveFocus();
   });
 
   it("gives the theme's options 44 px too", async () => {

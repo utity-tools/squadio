@@ -17,6 +17,15 @@ export function ShellPlacement({ value, children }: { value: Placement; children
 
 export const useShellPlacement = () => use(PlacementContext);
 
+const CloseMenuContext = createContext(() => {});
+
+export function CloseMenuProvider({ close, children }: { close: () => void; children: ReactNode }) {
+  return <CloseMenuContext value={close}>{children}</CloseMenuContext>;
+}
+
+/** Closes the ☰ menu the piece is in, if it is in one: what it did leads to a page to read. */
+export const useCloseMenu = () => use(CloseMenuContext);
+
 /** A 44 px row of the ☰ menu (`.mitem` in the design's CSS), for links and buttons alike. */
 export const menuItemClass =
   "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-body text-foreground transition-colors duration-(--duration-fast) hover:bg-accent [&[aria-current]]:bg-selected [&[aria-current]]:font-semibold [&[aria-current]]:text-selected-foreground motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground [&[aria-current]_svg]:text-selected-foreground";

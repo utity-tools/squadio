@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 
 import { cn } from "@/lib/utils";
 
-import { ShellPlacement } from "./placement";
+import { CloseMenuProvider, ShellPlacement } from "./placement";
 
 type AppMenuProps = {
   /** The organization corner, drawn as a 44 px row here. */
@@ -63,9 +63,11 @@ export function AppMenu({ organization, sections, account }: AppMenuProps) {
       onClick={closeOnLink}
       triggerClassName="lg:hidden"
     >
-      <MenuRows label={t("sections")} organization={organization} account={account}>
-        {sections}
-      </MenuRows>
+      <CloseMenuProvider close={() => setOpen(false)}>
+        <MenuRows label={t("sections")} organization={organization} account={account}>
+          {sections}
+        </MenuRows>
+      </CloseMenuProvider>
     </MenuPanel>
   );
 }
