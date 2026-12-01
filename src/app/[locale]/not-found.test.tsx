@@ -19,8 +19,8 @@ vi.mock("@/components/account/sign-in-to-return-gate", () => ({
   SignInToReturn: () => <button type="button">Entrar</button>,
 }));
 
-// Board «Errores», 2: the page not found keeps a header to go on from, the logo with its top
-// square gone, and two ways out.
+// Board «Errores», 2: the page not found keeps a header to go on from, the tree with a place
+// missing, and two ways out.
 
 describe("NotFound", () => {
   it("says the page was not found, without saying whether anything exists there", () => {
@@ -59,10 +59,10 @@ describe("NotFound", () => {
     expect(screen.queryByRole("button", { name: "Entrar" })).not.toBeInTheDocument();
   });
 
-  it("draws the logo with its top square missing", () => {
+  it("draws the tree with a place missing", () => {
     renderWithIntl(<NotFound />);
 
-    expect(document.querySelector('[data-art="missing"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-scene="missing"]')).toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {

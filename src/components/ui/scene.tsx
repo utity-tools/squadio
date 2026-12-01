@@ -3,18 +3,22 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-// A state's picture: the screen that would be there, in outline. Decoration, so its texts say it all.
+// A state's picture: the screen that would be there, in outline: structure, never people (ADR 0014).
+// Decoration, so its texts say it all.
 
-export type SceneName =
-  | "projects"
-  | "people"
-  | "team"
-  | "search"
-  | "done"
-  | "scenarios"
-  | "missing"
-  | "broken"
-  | "access";
+export const SCENES = [
+  "projects",
+  "people",
+  "team",
+  "search",
+  "done",
+  "scenarios",
+  "missing",
+  "broken",
+  "access",
+] as const;
+
+export type SceneName = (typeof SCENES)[number];
 
 const Line = ({ className }: { className?: string }) => (
   <span className={cn("block h-1.5 rounded-full bg-border", className)} />
@@ -244,6 +248,7 @@ function picture(name: SceneName) {
 export function Scene({ name, className }: { name: SceneName; className?: string }) {
   return (
     <span
+      data-scene={name}
       aria-hidden
       className={cn(
         "flex h-48 items-center justify-center overflow-hidden bg-subtle bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[1rem_1rem] px-4",
@@ -252,62 +257,5 @@ export function Scene({ name, className }: { name: SceneName; className?: string
     >
       {picture(name)}
     </span>
-  );
-}
-
-/**
- * A state of a place: its picture, what is going on and the way on. Its width decides: narrow, the
- * picture goes on top; from 42rem, at the end.
- */
-export function StatePanel({
-  scene,
-  code,
-  title,
-  text,
-  actions,
-  note,
-  large = false,
-}: {
-  scene: SceneName;
-  /** A word above the title, such as «Error 404». */
-  code?: string;
-  title: string;
-  text: string;
-  actions?: ReactNode;
-  note?: ReactNode;
-  large?: boolean;
-}) {
-  return (
-    <div className="@container h-full overflow-hidden rounded-xl border bg-card">
-      <div className="flex h-full flex-col @2xl:grid @2xl:grid-cols-2">
-        <Scene
-          name={scene}
-          className={cn(
-            "border-b @2xl:order-last @2xl:h-full @2xl:border-s @2xl:border-b-0",
-            large && "@2xl:min-h-80",
-          )}
-        />
-        <div className={cn("flex flex-1 flex-col justify-center gap-6 p-6", large && "@2xl:p-12")}>
-          <div className="flex flex-1 flex-col gap-1 @2xl:flex-none">
-            {code && <p className="text-caption font-semibold text-brand-text">{code}</p>}
-            <p
-              className={cn(
-                "font-heading font-semibold text-balance",
-                large ? "text-page" : "text-heading",
-              )}
-            >
-              {title}
-            </p>
-            <p className="text-body text-muted-foreground">{text}</p>
-          </div>
-          {(actions || note) && (
-            <div className="flex flex-col gap-4">
-              {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-              {note && <p className="text-caption text-muted-foreground">{note}</p>}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }

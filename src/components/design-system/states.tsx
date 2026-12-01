@@ -6,8 +6,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import type { SceneName } from "@/components/ui/scene";
+import { StatePanel } from "@/components/ui/state-panel";
 import { Doc } from "./doc";
-import { StatePanel, type SceneName } from "./scenes";
 
 const useSay = () => useTranslations("DesignSystem.samples.states");
 type Say = ReturnType<typeof useSay>;
@@ -60,7 +61,8 @@ export function Errors() {
         <SegmentedItem value="access">{t("noAccess")}</SegmentedItem>
       </Segmented>
       <StatePanel
-        large
+        size="large"
+        level={3}
         scene={scene}
         code={code}
         title={title}
@@ -94,6 +96,8 @@ export function Empties() {
         {emptiesOf(t).map(([scene, title, text, action]) => (
           <StatePanel
             key={title}
+            level={3}
+            className="h-full"
             scene={scene}
             title={title}
             text={text}
