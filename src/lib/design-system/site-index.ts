@@ -53,8 +53,8 @@ export const SITE_PAGES = [
     group: "product",
     sections: [
       { id: "sidebar", code: "N-01", state: "available" },
-      { id: "breadcrumbs", code: "N-02", state: "inDesign" },
-      { id: "phone-menu", code: "N-03", state: "inDesign" },
+      { id: "breadcrumbs", code: "N-02", state: "available" },
+      { id: "phone-menu", code: "N-03", state: "available" },
       { id: "organization-switch", code: "N-04", state: "available" },
     ],
   },

@@ -145,9 +145,14 @@ for (const slug of ["decisions", "actions"] as const) {
   });
 }
 
-for (const name of ["Abrir panel", "Abrir diálogo", "Abrir confirmación"]) {
+for (const [name, slug] of [
+  ["Abrir panel", "patterns"],
+  ["Abrir diálogo", "patterns"],
+  ["Abrir confirmación", "patterns"],
+  ["Abrir el menú", "navigation"],
+] as const) {
   test(`${name} is accessible and gives the focus back`, async ({ page }) => {
-    await page.goto(pagePath("patterns"));
+    await page.goto(pagePath(slug));
     const button = page.getByRole("button", { name });
     await expectHydrated(button);
     await button.press("Enter");
