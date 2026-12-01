@@ -2,49 +2,13 @@
 
 import { CheckIcon, CircleAlertIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Tabs } from "radix-ui";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // The pieces «En diseño» that the samples need. A slice of the redesign that builds one in
 // components/ui takes it from here, and its sample then shows the real one.
-
-/** Tabs on a line: a card's or a panel's parts. The other kind is the list's, in its header. */
-export function LineTabs({
-  label,
-  tabs,
-}: {
-  label: string;
-  tabs: readonly { value: string; name: string; count?: number; content: ReactNode }[];
-}) {
-  return (
-    <Tabs.Root defaultValue={tabs[0]?.value} className="flex min-w-0 flex-col gap-4">
-      <Tabs.List aria-label={label} className="flex gap-6 border-b">
-        {tabs.map(({ value, name, count }) => (
-          <Tabs.Trigger
-            key={value}
-            value={value}
-            className="-mb-px flex items-center gap-1.5 border-b-2 border-transparent py-2 text-body text-muted-foreground hover:text-foreground data-[state=active]:border-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground pointer-coarse:min-h-11"
-          >
-            {name}
-            {count !== undefined && (
-              <span className="min-w-5 rounded-full bg-muted px-1.5 text-center text-caption font-medium text-foreground tabular-nums">
-                {count}
-              </span>
-            )}
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
-      {tabs.map(({ value, content }) => (
-        <Tabs.Content key={value} value={value}>
-          {content}
-        </Tabs.Content>
-      ))}
-    </Tabs.Root>
-  );
-}
 
 export type Said = { text: string; tone: "done" | "failed"; undo?: boolean };
 

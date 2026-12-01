@@ -6,19 +6,16 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Tabs } from "radix-ui";
 import { type ReactNode, useId } from "react";
 
 import { Button } from "@/components/ui/button";
+import { LineCount, LineTabs } from "@/components/ui/line-tabs";
 import { Panel, PanelTitle } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
 import type { Correction } from "@/lib/portfolio/corrections";
 import { type Inbox as InboxGroups, type WaitingAlternative, inboxOf } from "@/lib/portfolio/inbox";
 import { type Portfolio, type PortfolioProject, shownScenario } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
-
-const TAB =
-  "-mb-px inline-flex items-center gap-1.5 border-b-2 border-transparent px-1 pb-2 text-body font-medium text-muted-foreground transition-colors duration-(--duration-fast) hover:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground motion-reduce:transition-none";
 
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
@@ -44,7 +41,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
     return (
       <Panel aria-labelledby={titleId}>
         <PanelTitle id={titleId}>
-          {t("decide")} <Count>{deciding}</Count>
+          {t("decide")} <LineCount>{deciding}</LineCount>
         </PanelTitle>
         <Decisions groups={groups} />
       </Panel>
@@ -68,32 +65,13 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
   return (
     <Panel aria-labelledby={titleId}>
       <PanelTitle id={titleId}>{canDecide ? t("title") : t("titleReadOnly")}</PanelTitle>
-      <Tabs.Root defaultValue={tabs.find(({ count }) => count > 0)?.value ?? "decide"}>
-        <Tabs.List
-          aria-labelledby={titleId}
-          className="flex flex-wrap gap-x-2 gap-y-1 border-b sm:gap-x-6"
-        >
-          {tabs.map(({ value, count }) => (
-            <Tabs.Trigger key={value} value={value} className={TAB}>
-              {t(value)} <Count>{count}</Count>
-            </Tabs.Trigger>
-          ))}
-        </Tabs.List>
-        {tabs.map(({ value, content }) => (
-          <Tabs.Content key={value} value={value}>
-            {content}
-          </Tabs.Content>
-        ))}
-      </Tabs.Root>
+      <LineTabs
+        labelledBy={titleId}
+        defaultValue={tabs.find(({ count }) => count > 0)?.value ?? "decide"}
+        className="gap-0"
+        tabs={tabs.map((tab) => ({ ...tab, name: t(tab.value) }))}
+      />
     </Panel>
-  );
-}
-
-function Count({ children }: { children: number }) {
-  return (
-    <span className="rounded-full bg-muted px-1.5 text-caption font-medium text-foreground tabular-nums">
-      {children}
-    </span>
   );
 }
 

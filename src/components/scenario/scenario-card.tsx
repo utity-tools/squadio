@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 
 import { useDayRange } from "@/components/format/use-day-range";
+import { LineTabs } from "@/components/ui/line-tabs";
 import { Link } from "@/i18n/navigation";
 import type { OpenScenario } from "@/lib/scenarios/scenario-view";
 
-import { CardTabs } from "./card-tabs";
 import { useScenarioView } from "./scenario-editor";
 import { ScenarioStateChip } from "./scenario-state-chip";
 
@@ -99,12 +99,12 @@ export function ScenarioCardView({
         {origin}
       </div>
 
-      <CardTabs
+      <LineTabs
         label={t("tabsLabel")}
         tabs={[
-          { value: "result", label: t("result"), content: result },
-          { value: "history", label: t("history"), content: history },
-          { value: "details", label: t("details"), content: details },
+          { value: "result", name: t("result"), content: result },
+          { value: "history", name: t("history"), content: history },
+          { value: "details", name: t("details"), content: details },
         ]}
       />
     </div>
