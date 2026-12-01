@@ -53,7 +53,8 @@ test("an edit is saved in the visitor's copy, and its undo too", async ({ page, 
   // "Desktop Chrome" reports Windows, so the page takes Ctrl, whatever runs the test.
   await page.keyboard.press("Control+z");
   await expect(node(page, "Tech lead")).toBeVisible();
-  await expect(page.locator("[aria-live='polite']").last()).toContainText("Deshecho.");
+  // The editor's own region, not the toasts' (both are always in the page).
+  await expect(page.locator("[aria-live='polite'].sr-only")).toContainText("Deshecho.");
   await saved(page);
 
   await remove(page, "Frontend developer");
