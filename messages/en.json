@@ -699,6 +699,8 @@
     "retry": "Retry",
     "conflict": "The scenario was saved elsewhere",
     "limit": "No more copies of the demo can be saved today",
+    "signed-out": "Your session has ended",
+    "signed-in": "The demo is not saved while you are signed in",
     "gone": "Your copy no longer exists",
     "refused": "The changes could not be saved",
     "reload": "Reload"
@@ -707,6 +709,9 @@
     "conflict": "The scenario changed in another tab. Reload to see the latest version; the changes in this tab that were not saved are lost.",
     "gone": "Demo copies are deleted after 30 days without use. You can start another from the sample data.",
     "limit": "No more copies of the demo can be created today. Try again tomorrow. You can keep looking at the demo without saving.",
+    "signed-out": "This change was not saved. Sign in again to go on with your organization, or open the demo without an account.",
+    "signed-in": "Sign out to try the demo. You can keep looking at it without saving.",
+    "signIn": "Sign in",
     "home": "Go to the home page",
     "demo": "Open the demo",
     "keepLooking": "Continue without saving"
@@ -735,12 +740,15 @@
       "unsaved": "The changes are not saved yet: you can go on as soon as they are.",
       "saveFailed": "The changes could not be saved: retry from the header to go on.",
       "stopped": "This page can no longer save changes: reload it to go on.",
-      "limit": "No more copies of the demo can be made today. Try again tomorrow."
+      "limit": "No more copies of the demo can be made today. Try again tomorrow.",
+      "signed-in": "The demo cannot be changed while you are signed in. Sign out to try it."
     },
     "refused": {
       "missing-rate": "It cannot be chosen: a category of the team is missing its cost.",
       "outside-calendar": "It cannot be chosen: some of the team's dates fall outside the calendar's years.",
       "limit": "No more copies of the demo can be made today. Try again tomorrow.",
+      "signed-out": "Your session has ended. Sign in again.",
+      "signed-in": "The demo cannot be changed while you are signed in. Sign out to try it.",
       "conflict": "The scenario changed in another tab. Reload the page.",
       "not-found": "Your copy no longer exists. Reload the page.",
       "unsaved": "The changes are not saved yet: you can go on as soon as they are.",
@@ -1423,6 +1431,8 @@
       "too-many": "This project already has 20 scenarios, the most it can hold.",
       "no-rate-access": "Duplicating copies costs, so it needs rate access.",
       "limit": "No more copies of the demo can be made today. Try again tomorrow.",
+      "signed-out": "Your session has ended. Sign in again.",
+      "signed-in": "The demo cannot be changed while you are signed in. Sign out to try it.",
       "failed": "The scenario could not be duplicated. Try again."
     }
   },
@@ -1617,6 +1627,8 @@
       "no-rate-access": "Choosing a revision needs rate access.",
       "not-found": "This revision no longer exists. Reload the page.",
       "limit": "No more copies of the demo can be made today. Try again tomorrow.",
+      "signed-out": "Your session has ended. Sign in again.",
+      "signed-in": "The demo cannot be changed while you are signed in. Sign out to try it.",
       "template": "The demo cannot be chosen: choose in your copy.",
       "failed": "The revision could not be chosen. Try again.",
       "preview": "What changed could not be checked. Close and try again."
@@ -1633,6 +1645,8 @@
       "conflict": "The scenario changed in another tab. Reload the page.",
       "not-found": "This scenario no longer exists. Reload the page.",
       "limit": "No more copies of the demo can be made today. Try again tomorrow.",
+      "signed-out": "Your session has ended. Sign in again.",
+      "signed-in": "The demo cannot be changed while you are signed in. Sign out to try it.",
       "busy": "Wait for what is under way to finish.",
       "failed": "The revision could not be saved. Try again."
     }
@@ -1654,6 +1668,8 @@
       "no-rate-access": "Proposing an alternative copies costs, so it needs rate access.",
       "template": "The demo cannot be changed. Reload the page.",
       "limit": "No more copies of the demo can be made today. Try again tomorrow.",
+      "signed-out": "Your session has ended. Sign in again.",
+      "signed-in": "The demo cannot be changed while you are signed in. Sign out to try it.",
       "failed": "The alternative could not be proposed. Try again."
     }
   },

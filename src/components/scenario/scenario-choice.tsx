@@ -27,6 +27,8 @@ const REFUSALS = [
   "missing-rate",
   "outside-calendar",
   "limit",
+  "signed-out",
+  "signed-in",
   "conflict",
   "not-found",
   "unsaved",
@@ -41,7 +43,10 @@ function refusalOf(reason: string): Refusal {
 }
 
 /** Why the choice waits, by save status: until the changes are saved, or until a reload. */
-const WAITING: Record<SaveStatus, "unsaved" | "saveFailed" | "stopped" | "limit" | null> = {
+const WAITING: Record<
+  SaveStatus,
+  "unsaved" | "saveFailed" | "stopped" | "limit" | "signed-in" | null
+> = {
   saved: null,
   waiting: "unsaved",
   saving: "unsaved",
@@ -50,6 +55,8 @@ const WAITING: Record<SaveStatus, "unsaved" | "saveFailed" | "stopped" | "limit"
   gone: "stopped",
   refused: "stopped",
   limit: "limit",
+  "signed-out": "stopped",
+  "signed-in": "signed-in",
 };
 
 export type ScenarioChoiceProps = {

@@ -42,6 +42,8 @@ const REFUSALS = [
   "no-rate-access",
   "not-found",
   "limit",
+  "signed-out",
+  "signed-in",
   "template",
 ] as const;
 

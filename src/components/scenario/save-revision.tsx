@@ -12,7 +12,16 @@ import { BarRefusal } from "./bar-refusal";
 import { useScenarioStore, useScenarioView } from "./scenario-editor";
 
 /** The refusals the button names; anything else is a revision that failed. */
-const REFUSALS = ["unsaved", "no-rate-access", "conflict", "not-found", "limit", "busy"] as const;
+const REFUSALS = [
+  "unsaved",
+  "no-rate-access",
+  "conflict",
+  "not-found",
+  "limit",
+  "signed-out",
+  "signed-in",
+  "busy",
+] as const;
 
 type Refusal = (typeof REFUSALS)[number] | "failed";
 

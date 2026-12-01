@@ -1,6 +1,6 @@
 "use client";
 
-import { ClockIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
+import { ClockIcon, LogOutIcon, RefreshCwIcon, Trash2Icon, UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -22,6 +22,8 @@ import type { SaveStatus } from "@/lib/scenarios/store";
 const INTERRUPTING = {
   conflict: { icon: <RefreshCwIcon />, tone: "warn", dismissible: false },
   gone: { icon: <Trash2Icon />, tone: "muted", dismissible: false },
+  "signed-out": { icon: <LogOutIcon />, tone: "warn", dismissible: false },
+  "signed-in": { icon: <UserIcon />, tone: "warn", dismissible: true },
   limit: { icon: <ClockIcon />, tone: "warn", dismissible: true },
 } as const;
 
@@ -34,9 +36,10 @@ function interrupts(status: SaveStatus): status is Interrupting {
 /**
  * The window that interrupts when saving stops for good (Errors board, section 4), beside the
  * header's status, which keeps saying why. A conflict has one safe way on, a reload; a deleted
- * copy, the app's Inicio (`/home`, not the landing at `/`) or a new demo. Neither closes with
- * Escape or an outside click, which would leave edits that are never saved. The day's limit lets
- * the person keep looking, and does not come back.
+ * copy, the app's Inicio (`/home`, not the landing at `/`) or a new demo; a session that ended, the
+ * sign-in or the demo. None closes with
+ * Escape or an outside click, which would leave edits that are never saved. The day's limit, and
+ * a signed-in account on the demo, let the person keep looking, and do not come back.
  */
 export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
   const t = useTranslations("SaveStatus");
@@ -77,7 +80,17 @@ export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
               </AlertDialogAction>
             </>
           )}
-          {status === "limit" && <AlertDialogAction>{tDialog("keepLooking")}</AlertDialogAction>}
+          {status === "signed-out" && (
+            <>
+              <AlertDialogCancel asChild>
+                <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>{tDialog("demo")}</Link>
+              </AlertDialogCancel>
+              <AlertDialogAction asChild>
+                <Link href="/sign-in">{tDialog("signIn")}</Link>
+              </AlertDialogAction>
+            </>
+          )}
+          {dismissible && <AlertDialogAction>{tDialog("keepLooking")}</AlertDialogAction>}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

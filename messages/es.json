@@ -699,6 +699,8 @@
     "retry": "Reintentar",
     "conflict": "El escenario se ha guardado en otro sitio",
     "limit": "Hoy no se pueden guardar más copias de la demo",
+    "signed-out": "Tu sesión ha terminado",
+    "signed-in": "La demo no se guarda con la sesión iniciada",
     "gone": "Tu copia ya no existe",
     "refused": "No se han podido guardar los cambios",
     "reload": "Recargar"
@@ -707,6 +709,9 @@
     "conflict": "Ha cambiado en otra pestaña. Recarga para ver la última versión; los cambios de esta pestaña que no se guardaron se pierden.",
     "gone": "Las copias de la demo se borran tras 30 días sin usarse. Puedes empezar otra desde los datos de ejemplo.",
     "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana. Puedes seguir mirando la demo sin guardar.",
+    "signed-out": "Este cambio no se ha guardado. Entra de nuevo para seguir con tu organización, o abre la demo sin cuenta.",
+    "signed-in": "Cierra la sesión para probar la demo. Puedes seguir mirándola sin guardar.",
+    "signIn": "Entrar",
     "home": "Ir al inicio",
     "demo": "Abrir la demo",
     "keepLooking": "Seguir sin guardar"
@@ -735,12 +740,15 @@
       "unsaved": "Los cambios aún no se han guardado: podrás continuar en cuanto se guarden.",
       "saveFailed": "No se han podido guardar los cambios: reinténtalo desde la cabecera para continuar.",
       "stopped": "Esta página ya no puede guardar cambios: recárgala para continuar.",
-      "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana."
+      "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
+      "signed-in": "Con la sesión iniciada la demo no se puede cambiar. Cierra la sesión para probarla."
     },
     "refused": {
       "missing-rate": "No se puede elegir: a una categoría del equipo le falta el coste.",
       "outside-calendar": "No se puede elegir: hay fechas del equipo fuera de los años del calendario.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
+      "signed-out": "Tu sesión ha terminado. Entra de nuevo.",
+      "signed-in": "Con la sesión iniciada la demo no se puede cambiar. Cierra la sesión para probarla.",
       "conflict": "El escenario ha cambiado en otra pestaña. Recarga la página.",
       "not-found": "Tu copia ya no existe. Recarga la página.",
       "unsaved": "Los cambios aún no se han guardado: podrás continuar en cuanto se guarden.",
@@ -1423,6 +1431,8 @@
       "too-many": "Este proyecto ya tiene 20 escenarios, el máximo.",
       "no-rate-access": "Duplicar copia costes, y necesita acceso a tarifas.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
+      "signed-out": "Tu sesión ha terminado. Entra de nuevo.",
+      "signed-in": "Con la sesión iniciada la demo no se puede cambiar. Cierra la sesión para probarla.",
       "failed": "No se ha podido duplicar el escenario. Vuelve a intentarlo."
     }
   },
@@ -1617,6 +1627,8 @@
       "no-rate-access": "Elegir una revisión necesita acceso a tarifas.",
       "not-found": "Esta revisión ya no existe. Recarga la página.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
+      "signed-out": "Tu sesión ha terminado. Entra de nuevo.",
+      "signed-in": "Con la sesión iniciada la demo no se puede cambiar. Cierra la sesión para probarla.",
       "template": "La demo no se puede elegir: elige en tu copia.",
       "failed": "No se ha podido elegir. Vuelve a intentarlo.",
       "preview": "No se ha podido comprobar qué ha cambiado. Cierra y vuelve a intentarlo."
@@ -1633,6 +1645,8 @@
       "conflict": "El escenario ha cambiado en otra pestaña. Recarga la página.",
       "not-found": "Este escenario ya no existe. Recarga la página.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
+      "signed-out": "Tu sesión ha terminado. Entra de nuevo.",
+      "signed-in": "Con la sesión iniciada la demo no se puede cambiar. Cierra la sesión para probarla.",
       "busy": "Espera a que termine lo que está en curso.",
       "failed": "No se ha podido guardar la revisión. Vuelve a intentarlo."
     }
@@ -1654,6 +1668,8 @@
       "no-rate-access": "Proponer una alternativa copia costes, y necesita acceso a tarifas.",
       "template": "La demo no se puede cambiar. Recarga la página.",
       "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana.",
+      "signed-out": "Tu sesión ha terminado. Entra de nuevo.",
+      "signed-in": "Con la sesión iniciada la demo no se puede cambiar. Cierra la sesión para probarla.",
       "failed": "No se ha podido proponer la alternativa. Vuelve a intentarlo."
     }
   },
