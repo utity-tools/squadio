@@ -37,6 +37,15 @@ describe("MembersList", () => {
     expect(hedy).not.toHaveTextContent("@");
   });
 
+  it("draws them as settings rows, under a heading that can take the focus", () => {
+    renderWithIntl(<MembersList members={members} />);
+
+    const heading = screen.getByRole("heading", { name: "Quién está en la organización" });
+    expect(heading).toHaveAttribute("tabindex", "-1");
+    const box = document.querySelector<HTMLElement>("[data-slot=settings-box]");
+    expect(within(box!).getAllByRole("listitem")).toHaveLength(3);
+  });
+
   it("speaks English too", () => {
     renderWithIntl(<MembersList members={members} />, { locale: "en" });
 
