@@ -243,3 +243,21 @@ Slice 16, first part, builds the sidebar (N-01), the organization's menu (N-04) 
 - **What fails at the foot says so beside the sidebar**, floating: a rail has no room for a sentence.
 - **While a page loads, the account's place is empty**: a theme switch there would turn into the
   account. A page that failed has no account to show, and offers the switch.
+
+### 2026-12-01: the breadcrumbs and the phone's menu
+
+Slice 16, second part, builds the trail (N-02) and the bar and menu below lg (N-03).
+
+- **The trail is one line.** Its current page sits on the brand's tint; what is too long is cut with
+  «…», never wrapped, and its root, a section's name, is always whole.
+- **Below lg the bar holds one thing** besides the logo and the menu: the way back, with the parent's
+  name, or the page's title when there is nothing to go back to. A tablet has the phone's bar. This
+  reverses «Below lg nothing changes»: the organization leaves the bar, which it broke in two lines.
+- **A section's own page needs no trail to be titled**: without one the bar takes the section's name,
+  so Inicio, and a section that failed, say where one is. A project or a scenario that loads or
+  fails leaves the bar empty, as it did.
+- **The editor and the revision page show their way back there**: to the project, and to the scenario.
+- **The menu** has the sections on top and, at its foot, the organization, the theme and the account.
+  Theme and language stay segmented controls: it is a dialog, where they are valid, not a menu.
+- **Switching the organization closes it**: on the organization's own page the switch leads to the
+  same one, and the panel would stay over it.
