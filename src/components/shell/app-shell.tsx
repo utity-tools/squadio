@@ -104,7 +104,7 @@ export function AppShell({
                   {organization}
                 </div>
               )}
-              <ThemeSwitch className="sidebar-folded:flex-col" />
+              <ThemeSwitch className="sidebar-folded:flex-col sidebar-folded:[&_[role=radio]]:px-1.5" />
               {account}
             </>
           }

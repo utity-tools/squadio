@@ -126,6 +126,33 @@ describe("AppSidebar", () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it("moves no icon when it folds: the same row, and the fold button a row like the sections", () => {
+    renderSidebar("app");
+
+    for (const row of [
+      screen.getByRole("link", { name: "Inicio" }),
+      screen.getByRole("button", { name: "Plegar la barra lateral" }),
+    ]) {
+      expect(row).toHaveClass("h-9");
+      // Nothing about its box depends on the sidebar's state.
+      expect(row.className).not.toContain("sidebar-folded:");
+      expect(row.querySelector("svg")).toHaveClass("size-4");
+    }
+    const word = screen.getByText("Plegar");
+    expect(word).toHaveClass("sidebar-folded:hidden");
+    expect(word).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("names the fold button in a tooltip when folded", async () => {
+    renderSidebar("editor");
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Desplegar la barra lateral");
+  });
+
   it("shows no tooltip while open: the label is on screen", async () => {
     renderSidebar("app");
 
