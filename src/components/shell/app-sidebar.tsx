@@ -60,9 +60,6 @@ type AppSidebarProps = {
  */
 export function AppSidebar({ scope, children, top, bottom }: AppSidebarProps) {
   const t = useTranslations("Shell");
-  // Not a fixed id: Next.js keeps the previous page, hidden, in the document.
-  const navId = useId();
-
   // Next.js renders a 404 on the client, where the inline script never runs: start it here then.
   useEffect(() => {
     if (!document.documentElement.dataset.sidebarApp) {
@@ -75,21 +72,49 @@ export function AppSidebar({ scope, children, top, bottom }: AppSidebarProps) {
       <ShellPlacement value="sidebar">
         {/* A piece's alert floats beside it: above the page then. */}
         <header className="flex w-58 shrink-0 flex-col gap-2 overflow-x-hidden overflow-y-auto border-e bg-background px-2 py-3 transition-[width] duration-(--duration-layout) ease-snappy has-[[role=alert]]:z-popover motion-reduce:transition-none max-lg:hidden lg:sticky lg:top-0 lg:h-dvh lg:self-start sidebar-folded:w-14">
-          {top && <div className="mb-3 flex w-full">{top}</div>}
-          <nav id={navId} aria-label={t("sections")} className="w-full">
-            <ul className="flex flex-col gap-0.5">{children}</ul>
-          </nav>
-          {bottom && <div className="mt-auto flex w-full flex-col items-start gap-2">{bottom}</div>}
-          <div className={cn("w-full", bottom ? "border-t pt-2" : "mt-auto")}>
-            <FoldButton scope={scope} controls={navId} />
-          </div>
+          <SidebarRows
+            label={t("sections")}
+            top={top}
+            bottom={bottom}
+            onFold={(folded) => writeSidebarState(scope, folded ? "collapsed" : "expanded")}
+          >
+            {children}
+          </SidebarRows>
         </header>
       </ShellPlacement>
     </SidebarScopeProvider>
   );
 }
 
-function FoldButton({ scope, controls }: { scope: SidebarScope; controls: string }) {
+/** What a sidebar holds, from the logo to the fold button, whose press `onFold` answers. */
+export function SidebarRows({
+  label,
+  top,
+  bottom,
+  onFold,
+  children,
+}: Pick<AppSidebarProps, "top" | "bottom" | "children"> & {
+  /** The sections' landmark. */
+  label: string;
+  onFold: (folded: boolean) => void;
+}) {
+  // Not a fixed id: Next.js keeps the previous page, hidden, in the document.
+  const navId = useId();
+  return (
+    <>
+      {top && <div className="mb-3 flex w-full">{top}</div>}
+      <nav id={navId} aria-label={label} className="w-full">
+        <ul className="flex flex-col gap-0.5">{children}</ul>
+      </nav>
+      {bottom && <div className="mt-auto flex w-full flex-col items-start gap-2">{bottom}</div>}
+      <div className={cn("w-full", bottom ? "border-t pt-2" : "mt-auto")}>
+        <FoldButton controls={navId} onFold={onFold} />
+      </div>
+    </>
+  );
+}
+
+function FoldButton({ controls, onFold }: { controls: string; onFold: (folded: boolean) => void }) {
   const t = useTranslations("Shell");
   const folded = useFolded();
   return (
@@ -100,7 +125,7 @@ function FoldButton({ scope, controls }: { scope: SidebarScope; controls: string
         aria-controls={controls}
         aria-label={folded ? t("unfold") : t("fold")}
         className="w-full justify-start gap-2 overflow-hidden border-0 text-muted-foreground has-[>svg]:px-3 pointer-coarse:min-h-11"
-        onClick={() => writeSidebarState(scope, folded ? "expanded" : "collapsed")}
+        onClick={() => onFold(!folded)}
       >
         {folded ? (
           <PanelLeftOpenIcon aria-hidden className="size-4" />

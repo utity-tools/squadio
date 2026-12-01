@@ -7,18 +7,20 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import {
   SIDEBAR_CHANGE_EVENT,
   type SidebarScope,
+  type SidebarState,
   currentSidebarState,
   defaultSidebarState,
 } from "./sidebar-state";
 
-const ScopeContext = createContext<SidebarScope>("app");
+/** The place, or the state of a sidebar that is no place's. */
+const ScopeContext = createContext<SidebarScope | SidebarState>("app");
 
-/** Tells the pieces of a sidebar which place's it is. */
+/** Tells the pieces of a sidebar which place's it is, or, for a sample, its own state. */
 export function SidebarScopeProvider({
   scope,
   children,
 }: {
-  scope: SidebarScope;
+  scope: SidebarScope | SidebarState;
   children: ReactNode;
 }) {
   return (
@@ -36,26 +38,26 @@ function subscribe(onChange: () => void) {
 /** Whether this place's sidebar is folded; on the server, the place's default. */
 export function useFolded() {
   const scope = use(ScopeContext);
+  const of = (read: (place: SidebarScope) => SidebarState) =>
+    scope === "expanded" || scope === "collapsed" ? scope : read(scope);
   const state = useSyncExternalStore(
     subscribe,
-    () => currentSidebarState(scope),
-    () => defaultSidebarState[scope],
+    () => of(currentSidebarState),
+    () => of((place) => defaultSidebarState[place]),
   );
   return state === "collapsed";
 }
 
 /**
- * The name of a sidebar's icon, shown on hover and focus. Always there, so what it wraps never
- * remounts; hidden while the sidebar is open, with the name on screen.
+ * The name of a sidebar's icon, shown on hover and focus while it is folded: open, the name is on
+ * screen, and nothing describes the icon with it twice. What it wraps never remounts.
  */
 export function SidebarTip({ label, children }: { label: ReactNode; children: ReactNode }) {
   const folded = useFolded();
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right" hidden={!folded}>
-        {label}
-      </TooltipContent>
+      {folded && <TooltipContent side="right">{label}</TooltipContent>}
     </Tooltip>
   );
 }

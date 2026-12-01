@@ -935,14 +935,9 @@
         "home": "Home",
         "projects": "Projects",
         "people": "People",
-        "cnOrganizationNorthConsulting": "CN, organization: North Consulting",
         "northConsulting": "North Consulting",
-        "lfAccountOfLucia": "LF, account of Lucía Ferrer",
-        "unfoldTheSidebar": "Unfold the sidebar",
-        "fold": "Fold",
         "open": "Open",
         "folded": "Folded",
-        "insideASection": "Inside a section",
         "desktop": "Desktop",
         "customerPortal": "Customer portal",
         "phone": "Phone",
@@ -957,10 +952,7 @@
         "dark": "Dark",
         "language": "Language",
         "signOut": "Sign out",
-        "yourOrganizations": "Your organizations",
-        "current": "Current",
-        "southStudio": "South Studio",
-        "organizationSettings": "Organization settings"
+        "southStudio": "South Studio"
       },
       "decisionPieces": {
         "checksUnchanged": "{count} checks, unchanged",

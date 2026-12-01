@@ -946,14 +946,9 @@
         "home": "Inicio",
         "projects": "Proyectos",
         "people": "Personas",
-        "cnOrganizationNorthConsulting": "CN, organización: Consultora Norte",
         "northConsulting": "Consultora Norte",
-        "lfAccountOfLucia": "LF, cuenta de Lucía Ferrer",
-        "unfoldTheSidebar": "Desplegar la barra",
-        "fold": "Plegar",
         "open": "Abierta",
         "folded": "Plegada",
-        "insideASection": "Dentro de una sección",
         "desktop": "Escritorio",
         "customerPortal": "Portal de clientes",
         "phone": "Móvil",
@@ -968,10 +963,7 @@
         "dark": "Oscuro",
         "language": "Idioma",
         "signOut": "Cerrar sesión",
-        "yourOrganizations": "Tus organizaciones",
-        "current": "Actual",
-        "southStudio": "Estudio Sur",
-        "organizationSettings": "Ajustes de la organización"
+        "southStudio": "Estudio Sur"
       },
       "decisionPieces": {
         "checksUnchanged": "{count} comprobaciones, sin cambios",

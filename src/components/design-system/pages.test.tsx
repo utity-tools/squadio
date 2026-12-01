@@ -23,6 +23,11 @@ import { FormPattern, List } from "./patterns";
 
 const { locale } = vi.hoisted(() => ({ locale: { value: "es" as "es" | "en" } }));
 vi.mock("@/i18n/locale", () => ({ assertLocale: async () => undefined }));
+vi.mock("@/i18n/navigation", async (original) => ({
+  ...(await original<object>()),
+  // The account menu's sample changes the language; jsdom has no app router.
+  useRouter: () => ({ replace: vi.fn() }),
+}));
 vi.mock("next-intl/server", () => ({ getLocale: async () => locale.value }));
 
 const pages = {
@@ -37,6 +42,16 @@ const pages = {
   import: ImportPage,
   states: StatesPage,
 };
+
+// Radix measures the tooltip it places; jsdom has no ResizeObserver.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 
 beforeEach(() => {
   locale.value = "es";
@@ -97,6 +112,24 @@ describe("the samples", () => {
     await user.unhover(toast);
 
     expect(toast).toHaveTextContent("Revisión 3 guardada.");
+  });
+
+  it("fold the app's own sidebar, without touching the page's", async () => {
+    const user = userEvent.setup();
+    await renderSite(await NavigationPage());
+    const sample = within(screen.getAllByRole("figure", { name: "Abierta" })[0]!);
+
+    await user.click(sample.getByRole("button", { name: "Plegar la barra lateral" }));
+
+    expect(sample.getByRole("button", { name: "Desplegar la barra lateral" })).toBeVisible();
+    expect(document.documentElement.dataset.sidebarApp).toBeUndefined();
+    // Its state is an ancestor's, so the rail itself folds.
+    expect(sample.getByRole("navigation").closest("[data-sidebar-sample] > *")).toHaveClass(
+      "sidebar-folded:w-14",
+    );
+    await user.click(sample.getByRole("button", { name: "Organización: Consultora Norte" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Estudio Sur" }));
+    expect(sample.getByRole("button", { name: "Organización: Estudio Sur" })).toBeVisible();
   });
 
   it.each(["Abrir panel", "Abrir diálogo"])("%s closes with Cancel", async (name) => {
