@@ -85,6 +85,19 @@ function renderTeam({
 
 const node = (role: string) => screen.getByRole("button", { name: new RegExp(`^${role},`) });
 const nodeIds = (store: ScenarioStore) => store.getState().history.team.map((member) => member.id);
+/** The form pattern (P-04): the fields scroll on their own, and the buttons come after them. */
+function expectFormAnatomy(dialog: HTMLElement, submit: string) {
+  const form = dialog.querySelector("form");
+  const [header, body, footer] = [...form!.children];
+  expect(header?.tagName).toBe("HEADER");
+  expect(body).toHaveClass("overflow-y-auto");
+  expect(
+    within(footer as HTMLElement)
+      .getAllByRole("button")
+      .map((button) => button.textContent),
+  ).toEqual(["Cancelar", submit]);
+}
+
 const menu = () => screen.getByRole("menu");
 
 describe("the team's menus", () => {
@@ -328,6 +341,8 @@ describe("the team's menus", () => {
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["Nadie (encabeza el equipo)", "Role 2 (Person 1)", "Role 3 (vacante)"]);
+    expect(reportsTo).toHaveFocus();
+    expectFormAnatomy(dialog, "Mover");
 
     await user.selectOptions(reportsTo, "Role 2 (Person 1)");
     await user.click(within(dialog).getByRole("button", { name: "Mover" }));
