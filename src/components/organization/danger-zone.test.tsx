@@ -26,6 +26,23 @@ describe("DangerZone", () => {
     expect(screen.getByRole("button", { name: "Borrar tu cuenta…" })).toBeVisible();
   });
 
+  it("outlines in red the box, its title and the buttons that open each window", () => {
+    renderWithIntl(
+      <DangerZone organizationName={NAME} deleteOrganization={ok} deleteAccount={ok} />,
+    );
+
+    expect(screen.getByRole("heading", { level: 2, name: "Borrar" })).toHaveClass(
+      "text-status-bad-text",
+    );
+    for (const name of ["Borrar la organización", "Borrar tu cuenta"]) {
+      expect(screen.getByRole("heading", { level: 3, name })).toBeVisible();
+      expect(screen.getByRole("button", { name: `${name}…` })).toHaveAttribute(
+        "data-variant",
+        "danger",
+      );
+    }
+  });
+
   it("deletes the organization only once its name is typed, starting on the name", async () => {
     const user = userEvent.setup();
     const deleteOrganization = vi.fn<DeleteAction>(ok);

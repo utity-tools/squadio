@@ -50,10 +50,15 @@ describe("OrganizationOverview", () => {
       <OrganizationOverview name="Synthetic Consulting" example={false} projects={[]} />,
     );
 
-    expect(screen.getByRole("link", { name: "Ver los miembros" })).toHaveAttribute(
+    const members = screen.getByRole("region", { name: "Miembros" });
+    expect(within(members).getByRole("link", { name: "Ver los miembros" })).toHaveAttribute(
       "href",
       "/organization/members",
     );
+    // Merged: the button's own transparent border would win over the outline's.
+    const link = within(members).getByRole("link", { name: "Ver los miembros" });
+    expect(link).toHaveClass("border-input");
+    expect(link).not.toHaveClass("border-transparent");
   });
 
   it("says when the organization holds the demo's example, and only then", () => {

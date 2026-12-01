@@ -1,6 +1,9 @@
 import { useTranslations } from "next-intl";
 
+import { buttonVariants } from "@/components/ui/button";
+import { SettingsRow, SettingsSection } from "@/components/ui/settings";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 /** What the page shows of the member's organization: structure only, never money. */
 export type OrganizationOverviewProps = {
@@ -18,20 +21,26 @@ export type OrganizationOverviewProps = {
 /** The member's organization: its name, whether it is the demo's example, and its projects. */
 export function OrganizationOverview({ name, example, projects }: OrganizationOverviewProps) {
   const t = useTranslations("Organization");
+  const members = useTranslations("Members");
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-6 text-left">
-      <h1 className="text-page font-semibold">{name}</h1>
-      <Link
-        href="/organization/members"
-        className="self-start text-body underline underline-offset-4"
-      >
-        {t("membersLink")}
-      </Link>
+    <>
+      <h1 className="text-page font-semibold wrap-anywhere">{name}</h1>
       {example && (
         <p className="rounded-lg border border-amber-500/60 bg-amber-500/10 px-4 py-3 text-body text-foreground">
           {t("exampleBanner")}
         </p>
       )}
+      <SettingsSection title={members("title")}>
+        <SettingsRow title={members("membersHeading")}>
+          <Link
+            href="/organization/members"
+            data-slot="button"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            {t("membersLink")}
+          </Link>
+        </SettingsRow>
+      </SettingsSection>
       <section aria-labelledby="organization-projects" className="flex flex-col gap-3">
         <h2 id="organization-projects" className="text-title font-semibold">
           {t("projectsHeading")}
@@ -42,7 +51,7 @@ export function OrganizationOverview({ name, example, projects }: OrganizationOv
           <ul className="flex flex-col gap-4">
             {projects.map((project) => (
               <li key={project.id} className="flex flex-col gap-1">
-                <p className="font-medium">
+                <p className="font-medium wrap-anywhere">
                   {t("project", { name: project.name, client: project.client })}
                 </p>
                 {project.scenarios.length === 0 ? (
@@ -69,6 +78,6 @@ export function OrganizationOverview({ name, example, projects }: OrganizationOv
           </ul>
         )}
       </section>
-    </div>
+    </>
   );
 }
