@@ -55,7 +55,7 @@ export default async function OrganizationPage() {
         </Suspense>
       }
     >
-      <main className="flex flex-1 flex-col items-center gap-6 p-8 text-center">
+      <main className="flex flex-1 flex-col items-center gap-6 p-8 max-sm:px-4 max-sm:py-6">
         <Suspense>
           <OrganizationContent />
         </Suspense>
@@ -72,7 +72,7 @@ async function OrganizationContent() {
   const overview = member && (await loadOrganizationOverview(db, member));
   if (overview) {
     return (
-      <>
+      <div className="flex w-full max-w-settings flex-col gap-8">
         <OrganizationOverview {...overview} />
         <OwnOrganizations
           organizations={await organizationsOf(db, member.userId)}
@@ -85,7 +85,7 @@ async function OrganizationContent() {
           deleteOrganization={deleteOrganization}
           deleteAccount={deleteOwnAccount}
         />
-      </>
+      </div>
     );
   }
 
@@ -94,7 +94,7 @@ async function OrganizationContent() {
   const canAdopt = (await visitorOrganization(db, cookie)) !== null;
   return (
     // One left-aligned column, as GitHub's «Create a new repository» (ADR 0017).
-    <div className="flex w-full max-w-2xl flex-col gap-6 text-left">
+    <div className="flex w-full max-w-form flex-col gap-6">
       <div className="flex flex-col gap-1 border-b pb-6">
         <h1 className="text-page font-semibold">{t("startHeading")}</h1>
         <p className="text-muted-foreground">{t("startIntro")}</p>
@@ -105,7 +105,7 @@ async function OrganizationContent() {
         <summary className="w-fit cursor-pointer rounded-sm py-1 hover:underline">
           {t("start.leave")}
         </summary>
-        <div className="mt-3 text-heading text-foreground">
+        <div className="mt-3 text-foreground">
           <DangerZone
             organizationName={null}
             deleteOrganization={deleteOrganization}

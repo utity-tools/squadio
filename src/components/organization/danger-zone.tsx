@@ -16,6 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { controlClassName } from "@/components/ui/field";
+import { SettingsRow, SettingsSection } from "@/components/ui/settings";
 import { answered } from "@/lib/actions/answered";
 
 /** What a delete form's Server Action returns: why it did not delete, or null. */
@@ -58,9 +59,7 @@ function DeleteDialog({ kind, action, confirmName }: DeleteDialogProps) {
   return (
     <AlertDialog onOpenChange={(open) => !open && setTyped("")}>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" className="self-start">
-          {t(`${kind}.open`)}
-        </Button>
+        <Button variant="danger">{t(`${kind}.open`)}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent
         onOpenAutoFocus={(event) => {
@@ -145,31 +144,24 @@ export function DangerZone({
   deleteAccount,
 }: DangerZoneProps) {
   const t = useTranslations("Organization.delete");
-  const headingId = useId();
   return (
-    <section
-      aria-labelledby={headingId}
-      className="flex w-full max-w-2xl flex-col gap-4 rounded-lg border border-status-bad/50 p-4 text-left"
-    >
-      <h2 id={headingId} className="text-title font-semibold">
-        {t("heading")}
-      </h2>
+    <SettingsSection danger title={t("heading")}>
       {organizationName !== null && (
-        <div className="flex flex-col gap-2">
-          <h3 className="font-medium">{t("organization.heading")}</h3>
-          <p className="text-body text-muted-foreground">{t("organization.intro")}</p>
+        <SettingsRow
+          level={3}
+          title={t("organization.heading")}
+          description={t("organization.intro")}
+        >
           <DeleteDialog
             kind="organization"
             action={deleteOrganization}
             confirmName={organizationName}
           />
-        </div>
+        </SettingsRow>
       )}
-      <div className="flex flex-col gap-2">
-        <h3 className="font-medium">{t("account.heading")}</h3>
-        <p className="text-body text-muted-foreground">{t("account.intro")}</p>
+      <SettingsRow level={3} title={t("account.heading")} description={t("account.intro")}>
         <DeleteDialog kind="account" action={deleteAccount} />
-      </div>
-    </section>
+      </SettingsRow>
+    </SettingsSection>
   );
 }
