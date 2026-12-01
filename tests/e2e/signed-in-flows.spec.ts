@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { copyId } from "@/lib/visitors/copy-id";
 
+import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
 import { historySteps, openHistory } from "./support/scenario-card";
 import { expect, test } from "./support/signed-in";
@@ -78,6 +79,8 @@ test("a member adds a category with its cost, then changes its sell rate", async
   await field(page, /^Seguridad Social/).fill("30");
   await field(page, /^Otros costes anuales/).fill("3.000");
   await field(page, /^Tarifa de venta/).fill("50");
+  // 55.000 € ÷ Config's 1.550 h, before saving.
+  await expect(sheet(page).getByText(/^35,48\s€\/h$/)).toBeVisible();
   await button(page, "Guardar categoría").click();
 
   await expect(sheet(page)).toBeHidden();
@@ -96,6 +99,42 @@ test("a member adds a category with its cost, then changes its sell rate", async
   await expect(row).toContainText(/55\.000\s€/);
   await expect(row).toContainText(/62,50\s€\/h/);
 });
+
+// P-04: the fields scroll, the footer stays. Short windows, as with a phone's keyboard open.
+for (const [name, viewport] of [
+  ["a phone", { width: 390, height: 600 }],
+  ["a laptop", { width: 1280, height: 480 }],
+] as const) {
+  test(`on ${name} every form keeps its buttons in view`, async ({ page, signInAs }) => {
+    await page.setViewportSize(viewport);
+    const { organizationId } = await signInAs("member");
+    const project = `/projects/${copyId(PORTAL, organizationId)}`;
+    for (const [path, open, save] of [
+      ["/people", "Añadir persona", "Guardar persona"],
+      [project, "Editar proyecto", "Guardar cambios"],
+      [project, "Añadir categoría", "Guardar categoría"],
+    ] as const) {
+      await page.goto(path);
+      if (open === "Añadir categoría") {
+        await page.locator("summary", { hasText: "Categorías y costes" }).click();
+      }
+      await press(page, open);
+      await expect(field(page, "Nombre")).toBeFocused();
+      await expect(sheet(page).getByRole("button", { name: save })).toBeInViewport({ ratio: 1 });
+      await expectNoAxeViolations(page);
+
+      const last = sheet(page).locator("form input, form textarea").last();
+      await last.scrollIntoViewIfNeeded();
+      await expect(sheet(page).getByRole("button", { name: save })).toBeInViewport({ ratio: 1 });
+      // Both buttons on one line in the side panel; on a phone each takes the whole width.
+      const cancel = await sheet(page).getByRole("button", { name: "Cancelar" }).boundingBox();
+      const submit = await sheet(page).getByRole("button", { name: save }).boundingBox();
+      if (name === "a phone") expect(submit!.width).toBeGreaterThan(340);
+      else expect(Math.abs(submit!.y - cancel!.y)).toBeLessThan(2);
+      expect((await sheet(page).boundingBox())!.width).toBe(name === "a phone" ? 390 : 440);
+    }
+  });
+}
 
 test("a member renames a project, and its name stays", async ({ page, signInAs }) => {
   const { organizationId } = await signInAs("member");
