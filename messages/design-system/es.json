@@ -955,14 +955,7 @@
         "longName": "Nombre largo",
         "migrationOfThe2027Booking": "Migración de la plataforma de reservas de 2027",
         "barAndMenuOnA": "Barra y menú en móvil",
-        "menu": "Menú",
         "accountMenu": "Menú de cuenta",
-        "theme": "Tema",
-        "system": "Sistema",
-        "light": "Claro",
-        "dark": "Oscuro",
-        "language": "Idioma",
-        "signOut": "Cerrar sesión",
         "southStudio": "Estudio Sur"
       },
       "decisionPieces": {

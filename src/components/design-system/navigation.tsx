@@ -1,41 +1,26 @@
 "use client";
 
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  FolderIcon,
-  HouseIcon,
-  LogOutIcon,
-  MenuIcon,
-  UsersIcon,
-} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { AccountMenuView } from "@/components/account/account-status";
+import { AccountMenuView, MenuAccountView } from "@/components/account/account-status";
 import { Logo } from "@/components/brand/logo";
+import { MenuPanel, MenuRows } from "@/components/shell/app-menu";
 import { SidebarLink, SidebarRows } from "@/components/shell/app-sidebar";
+import { Breadcrumbs } from "@/components/shell/breadcrumbs";
 import { DemoOrganization, OrganizationMenu } from "@/components/shell/organization-switcher";
 import { ShellPlacement } from "@/components/shell/placement";
 import { SidebarScopeProvider } from "@/components/shell/sidebar-tip";
-import { Button } from "@/components/ui/button";
-import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import { TopBarRow } from "@/components/shell/top-bar";
 import { pagePath } from "@/lib/design-system/site-index";
-import { cn } from "@/lib/utils";
 
 import { Doc, Sample } from "./doc";
 
 const useSay = () => useTranslations("DesignSystem.samples.navigation");
-type Say = ReturnType<typeof useSay>;
 
 // ---------------------------------------------------------------- navigation
 
-const sectionsOf = (t: Say) =>
-  [
-    [HouseIcon, t("home")],
-    [FolderIcon, t("projects")],
-    [UsersIcon, t("people")],
-  ] as const;
+const SECTIONS = ["home", "projects", "people"] as const;
 
 function Side({ start, at }: { start: "expanded" | "collapsed"; at: string }) {
   const t = useSay();
@@ -66,7 +51,7 @@ function Side({ start, at }: { start: "expanded" | "collapsed"; at: string }) {
                 </>
               }
             >
-              {(["home", "projects", "people"] as const).map((section) => (
+              {SECTIONS.map((section) => (
                 <SidebarLink
                   key={section}
                   href={pagePath("navigation")}
@@ -121,53 +106,36 @@ export function Sidebar() {
 
 export function Crumbs() {
   const t = useSay();
+  const shell = useTranslations("Shell");
+  const href = pagePath("navigation");
+  const projects = { label: t("projects"), href };
+  const portal = { label: t("customerPortal"), href };
+  // Each trail its own landmark.
+  const label = (sample: string) => `${shell("breadcrumb")} · ${sample}`;
   return (
     <Doc id="breadcrumbs">
       <div className="flex flex-wrap gap-12">
         <Sample name={t("desktop")}>
-          <ol className="flex items-center gap-1.5 text-small text-muted-foreground">
-            {[t("projects"), t("customerPortal"), "Plan A"].map((name, index) => (
-              <li key={name} className="flex items-center gap-1.5">
-                {index > 0 && <ChevronRightIcon aria-hidden className="size-4" />}
-                {index < 2 ? (
-                  <a
-                    href="#breadcrumbs"
-                    className="rounded-sm hover:text-foreground hover:underline"
-                  >
-                    {name}
-                  </a>
-                ) : (
-                  <span
-                    aria-current="page"
-                    className="rounded-md tint-brand px-2 py-0.5 font-semibold text-brand-text"
-                  >
-                    {name}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
+          <Breadcrumbs
+            label={label(t("desktop"))}
+            items={[projects, portal, { label: "Plan A" }]}
+          />
         </Sample>
         <Sample name={t("phone")}>
-          <a
-            href="#breadcrumbs"
-            className="flex min-h-11 items-center gap-1.5 text-body text-muted-foreground"
-          >
-            <ChevronLeftIcon aria-hidden className="size-4" />
-            {t("customerPortal")}
-          </a>
+          <ShellPlacement value="bar">
+            <Breadcrumbs
+              label={label(t("phone"))}
+              items={[projects, portal, { label: "Plan A" }]}
+            />
+          </ShellPlacement>
         </Sample>
         <Sample name={t("longName")}>
-          <p className="flex w-72 items-center gap-1.5 text-small text-muted-foreground">
-            <span className="shrink-0">{t("projects")}</span>
-            <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
-            <span
-              aria-current="page"
-              className="truncate rounded-md tint-brand px-2 py-0.5 font-semibold text-brand-text"
-            >
-              {t("migrationOfThe2027Booking")}
-            </span>
-          </p>
+          <div className="w-72 max-w-full">
+            <Breadcrumbs
+              label={label(t("longName"))}
+              items={[projects, { label: t("migrationOfThe2027Booking") }]}
+            />
+          </div>
         </Sample>
       </div>
     </Doc>
@@ -176,72 +144,58 @@ export function Crumbs() {
 
 export function Mobile() {
   const t = useSay();
+  const shell = useTranslations("Shell");
+  const [open, setOpen] = useState(false);
+  const account = { account: LUCIA, signOut: nothing, pending: false, failed: false };
+  const rows = (sample: string) => (
+    <MenuRows
+      label={`${shell("sections")} · ${sample}`}
+      organization={<Organizations />}
+      account={<MenuAccountView {...account} />}
+    >
+      {SECTIONS.map((section) => (
+        <SidebarLink
+          key={section}
+          href={pagePath("navigation")}
+          icon={section}
+          label={t(section)}
+          current={section === "projects"}
+        />
+      ))}
+    </MenuRows>
+  );
   return (
     <Doc id="phone-menu">
       <div className="flex flex-wrap items-start gap-8">
         <Sample name={t("barAndMenuOnA")}>
           <div className="w-80 max-w-full overflow-hidden rounded-lg border">
-            <div className="flex h-14 items-center gap-3 border-b px-4">
-              <Logo wordmark="from-sm" />
-              <span className="flex-1 truncate text-body text-muted-foreground">
-                {t("projects")}
-              </span>
-              <Button size="icon" variant="ghost" aria-label={t("menu")}>
-                <MenuIcon />
-              </Button>
-            </div>
-            <div className="flex flex-col gap-1 p-2">
-              {sectionsOf(t).map(([Icon, name], index) => (
-                <span
-                  key={name}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-body",
-                    index === 1 && "bg-selected font-semibold text-selected-foreground",
-                  )}
-                >
-                  <Icon aria-hidden className="size-4" />
-                  {name}
-                </span>
-              ))}
-            </div>
-            <div className="flex flex-col gap-1 border-t p-2">
-              <span className="flex min-h-11 items-center px-3 text-body">
-                {t("northConsulting")}
-              </span>
-              <span className="flex min-h-11 items-center px-3 text-body">Lucía Ferrer</span>
+            <TopBarRow
+              className="border-b"
+              logo={<Logo wordmark="from-sm" />}
+              trail={
+                <Breadcrumbs
+                  label={`${shell("breadcrumb")} · ${t("barAndMenuOnA")}`}
+                  items={[{ label: t("projects") }]}
+                />
+              }
+              menu={
+                <MenuPanel open={open} onOpenChange={setOpen}>
+                  {rows(shell("menu"))}
+                </MenuPanel>
+              }
+            />
+            <div className="flex min-h-128 flex-col gap-4 bg-popover p-4">
+              {rows(t("barAndMenuOnA"))}
             </div>
           </div>
         </Sample>
         <Sample name={t("accountMenu")}>
-          <div className="flex w-72 flex-col rounded-lg border bg-popover p-1 shadow-lg">
-            <div className="px-2 py-2">
-              <p className="text-body font-semibold">Lucía Ferrer</p>
-              <p className="text-small text-muted-foreground">lucia@ejemplo.test</p>
-            </div>
-            {(
-              [
-                [t("theme"), [t("system"), t("light"), t("dark")]],
-                [t("language"), ["Español", "English"]],
-              ] as const
-            ).map(([name, options]) => (
-              <div key={name} className="flex flex-col gap-2 border-t px-2 py-3">
-                <p className="text-small text-muted-foreground">{name}</p>
-                <Segmented aria-label={name} defaultValue={options[0]}>
-                  {options.map((option) => (
-                    <SegmentedItem key={option} value={option}>
-                      {option}
-                    </SegmentedItem>
-                  ))}
-                </Segmented>
-              </div>
-            ))}
-            <button
-              type="button"
-              className="flex min-h-9 items-center gap-3 border-t px-2 text-body hover:bg-muted pointer-coarse:min-h-11"
-            >
-              <LogOutIcon aria-hidden className="size-4" />
-              {t("signOut")}
-            </button>
+          <div className="w-54">
+            <SidebarScopeProvider scope="expanded">
+              <ShellPlacement value="sidebar">
+                <AccountMenuView {...account} />
+              </ShellPlacement>
+            </SidebarScopeProvider>
           </div>
         </Sample>
       </div>

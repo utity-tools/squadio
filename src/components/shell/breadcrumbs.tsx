@@ -19,15 +19,16 @@ export type Crumb = {
  * the current page, on the brand's tint, and a long name is cut with «…». In the bar below lg, only
  * the way back, with the parent's name, or else the page's title: its heading names it whole.
  */
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
+export function Breadcrumbs({ items, label }: { items: Crumb[]; label?: string }) {
   const t = useTranslations("Shell");
+  const name = label ?? t("breadcrumb");
   const placement = useShellPlacement();
   const current = items.length - 1;
 
   if (placement === "bar") {
     const parent = items[current - 1];
     return (
-      <nav aria-label={t("breadcrumb")} className="min-w-0 text-body text-muted-foreground">
+      <nav aria-label={name} className="min-w-0 text-body text-muted-foreground">
         {parent?.href ? (
           <Link
             href={parent.href}
@@ -46,7 +47,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   }
 
   return (
-    <nav aria-label={t("breadcrumb")} className="min-w-0">
+    <nav aria-label={name} className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1 text-small text-muted-foreground">
         {items.map((item, index) => (
           <li
