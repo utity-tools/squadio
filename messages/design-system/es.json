@@ -608,7 +608,7 @@
       "errors": {
         "name": "Errores",
         "rules": [
-          "Código, qué pasa, qué hacer, un botón principal y una salida, junto a la pantalla que falta en esbozo.",
+          "Qué pasa (con su código, si lo tiene), qué hacer, un botón principal y una salida, junto a la pantalla que falta en esbozo.",
           "Dentro de la app se conserva la barra lateral."
         ],
         "build": [
@@ -1552,8 +1552,7 @@
         "everyProjectHasAChosen": "Todos los proyectos tienen un escenario elegido.",
         "noConnection": "Sin conexión",
         "nothingCanBeSavedUntil": "No se puede guardar hasta que vuelva.",
-        "connectionRecovered": "Conexión recuperada",
-        "savingYourChanges": "Guardando tus cambios…"
+        "connectionRecovered": "Conexión recuperada"
       }
     }
   }

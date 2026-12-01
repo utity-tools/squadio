@@ -170,3 +170,15 @@ would copy the components or wait for a published package, and either way would 
   and leaves after 6 s, but a failure stays until it is closed. Errors stay in their field or form.
 - **A form's anatomy** is `ui/form-layout`, the same in a side panel and in a dialog. The app's forms
   move to it in slice 15, so P-04 stays «En diseño» until then.
+
+### 2026-12-01: the decision box and the states
+
+- **The decision box** is `ui/decision-box`, with six tones. The screens adopt it in slices 18 to 20.
+- **A place that failed, is missing or is empty** is `ui/state-panel` with its `ui/scene`: the screen
+  there would be, in outline. It replaces the logo's squares (`EmptyArt`). Its words are the page's
+  own, and its heading level is the place's: Inicio's and the people list's have none.
+- **The «no access» scene** has no page yet: without rate access the money is hidden, so there is
+  always something left to show.
+- **Loading** is the outline of what is coming (`ui/skeleton`), still with reduced motion.
+- **The connection's band** has no retry: nothing defines what it would send again, and it goes on
+  its own.
