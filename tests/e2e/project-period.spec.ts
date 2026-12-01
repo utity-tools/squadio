@@ -63,9 +63,12 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.keyboard.press("Enter");
 
     await expect(dialog(page)).toHaveAccessibleName("Añadir al equipo");
-    const who = dialog(page).getByRole("combobox", { name: "Persona o vacante" });
-    await expect(who).toBeFocused();
-    await who.selectOption({ label: "Vacante de Senior Developer" });
+    const who = dialog(page).getByRole("radiogroup", { name: "Persona o vacante" });
+    await expect(who.getByRole("radio").first()).toBeFocused();
+    const openRole = who.getByRole("radio", { name: "Vacante de Senior Developer" });
+    await openRole.focus();
+    await page.keyboard.press("Space");
+    await expect(openRole).toBeChecked();
     await page.keyboard.press("Tab");
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.type("Tooling lead");

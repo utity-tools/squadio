@@ -898,7 +898,7 @@
     "addUnder": "Dependerá de {manager}. Empieza al {percent} durante todo el proyecto.",
     "addAtTop": "No dependerá de nadie. Empieza al {percent} durante todo el proyecto.",
     "who": "Persona o vacante",
-    "choose": "Elige una persona o una vacante",
+    "occupancyToday": "ocupación hoy: {percent}",
     "openRoles": "Vacantes",
     "openRoleOf": "Vacante de {category}",
     "personOption": "{name}, {category}, ocupación hoy: {percent}",

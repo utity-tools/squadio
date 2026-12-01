@@ -87,9 +87,18 @@ test("a person is added below a node with the keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
 
   await expect(dialog(page)).toHaveAccessibleName("Añadir al equipo");
-  const who = dialog(page).getByRole("combobox", { name: "Persona o vacante" });
-  await expect(who).toBeFocused();
-  await who.selectOption({ label: "Vacante de Senior Developer" });
+  const who = dialog(page).getByRole("radiogroup", { name: "Persona o vacante" });
+  await expect(who.getByRole("radio").first()).toBeFocused();
+  // The arrows go through the list, which is one tab stop.
+  const openRole = who.getByRole("radio", { name: "Vacante de Senior Developer" });
+  const radios = await who.getByRole("radio").count();
+  await page.keyboard.press("Space");
+  await expect(openRole).not.toBeChecked();
+  for (let step = 0; step < radios && !(await openRole.isChecked()); step += 1) {
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(openRole).toBeChecked();
+  await expect(openRole).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type("Backend developer");
