@@ -924,6 +924,8 @@
     "startDate": "Inicio",
     "endDate": "Fin",
     "editSubmit": "Guardar",
+    "hoursUnit": "h/sem",
+    "overAllocationAllowed": "Es un aviso: puedes seguir adelante.",
     "problems": {
       "roleMissing": "Escribe el rol en el proyecto.",
       "roleTooLong": "El rol admite como mucho 100 caracteres.",
