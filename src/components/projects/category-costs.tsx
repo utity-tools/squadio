@@ -93,7 +93,7 @@ export function CategoryCosts({
                   <UploadIcon aria-hidden="true" />
                   {t("import")}
                 </Link>
-                <CategorySheet action={action} onSaved={onSaved} />
+                <CategorySheet action={action} netAnnualHours={netAnnualHours} onSaved={onSaved} />
               </div>
             )}
           </div>
@@ -187,7 +187,9 @@ export function CategoryCosts({
                             <TableCell className="text-end">
                               <CategorySheet
                                 action={action}
+                                netAnnualHours={netAnnualHours}
                                 category={category}
+                                small={small.has(category.id)}
                                 onSaved={onSaved}
                               />
                             </TableCell>

@@ -71,6 +71,20 @@ describe("CategoryCosts", () => {
     expect(said.closest("[aria-live=polite]")).not.toBeNull();
   });
 
+  it("warns in a small category's form too, and only there (rule j)", async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(fold().querySelector("summary")!);
+    await user.click(screen.getByRole("button", { name: "Editar Project Manager" }));
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("Categoría pequeña");
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
+
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Categoría pequeña: su coste puede revelar un salario",
+    );
+  });
+
   it("folds under its title, which counts what needs attention", async () => {
     render();
     const summary = fold().querySelector("summary")!;
