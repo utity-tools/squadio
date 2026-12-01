@@ -92,8 +92,8 @@ start of an organization. Each slice brings its tests and rewrites the ones it c
   it: unit tests in jsdom, which applies no media queries, see both and must look inside one
   landmark.
 - `--alt` and its foreground join the contrast checks in `theme-tokens.test.ts`.
-- A folded sidebar hides the organization until a compact control for it exists; in the editor
-  and on the revision page the scenario card shows it (slices 3 and 7).
+- A folded sidebar hides the organization until a compact control for it exists (slice 16 built
+  it); in the editor and on the revision page the scenario card shows it (slices 3 and 7).
 - Data the lab found missing (who chose an older revision and when, a scenario's description,
   alternatives waiting for review on Inicio, one loader for a project's activity, filters in the
   URL) are product decisions taken before the slice that needs them, not part of this ADR.
@@ -225,3 +225,21 @@ would copy the components or wait for a published package, and either way would 
 - **Comparing has no button without JavaScript**, which loses nothing: the project's page streams
   its content, so without it there is no scenario to mark either. The comparison page still checks
   the count itself.
+
+### 2026-12-01: the sidebar and its foot
+
+Slice 16, first part, builds the sidebar (N-01), the organization's menu (N-04) and the account's.
+
+- **Folding moves no icon.** Rows keep their height and icons their column, at the middle of the
+  56 px rail; what folds is the words. Each icon then says its name in a tooltip, on hover or focus.
+- **The foot is the organization, the account and folding**, in that order. The theme is in the
+  account's menu, beside the language; without an account, its switch is in the account's place.
+- **The theme is a group of menu options there**, not the segmented control the sample drew: a radio
+  group inside a menu is not valid ARIA, and Tab would not reach it. Choosing one leaves the menu
+  open.
+- **Folded, the organization is its initials**, with the same menu. A visitor's demo has nothing to
+  open: its initials are a button only so the keyboard reaches the tooltip that says what they are.
+- **The editor and the revision page still leave it to the scenario's card**, or it would show twice.
+- **What fails at the foot says so beside the sidebar**, floating: a rail has no room for a sentence.
+- **While a page loads, the account's place is empty**: a theme switch there would turn into the
+  account. A page that failed has no account to show, and offers the switch.
