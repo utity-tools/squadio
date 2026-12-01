@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Radio } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { controlClassName, Field } from "@/components/ui/field";
+import { FormDialog } from "@/components/ui/form-layout";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { Confirm, DecisionBox, Effects, Who } from "./decision-pieces";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
-import { FormDialog, SettingsSection } from "./upcoming-patterns";
+import { SettingsSection } from "./upcoming-patterns";
 
 const useSay = () => useTranslations("DesignSystem.samples.decisionsPeople");
 type Say = ReturnType<typeof useSay>;

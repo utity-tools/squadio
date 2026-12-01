@@ -158,3 +158,15 @@ would copy the components or wait for a published package, and either way would 
 - **Out of search engines** until everything in it is «Disponible»; the landing's footer links to it.
 - **True to the app:** its samples use the app's components, its own code follows the scale test, and
   `src/lib/design-system/foundations.test.ts` checks every value it shows against `globals.css`.
+
+### 2026-12-01: the base components
+
+- **Boxes, dots and selects** are the system's own (`ui/choice`, `ui/select`), drawn over the native
+  controls: the browser keeps the keyboard, the label and the form. The date stays the device's.
+- **Tabs on a line** are one component, `ui/line-tabs`, for the scenario's card, the revision's and
+  Inicio's inbox. All its tabs weigh the same, so choosing one moves none of the others.
+- **The result of an action** is a toast (`ui/toast`): one at a time, held by the locale layout so it
+  outlives the page that said it, in live regions that are always there. It never takes the focus
+  and leaves after 6 s, but a failure stays until it is closed. Errors stay in their field or form.
+- **A form's anatomy** is `ui/form-layout`, the same in a side panel and in a dialog. The app's forms
+  move to it in slice 15, so P-04 stays «En diseño» until then.

@@ -12,11 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Radio } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
+import { FormDialog, FormSheet } from "@/components/ui/form-layout";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
-import { FormDialog, FormSheet } from "./upcoming-patterns";
 
 const useSay = () => useTranslations("DesignSystem.samples.actions");
 type Say = ReturnType<typeof useSay>;

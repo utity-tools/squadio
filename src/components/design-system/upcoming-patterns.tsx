@@ -3,99 +3,9 @@
 import { type ReactNode, useId } from "react";
 
 import { Logo } from "@/components/brand/logo";
-import { DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 // The patterns «En diseño», until a slice of the redesign builds them in components/ui.
-
-// The form pattern: one anatomy for a panel and a dialog. The title and what it does, the fields
-// (which scroll), and a footer that stays, Cancel first and the one primary last.
-
-type FormProps = {
-  title: string;
-  description?: string;
-  closeLabel: string;
-  footer: ReactNode;
-  children: ReactNode;
-};
-
-/** The first field takes the focus, not the close button that comes before it. */
-function focusFirstField(event: Event) {
-  const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
-    "input, select, textarea",
-  );
-  if (!field) return;
-  event.preventDefault();
-  field.focus();
-}
-
-/** A long form: a side panel, the whole window on a phone. */
-export function FormSheet({ title, description, closeLabel, footer, children }: FormProps) {
-  return (
-    <SheetContent
-      closeLabel={closeLabel}
-      {...(!description && { "aria-describedby": undefined })}
-      onOpenAutoFocus={focusFirstField}
-      className="w-full gap-0 overflow-hidden p-0 sm:w-standalone"
-    >
-      <div className="flex flex-col gap-1 border-b px-4 py-4 pe-14">
-        <SheetTitle className="text-title">{title}</SheetTitle>
-        {description && <SheetDescription>{description}</SheetDescription>}
-      </div>
-      <FormBody className="flex-1">{children}</FormBody>
-      <FormFooter>{footer}</FormFooter>
-    </SheetContent>
-  );
-}
-
-/** A short form: up to four fields. */
-export function FormDialog({
-  title,
-  description,
-  closeLabel,
-  footer,
-  children,
-  size = "md",
-}: FormProps & { size?: "md" | "lg" }) {
-  return (
-    <DialogContent
-      size={size}
-      closeLabel={closeLabel}
-      {...(!description && { "aria-describedby": undefined })}
-      onOpenAutoFocus={focusFirstField}
-      className="flex flex-col gap-0 overflow-hidden p-0"
-    >
-      <div className="flex flex-col gap-1 border-b px-4 py-4 pe-14">
-        <DialogTitle className="leading-normal">{title}</DialogTitle>
-        {description && <DialogDescription>{description}</DialogDescription>}
-      </div>
-      <FormBody>{children}</FormBody>
-      <FormFooter>{footer}</FormFooter>
-    </DialogContent>
-  );
-}
-
-function FormBody({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <div
-      className={cn("@container flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-6", className)}
-    >
-      {children}
-    </div>
-  );
-}
-
-/** Side by side at the end, or one under the other: its own width decides. */
-export function FormFooter({ children }: { children: ReactNode }) {
-  return (
-    <div className="@container shrink-0 border-t">
-      <div className="flex flex-col-reverse items-stretch gap-2 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] @md:flex-row @md:items-center @md:justify-end">
-        {children}
-      </div>
-    </div>
-  );
-}
 
 // The settings pattern: titled sections of rows in one bordered box, each row naming a setting at
 // the start and holding its control at the end, or under it when the row is narrow.
