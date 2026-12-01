@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useToast } from "@/components/ui/toast";
 import { answered } from "@/lib/actions/answered";
 import {
   MAX_PROJECT_TEXT,
@@ -118,6 +119,7 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
   const field = useTranslations("Field");
   const locale = useLocale();
   const values = projectFormValues(project?.saved ?? null, locale === "en" ? "en" : "es");
+  const say = useToast();
   const [state, setState] = useState(INITIAL);
   const [pending, startTransition] = useTransition();
   const [pricingModel, setPricingModel] = useState<PricingModel>(values.pricingModel);
@@ -144,8 +146,13 @@ function NewProjectForm({ action, project, onSaved }: NewProjectFormProps) {
     if (pending) return;
     // Not the form's `action`: React would reset the fields after it, losing what was typed.
     const data = new FormData(event.currentTarget);
+    const name = String(data.get("name")).trim();
     startTransition(async () => {
-      const next = await answered(action, () => FAILED)(state, data);
+      const save = answered(action, () => FAILED, {
+        // Creating leads to the project's page; the toast outlives this one.
+        onLeave: () => say({ tone: "done", text: t("create.created", { name }) }),
+      });
+      const next = await save(state, data);
       setState(next);
       if (next.saved) onSaved();
     });

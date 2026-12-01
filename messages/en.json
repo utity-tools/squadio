@@ -376,6 +376,7 @@
       },
       "create": {
         "submit": "Create project",
+        "created": "Project “{name}” created",
         "submitting": "Creating…",
         "errors": {
           "signed-out": "Your session has ended. Sign in again to create the project.",

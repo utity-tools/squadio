@@ -1,7 +1,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Component, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { redirect } from "next/navigation";
+
+import { ToastProvider } from "@/components/ui/toast";
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
@@ -18,16 +22,34 @@ const succeeding = () =>
   vi.fn<NewProjectAction>(async () => ({ saved: false, error: null, errors: {} }));
 
 async function open(action: NewProjectAction = succeeding(), locale: "es" | "en" = "es") {
-  renderWithIntl(<NewProjectSheet action={action} trigger="new" />, { locale });
+  renderWithIntl(
+    <ToastProvider>
+      <NewProjectSheet action={action} trigger="new" />
+    </ToastProvider>,
+    { locale },
+  );
   await userEvent.click(
     screen.getByRole("button", { name: locale === "es" ? "Nuevo proyecto" : "New project" }),
   );
   return screen.getByRole("dialog", { name: locale === "es" ? "Nuevo proyecto" : "New project" });
 }
 
+/** Stands for Next.js's own boundary, which a redirect reaches to change the page. */
+class Leaves extends Component<{ children: ReactNode }> {
+  override state = { left: false };
+  static getDerivedStateFromError = () => ({ left: true });
+  override render() {
+    return this.state.left ? <p>The project&apos;s page</p> : this.props.children;
+  }
+}
+
 describe("NewProjectSheet", () => {
   it("can be quiet, where another action is the main one", () => {
-    renderWithIntl(<NewProjectSheet action={succeeding()} trigger="new" quiet />);
+    renderWithIntl(
+      <ToastProvider>
+        <NewProjectSheet action={succeeding()} trigger="new" quiet />
+      </ToastProvider>,
+    );
 
     expect(screen.getByRole("button", { name: "Nuevo proyecto" })).toHaveAttribute(
       "data-variant",
@@ -52,6 +74,24 @@ describe("NewProjectSheet", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Tiempo y materiales" }));
 
     expect(screen.queryByRole("textbox", { name: /Precio/ })).toBeNull();
+  });
+
+  it("says in a toast that the project was created, as the action leads to its page", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const leading = vi.fn<NewProjectAction>(async () => redirect("/projects/p1"));
+    renderWithIntl(
+      <ToastProvider>
+        <Leaves>
+          <NewProjectSheet action={leading} trigger="new" />
+        </Leaves>
+      </ToastProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Nuevo proyecto" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Nombre" }), " Client portal ");
+    await userEvent.click(screen.getByRole("button", { name: "Crear proyecto" }));
+
+    expect(await screen.findByText("Proyecto «Client portal» creado")).toBeInTheDocument();
+    expect(screen.getByText("The project's page")).toBeInTheDocument();
   });
 
   it("sends the project with the page's locale", async () => {
@@ -207,11 +247,14 @@ async function openEdit(
   following: PeriodScenario[] = [],
 ) {
   renderWithIntl(
-    <NewProjectSheet
-      action={action}
-      trigger="edit"
-      project={{ id: "p1", saved, scenarios: following }}
-    />,
+    <ToastProvider>
+      {" "}
+      <NewProjectSheet
+        action={action}
+        trigger="edit"
+        project={{ id: "p1", saved, scenarios: following }}
+      />
+    </ToastProvider>,
     { locale },
   );
   await userEvent.click(
