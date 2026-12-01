@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { z } from "zod";
 
+import { signUpOpen } from "@/auth/session";
 import { CurrentAccount } from "@/components/account/current-account";
 import { Bench } from "@/components/bench/bench";
 import { AlternativeOrigin } from "@/components/revisions/alternative-origin";
@@ -117,7 +118,7 @@ export default async function ScenarioPage({
               <RailToggle />
             ) : (
               <>
-                <SaveStatus />
+                <SaveStatus signUpOpen={signUpOpen()} />
                 <HistoryControls />
                 <DecisionStatus />
                 <ScenarioDuplicate send={duplicateScenario} />

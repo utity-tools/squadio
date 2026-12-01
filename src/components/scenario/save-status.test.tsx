@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 /** A fake Server Action: each save waits for the test's answer. */
-function renderStatus() {
+function renderStatus({ signUpOpen = true } = {}) {
   const answers: ((outcome: SaveOutcome) => void)[] = [];
   const save = () =>
     new Promise<SaveOutcome>((resolve) => {
@@ -46,7 +46,7 @@ function renderStatus() {
         editing={{ basis: hoursBasis, team, version: 1 }}
         save={save}
       >
-        <SaveStatus />
+        <SaveStatus signUpOpen={signUpOpen} />
         <StoreSpy
           onStore={(store) => {
             stores.push(store);
@@ -209,6 +209,27 @@ describe("SaveStatus", () => {
         ["Abrir la demo", expect.stringMatching(/^\/scenarios\/.+/)],
         ["Entrar", "/sign-in"],
       ]);
+      await expectNoAxeViolations();
+
+      await user.keyboard("{Escape}");
+      expect(dialog()).toBeInTheDocument();
+    });
+
+    it("offers only the demo to a session that ended while sign-up is off", async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { change, answer } = renderStatus({ signUpOpen: false });
+      await change();
+      await answer({ ok: false, reason: "signed-out" });
+
+      expect(dialog()).toHaveAccessibleName("Tu sesión ha terminado");
+      expect(dialog()).toHaveAccessibleDescription(
+        "Este cambio no se ha guardado. Puedes abrir la demo sin cuenta.",
+      );
+      const links = within(dialog()).getAllByRole("link");
+      expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+        ["Abrir la demo", expect.stringMatching(/^\/scenarios\/.+/)],
+      ]);
+      expect(links[0]).toHaveFocus();
       await expectNoAxeViolations();
 
       await user.keyboard("{Escape}");

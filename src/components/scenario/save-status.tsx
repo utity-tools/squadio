@@ -50,9 +50,10 @@ function useWarnBeforeLeaving(warn: boolean) {
  * the problems are a status region: saving and saved, after every step, would bury the summary's
  * announcement. A save cannot be forced when the page closes, so the browser warns while changes
  * wait to be saved; once saving has stopped, nothing more can be saved, and it does not. When it
- * stops for good, a window interrupts too, with what the person can do.
+ * stops for good, a window interrupts too, with what the person can do: signing in, only while
+ * sign-up is open (ADR 0012).
  */
-export function SaveStatus() {
+export function SaveStatus({ signUpOpen }: { signUpOpen: boolean }) {
   const t = useTranslations("SaveStatus");
   const store = useScenarioStore();
   const status = useStore(store, (state) => state.saveStatus);
@@ -99,7 +100,7 @@ export function SaveStatus() {
           {t("reload")}
         </Button>
       )}
-      <SaveStoppedDialog status={status} />
+      <SaveStoppedDialog status={status} signUpOpen={signUpOpen} />
     </div>
   );
 }
