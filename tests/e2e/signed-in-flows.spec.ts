@@ -27,6 +27,20 @@ const person = (page: Page, name: string) =>
     .filter({ hasText: new RegExp(`^${name}`) });
 const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
 
+/** A row of the team's table, by the role in its first cell. */
+const teamRow = (page: Page, role: string) =>
+  page
+    .getByRole("treegrid", { name: "Tabla del equipo" })
+    .getByRole("row", { name: new RegExp(`^${role}\\s`) });
+
+/** Opens one of a row's actions with the keyboard. */
+async function openFromMenu(page: Page, role: string, item: string) {
+  await teamRow(page, role).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: item }).press("Enter");
+  await expect(sheet(page)).toBeVisible();
+}
+
 /** Presses a button once its handlers run. */
 async function press(page: Page, name: string) {
   await expectHydrated(button(page, name));
@@ -135,6 +149,76 @@ for (const [name, viewport] of [
     }
   });
 }
+
+// The same in the team's dialogs, which the editor has from a laptop's width.
+test("on a laptop the team's dialogs keep their buttons in view", async ({ page, signInAs }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/scenarios/${copyId(GUIDE_SCENARIO, organizationId)}?view=table`);
+  const lead = teamRow(page, "Tech lead");
+  await expectHydrated(lead);
+  for (const [item, submit] of [
+    ["Añadir a su cargo…", "Añadir"],
+    ["Editar…", "Guardar"],
+    ["Mover a…", "Mover"],
+  ] as const) {
+    await openFromMenu(page, "Tech lead", item);
+    const cancel = sheet(page).getByRole("button", { name: "Cancelar" });
+    const send = sheet(page).getByRole("button", { name: submit, exact: true });
+    await expect(send).toBeInViewport({ ratio: 1 });
+    await sheet(page).locator("form :is(input, select)").last().scrollIntoViewIfNeeded();
+    await expect(send).toBeInViewport({ ratio: 1 });
+    expect(Math.abs((await send.boundingBox())!.y - (await cancel.boundingBox())!.y)).toBeLessThan(
+      2,
+    );
+    await expectNoAxeViolations(page);
+    await cancel.click();
+    await expect(lead).toBeFocused();
+  }
+});
+
+test("a member adds someone to a team, edits and moves them", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/scenarios/${copyId(GUIDE_SCENARIO, organizationId)}?view=table`);
+  await expectHydrated(teamRow(page, "Tech lead"));
+
+  await openFromMenu(page, "Tech lead", "Añadir a su cargo…");
+  const who = sheet(page).getByRole("radiogroup", { name: "Persona o vacante" });
+  // Each person says how busy they are today.
+  const listed = who.getByRole("radio", { name: /, ocupación hoy: \d+\s%$/ });
+  expect(await listed.count()).toBeGreaterThan(0);
+  const name = (await listed.last().getAttribute("aria-label"))!.split(",")[0]!;
+  await who.getByText(name, { exact: true }).click();
+  await expect(listed.last()).toBeChecked();
+  await field(page, "Rol en el proyecto").fill("Synthetic role");
+  await button(page, "Añadir").click();
+
+  await expect(sheet(page)).toBeHidden();
+  const added = teamRow(page, "Synthetic role");
+  await expect(added).toBeFocused();
+  await expect(added).toContainText(name);
+
+  await openFromMenu(page, "Synthetic role", "Editar…");
+  await field(page, "Dedicación (%)").fill("50");
+  await field(page, "Horas semanales").fill("32,5");
+  await button(page, "Guardar").click();
+  await expect(sheet(page)).toBeHidden();
+
+  await openFromMenu(page, "Synthetic role", "Mover a…");
+  await sheet(page)
+    .getByRole("combobox", { name: "Depende de" })
+    .selectOption({ label: "Nadie (encabeza el equipo)" });
+  await button(page, "Mover").click();
+  await expect(added).toHaveAttribute("aria-level", "1");
+  await expect(banner(page).getByText("Guardado", { exact: true })).toBeVisible();
+
+  await page.reload();
+  await expect(added).toHaveAttribute("aria-level", "1");
+  await expect(added).toContainText(name);
+  await expect(added).toContainText(/50\s%/);
+  // 32.5 h at 50%.
+  await expect(added).toContainText("16,25");
+});
 
 test("a member renames a project, and its name stays", async ({ page, signInAs }) => {
   const { organizationId } = await signInAs("member");

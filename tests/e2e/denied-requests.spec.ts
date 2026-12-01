@@ -12,6 +12,7 @@ import { expect, test } from "./support/signed-in";
 // and `pnpm db:seed`).
 
 const PORTAL = "6d656d6f-0000-4000-8000-000000000100";
+const GUIDE_SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const sheet = (page: Page) => page.getByRole("dialog");
@@ -120,6 +121,37 @@ test("a category", async ({ page, signInAs }) => {
       .getByRole("table", { name: "Categorías y costes" })
       .getByRole("row", { name: /^Synthetic Analyst/ }),
   ).toBeVisible();
+});
+
+// The team's dialogs send nothing: the change is saved by the editor, which says when it cannot.
+test("a change to a team", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/scenarios/${copyId(GUIDE_SCENARIO, organizationId)}?view=table`);
+  const lead = page
+    .getByRole("treegrid", { name: "Tabla del equipo" })
+    .getByRole("row", { name: /^Tech lead\s/ });
+  const banner = page.getByRole("region", { name: "Datos del escenario" });
+  await expectHydrated(lead);
+  await deny(page);
+  await lead.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Editar…" }).press("Enter");
+  await field(page, "Dedicación (%)").fill("50");
+  await button(page, "Guardar").click();
+
+  await expect(sheet(page)).toBeHidden();
+  await expect(
+    banner.getByRole("status").getByText("No se ha podido guardar", { exact: true }),
+  ).toBeVisible();
+  // The change stays, to be sent again.
+  await expect(lead).toContainText(/50\s%/);
+  await expectPage(page, "Plan A");
+
+  await allow(page);
+  await banner.getByRole("button", { name: "Reintentar" }).click();
+  await expect(banner.getByText("Guardado", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(lead).toContainText(/50\s%/);
 });
 
 test("a new scenario", async ({ page, signInAs }) => {
