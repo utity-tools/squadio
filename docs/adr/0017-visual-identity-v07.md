@@ -204,3 +204,24 @@ would copy the components or wait for a published package, and either way would 
   week by week and in the team's own words, not the sample's «occupancy today plus allocation»,
   which would contradict the flag the team then shows.
 - **A problem is said below its field**, not at the form's end, which may be scrolled out of view.
+
+### 2026-12-01: the settings and the selection to compare
+
+- **The settings pattern** (P-05) is `ui/settings`: titled sections of rows in one box, the control
+  at the end, or under it and as wide when the row is narrow. The organization's page and its
+  members use it in the `settings` column. Its projects stay a list, since they are not a setting,
+  and inviting and the windows that delete or remove keep theirs until slice 20.
+- **What opens a delete's window** is the `danger` button, outlined in red. The filled
+  `destructive` is the window's own.
+- **On a phone** (P-07) those pages have 1 rem at each side, and the start of an organization's button takes
+  the width, as a panel's do. The invitation's waits for slice 20.
+- **The selection to compare** (A-05): marking a scenario shows a bar that counts, unmarks and
+  compares, and with three marked the others are turned off, so nothing asks for «at most three» any
+  more. The ticks are still a plain GET's, and what is marked is read from them: the browser may
+  bring them back marked. Until one is marked the line that says what to do stays, in the same live
+  region. Under a finger a tick's room is 44 px; its box is not drawn larger.
+- **The form's id is the client's**, made once per page: Next.js keeps a hidden page in the
+  document, and two equal ids would tie one project's ticks to the other's form.
+- **Comparing has no button without JavaScript**, which loses nothing: the project's page streams
+  its content, so without it there is no scenario to mark either. The comparison page still checks
+  the count itself.
