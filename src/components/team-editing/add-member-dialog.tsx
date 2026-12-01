@@ -1,24 +1,20 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { type FormEvent, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import { useScenarioStore } from "@/components/scenario/scenario-editor";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Select } from "@/components/ui/select";
+import { Dialog } from "@/components/ui/dialog";
+import { FormDialogContent, FormPanel } from "@/components/ui/form-layout";
 import { madridToday } from "@/lib/bench/occupancy";
 import type { Change } from "@/lib/scenarios/change";
 import { newMember } from "@/lib/scenarios/new-member";
+import { overAllocationIf } from "@/lib/scenarios/over-allocation-if";
 
-import { FIELD, useFieldProblem } from "./fields";
+import { DialogField, FIELD, useFieldProblem } from "./fields";
+import { type Option, OptionList } from "./option-list";
+import { OverAllocationWarning } from "./over-allocation-warning";
 
 export type AddMemberDialogProps = {
   /** The assignment the new one reports to; null for the top of the team. */
@@ -33,9 +29,6 @@ export type AddMemberDialogProps = {
 
 /** A choice's value: `role:<category id>` for an open role, `person:<person id>` for a person. */
 type Choice = `role:${string}` | `person:${string}`;
-
-const isChoice = (value: string): value is Choice =>
-  value.startsWith("role:") || value.startsWith("person:");
 
 /**
  * "Add to team…" (docs/domain.md, "Changes"): a person of the bench who is not on the team yet, or
@@ -59,6 +52,9 @@ export function AddMemberDialog({
   const roleId = useId();
   const [choice, setChoice] = useState<Choice | "">("");
   const [role, setRole] = useState("");
+  // One assignment, the same in the warning and in what is added.
+  const [id] = useState(() => crypto.randomUUID());
+  const [today] = useState(() => madridToday(new Date()));
   /** Once the role is typed, choosing someone else no longer replaces it. */
   const [roleTyped, setRoleTyped] = useState(false);
   const problem = useFieldProblem<"who" | "role">();
@@ -67,21 +63,35 @@ export function AddMemberDialog({
   const categoryName = new Map(basis.categories.map(({ id, name }) => [id, name]));
   const available = basis.people.filter((person) => person.active && !onTeam.has(person.id));
 
-  function choose(next: Choice | "") {
+  function choose(next: Choice) {
     setChoice(next);
     problem.clear();
-    if (roleTyped || next === "") return;
+    if (roleTyped) return;
     const categoryId = next.startsWith("role:")
       ? next.slice("role:".length)
       : basis.people.find((person) => person.id === next.slice("person:".length))?.categoryId;
     setRole(categoryId === undefined ? "" : (categoryName.get(categoryId) ?? ""));
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const memberFor = (chosen: Choice, projectRole: string) =>
+    newMember({
+      id,
+      projectRole,
+      reportsTo,
+      filledBy: chosen.startsWith("role:")
+        ? { categoryId: chosen.slice("role:".length) }
+        : { personId: chosen.slice("person:".length) },
+      team: history.team,
+      roster,
+      defaultWeeklyHours: basis.defaultWeeklyHours,
+      today,
+      plannedPeriod: basis.project.plannedPeriod,
+    });
+
+  function submit() {
     if (choice === "") {
       problem.report("who", t("whoMissing"));
-      document.getElementById(whoId)?.focus();
+      document.getElementById(whoId)?.querySelector("input")?.focus();
       return;
     }
     if (role.trim() === "") {
@@ -89,26 +99,52 @@ export function AddMemberDialog({
       document.getElementById(roleId)?.focus();
       return;
     }
-    const filledBy = choice.startsWith("role:")
-      ? { categoryId: choice.slice("role:".length) }
-      : { personId: choice.slice("person:".length) };
-    const member = newMember({
-      id: crypto.randomUUID(),
-      projectRole: role.trim(),
-      reportsTo,
-      filledBy,
-      team: history.team,
-      roster,
-      defaultWeeklyHours: basis.defaultWeeklyHours,
-      today: madridToday(new Date()),
-      plannedPeriod: basis.project.plannedPeriod,
-    });
-    if (dispatch({ type: "add", member })) {
+    if (dispatch({ type: "add", member: memberFor(choice, role.trim()) })) {
       onClose(true);
       return;
     }
     problem.refused("who", store.getState().rejection?.reason ?? "invalid");
   }
+
+  // The load does not depend on the role, which may still be blank.
+  const overAllocated =
+    choice === ""
+      ? []
+      : overAllocationIf(
+          { basis, roster, team: history.team },
+          [{ type: "add", member: memberFor(choice, "-") }],
+          id,
+        );
+
+  const groups: { label: string; options: Option<Choice>[] }[] = [
+    {
+      label: t("openRoles"),
+      options: basis.categories.map((category) => ({
+        value: `role:${category.id}`,
+        label: category.name,
+        name: t("openRoleOf", { category: category.name }),
+      })),
+    },
+    ...basis.categories.map((category) => ({
+      label: category.name,
+      options: available
+        .filter((person) => person.categoryId === category.id)
+        .map((person): Option<Choice> => {
+          const occupancy = format.number(person.occupancy / 100, { style: "percent" });
+          return {
+            value: `person:${person.id}`,
+            label: person.name,
+            detail: t("occupancyToday", { percent: occupancy }),
+            // Screen readers often skip the group's label: the option says it.
+            name: t("personOption", {
+              name: person.name,
+              category: category.name,
+              percent: occupancy,
+            }),
+          };
+        }),
+    })),
+  ];
 
   const percent = format.number(1, { style: "percent" });
   const description =
@@ -120,64 +156,35 @@ export function AddMemberDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose(false)}>
-      <DialogContent
+      <FormDialogContent
         closeLabel={t("close")}
         container={container}
         // Focus goes where the focus manager or `onClose` sends it.
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>{t("addTitle")}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={whoId} className="text-body font-medium">
-              {t("who")}
-            </label>
-            <Select
-              id={whoId}
-              value={choice}
-              onChange={(event) => {
-                const { value } = event.target;
-                choose(isChoice(value) ? value : "");
-              }}
-              {...problem.fieldProps("who")}
-            >
-              <option value="" disabled>
-                {t("choose")}
-              </option>
-              <optgroup label={t("openRoles")}>
-                {basis.categories.map((category) => (
-                  <option key={category.id} value={`role:${category.id}`}>
-                    {t("openRoleOf", { category: category.name })}
-                  </option>
-                ))}
-              </optgroup>
-              {basis.categories.map((category) => {
-                const people = available.filter((person) => person.categoryId === category.id);
-                if (people.length === 0) return null;
-                return (
-                  <optgroup key={category.id} label={category.name}>
-                    {people.map((person) => (
-                      <option key={person.id} value={`person:${person.id}`}>
-                        {t("personOption", {
-                          name: person.name,
-                          // Screen readers often skip the group's label: the option says it.
-                          category: category.name,
-                          percent: format.number(person.occupancy / 100, { style: "percent" }),
-                        })}
-                      </option>
-                    ))}
-                  </optgroup>
-                );
-              })}
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={roleId} className="text-body font-medium">
-              {t("role")}
-            </label>
+        <FormPanel
+          title={t("addTitle")}
+          description={description}
+          onSubmit={submit}
+          footer={
+            <>
+              <Button type="button" variant="outline" onClick={() => onClose(false)}>
+                {t("cancel")}
+              </Button>
+              <Button type="submit">{t("addSubmit")}</Button>
+            </>
+          }
+        >
+          <OptionList
+            id={whoId}
+            legend={t("who")}
+            groups={groups}
+            value={choice}
+            onChange={choose}
+            problem={problem.alertFor("who")}
+            {...problem.fieldProps("who")}
+          />
+          <DialogField id={roleId} label={t("role")} problem={problem.alertFor("role")}>
             <input
               id={roleId}
               maxLength={100}
@@ -190,16 +197,10 @@ export function AddMemberDialog({
               className={FIELD}
               {...problem.fieldProps("role")}
             />
-          </div>
-          {problem.alert}
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onClose(false)}>
-              {t("cancel")}
-            </Button>
-            <Button type="submit">{t("addSubmit")}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+          </DialogField>
+          <OverAllocationWarning weeks={overAllocated} />
+        </FormPanel>
+      </FormDialogContent>
     </Dialog>
   );
 }

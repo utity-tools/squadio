@@ -95,6 +95,10 @@ test("the flag follows an edit, which is still saved", async ({ page }) => {
     .getByRole("combobox", { name: "Persona o vacante" })
     .selectOption((await person.getAttribute("value")) ?? "");
   await dialog.getByLabel("Inicio").fill(madridToday());
+  // Said before confirming, as the team then flags it.
+  await expect(dialog.getByRole("status")).toContainText(
+    /Por encima del 100\s% en \d+ semanas?: .*con Mobile app/,
+  );
   await page.keyboard.press("Enter");
 
   await expect(dialog).toHaveCount(0);

@@ -898,7 +898,7 @@
     "addUnder": "They will report to {manager}. Starts at {percent} for the whole project.",
     "addAtTop": "They will report to no one. Starts at {percent} for the whole project.",
     "who": "Person or open role",
-    "choose": "Choose a person or an open role",
+    "occupancyToday": "occupancy today: {percent}",
     "openRoles": "Open roles",
     "openRoleOf": "Open role: {category}",
     "personOption": "{name}, {category}, occupancy today: {percent}",

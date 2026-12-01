@@ -158,20 +158,30 @@ describe("the team's menus", () => {
     await user.click(within(menu()).getByRole("menuitem", { name: "Añadir a su cargo…" }));
     const dialog = screen.getByRole("dialog", { name: "Añadir al equipo" });
     expect(dialog).toHaveAccessibleDescription(/Dependerá de Role 4 \(vacante\)/);
-    const who = within(dialog).getByRole("combobox", { name: "Persona o vacante" });
-    // People already on the team, and inactive ones, are not offered.
+    expectFormAnatomy(dialog, "Añadir");
+    const who = within(dialog).getByRole("radiogroup", { name: "Persona o vacante" });
+    const options = within(who).getAllByRole("radio");
+    expect(options[0]).toHaveFocus();
+    expect(within(who).queryByRole("radio", { checked: true })).toBeNull();
+    // People already on the team, and inactive ones, are not offered; nor is a category without
+    // anyone to offer.
+    const named = (name: string | RegExp) => within(who).getByRole("radio", { name });
+    expect(options).toEqual([
+      named("Vacante de Senior Developer"),
+      named("Vacante de Project Manager"),
+      named(/^Person 2, Senior Developer, ocupación hoy: 0\s%$/),
+    ]);
     expect(
       within(who)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual([
-      "Elige una persona o una vacante",
-      "Vacante de Senior Developer",
-      "Vacante de Project Manager",
-      expect.stringMatching(/^Person 2, Senior Developer, ocupación hoy: 0\s%$/),
-    ]);
+        .getAllByRole("group")
+        .map((group) => group.getAttribute("aria-labelledby"))
+        .map((id) => document.getElementById(id!)?.textContent),
+    ).toEqual(["Vacantes", "Senior Developer"]);
+    expect(within(who).getByText(/^ocupación hoy: 0\s%$/)).toBeVisible();
 
-    await user.selectOptions(who, `person:${personId(2)}`);
+    // The whole row picks it.
+    await user.click(within(who).getByText("Person 2"));
+    expect(named(/^Person 2/)).toBeChecked();
     expect(within(dialog).getByRole("textbox", { name: "Rol en el proyecto" })).toHaveValue(
       "Senior Developer",
     );
@@ -361,6 +371,41 @@ describe("the team's menus", () => {
     ).toBe(90);
   });
 
+  it("warns of the over-allocation an add would leave, and still adds", async () => {
+    const { user, store } = renderTeam({ commitments: [busyIn(2)] });
+    await user.click(screen.getByRole("button", { name: "Añadir al equipo…" }));
+    const dialog = screen.getByRole("dialog");
+    const warning = within(dialog).getByRole("status");
+    expect(warning).toBeEmptyDOMElement();
+
+    await user.click(within(dialog).getByRole("radio", { name: /^Person 2/ }));
+    expect(warning).toHaveTextContent(OVER);
+    await user.click(within(dialog).getByRole("radio", { name: "Vacante de Senior Developer" }));
+    expect(warning).toBeEmptyDOMElement();
+
+    await user.click(within(dialog).getByRole("radio", { name: /^Person 2/ }));
+    await user.clear(within(dialog).getByRole("textbox", { name: "Rol en el proyecto" }));
+    expect(warning).toHaveTextContent(OVER);
+    await user.type(within(dialog).getByRole("textbox", { name: "Rol en el proyecto" }), "QA");
+    await user.click(within(dialog).getByRole("button", { name: "Añadir" }));
+    expect(store.getState().history.team.some((member) => member.personId === personId(2))).toBe(
+      true,
+    );
+  });
+
+  it("says on the list that nobody was chosen, and takes the keyboard there", async () => {
+    const { user } = renderTeam();
+    await user.click(screen.getByRole("button", { name: "Añadir al equipo…" }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Añadir" }));
+
+    const who = within(dialog).getByRole("radiogroup");
+    expect(who).toBeInvalid();
+    expect(who).toHaveAccessibleDescription("Elige una persona o una vacante.");
+    expect(within(who).getAllByRole("radio")[0]).toHaveFocus();
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("Elige una persona o una vacante.");
+  });
+
   it("keeps a typed project role when the choice changes", async () => {
     const { user } = renderTeam();
     await user.click(screen.getByRole("button", { name: "Añadir al equipo…" }));
@@ -369,10 +414,7 @@ describe("the team's menus", () => {
     const role = within(dialog).getByRole("textbox", { name: "Rol en el proyecto" });
 
     await user.type(role, "QA");
-    await user.selectOptions(
-      within(dialog).getByRole("combobox", { name: "Persona o vacante" }),
-      "Vacante de Project Manager",
-    );
+    await user.click(within(dialog).getByRole("radio", { name: "Vacante de Project Manager" }));
     expect(role).toHaveValue("QA");
 
     // The form checks itself, in the page's language, and ties the problem to its field.
@@ -520,10 +562,7 @@ describe("the team's menus", () => {
     const dialog = screen.getByRole("dialog", { name: "Añadir al equipo" });
     // A team without assignments starts with the next full month (docs/domain.md, "Changes").
     expect(dialog).toHaveAccessibleDescription(/durante el mes que viene/);
-    await user.selectOptions(
-      within(dialog).getByRole("combobox", { name: "Persona o vacante" }),
-      "Vacante de Project Manager",
-    );
+    await user.click(within(dialog).getByRole("radio", { name: "Vacante de Project Manager" }));
     await user.click(within(dialog).getByRole("button", { name: "Añadir" }));
     await waitFor(() => expect(node("Project Manager")).toHaveFocus());
 
