@@ -3,13 +3,13 @@
 import { type ReactNode, createContext, use } from "react";
 
 /**
- * Where a piece of the shell is drawn: in a bar or a page's card, in the sidebar from lg, which
- * folds to its icons, or in the ☰ menu below it (design boards 28–30), whose items are 44 px rows.
- * The pages pass the same sections and account to all, and each piece draws itself for its place.
+ * Where a piece of the shell is drawn: in the page (its trail, its card), in the sidebar from lg,
+ * which folds to its icons, or, below it, in the top bar or the ☰ menu (design boards 28–30), whose
+ * items are 44 px rows. The pages pass the same pieces to all, and each draws itself for its place.
  */
-export type Placement = "bar" | "sidebar" | "menu";
+export type Placement = "page" | "bar" | "sidebar" | "menu";
 
-const PlacementContext = createContext<Placement>("bar");
+const PlacementContext = createContext<Placement>("page");
 
 export function ShellPlacement({ value, children }: { value: Placement; children: ReactNode }) {
   return <PlacementContext value={value}>{children}</PlacementContext>;

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { AppMenu } from "./app-menu";
 import { AppSidebar, SidebarLink } from "./app-sidebar";
 import { ConnectionBanner } from "./connection-banner";
+import { ShellPlacement } from "./placement";
 import type { SidebarScope } from "./sidebar-state";
 
 type AppShellProps = {
@@ -87,8 +88,10 @@ export function AppShell({
           <Logo wordmark="from-sm" />
         </Link>
         <span aria-hidden className="h-6 w-px bg-border max-sm:hidden" />
-        {organization}
-        <div className="min-w-0 flex-1">{crumbs}</div>
+        <ShellPlacement value="bar">
+          {organization}
+          <div className="min-w-0 flex-1">{crumbs}</div>
+        </ShellPlacement>
         <AppMenu organization={organization} sections={nav} account={account} />
       </header>
       <div className="flex min-h-0 flex-1">

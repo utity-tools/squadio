@@ -227,7 +227,11 @@ describe("at the sidebar's foot", () => {
 
 describe("DemoOrganization", () => {
   it("names the demo with its chip and says its figures are fictitious", () => {
-    renderWithIntl(<DemoOrganization copy />);
+    renderWithIntl(
+      <ShellPlacement value="bar">
+        <DemoOrganization copy />
+      </ShellPlacement>,
+    );
 
     expect(screen.getByText("Consultora Demo")).toBeInTheDocument();
     // Not read twice: «Consultora Demo» already says it, and the note says the figures are fictitious.
