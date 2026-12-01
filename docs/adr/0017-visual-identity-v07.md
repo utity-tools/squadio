@@ -182,3 +182,13 @@ would copy the components or wait for a published package, and either way would 
 - **Loading** is the outline of what is coming (`ui/skeleton`), still with reduced motion.
 - **The connection's band** has no retry: nothing defines what it would send again, and it goes on
   its own.
+
+### 2026-12-01: the project, category and person forms
+
+- **They are `FormPanel`s** (slice 15, part 1), so A-01 to A-03 show the app's own. The team's
+  dialogs follow in part 2: P-04 stays «En diseño» until then. A figure's field (`ui/unit-input`)
+  and an option's card (`ui/option-card`) are shared.
+- **The category's cost per hour** is worked out as one types, through the same reading and formula
+  as a save (docs/domain.md): a missing amount shows none, never 0. The manual one is folded away
+  unless it has a value or an error.
+- **A side panel's footer** keeps its buttons in a row; under 27.25rem they stack.
