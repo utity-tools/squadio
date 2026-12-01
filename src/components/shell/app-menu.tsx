@@ -9,10 +9,12 @@ import { ThemeSwitch } from "@/components/theme/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
+import { cn } from "@/lib/utils";
+
 import { ShellPlacement } from "./placement";
 
 type AppMenuProps = {
-  /** The organization corner, under the logo. */
+  /** The organization corner, drawn as a 44 px row here. */
   organization?: ReactNode;
   /** The sections, as `SidebarLink`s: the same the sidebar shows. */
   sections: ReactNode;
@@ -22,13 +24,12 @@ type AppMenuProps = {
 
 /**
  * Below lg there is no sidebar (design boards 28–30, `.mnav`): a ☰ button at the end of the top bar
- * opens a side panel with the logo, the organization, the sections, the theme and the account, in
- * 44 px rows. A modal dialog: it traps the focus, closes with Escape and gives the focus back to
- * the button.
+ * opens a side panel with the logo and the sections, and the organization, the theme and the account
+ * at its foot (design system, N-03), in 44 px rows. A modal dialog: it traps the focus, closes with
+ * Escape and gives the focus back to the button.
  */
 export function AppMenu({ organization, sections, account }: AppMenuProps) {
   const t = useTranslations("Shell");
-  const theme = useTranslations("Theme");
   const [open, setOpen] = useState(false);
 
   // The panel closes when it leaves view: the window grows to lg, where the sidebar is back, or
@@ -56,38 +57,86 @@ export function AppMenu({ organization, sections, account }: AppMenuProps) {
   }
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <MenuPanel
+      open={open}
+      onOpenChange={setOpen}
+      onClick={closeOnLink}
+      triggerClassName="lg:hidden"
+    >
+      <MenuRows label={t("sections")} organization={organization} account={account}>
+        {sections}
+      </MenuRows>
+    </MenuPanel>
+  );
+}
+
+type MenuPanelProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onClick?: (event: MouseEvent) => void;
+  triggerClassName?: string;
+  children: ReactNode;
+};
+
+/** The ☰ button and the side panel it opens, with the logo over what it holds. */
+export function MenuPanel({
+  open,
+  onOpenChange,
+  onClick,
+  triggerClassName,
+  children,
+}: MenuPanelProps) {
+  const t = useTranslations("Shell");
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
         <Button
           variant="ghost"
           size="icon"
           aria-label={t("openMenu")}
-          className="size-11 lg:hidden"
+          className={cn("size-11 shrink-0", triggerClassName)}
         >
           <MenuIcon aria-hidden className="size-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent closeLabel={t("closeMenu")} aria-describedby={undefined} onClick={closeOnLink}>
-        <ShellPlacement value="menu">
-          <div className="flex min-h-11 items-center pe-12">
-            <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
-            <Logo />
-          </div>
-          {organization}
-          <nav aria-label={t("sections")}>
-            <ul className="flex flex-col gap-0.5">{sections}</ul>
-          </nav>
-          <div className="mt-auto flex flex-col gap-1 border-t pt-3">
-            <div className="flex min-h-11 items-center justify-between gap-3 px-3 [&_[role=radio]]:h-11">
-              <span aria-hidden className="text-body text-muted-foreground">
-                {theme("label")}
-              </span>
-              <ThemeSwitch />
-            </div>
-            {account}
-          </div>
-        </ShellPlacement>
+      <SheetContent closeLabel={t("closeMenu")} aria-describedby={undefined} onClick={onClick}>
+        <div className="flex min-h-11 items-center pe-12">
+          <SheetTitle className="sr-only">{t("menu")}</SheetTitle>
+          <Logo />
+        </div>
+        {children}
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** What the ☰ menu holds: the sections, and at its foot the organization, theme and account. */
+export function MenuRows({
+  label,
+  organization,
+  account,
+  children,
+}: Pick<AppMenuProps, "organization" | "account"> & {
+  /** The sections' landmark. */
+  label: string;
+  children: ReactNode;
+}) {
+  const theme = useTranslations("Theme");
+  return (
+    <ShellPlacement value="menu">
+      <nav aria-label={label}>
+        <ul className="flex flex-col gap-0.5">{children}</ul>
+      </nav>
+      <div className="mt-auto flex flex-col gap-1 border-t pt-3">
+        {organization}
+        <div className="flex min-h-11 items-center justify-between gap-3 px-3 [&_[role=radio]]:h-11">
+          <span aria-hidden className="text-body text-muted-foreground">
+            {theme("label")}
+          </span>
+          <ThemeSwitch />
+        </div>
+        {account}
+      </div>
+    </ShellPlacement>
   );
 }

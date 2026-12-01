@@ -1188,7 +1188,6 @@
     "signOut": "Sign out",
     "signedInAs": "Signed in as",
     "signOutFailed": "You could not be signed out. Try again.",
-    "leave": "Sign out",
     "accountOf": "Account: {name}",
     "language": "Language",
     "languages": {

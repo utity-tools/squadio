@@ -104,7 +104,7 @@ export function OrganizationMenu({
         aria-busy={pending}
         className={cn(
           "min-w-0 justify-start gap-2 max-lg:h-11",
-          placement === "menu" && "min-h-11 w-full text-heading",
+          placement === "menu" && "min-h-11 w-full",
           sidebar &&
             "h-9 w-full overflow-hidden pointer-coarse:min-h-11 sidebar-folded:justify-center",
           sidebar && "sidebar-folded:has-[>svg]:px-0",

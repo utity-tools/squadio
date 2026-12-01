@@ -132,7 +132,7 @@ describe("AccountStatusView", () => {
   });
 
   describe("in the phone and tablet menu", () => {
-    it("says who is signed in, offers the language and «Salir» as a 44 px item", async () => {
+    it("says who is signed in, offers the language and «Cerrar sesión» as a 44 px item", async () => {
       window.history.pushState({}, "", "/organization");
       renderWithIntl(
         <ShellPlacement value="menu">
@@ -149,7 +149,7 @@ describe("AccountStatusView", () => {
       expect(spanish).toHaveAttribute("lang", "es");
       await userEvent.click(within(language).getByRole("radio", { name: "English" }));
       expect(replace).toHaveBeenCalledWith("/organization", { locale: "en" });
-      expect(screen.getByRole("button", { name: "Salir" })).toHaveClass("min-h-11");
+      expect(screen.getByRole("button", { name: "Cerrar sesión" })).toHaveClass("min-h-11");
       expect(screen.queryByRole("link", { name: "Tu organización" })).not.toBeInTheDocument();
     });
 
