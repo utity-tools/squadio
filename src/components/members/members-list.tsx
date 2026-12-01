@@ -2,7 +2,7 @@
 
 import { UserMinusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
 
 import {
   AlertDialog,
@@ -15,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { SettingsList, SettingsRow, SettingsSection } from "@/components/ui/settings";
 import type { MemberRole, MemberRow } from "@/db/members";
 import { answered } from "@/lib/actions/answered";
 
@@ -54,7 +55,6 @@ type MembersListProps = {
  */
 export function MembersList({ members, manage }: MembersListProps) {
   const t = useTranslations("Members");
-  const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   // What the last change did, said by the status below.
   const [announcement, setAnnouncement] = useState("");
@@ -67,51 +67,71 @@ export function MembersList({ members, manage }: MembersListProps) {
   }, [removals]);
 
   return (
-    <section aria-labelledby={headingId} className="flex w-full max-w-xl flex-col gap-3 text-left">
-      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-title font-semibold">
-        {t("membersHeading")}
-      </h2>
-      {manage && (
-        <span role="status" className="sr-only">
-          {announcement}
-        </span>
-      )}
-      <ul className="flex flex-col divide-y rounded-lg border">
-        {members.map((member) => (
-          <li key={member.id} className="flex flex-col gap-2 px-4 py-3">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-medium">
-                {member.name}
-                {member.you && <span className="text-muted-foreground"> ({t("you")})</span>}
-              </span>
-              {member.email && (
-                <span className="text-body break-all text-muted-foreground">{member.email}</span>
-              )}
-              <span className="ml-auto text-body">{t(`roles.${member.role}`)}</span>
-            </div>
-            {manage && member.role !== "owner" && (
-              <MemberControls
-                member={{ ...member, role: member.role }}
-                manage={manage}
-                onChanged={(role) =>
-                  setAnnouncement(
-                    t("manage.changed", { name: member.name, role: t(`roles.${role}`) }),
-                  )
-                }
-                onRemoved={() => {
-                  setAnnouncement(t("manage.removed", { name: member.name }));
-                  setRemovals((count) => count + 1);
-                }}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <SettingsSection
+      title={t("membersHeading")}
+      headingRef={heading}
+      note={
+        manage && (
+          <span role="status" className="sr-only">
+            {announcement}
+          </span>
+        )
+      }
+    >
+      <SettingsList>
+        {members.map((member) =>
+          manage && member.role !== "owner" ? (
+            <ManagedRow
+              key={member.id}
+              member={{ ...member, role: member.role }}
+              manage={manage}
+              onChanged={(role) =>
+                setAnnouncement(
+                  t("manage.changed", { name: member.name, role: t(`roles.${role}`) }),
+                )
+              }
+              onRemoved={() => {
+                setAnnouncement(t("manage.removed", { name: member.name }));
+                setRemovals((count) => count + 1);
+              }}
+            />
+          ) : (
+            <MemberSettingsRow key={member.id} member={member} />
+          ),
+        )}
+      </SettingsList>
+    </SettingsSection>
   );
 }
 
-type MemberControlsProps = {
+type MemberSettingsRowProps = {
+  member: MemberRow;
+  controls?: ReactNode;
+  below?: ReactNode;
+};
+
+/** Who they are at the start; their role, and the owner's controls, at the end. */
+function MemberSettingsRow({ member, controls, below }: MemberSettingsRowProps) {
+  const t = useTranslations("Members");
+  return (
+    <SettingsRow
+      as="li"
+      title={
+        <>
+          {member.name}
+          {member.you && <span className="font-normal text-muted-foreground"> ({t("you")})</span>}
+        </>
+      }
+      description={member.email}
+      below={below}
+    >
+      <span className="text-body">{t(`roles.${member.role}`)}</span>
+      {controls}
+    </SettingsRow>
+  );
+}
+
+type ManagedRowProps = {
   member: MemberRow & { role: Exclude<MemberRole, "owner"> };
   manage: Manage;
   onChanged: (role: MemberRole) => void;
@@ -119,7 +139,7 @@ type MemberControlsProps = {
 };
 
 /** A member's or a viewer's row, for the owner: the other role, and removing them. */
-function MemberControls({ member, manage, onChanged, onRemoved }: MemberControlsProps) {
+function ManagedRow({ member, manage, onChanged, onRemoved }: ManagedRowProps) {
   const t = useTranslations("Members");
   const target = OTHER_ROLE[member.role];
   const [state, changeAction, changing] = useActionState(
@@ -133,32 +153,39 @@ function MemberControls({ member, manage, onChanged, onRemoved }: MemberControls
   const label = target === "viewer" ? "makeViewer" : "makeMember";
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <form action={changeAction}>
-        <input type="hidden" name="memberId" value={member.id} />
-        <input type="hidden" name="role" value={target} />
-        {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
-        <Button
-          type="submit"
-          variant="outline"
-          size="sm"
-          aria-label={t(`manage.${label}Label`, { name: member.name })}
-          aria-disabled={changing}
-          className="aria-disabled:opacity-50"
-          onClick={(event) => {
-            if (changing) event.preventDefault();
-          }}
-        >
-          {changing ? t("manage.changing") : t(`manage.${label}`)}
-        </Button>
-      </form>
-      <RemoveDialog member={member} remove={manage.remove} onRemoved={onRemoved} />
-      {state.error && (
-        <p role="alert" className="w-full text-small text-status-bad-text">
-          {t(`manageErrors.${state.error}`)}
-        </p>
-      )}
-    </div>
+    <MemberSettingsRow
+      member={member}
+      controls={
+        <>
+          <form action={changeAction} className="flex flex-col">
+            <input type="hidden" name="memberId" value={member.id} />
+            <input type="hidden" name="role" value={target} />
+            {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              aria-label={t(`manage.${label}Label`, { name: member.name })}
+              aria-disabled={changing}
+              className="aria-disabled:opacity-50"
+              onClick={(event) => {
+                if (changing) event.preventDefault();
+              }}
+            >
+              {changing ? t("manage.changing") : t(`manage.${label}`)}
+            </Button>
+          </form>
+          <RemoveDialog member={member} remove={manage.remove} onRemoved={onRemoved} />
+        </>
+      }
+      below={
+        state.error && (
+          <p role="alert" className="text-small text-status-bad-text">
+            {t(`manageErrors.${state.error}`)}
+          </p>
+        )
+      }
+    />
   );
 }
 

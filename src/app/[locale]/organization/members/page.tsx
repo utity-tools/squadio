@@ -61,7 +61,7 @@ export default async function MembersPage() {
         </Suspense>
       }
     >
-      <main className="flex flex-1 flex-col items-center gap-6 p-8">
+      <main className="flex flex-1 flex-col items-center gap-6 p-8 max-sm:px-4 max-sm:py-6">
         <Suspense>
           <MembersContent />
         </Suspense>
@@ -82,7 +82,7 @@ async function MembersContent() {
   const t = await getTranslations("Members");
   const page = await loadMembers(db, member);
   return (
-    <>
+    <div className="flex w-full max-w-settings flex-col gap-8">
       <h1 className="text-page font-semibold">{t("title")}</h1>
       <MembersList
         members={page.members}
@@ -101,6 +101,6 @@ async function MembersContent() {
           revoke={revokeMemberInvitation}
         />
       )}
-    </>
+    </div>
   );
 }

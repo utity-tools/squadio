@@ -13,6 +13,14 @@ const ways = () => screen.getByRole("group", { name: "¿Cómo quieres empezar?" 
 const nameField = () => screen.getByRole("textbox", { name: "Nombre de la organización" });
 
 describe("StartOrganization", () => {
+  it("gives its button the whole width of a phone's column", () => {
+    renderWithIntl(<StartOrganization canAdopt={false} action={ok} />);
+
+    const button = screen.getByRole("button", { name: "Crear e importar" });
+    expect(button).toHaveClass("w-full", "@min-[27.25rem]:w-auto");
+    expect(button.closest(".\\@container")).not.toBeNull();
+  });
+
   it("offers a spreadsheet, chosen and recommended, and an empty one", () => {
     renderWithIntl(<StartOrganization canAdopt={false} action={ok} />);
     expect(within(ways()).getAllByRole("radio")).toHaveLength(2);

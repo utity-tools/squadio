@@ -65,7 +65,7 @@ export function StartOrganization({ canAdopt, action }: StartOrganizationProps) 
         const form = new FormData(event.currentTarget);
         startTransition(() => formAction(form));
       }}
-      className="flex w-full flex-col gap-6 text-left"
+      className="@container flex w-full flex-col gap-6"
     >
       {/* The action leads on in the page's locale: it cannot read it itself. */}
       <input type="hidden" name="locale" value={locale} />
@@ -124,7 +124,11 @@ export function StartOrganization({ canAdopt, action }: StartOrganizationProps) 
 
       <div className="flex flex-wrap items-center gap-3 border-t pt-6">
         {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
-        <Button type="submit" aria-disabled={pending} className="aria-disabled:opacity-50">
+        <Button
+          type="submit"
+          aria-disabled={pending}
+          className="w-full aria-disabled:opacity-50 @min-[27.25rem]:w-auto"
+        >
           {t(`start.submit.${way}`)}
         </Button>
         {state.error && !invalid && (
