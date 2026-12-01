@@ -4,6 +4,8 @@ import { WifiIcon, WifiOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { cn } from "@/lib/utils";
+
 /** How long «Conexión recuperada» stays once the network is back. */
 export const CONNECTION_BACK_MS = 3000;
 
@@ -51,9 +53,9 @@ function useJustBack() {
 }
 
 /**
- * The band under the top bar while the network is down (Errors board, section 5): amber, not red,
- * since nobody is to blame and it mends itself. When the network comes back it says so for 3 s,
- * then goes. The status region is always there, so both are heard.
+ * The band under the top bar while the network is down (S-04): amber, not red, since nobody is to
+ * blame and it mends itself. When the network comes back it says so for 3 s, then goes. The status
+ * region is always there, so both are heard.
  */
 export function ConnectionBanner() {
   const t = useTranslations("Connection");
@@ -62,19 +64,41 @@ export function ConnectionBanner() {
 
   return (
     <div role="status">
-      {!online && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-status-warn/50 tint-warn px-4 py-2 text-body">
-          <WifiOffIcon aria-hidden className="size-4 shrink-0 text-status-warn-text" />
-          <span className="font-semibold text-status-warn-text">{t("offline")}</span>{" "}
-          <span className="text-foreground">{t("offlineDetail")}</span>
-        </p>
-      )}
-      {online && back && (
-        <p className="flex items-center gap-2 border-b border-status-ok/50 tint-ok px-4 py-2 text-body">
-          <WifiIcon aria-hidden className="size-4 shrink-0 text-status-ok-text" />
-          <span className="font-semibold text-status-ok-text">{t("back")}</span>
-        </p>
-      )}
+      {!online && <ConnectionBand state="off" title={t("offline")} detail={t("offlineDetail")} />}
+      {online && back && <ConnectionBand state="back" title={t("back")} />}
+    </div>
+  );
+}
+
+const STATES = {
+  off: { icon: WifiOffIcon, disc: "tint-warn text-status-warn-text" },
+  back: { icon: WifiIcon, disc: "tint-ok text-status-ok-text" },
+};
+
+/** What the band looks like: its state in a disc, and the words beside it, without a live region. */
+export function ConnectionBand({
+  state,
+  title,
+  detail,
+}: {
+  state: keyof typeof STATES;
+  title: string;
+  detail?: string;
+}) {
+  const { icon: Icon, disc } = STATES[state];
+  return (
+    <div className="flex min-h-12 items-center gap-3 border-b bg-card px-4 py-2 text-body">
+      <span
+        data-slot="connection-disc"
+        aria-hidden
+        className={cn("grid size-8 shrink-0 place-items-center rounded-full", disc)}
+      >
+        <Icon className="size-4" />
+      </span>
+      <p className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">{title}</span>{" "}
+        {detail && <span className="text-small text-muted-foreground">{detail}</span>}
+      </p>
     </div>
   );
 }

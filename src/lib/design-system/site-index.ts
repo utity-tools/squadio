@@ -136,7 +136,7 @@ export const SITE_PAGES = [
       { id: "errors", code: "S-01", state: "available" },
       { id: "empty", code: "S-02", state: "available" },
       { id: "loading", code: "S-03", state: "available" },
-      { id: "connection", code: "S-04", state: "inDesign" },
+      { id: "connection", code: "S-04", state: "available" },
     ],
   },
 ] as const satisfies readonly {

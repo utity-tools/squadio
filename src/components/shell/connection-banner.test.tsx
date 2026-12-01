@@ -43,8 +43,12 @@ describe("ConnectionBanner", () => {
     go("offline");
 
     expect(region()).toHaveTextContent("Sin conexión. No se puede guardar hasta que vuelva.");
-    expect(region().firstElementChild).toHaveClass("tint-warn");
-    expect(screen.getByText("Sin conexión.")).toHaveClass("font-semibold", "text-status-warn-text");
+    const disc = region().querySelector("[data-slot=connection-disc]");
+    expect(disc).toHaveClass("tint-warn", "text-status-warn-text");
+    expect(disc).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("Sin conexión.")).toHaveClass("font-semibold");
+    // Nothing defines what a retry would send again.
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("starts offline when the page loads without a connection", () => {
