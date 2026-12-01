@@ -1162,11 +1162,6 @@
       "actions": {
         "close": "Close",
         "cancel": "Cancel",
-        "oneMarkedMarkAnotherOne": "1 marked: mark another one to compare.",
-        "markedTheMaximum": "{count} marked, the maximum.",
-        "marked": "{count} marked.",
-        "unmark": "Unmark",
-        "compare": "Compare",
         "invite": "Invite",
         "sendThisLink": "Send this link",
         "inviteSomeone": "Invite someone",

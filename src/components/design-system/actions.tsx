@@ -1,11 +1,9 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { CheckIcon as TickIcon, CopyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
 import { FormDialog } from "@/components/ui/form-layout";
@@ -13,6 +11,7 @@ import { OptionCard } from "@/components/ui/option-card";
 import { UnitInput } from "@/components/ui/unit-input";
 import { PersonSheet } from "@/components/people/person-sheet";
 import { CategorySheet } from "@/components/projects/category-sheet";
+import { CompareForm, CompareSelection, CompareTick } from "@/components/projects/compare-form";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { Doc } from "./doc";
 
@@ -162,54 +161,27 @@ export function Person() {
 }
 
 export function Compare() {
-  const t = useSay();
-  const [marked, setMarked] = useState<readonly string[]>(["Plan A"]);
-  const plans = ["Plan A", "Plan B", "Plan C", "Plan D"];
-  const full = marked.length === 3;
   return (
     <Doc id="compare-selection">
-      <div className="max-w-form overflow-hidden rounded-lg border">
-        <ul className="divide-y">
-          {plans.map((plan) => {
-            const on = marked.includes(plan);
-            return (
+      {/* The app's own: in the site, comparing leads nowhere. */}
+      <div
+        className="flex max-w-form flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <CompareSelection>
+          <ul role="list" className="divide-y overflow-hidden rounded-lg border">
+            {["Plan A", "Plan B", "Plan C", "Plan D"].map((plan) => (
               <li key={plan}>
-                <label
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 text-body font-semibold",
-                    full && !on ? "text-muted-foreground" : "cursor-pointer hover:bg-subtle",
-                  )}
-                >
-                  <Checkbox
-                    checked={on}
-                    disabled={full && !on}
-                    onChange={() =>
-                      setMarked(on ? marked.filter((name) => name !== plan) : [...marked, plan])
-                    }
-                  />
-                  {plan}
-                </label>
+                <CompareTick id={plan} name={plan} className="px-4 py-3 text-body font-semibold">
+                  <span aria-hidden>{plan}</span>
+                </CompareTick>
               </li>
-            );
-          })}
-        </ul>
-        {marked.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-subtle px-4 py-3">
-            <p role="status" className="min-w-40 flex-1 text-small">
-              {marked.length === 1
-                ? t("oneMarkedMarkAnotherOne")
-                : full
-                  ? t("markedTheMaximum", { count: marked.length })
-                  : t("marked", { count: marked.length })}
-            </p>
-            <Button size="sm" variant="ghost" onClick={() => setMarked([])}>
-              {t("unmark")}
-            </Button>
-            <Button size="sm" variant="outline" disabled={marked.length < 2}>
-              {t("compare")}
-            </Button>
-          </div>
-        )}
+            ))}
+          </ul>
+          <CompareForm action="#compare-selection" />
+        </CompareSelection>
       </div>
     </Doc>
   );

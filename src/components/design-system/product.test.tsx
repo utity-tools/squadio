@@ -177,19 +177,30 @@ describe("the actions", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("mark up to three scenarios to compare", async () => {
-    const user = userEvent.setup();
-    await renderSite(<Compare />);
-    expect(button("Comparar")).toBeDisabled();
-    await user.click(screen.getByRole("checkbox", { name: "Plan B" }));
-    await user.click(screen.getByRole("checkbox", { name: "Plan C" }));
+  it.each([
+    ["es", "Comparar", "3 marcados, el máximo.", "Desmarcar"],
+    ["en", "Compare", "3 marked, the maximum.", "Unmark"],
+  ] as const)(
+    "mark up to three scenarios to compare, in %s, and lead nowhere",
+    async (locale, compare, most, unmark) => {
+      const user = userEvent.setup();
+      await renderSite(<Compare />, locale);
+      const tick = (plan: string) => screen.getByRole("checkbox", { name: `${compare} ${plan}` });
+      for (const plan of ["Plan A", "Plan B", "Plan C"]) await user.click(tick(plan));
+      expect(screen.getByRole("status")).toHaveTextContent(most);
+      expect(tick("Plan D")).toBeDisabled();
 
-    expect(screen.getByRole("status")).toHaveTextContent("3 marcados, el máximo.");
-    expect(screen.getByRole("checkbox", { name: "Plan D" })).toBeDisabled();
-    await user.click(screen.getByRole("checkbox", { name: "Plan C" }));
-    await user.click(button("Desmarcar"));
-    expect(screen.queryByRole("status")).toBeNull();
-  });
+      const sent = vi.fn((event: SubmitEvent) => event.defaultPrevented);
+      document.addEventListener("submit", sent);
+      await user.click(tick("Plan C"));
+      await user.click(button(compare));
+      document.removeEventListener("submit", sent);
+      expect(sent).toHaveReturnedWith(true);
+
+      await user.click(button(unmark));
+      expect(tick("Plan A")).toHaveFocus();
+    },
+  );
 
   it("create an invitation and say its link is copied", async () => {
     const user = userEvent.setup();

@@ -1173,11 +1173,6 @@
       "actions": {
         "close": "Cerrar",
         "cancel": "Cancelar",
-        "oneMarkedMarkAnotherOne": "1 marcado: marca otro para comparar.",
-        "markedTheMaximum": "{count} marcados, el máximo.",
-        "marked": "{count} marcados.",
-        "unmark": "Desmarcar",
-        "compare": "Comparar",
         "invite": "Invitar",
         "sendThisLink": "Manda este enlace",
         "inviteSomeone": "Invitar a alguien",
