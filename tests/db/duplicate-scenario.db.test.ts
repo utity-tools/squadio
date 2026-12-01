@@ -320,6 +320,7 @@ describe("duplicateScenario", () => {
 function jar(cookie?: string) {
   const sets: string[] = [];
   const cookies: CookieJar = {
+    firstWrite: "counted",
     get: (name) => (name === VISITOR_COOKIE && cookie ? { value: cookie } : undefined),
     set: (name) => sets.push(name),
   };

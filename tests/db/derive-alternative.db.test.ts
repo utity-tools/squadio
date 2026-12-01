@@ -67,9 +67,9 @@ afterAll(async () => {
 });
 
 /** A cookie jar without a visitor's cookie, which records what a write sets. */
-function jar() {
+function jar(firstWrite: CookieJar["firstWrite"] = "counted") {
   const sets: string[] = [];
-  const cookies: CookieJar = { get: () => undefined, set: (name) => sets.push(name) };
+  const cookies: CookieJar = { firstWrite, get: () => undefined, set: (name) => sets.push(name) };
   return { cookies, sets };
 }
 

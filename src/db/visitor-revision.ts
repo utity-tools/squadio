@@ -44,7 +44,7 @@ export async function saveRevisionForVisitor(
   if (!rateAccess) return { ok: false, reason: "no-rate-access" };
   // What the write saved: the transaction is kept only when it worked, so it is the one written.
   let saved: SavedRevision | undefined;
-  const written = await writeForVisitor(db, jar, rateAccess, async (tx, copy) => {
+  const written = await writeForVisitor(db, jar, rateAccess, request, async (tx, copy) => {
     const scenarioId = copy
       ? translateId(request.scenarioId, copy.templateIds, copy.organizationId)
       : request.scenarioId;

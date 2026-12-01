@@ -35,6 +35,7 @@ type Set = { name: string; value: string; options: Parameters<CookieJar["set"]>[
 function jar(cookie?: string) {
   const sets: Set[] = [];
   const cookies: CookieJar = {
+    firstWrite: "counted",
     get: (name) => (name === VISITOR_COOKIE && cookie ? { value: cookie } : undefined),
     set: (name, value, options) => sets.push({ name, value, options }),
   };

@@ -16,11 +16,12 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   revalidatePath: vi.fn(),
 }));
-vi.mock("next/headers", () => ({ cookies: async () => mocks.cookies }));
 vi.mock("@/db/client", () => ({ db: { client: "app" } }));
 vi.mock("@/env", () => ({ env: mocks.env }));
 vi.mock("next/cache", () => ({ refresh: mocks.refresh, revalidatePath: mocks.revalidatePath }));
-vi.mock("@/db/request-access", () => ({ currentMember: async () => mocks.member }));
+vi.mock("@/db/request-access", () => ({
+  currentWriter: async () => ({ member: mocks.member, jar: mocks.cookies }),
+}));
 vi.mock("@/db/scenario-writes", () => ({
   saveScenarioFor: mocks.saveScenarioFor,
   setChoiceFor: mocks.setChoiceFor,

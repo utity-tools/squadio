@@ -24,7 +24,7 @@ export async function saveForVisitor(
 ): Promise<VisitorSaveResult> {
   const request = saveInputSchema.parse(input);
   // Editing needs no rate access (docs/domain.md, "Editing a scenario"), so a save has none.
-  return writeForVisitor(db, jar, false, async (tx, copy) => {
+  return writeForVisitor(db, jar, false, request, async (tx, copy) => {
     const translated = copy
       ? translateSave(request, copy.templateIds, copy.organizationId)
       : request;

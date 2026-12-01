@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { createTranslator } from "next-intl";
 import { z } from "zod";
 
@@ -9,7 +8,7 @@ import { keepsRateAccess } from "@/db/access";
 import { type ChoicePreview, previewInputSchema, revisionChoiceSchema } from "@/db/choose-revision";
 import { db } from "@/db/client";
 import { deriveInputSchema } from "@/db/derive-alternative";
-import { currentAccessContext, currentMember } from "@/db/request-access";
+import { currentAccessContext, currentMember, currentWriter } from "@/db/request-access";
 import { chooseRevisionFor, deriveAlternativeFor, previewChoiceFor } from "@/db/scenario-writes";
 import type { VisitorChoiceResult } from "@/db/visitor-choose";
 import type { VisitorDeriveResult } from "@/db/visitor-derive";
@@ -51,7 +50,7 @@ export async function proposeAlternative(input: unknown): Promise<ProposeAlterna
   try {
     const messages = (await import(`../../../../../messages/${locale}.json`)).default;
     const t = createTranslator({ locale, messages, namespace: "ProposeAlternative" });
-    const writer = { member: await currentMember(), jar: await cookies() };
+    const writer = await currentWriter();
     const result = await deriveAlternativeFor(db, writer, request, {
       // A page without rate access offers no «Proponer alternativa»; the member's or the visitor's
       // own rate access decides on the server.
@@ -116,7 +115,7 @@ export async function chooseRevision(input: unknown): Promise<ChooseRevisionResu
   if (!parsed.success) return { ok: false, reason: "invalid" };
   const { access: query, ...request } = parsed.data;
   try {
-    const writer = { member: await currentMember(), jar: await cookies() };
+    const writer = await currentWriter();
     const result = await chooseRevisionFor(db, writer, request, {
       rateAccess: keepsRateAccess({ access: query }),
     });

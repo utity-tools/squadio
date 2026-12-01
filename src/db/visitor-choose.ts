@@ -37,7 +37,7 @@ async function choiceForVisitor(
   const request = choiceInputSchema.parse(input);
   // The step refuses it too; refusing first spares a copy that would be rolled back.
   if (!rateAccess) return { ok: false, reason: "no-rate-access" };
-  return writeForVisitor(db, jar, rateAccess, async (tx, copy) => {
+  return writeForVisitor(db, jar, rateAccess, request, async (tx, copy) => {
     const scenarioId = copy
       ? translateId(request.scenarioId, copy.templateIds, copy.organizationId)
       : request.scenarioId;
@@ -87,7 +87,7 @@ export function chooseRevisionForVisitor(
   const request = revisionChoiceSchema.parse(input);
   // chooseRevisionIn refuses it too; refusing first spares a copy that would be rolled back.
   if (!rateAccess) return Promise.resolve({ ok: false, reason: "no-rate-access" });
-  return writeForVisitor(db, jar, rateAccess, async (tx, copy) => {
+  return writeForVisitor(db, jar, rateAccess, request, async (tx, copy) => {
     const revisionId = copy
       ? translateId(request.revisionId, copy.templateIds, copy.organizationId)
       : request.revisionId;

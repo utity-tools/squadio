@@ -15,11 +15,11 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   visitor: { organizationId: "0b5e0c1e-0000-4000-8000-000000000002", rateAccess: true },
 }));
-vi.mock("next/headers", () => ({ cookies: async () => mocks.cookies }));
 vi.mock("@/db/client", () => ({ db: { client: "app" } }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath, refresh: mocks.refresh }));
 vi.mock("@/db/request-access", () => ({
   currentMember: async () => mocks.member,
+  currentWriter: async () => ({ member: mocks.member, jar: mocks.cookies }),
   currentAccessContext: async () => mocks.visitor,
 }));
 vi.mock("@/db/scenario-writes", () => ({

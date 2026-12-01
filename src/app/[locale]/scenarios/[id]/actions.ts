@@ -1,7 +1,6 @@
 "use server";
 
 import { refresh, revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { createTranslator } from "next-intl";
 import { z } from "zod";
 
@@ -9,7 +8,7 @@ import { keepsRateAccess } from "@/db/access";
 import { choiceInputSchema } from "@/db/choose-scenario";
 import { db } from "@/db/client";
 import { duplicateInputSchema } from "@/db/duplicate-scenario";
-import { currentMember } from "@/db/request-access";
+import { currentWriter } from "@/db/request-access";
 import { revisionInputSchema } from "@/db/save-revision";
 import { saveInputSchema } from "@/db/save-scenario";
 import {
@@ -55,7 +54,7 @@ export async function saveScenario(input: unknown): Promise<SaveScenarioResult> 
   const parsed = saveInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid" };
   try {
-    const writer = { member: await currentMember(), jar: await cookies() };
+    const writer = await currentWriter();
     return await saveScenarioFor(db, writer, parsed.data);
   } catch (error) {
     // A thrown action would replace the page with its error boundary; the header shows "failed".
@@ -80,7 +79,7 @@ export async function setScenarioChoice(input: unknown): Promise<ScenarioChoiceR
   if (!parsed.success) return { ok: false, reason: "invalid" };
   const { chosen, access, ...choice } = parsed.data;
   try {
-    const writer = { member: await currentMember(), jar: await cookies() };
+    const writer = await currentWriter();
     const result = await setChoiceFor(db, writer, choice, {
       chosen,
       rateAccess: keepsRateAccess({ access }),
@@ -114,7 +113,7 @@ export async function duplicateScenario(input: unknown): Promise<DuplicateScenar
   try {
     const messages = (await import(`../../../../../messages/${locale}.json`)).default;
     const t = createTranslator({ locale, messages, namespace: "DuplicateScenario" });
-    const writer = { member: await currentMember(), jar: await cookies() };
+    const writer = await currentWriter();
     const result = await duplicateScenarioFor(db, writer, request, {
       // A page without rate access offers no «Duplicar»; the member's or the visitor's own rate
       // access decides on the server.
@@ -147,7 +146,7 @@ export async function saveRevision(input: unknown): Promise<RevisionActionResult
   if (!parsed.success) return { ok: false, reason: "invalid" };
   const { access, ...request } = parsed.data;
   try {
-    const writer = { member: await currentMember(), jar: await cookies() };
+    const writer = await currentWriter();
     const result = await saveRevisionFor(db, writer, request, {
       rateAccess: keepsRateAccess({ access }),
       commitSha: env.VERCEL_GIT_COMMIT_SHA ?? null,
