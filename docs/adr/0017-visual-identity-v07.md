@@ -192,3 +192,15 @@ would copy the components or wait for a published package, and either way would 
   as a save (docs/domain.md): a missing amount shows none, never 0. The manual one is folded away
   unless it has a value or an error.
 - **A side panel's footer** keeps its buttons in a row; under 27.25rem they stack.
+
+### 2026-12-01: the team member's dialogs
+
+- **Add, edit and move are `FormPanel`s in a dialog** (slice 15, part 2), so A-04 shows the app's
+  own and P-04 is available. Edit has six fields and stays a dialog, the one exception to P-04's
+  four: it is opened from the team, and a side panel would cover it.
+- **Add lists its options** as radios in groups, each person with today's occupancy, in a list that
+  scrolls on its own. Edit and move keep the browser's select.
+- **Over-allocation warns before confirming**, in add and edit, and never prevents. It is rule c's,
+  week by week and in the team's own words, not the sample's «occupancy today plus allocation»,
+  which would contradict the flag the team then shows.
+- **A problem is said below its field**, not at the form's end, which may be scrolled out of view.
