@@ -293,6 +293,8 @@ describe("saving", () => {
       [{ ok: false, reason: "conflict", version: 7 }, "conflict"],
       [{ ok: false, reason: "limit" }, "limit"],
       [{ ok: false, reason: "not-found" }, "gone"],
+      [{ ok: false, reason: "signed-out" }, "signed-out"],
+      [{ ok: false, reason: "signed-in" }, "signed-in"],
     ] as const) {
       const { calls, save } = fakeSave();
       const store = create(save);

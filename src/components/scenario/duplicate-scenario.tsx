@@ -23,7 +23,14 @@ export type DuplicateAnswer = { ok: true; scenarioId: string } | { ok: false; re
 export type SendDuplicate = (request: DuplicateRequest) => Promise<DuplicateAnswer>;
 
 /** The refusals the button names; anything else is a duplicate that failed. */
-const REFUSALS = ["not-found", "too-many", "no-rate-access", "limit"] as const;
+const REFUSALS = [
+  "not-found",
+  "too-many",
+  "no-rate-access",
+  "limit",
+  "signed-out",
+  "signed-in",
+] as const;
 
 type Refusal = (typeof REFUSALS)[number] | "failed";
 

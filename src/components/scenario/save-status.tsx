@@ -20,6 +20,8 @@ const SHOWN = {
   conflict: { message: "conflict", tone: "problem", action: "reload" },
   limit: { message: "limit", tone: "problem", action: null },
   gone: { message: "gone", tone: "problem", action: "reload" },
+  "signed-out": { message: "signed-out", tone: "problem", action: null },
+  "signed-in": { message: "signed-in", tone: "problem", action: null },
   refused: { message: "refused", tone: "problem", action: "reload" },
 } as const satisfies Record<Status, unknown>;
 

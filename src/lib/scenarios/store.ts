@@ -95,12 +95,29 @@ export type RevisionNote = { answer: RevisionAnswer; seq: number };
  * `failed`: the last save hit an unexpected error, and the next step or a retry tries again.
  * `conflict`: the scenario changed in another tab. `limit`: the day's new copies ran out. `gone`:
  * the copy no longer exists. `refused`: the server refused the changes themselves, so sending
- * them again could never work. The last four stop saving until the page reloads.
+ * them again could never work. `signed-out`: the session ended. `signed-in`: a signed-in account
+ * does not edit the demo. The last six stop saving until the page reloads.
  */
 export type SaveStatus =
-  "saved" | "waiting" | "saving" | "failed" | "conflict" | "limit" | "gone" | "refused";
+  | "saved"
+  | "waiting"
+  | "saving"
+  | "failed"
+  | "conflict"
+  | "limit"
+  | "gone"
+  | "refused"
+  | "signed-out"
+  | "signed-in";
 
-const STOPPED: ReadonlySet<SaveStatus> = new Set(["conflict", "limit", "gone", "refused"]);
+const STOPPED: ReadonlySet<SaveStatus> = new Set([
+  "conflict",
+  "limit",
+  "gone",
+  "refused",
+  "signed-out",
+  "signed-in",
+]);
 
 /** The status a refused save leaves: only an unexpected error is worth trying again. */
 function refusedStatus(reason: string): SaveStatus {
@@ -108,6 +125,7 @@ function refusedStatus(reason: string): SaveStatus {
   if (reason === "conflict") return "conflict";
   if (reason === "limit") return "limit";
   if (reason === "not-found") return "gone";
+  if (reason === "signed-out" || reason === "signed-in") return reason;
   return "refused";
 }
 

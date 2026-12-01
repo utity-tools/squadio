@@ -18,7 +18,15 @@ export type ProposalAnswer = { ok: true; scenarioId: string } | { ok: false; rea
 export type SendProposal = (request: ProposalRequest) => Promise<ProposalAnswer>;
 
 /** The refusals the button names; anything else is a proposal that failed. */
-const REFUSALS = ["not-found", "too-many", "no-rate-access", "template", "limit"] as const;
+const REFUSALS = [
+  "not-found",
+  "too-many",
+  "no-rate-access",
+  "template",
+  "limit",
+  "signed-out",
+  "signed-in",
+] as const;
 
 type Refusal = (typeof REFUSALS)[number] | "failed";
 

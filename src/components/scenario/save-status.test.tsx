@@ -196,6 +196,37 @@ describe("SaveStatus", () => {
       expect(dialog()).toBeInTheDocument();
     });
 
+    it("says the session ended, with the demo and the sign-in, which Escape does not skip", async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { change, answer } = renderStatus();
+      await change();
+      await answer({ ok: false, reason: "signed-out" });
+
+      expect(dialog()).toHaveAccessibleName("Tu sesión ha terminado");
+      const links = within(dialog()).getAllByRole("link");
+      expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+        ["Abrir la demo", expect.stringMatching(/^\/scenarios\/.+/)],
+        ["Entrar", "/sign-in"],
+      ]);
+      await expectNoAxeViolations();
+
+      await user.keyboard("{Escape}");
+      expect(dialog()).toBeInTheDocument();
+    });
+
+    it("says a signed-in account does not edit the demo, and lets it keep looking", async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { change, answer } = renderStatus();
+      await change();
+      await answer({ ok: false, reason: "signed-in" });
+
+      expect(dialog()).toHaveAccessibleName("La demo no se guarda con la sesión iniciada");
+      await expectNoAxeViolations();
+      await user.click(within(dialog()).getByRole("button", { name: "Seguir sin guardar" }));
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(status()).toHaveTextContent("La demo no se guarda con la sesión iniciada");
+    });
+
     it("lets the person go on without saving once the day's copies ran out", async () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       const { change, answer } = renderStatus();
