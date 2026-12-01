@@ -7,7 +7,7 @@ import { ScenarioStateChip } from "@/components/scenario/scenario-state-chip";
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
-import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
+import { StatePanel } from "@/components/ui/state-panel";
 import { Panel, PanelTitle } from "@/components/ui/panel";
 import type { AlternativeOrigin } from "@/db/load-alternative-origin";
 import type { ProjectActivity } from "@/db/load-project-activity";
@@ -77,12 +77,13 @@ export function ProjectScenarios({
           <PanelTitle id={titleId}>{t("scenarios")}</PanelTitle>
           {action}
         </div>
-        <EmptyState
-          art={<EmptyArt variant="outline" />}
+        <StatePanel
+          scene="scenarios"
+          framed={false}
           title={t("noScenarios")}
-          description={t("noScenariosDescription")}
+          text={t("noScenariosDescription")}
           level={3}
-          className="py-6"
+          className="-mx-4 -mb-4 rounded-b-xl border-t"
         />
       </Panel>
     );

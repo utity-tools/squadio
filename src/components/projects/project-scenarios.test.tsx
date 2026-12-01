@@ -164,7 +164,7 @@ describe("ProjectScenarios", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: "Este proyecto aún no tiene escenarios" }),
     ).toBeInTheDocument();
-    expect(document.querySelector('[data-art="outline"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-scene="scenarios"]')).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
   });
 

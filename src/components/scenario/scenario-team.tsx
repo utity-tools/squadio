@@ -17,7 +17,7 @@ import { useDragState } from "@/components/team-drag/team-drag";
 import { useTeamEditing } from "@/components/team-editing/team-editing";
 import { useWideScreen } from "@/components/team-views/use-wide-screen";
 import { TeamViews, TeamViewsSkeleton } from "@/components/team-views/team-views";
-import { EmptyArt } from "@/components/ui/empty-state";
+import { StatePanel } from "@/components/ui/state-panel";
 
 export type ScenarioTeamProps = {
   team: TeamAssignment[];
@@ -91,21 +91,21 @@ function EmptyTeam() {
         over?.kind === "canvas" && "outline-2 -outline-offset-2 outline-primary",
       )}
     >
-      <div
-        data-slot="empty-team"
-        className="flex max-w-[23.75rem] flex-col items-center gap-3 rounded-xl border bg-background p-6 text-center"
-      >
-        <EmptyArt variant="add" />
-        <h2 className="text-title font-semibold">{t("title")}</h2>
-        <p className="text-body text-muted-foreground">
-          {editing ? tEditing("emptyDescription") : t("description")}
-        </p>
-        {editing && (
-          <div className="mt-1 flex flex-wrap justify-center gap-2">
-            <AddToTeamButton editing={editing} takesTopFocus />
-            <StartFromExampleButton editing={editing} />
-          </div>
-        )}
+      <div data-slot="empty-team" className="w-full max-w-[23.75rem]">
+        <StatePanel
+          scene="team"
+          level={2}
+          title={t("title")}
+          text={editing ? tEditing("emptyDescription") : t("description")}
+          actions={
+            editing && (
+              <>
+                <AddToTeamButton editing={editing} takesTopFocus />
+                <StartFromExampleButton editing={editing} />
+              </>
+            )
+          }
+        />
       </div>
     </div>
   );

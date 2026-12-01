@@ -18,7 +18,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
+import { StatePanel } from "@/components/ui/state-panel";
 import { Field, controlClassName } from "@/components/ui/field";
 import { InfoTip } from "@/components/ui/info-tip";
 import { LineTabs } from "@/components/ui/line-tabs";
@@ -185,12 +185,11 @@ export function Notices() {
           <AlertTitle>{t("failedTitle")}</AlertTitle>
           <p>{t("failedText")}</p>
         </Alert>
-        <EmptyState
+        <StatePanel
+          scene="projects"
           level={3}
-          className="rounded-lg border px-4 py-8"
-          art={<EmptyArt variant="outline" />}
           title={t("emptyTitle")}
-          description={t("emptyText")}
+          text={t("emptyText")}
           actions={<Button size="sm">{t("newProject")}</Button>}
         />
         <div aria-hidden className="flex flex-col gap-4 rounded-lg border p-4">

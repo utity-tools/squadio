@@ -7,7 +7,7 @@ import { z } from "zod";
 import { ComparisonView } from "@/components/comparison/comparison-view";
 import { AppPage } from "@/components/shell/app-page";
 import { Breadcrumbs } from "@/components/shell/breadcrumbs";
-import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
+import { StatePanel } from "@/components/ui/state-panel";
 import { db } from "@/db/client";
 import { copyProjectLink } from "@/db/copy-link";
 import { comparisonIdsSchema, loadComparison } from "@/db/load-comparison";
@@ -100,10 +100,10 @@ export default async function ComparePage({
       {comparison ? (
         <ComparisonView comparison={comparison} access={accessSuffix} />
       ) : (
-        <EmptyState
-          art={<EmptyArt variant="outline" />}
+        <StatePanel
+          scene="scenarios"
           title={t("invalid.title")}
-          description={t("invalid.description")}
+          text={t("invalid.description")}
           level={2}
           actions={
             <Link href={projectHref} className="font-semibold underline underline-offset-2">

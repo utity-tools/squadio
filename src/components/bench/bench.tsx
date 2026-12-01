@@ -14,7 +14,7 @@ import { useStore } from "zustand";
 import { useScenarioStore } from "@/components/scenario/scenario-editor";
 import { useDragState, useTeamDrag } from "@/components/team-drag/team-drag";
 import { Button } from "@/components/ui/button";
-import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
+import { StatePanel } from "@/components/ui/state-panel";
 import { Select } from "@/components/ui/select";
 import {
   type BenchFilter,
@@ -168,18 +168,17 @@ export function Bench({
         chosen without a search, says so in its heading.
       */}
       {count === 0 && searching && (
-        <EmptyState
-          art={<EmptyArt variant="search" className="size-16" />}
+        <StatePanel
+          scene="search"
+          size="compact"
           title={t("empty", { query: filter.query.trim() })}
-          description={filter.categoryId === null ? t("emptyHint") : t("emptyHintCategory")}
+          text={filter.categoryId === null ? t("emptyHint") : t("emptyHintCategory")}
           level={3}
           actions={
             <Button variant="outline" size="xs" onClick={clear}>
               {t("clear")}
             </Button>
           }
-          compact
-          className="py-4"
         />
       )}
       {count === 0 && !filtered && <p className="text-body">{t("none")}</p>}

@@ -11,6 +11,7 @@ import { type ReactNode, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { LineCount, LineTabs } from "@/components/ui/line-tabs";
 import { Panel, PanelTitle } from "@/components/ui/panel";
+import { StatePanel } from "@/components/ui/state-panel";
 import { Link } from "@/i18n/navigation";
 import type { Correction } from "@/lib/portfolio/corrections";
 import { type Inbox as InboxGroups, type WaitingAlternative, inboxOf } from "@/lib/portfolio/inbox";
@@ -77,8 +78,18 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
 
 function Decisions({ groups }: { groups: InboxGroups }) {
   const t = useTranslations("Dashboard.inbox");
+  if (groups.undecided.length + groups.alternatives.length === 0) {
+    return (
+      <StatePanel
+        scene="done"
+        framed={false}
+        title={t("noDecide")}
+        className="-mx-4 -mb-4 rounded-b-xl"
+      />
+    );
+  }
   return (
-    <Items empty={t("noDecide")}>
+    <Items>
       {[
         ...groups.undecided.map((project) => <UndecidedItem key={project.id} project={project} />),
         ...groups.alternatives.map((waiting) => (
@@ -90,8 +101,11 @@ function Decisions({ groups }: { groups: InboxGroups }) {
 }
 
 function Corrections({ corrections, empty }: { corrections: Correction[]; empty: string }) {
+  if (corrections.length === 0) {
+    return <p className="pt-3 text-body text-muted-foreground">{empty}</p>;
+  }
   return (
-    <Items empty={empty}>
+    <Items>
       {corrections.map((correction) => (
         <CorrectionItem
           key={`${correction.kind}-${"category" in correction ? correction.category.id : correction.project.id}`}
@@ -102,8 +116,7 @@ function Corrections({ corrections, empty }: { corrections: Correction[]; empty:
   );
 }
 
-function Items({ empty, children }: { empty: string; children: ReactNode[] }) {
-  if (children.length === 0) return <p className="pt-3 text-body text-muted-foreground">{empty}</p>;
+function Items({ children }: { children: ReactNode[] }) {
   return <ul className="divide-y">{children}</ul>;
 }
 
