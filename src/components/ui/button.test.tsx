@@ -35,6 +35,13 @@ describe("Button", () => {
     );
   });
 
+  it("outlines in red what opens a delete's window", () => {
+    render(<Button variant="danger">Borrar…</Button>);
+
+    expect(screen.getByRole("button")).toHaveClass("border-status-bad", "text-status-bad-text");
+    expect(screen.getByRole("button")).not.toHaveClass("bg-status-bad");
+  });
+
   it.each([
     ["default", "h-9"],
     ["sm", "h-7.5"],
