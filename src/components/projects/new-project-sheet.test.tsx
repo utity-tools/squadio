@@ -68,6 +68,22 @@ describe("NewProjectSheet", () => {
     );
   });
 
+  it("asks for the description last, after what the project needs", async () => {
+    const dialog = await open();
+
+    const fields = [...dialog.querySelectorAll("input:not([type=hidden]), textarea")];
+    expect(fields.map((field) => field.getAttribute("name"))).toEqual([
+      "name",
+      "client",
+      "pricingModel",
+      "pricingModel",
+      "price",
+      "plannedStart",
+      "plannedEnd",
+      "description",
+    ]);
+  });
+
   it("asks for no price in time and materials", async () => {
     await open();
 

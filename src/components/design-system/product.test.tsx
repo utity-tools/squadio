@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { renderSite } from "@/test/render-site";
 
-import { Category, Compare, Invite, Member } from "./actions";
+import { Category, Compare, Invite, Member, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange } from "./decisions-people";
@@ -103,6 +103,15 @@ describe("the decisions", () => {
 });
 
 describe("the actions", () => {
+  it("open the app's own project form, which closes once it is saved", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Project />);
+    await user.click(button("Nuevo proyecto"));
+    await user.click(dialog().getByRole("button", { name: "Crear proyecto" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
   it("work out the cost per hour as the app does", async () => {
     const user = userEvent.setup();
     await renderSite(<Category />, "en");
