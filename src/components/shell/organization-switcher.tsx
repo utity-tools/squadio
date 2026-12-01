@@ -224,11 +224,7 @@ export function DemoOrganization({ copy }: { copy: boolean }) {
       <Chip tone="demo" aria-hidden>
         {t("demo")}
       </Chip>
-      <span
-        className={cn("text-small text-muted-foreground", placement === "bar" && "max-lg:sr-only")}
-      >
-        {note}
-      </span>
+      <span className="text-small text-muted-foreground">{note}</span>
     </div>
   );
   if (!sidebar) return named;

@@ -33,8 +33,7 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-// Design board 14, "Menús de organización y cuenta": the active organization on the left of the
-// top bar opens a menu with «Tus organizaciones», a check on the active one, and «Ajustes de la
+// Design board 14, "Menús de organización y cuenta": the active organization opens a menu with «Tus organizaciones», a check on the active one, and «Ajustes de la
 // organización». A visitor's demo is named, with its «Demo» chip, and opens nothing.
 
 const mine = { id: "0b5c1e1a-0000-4000-8000-000000000001", name: "Mi consultora", example: false };
@@ -227,19 +226,12 @@ describe("at the sidebar's foot", () => {
 
 describe("DemoOrganization", () => {
   it("names the demo with its chip and says its figures are fictitious", () => {
-    renderWithIntl(
-      <ShellPlacement value="bar">
-        <DemoOrganization copy />
-      </ShellPlacement>,
-    );
+    renderWithIntl(<DemoOrganization copy />);
 
     expect(screen.getByText("Consultora Demo")).toBeInTheDocument();
     // Not read twice: «Consultora Demo» already says it, and the note says the figures are fictitious.
     expect(screen.getByText("Demo")).toHaveAttribute("aria-hidden", "true");
-    const note = screen.getByText("Nombres y cifras ficticios · tu copia");
-    // Only the narrow top bar, below lg, keeps it for screen readers; the sidebar shows it.
-    expect(note).toHaveClass("max-lg:sr-only");
-    expect(note).not.toHaveClass("max-xl:sr-only");
+    expect(screen.getByText("Nombres y cifras ficticios · tu copia")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -251,7 +243,7 @@ describe("DemoOrganization", () => {
 });
 
 describe("has no accessibility violations", () => {
-  it.each(["bar", "menu"] as const)("with the switcher open, in the %s", async (place) => {
+  it.each(["page", "menu"] as const)("with the switcher open, in the %s", async (place) => {
     renderWithIntl(
       <ShellPlacement value={place}>
         <OrganizationSwitcher
@@ -266,7 +258,7 @@ describe("has no accessibility violations", () => {
     await expectNoAxeViolations();
   });
 
-  it.each(["bar", "menu"] as const)("for a visitor's demo, in the %s", async (place) => {
+  it.each(["page", "menu"] as const)("for a visitor's demo, in the %s", async (place) => {
     renderWithIntl(
       <ShellPlacement value={place}>
         <DemoOrganization copy />

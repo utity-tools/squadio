@@ -15,6 +15,8 @@ import { expect, test } from "./support/signed-in";
 // Needs the demo organization for the scenario page.
 const GUIDE_SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
 
+const PORTAL = "6d656d6f-0000-4000-8000-000000000100";
+
 const sidebarOf = (page: Page) => page.getByRole("navigation", { name: "Secciones" });
 const widthOf = async (page: Page) =>
   (await sidebarOf(page).locator("..").boundingBox())?.width ?? 0;
@@ -126,6 +128,62 @@ test("the scenario editor starts with the rail, a tooltip on each icon and its c
   );
 });
 
+for (const viewport of [
+  { name: "a phone", width: 390, height: 844 },
+  { name: "an iPad held upright", width: 820, height: 1180 },
+]) {
+  test(`on ${viewport.name} a section's page is titled in a 56 px bar, without its organization`, async ({
+    page,
+    signInAs,
+  }) => {
+    await signInAs("owner");
+    await page.setViewportSize(viewport);
+    for (const [path, title] of [
+      ["/home", "Inicio"],
+      ["/projects", "Proyectos"],
+      ["/organization", "Tu organización"],
+    ] as const) {
+      await page.goto(path);
+      const bar = page.getByRole("banner");
+      const name = bar.getByRole("navigation", { name: "Ruta de navegación" }).getByText(title);
+      await expect(name).toBeVisible();
+      // On one line.
+      expect((await name.boundingBox())!.height).toBeLessThan(24);
+      expect((await bar.boundingBox())?.height).toBe(56);
+      // The organization's button is the sidebar's, hidden here, and the menu's.
+      await expect(bar.getByRole("button", { name: /^Organización: / })).toHaveCount(0);
+    }
+  });
+}
+
+test("a name too long for the trail is cut, above the page and in the bar's way back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto(`/projects/${PORTAL}`);
+  const trail = page.getByRole("navigation", { name: "Ruta de navegación" });
+  const current = trail.locator("[aria-current=page]");
+  await expect(current).toHaveText("Customer portal");
+  const oneLine = (await trail.boundingBox())!.height;
+  const long = "Migración de la plataforma de reservas ".repeat(8);
+  const rename = (element: Element, name: string) => {
+    element.textContent = name;
+  };
+  await current.evaluate(rename, long);
+  expect((await trail.boundingBox())!.height).toBe(oneLine);
+  expect(await current.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+  const back = page.getByRole("banner").getByRole("link", { name: "Customer portal" });
+  await back.locator("span").evaluate(rename, long);
+  const bar = page.getByRole("banner");
+  expect((await bar.boundingBox())?.height).toBe(56);
+  await expect(bar.getByRole("button", { name: "Abrir el menú" })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("on a phone the editor's trail is a link back to the project, in a 56 px bar", async ({
   page,
 }) => {
@@ -135,10 +193,15 @@ test("on a phone the editor's trail is a link back to the project, in a 56 px ba
 
   const bar = page.getByRole("banner");
   const trail = bar.getByRole("navigation", { name: "Ruta de navegación" });
-  await expect(trail.getByRole("link", { name: "Customer portal" })).toBeVisible();
+  const back = trail.getByRole("link", { name: "Customer portal" });
+  await expect(back).toBeVisible();
+  expect((await back.boundingBox())?.height).toBe(44);
   await expect(trail.getByText("Proyectos")).toBeHidden();
   await expect(trail.getByText("Plan A")).toBeHidden();
   expect((await bar.boundingBox())?.height).toBe(56);
+  const href = await back.getAttribute("href");
+  await back.click();
+  await expect(page).toHaveURL(href!);
 });
 
 test("the editor's choice is its own: unfolding there leaves Inicio as it was", async ({
