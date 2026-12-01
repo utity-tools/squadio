@@ -21,20 +21,14 @@ import { Verdict } from "@/components/ui/checks";
 import { Chip } from "@/components/ui/chip";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
+import { FormDialog, FormFooter, FormSheet } from "@/components/ui/form-layout";
 import { FilterList } from "@/components/ui/filter-list";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 
 import { Doc, Sample } from "./doc";
 import { Row } from "./components";
-import {
-  FormDialog,
-  FormFooter,
-  FormSheet,
-  SettingsRow,
-  SettingsSection,
-  Standalone,
-} from "./upcoming-patterns";
+import { SettingsRow, SettingsSection, Standalone } from "./upcoming-patterns";
 
 const useSample = () => useTranslations("DesignSystem.samples.patterns");
 
