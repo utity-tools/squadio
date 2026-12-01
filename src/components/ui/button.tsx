@@ -14,6 +14,8 @@ const buttonVariants = cva(
         default:
           "bg-brand-solid text-brand-solid-foreground hover:bg-brand-solid-hover aria-disabled:hover:bg-brand-solid",
         destructive: "bg-status-bad text-status-bad-foreground hover:bg-status-bad-hover",
+        // What cannot be undone, where it only opens the window that asks: red, but not filled.
+        danger: "border-status-bad bg-background text-status-bad-text hover:tint-bad",
         outline: "border-input bg-background text-foreground hover:bg-muted",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",

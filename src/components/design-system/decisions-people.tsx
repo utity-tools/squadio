@@ -11,10 +11,10 @@ import { controlClassName, Field } from "@/components/ui/field";
 import { FormDialog } from "@/components/ui/form-layout";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
+import { SettingsSection } from "@/components/ui/settings";
 import { Confirm, Effects, Who } from "./decision-pieces";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
-import { SettingsSection } from "./upcoming-patterns";
 
 const useSay = () => useTranslations("DesignSystem.samples.decisionsPeople");
 type Say = ReturnType<typeof useSay>;
@@ -31,7 +31,7 @@ export function RoleChange() {
   return (
     <Doc id="change-role">
       <div className="max-w-form">
-        <SettingsSection title={t("members")}>
+        <SettingsSection level={3} title={t("members")}>
           <Who name="Lucía Ferrer" detail="lucia@ejemplo.test">
             <span className="text-small text-muted-foreground">{t("owner")}</span>
           </Who>
@@ -113,7 +113,7 @@ export function Delete() {
   return (
     <Doc id="delete">
       <div className="max-w-form">
-        <SettingsSection danger title={t("dangerZone")}>
+        <SettingsSection level={3} danger title={t("dangerZone")}>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
             <div className="min-w-56 flex-1">
               <p className="text-body font-semibold">{t("deleteTheOrganization")}</p>
@@ -122,14 +122,7 @@ export function Delete() {
             <Confirm
               danger
               ready={typed.trim() === t("northConsulting")}
-              trigger={
-                <Button
-                  variant="outline"
-                  className="border-status-bad text-status-bad-text hover:tint-bad"
-                >
-                  {t("deleteTheOrganization2")}
-                </Button>
-              }
+              trigger={<Button variant="danger">{t("deleteTheOrganization2")}</Button>}
               title={t("deleteNorthConsulting")}
               description={t("itCannotBeUndone")}
               confirm={t("deleteTheOrganization")}

@@ -24,11 +24,12 @@ import { Field, controlClassName } from "@/components/ui/field";
 import { FormDialog, FormFooter, FormSheet } from "@/components/ui/form-layout";
 import { FilterList } from "@/components/ui/filter-list";
 import { Select } from "@/components/ui/select";
+import { SettingsRow, SettingsSection } from "@/components/ui/settings";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 
 import { Doc, Sample } from "./doc";
 import { Row } from "./components";
-import { SettingsRow, SettingsSection, Standalone } from "./upcoming-patterns";
+import { Standalone } from "./upcoming-patterns";
 
 const useSample = () => useTranslations("DesignSystem.samples.patterns");
 
@@ -220,7 +221,7 @@ export function FormPattern() {
 function Organization() {
   const t = useSample();
   return (
-    <SettingsSection title={t("organization")}>
+    <SettingsSection level={3} title={t("organization")}>
       <SettingsRow title={t("content")} description={t("contentWhy")} />
       <SettingsRow title={t("role")} description={t("roleWhy")} />
       <SettingsRow title={t("other")} description={t("otherWhy")}>
@@ -238,14 +239,9 @@ export function SettingsPattern() {
     <Doc id="settings">
       <div className="flex max-w-settings flex-col gap-8">
         <Organization />
-        <SettingsSection danger title={t("danger")}>
+        <SettingsSection level={3} danger title={t("danger")}>
           <SettingsRow title={t("delete")} description={t("deleteWhy")}>
-            <Button
-              variant="outline"
-              className="border-status-bad text-status-bad-text hover:tint-bad"
-            >
-              {t("deleteAction")}
-            </Button>
+            <Button variant="danger">{t("deleteAction")}</Button>
           </SettingsRow>
         </SettingsSection>
       </div>
@@ -279,7 +275,7 @@ export function PhonePattern() {
       <div className="flex flex-wrap gap-6">
         <div className="w-80 max-w-full">
           <Sample name={`${t("workspaces")} · ${t("narrow")}`}>
-            <SettingsSection title={t("workspaces")}>
+            <SettingsSection level={3} title={t("workspaces")}>
               <SettingsRow title={t("other")} description={t("otherWhy")}>
                 <Button variant="outline" size="sm">
                   {t("switch")}
