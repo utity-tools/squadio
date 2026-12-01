@@ -8,19 +8,13 @@ import type { SavePersonState } from "@/app/[locale]/people/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
 import { Field, controlClassName } from "@/components/ui/field";
+import { FormPanel, FormSheetContent } from "@/components/ui/form-layout";
 import { Select } from "@/components/ui/select";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
+import { UnitInput } from "@/components/ui/unit-input";
 import { answered } from "@/lib/actions/answered";
 import { MAX_PERSON_TEXT, type Person, personFormValues } from "@/lib/people/person-form";
 import { type HeadcountPerson, activePeopleAfterSaving } from "@/lib/rates/small-categories";
-import { cn } from "@/lib/utils";
 
 const focusOnMount = (node: HTMLInputElement | null) => node?.focus();
 
@@ -76,17 +70,7 @@ export function PersonSheet({ person, onSaved, ...props }: PersonSheetProps) {
           <Button>{t("form.add")}</Button>
         )}
       </SheetTrigger>
-      <SheetContent
-        closeLabel={t("form.close")}
-        className="w-[min(28rem,calc(100%-3rem))] gap-0 overflow-y-auto p-0"
-        onOpenAutoFocus={(event) => {
-          // The name first, as one starts typing; Radix would start on the close button.
-          const name = (event.currentTarget as HTMLElement).querySelector("input[name=name]");
-          if (!(name instanceof HTMLInputElement)) return;
-          event.preventDefault();
-          name.focus();
-        }}
-      >
+      <FormSheetContent closeLabel={t("form.close")}>
         <PersonFormBody
           {...props}
           person={person}
@@ -95,7 +79,7 @@ export function PersonSheet({ person, onSaved, ...props }: PersonSheetProps) {
             onSaved?.(name);
           }}
         />
-      </SheetContent>
+      </FormSheetContent>
     </Sheet>
   );
 }
@@ -136,7 +120,6 @@ function PersonFormBody({
   const { errors } = state;
 
   function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
     if (pending) return;
     // Not the form's `action`: React would reset the fields after it, losing what was typed.
     const data = new FormData(event.currentTarget);
@@ -177,14 +160,32 @@ function PersonFormBody({
     errors.categoryId && t(errors.categoryId === "blank" ? "errors.blank" : "errors.category");
 
   return (
-    <form noValidate onSubmit={submit} className="flex min-h-full flex-col">
+    <FormPanel
+      title={t(person ? "titleEdit" : "titleAdd")}
+      description={t("description")}
+      onSubmit={submit}
+      footer={
+        <>
+          {!person && (
+            <label className="flex flex-1 items-center gap-2 text-body pointer-coarse:min-h-11">
+              <Checkbox checked={another} onChange={(event) => setAnother(event.target.checked)} />
+              {t("another")}
+            </label>
+          )}
+          <SheetClose asChild>
+            <Button type="button" variant="outline">
+              {t("cancel")}
+            </Button>
+          </SheetClose>
+          {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
+          <Button type="submit" aria-disabled={pending} className="aria-disabled:opacity-50">
+            {t(pending ? "submitting" : "submit")}
+          </Button>
+        </>
+      }
+    >
       {person && <input type="hidden" name="personId" value={person.id} />}
-      <header className="flex flex-col gap-1 border-b px-6 pe-14 pt-6 pb-4">
-        <SheetTitle className="text-title">{t(person ? "titleEdit" : "titleAdd")}</SheetTitle>
-        <SheetDescription>{t("description")}</SheetDescription>
-      </header>
-
-      <div key={round} className="flex flex-1 flex-col gap-6 px-6 py-6">
+      <div key={round} className="flex flex-col gap-4">
         <Field label={t("name")} error={errors.name && t(`errors.${errors.name}`)}>
           {(control) => (
             <input
@@ -202,49 +203,37 @@ function PersonFormBody({
           )}
         </Field>
 
-        <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
-          <Field label={t("category")} error={categoryError}>
-            {(control) => (
-              <Select
-                {...control}
-                name="categoryId"
-                value={categoryId}
-                onChange={(event) => setCategoryId(event.target.value)}
-                required
-              >
-                <option value="" disabled>
-                  {t("chooseCategory")}
+        <Field label={t("category")} error={categoryError}>
+          {(control) => (
+            <Select
+              {...control}
+              name="categoryId"
+              value={categoryId}
+              onChange={(event) => setCategoryId(event.target.value)}
+              required
+            >
+              <option value="" disabled>
+                {t("chooseCategory")}
+              </option>
+              {categories.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
                 </option>
-                {categories.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label={t("weeklyHours")} error={hoursError}>
-            {(control) => (
-              <div className="relative">
-                <input
-                  {...control}
-                  name="weeklyHours"
-                  defaultValue={values.weeklyHours}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  className={cn(controlClassName({ numeric: true }), "pe-14")}
-                />
-                {/* The label names the unit already. */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-body text-muted-foreground"
-                >
-                  {t("hoursUnit")}
-                </span>
-              </div>
-            )}
-          </Field>
-        </div>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label={t("weeklyHours")} error={hoursError}>
+          {(control) => (
+            // The label names the unit already.
+            <UnitInput
+              {...control}
+              unit={t("hoursUnit")}
+              name="weeklyHours"
+              defaultValue={values.weeklyHours}
+            />
+          )}
+        </Field>
         {(categoryPending || small) && (
           <div aria-live="polite" className="-mt-2 flex flex-col gap-1 text-small">
             {categoryPending && <p className="text-muted-foreground">{t("pending")}</p>}
@@ -300,24 +289,6 @@ function PersonFormBody({
           </p>
         )}
       </div>
-
-      <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t bg-popover px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        {!person && (
-          <label className="me-auto flex items-center gap-2 text-body">
-            <Checkbox checked={another} onChange={(event) => setAnother(event.target.checked)} />
-            {t("another")}
-          </label>
-        )}
-        <SheetClose asChild>
-          <Button type="button" variant="outline">
-            {t("cancel")}
-          </Button>
-        </SheetClose>
-        {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
-        <Button type="submit" aria-disabled={pending} className="aria-disabled:opacity-50">
-          {t(pending ? "submitting" : "submit")}
-        </Button>
-      </footer>
-    </form>
+    </FormPanel>
   );
 }

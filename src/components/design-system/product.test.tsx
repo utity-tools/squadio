@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { renderSite } from "@/test/render-site";
 
-import { Category, Compare, Invite, Member, Project } from "./actions";
+import { Category, Compare, Invite, Member, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange } from "./decisions-people";
@@ -123,6 +123,18 @@ describe("the actions", () => {
     await user.clear(salary);
     await user.type(salary, "50000");
     expect(dialog().getByText("€44.19/h")).toBeVisible();
+  });
+
+  it("open the app's own person form, which stays for another one", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Person />);
+    await user.click(button("Añadir persona"));
+    await user.click(dialog().getByRole("checkbox", { name: "Añadir otra después" }));
+    await user.type(dialog().getByRole("textbox", { name: "Nombre" }), "Marc Oliva");
+    await user.click(dialog().getByRole("button", { name: "Guardar persona" }));
+
+    expect(await screen.findByText("Persona «Marc Oliva» guardada")).toBeVisible();
+    await waitFor(() => expect(dialog().getByRole("textbox", { name: "Nombre" })).toHaveFocus());
   });
 
   it("warn of an over-allocation without preventing it", async () => {
