@@ -924,6 +924,8 @@
     "startDate": "Start",
     "endDate": "End",
     "editSubmit": "Save",
+    "hoursUnit": "h/wk",
+    "overAllocationAllowed": "This is a warning: you can go ahead.",
     "problems": {
       "roleMissing": "Type the project role.",
       "roleTooLong": "The role can be at most 100 characters.",

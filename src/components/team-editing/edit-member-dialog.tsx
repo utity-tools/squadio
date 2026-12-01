@@ -1,24 +1,21 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { useScenarioStore } from "@/components/scenario/scenario-editor";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog } from "@/components/ui/dialog";
+import { FormDialogContent, FormPanel } from "@/components/ui/form-layout";
 import { Select } from "@/components/ui/select";
+import { UnitInput } from "@/components/ui/unit-input";
 import type { Change } from "@/lib/scenarios/change";
 import { type MemberForm, editFromForm, formOf, hoursText } from "@/lib/scenarios/member-form";
+import { overAllocationIf } from "@/lib/scenarios/over-allocation-if";
 import type { StepRejection } from "@/lib/scenarios/store";
 
-import { FIELD, NUMBER_FIELD, useFieldProblem } from "./fields";
+import { DialogField, FIELD, useFieldProblem } from "./fields";
+import { OverAllocationWarning } from "./over-allocation-warning";
 
 export type EditMemberDialogProps = {
   id: string;
@@ -69,7 +66,7 @@ export function EditMemberDialog({
   const format = useFormatter();
   const decimal = decimalMark(useLocale());
   const store = useScenarioStore();
-  const { basis, history } = store.getState();
+  const { basis, history, roster } = store.getState();
   const member = history.team.find((candidate) => candidate.id === id);
   const [form, setForm] = useState<MemberForm | null>(() =>
     member ? formOf(member, decimal) : null,
@@ -117,8 +114,7 @@ export function EditMemberDialog({
     document.getElementById(ids[field])?.focus();
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function submit() {
     if (!member || !form) return;
     const result = editFromForm(member, form);
     if (!result.ok) {
@@ -138,43 +134,59 @@ export function EditMemberDialog({
     problem.refused(fieldOf(reason), reason);
   }
 
-  const label = (field: keyof MemberForm, text: string) => (
-    <label htmlFor={ids[field]} className="text-body font-medium">
-      {text}
-    </label>
-  );
+  // The load does not depend on the role, which may still be blank.
+  const preview = editFromForm(member, { ...form, projectRole: member.projectRole });
+  const overAllocated = preview.ok
+    ? overAllocationIf(
+        { basis, roster, team: history.team },
+        preview.set ? [{ type: "edit", id, set: preview.set }] : [],
+        id,
+      )
+    : [];
+
+  /** What every field of the form takes. */
+  const field = (name: keyof MemberForm, text: string) => ({
+    id: ids[name],
+    label: text,
+    problem: problem.alertFor(name),
+  });
+  const control = (name: keyof MemberForm) => ({ id: ids[name], ...problem.fieldProps(name) });
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose(false)}>
-      <DialogContent
+      <FormDialogContent
         closeLabel={t("close")}
         container={container}
         // Focus goes where the focus manager or `onClose` sends it.
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>{t("editTitle", { name })}</DialogTitle>
-            <DialogDescription>{t("editHint")}</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-1.5">
-            {label("projectRole", t("role"))}
+        <FormPanel
+          title={t("editTitle", { name })}
+          description={t("editHint")}
+          onSubmit={submit}
+          footer={
+            <>
+              <Button type="button" variant="outline" onClick={() => onClose(false)}>
+                {t("cancel")}
+              </Button>
+              <Button type="submit">{t("editSubmit")}</Button>
+            </>
+          }
+        >
+          <DialogField {...field("projectRole", t("role"))}>
             <input
-              id={ids.projectRole}
+              {...control("projectRole")}
               maxLength={100}
               value={form.projectRole}
               onChange={(event) => change({ projectRole: event.target.value })}
               className={FIELD}
-              {...problem.fieldProps("projectRole")}
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            {label("personId", t("filledBy"))}
+          </DialogField>
+          <DialogField {...field("personId", t("filledBy"))}>
             <Select
-              id={ids.personId}
+              {...control("personId")}
               value={form.personId ?? OPEN_ROLE}
               onChange={(event) => choosePerson(event.target.value)}
-              {...problem.fieldProps("personId")}
             >
               <option value={OPEN_ROLE}>{t("openRoleChoice")}</option>
               {people.map((person) => (
@@ -188,62 +200,49 @@ export function EditMemberDialog({
                 </option>
               ))}
             </Select>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              {label("allocation", t("allocation"))}
-              <input
-                id={ids.allocation}
+          </DialogField>
+          {/* Two columns in the dialog's width, one in a phone's. */}
+          <div className="grid grid-cols-1 gap-4 @sm:grid-cols-2">
+            <DialogField {...field("allocation", t("allocation"))}>
+              <UnitInput
+                {...control("allocation")}
+                unit="%"
                 inputMode="numeric"
                 value={form.allocation}
                 onChange={(event) => change({ allocation: event.target.value })}
-                className={NUMBER_FIELD}
-                {...problem.fieldProps("allocation")}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              {label("weeklyHours", t("weeklyHours"))}
-              <input
-                id={ids.weeklyHours}
-                inputMode="decimal"
+            </DialogField>
+            <DialogField {...field("weeklyHours", t("weeklyHours"))}>
+              <UnitInput
+                {...control("weeklyHours")}
+                unit={t("hoursUnit")}
                 value={form.weeklyHours}
                 onChange={(event) => change({ weeklyHours: event.target.value })}
-                className={NUMBER_FIELD}
-                {...problem.fieldProps("weeklyHours")}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              {label("startDate", t("startDate"))}
+            </DialogField>
+            <DialogField {...field("startDate", t("startDate"))}>
               <input
-                id={ids.startDate}
+                {...control("startDate")}
                 type="date"
                 value={form.startDate}
                 onChange={(event) => change({ startDate: event.target.value })}
                 className={FIELD}
-                {...problem.fieldProps("startDate")}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              {label("endDate", t("endDate"))}
+            </DialogField>
+            <DialogField {...field("endDate", t("endDate"))}>
               <input
-                id={ids.endDate}
+                {...control("endDate")}
                 type="date"
                 value={form.endDate}
                 onChange={(event) => change({ endDate: event.target.value })}
                 className={FIELD}
-                {...problem.fieldProps("endDate")}
               />
-            </div>
+            </DialogField>
           </div>
-          {problem.alert}
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onClose(false)}>
-              {t("cancel")}
-            </Button>
-            <Button type="submit">{t("editSubmit")}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+          {problem.alertFor(null)}
+          <OverAllocationWarning weeks={overAllocated} />
+        </FormPanel>
+      </FormDialogContent>
     </Dialog>
   );
 }

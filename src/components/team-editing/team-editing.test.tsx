@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { HistoryControls } from "@/components/scenario/history-controls";
 import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
 import { LiveScenarioTeam } from "@/components/scenario/scenario-live";
+import type { Commitment } from "@/lib/load/weekly-load";
 import { hoursBasis } from "@/lib/scenarios/basis.fixtures";
 import type { Member } from "@/lib/scenarios/change";
 import { PM, personId, seatId, team } from "@/lib/scenarios/change.fixtures";
@@ -40,6 +41,7 @@ function renderTeam({
   members = team,
   save = never,
   people = (all: RosterPerson[]) => all,
+  commitments = [],
 }: {
   query?: string;
   wide?: boolean;
@@ -48,6 +50,8 @@ function renderTeam({
   save?: () => Promise<SaveOutcome>;
   /** Changes the organization's people, as they are now. */
   people?: (all: RosterPerson[]) => RosterPerson[];
+  /** What the other projects' chosen scenarios take of them. */
+  commitments?: Commitment[];
 } = {}) {
   stubScreen({ wide });
   stubHistory(`/scenarios/plan${query}`);
@@ -56,6 +60,7 @@ function renderTeam({
     ...hoursBasis,
     scenario: { ...hoursBasis.scenario, chosen },
     people: people(hoursBasis.people),
+    commitments,
   };
   const page = (drawing: number) => (
     <ScenarioStoreProvider>
@@ -85,6 +90,18 @@ function renderTeam({
 
 const node = (role: string) => screen.getByRole("button", { name: new RegExp(`^${role},`) });
 const nodeIds = (store: ScenarioStore) => store.getState().history.team.map((member) => member.id);
+/** A person's week on another project: 60% from 7 to 11 June 2027. */
+const busyIn = (person: number): Commitment => ({
+  id: seatId(90),
+  projectId: "other",
+  projectName: "Other project",
+  personId: personId(person),
+  allocation: 60,
+  startDate: "2027-06-07",
+  endDate: "2027-06-11",
+});
+const OVER = /Por encima del 100\s% en 1 semana: 7 jun 2027: 160\s% con Other project/;
+
 /** The form pattern (P-04): the fields scroll on their own, and the buttons come after them. */
 function expectFormAnatomy(dialog: HTMLElement, submit: string) {
   const form = dialog.querySelector("form");
@@ -179,6 +196,8 @@ describe("the team's menus", () => {
     const dialog = screen.getByRole("dialog", { name: "Editar Role 2 (Person 1)" });
     const field = (name: string) => within(dialog).getByRole("textbox", { name });
 
+    expectFormAnatomy(dialog, "Guardar");
+    expect(field("Rol en el proyecto")).toHaveFocus();
     expect(field("Horas semanales")).toHaveValue("30");
     await user.clear(field("Rol en el proyecto"));
     await user.type(field("Rol en el proyecto"), "Architect");
@@ -291,6 +310,55 @@ describe("the team's menus", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(store.getState().history.entries).toHaveLength(entries);
     await waitFor(() => expect(node("Role 2")).toHaveFocus());
+  });
+
+  it("says a problem below its field", async () => {
+    const { user } = renderTeam();
+    node("Role 2").focus();
+    await user.keyboard("{Enter}");
+    await user.click(within(menu()).getByRole("menuitem", { name: "Editar…" }));
+    const dialog = screen.getByRole("dialog");
+    const hours = within(dialog).getByRole("textbox", { name: "Horas semanales" });
+
+    await user.clear(hours);
+    await user.click(within(dialog).getByRole("button", { name: "Guardar" }));
+    const alert = within(dialog).getByRole("alert");
+    expect(hours.closest("[data-slot=field]")).toContainElement(alert);
+  });
+
+  it("warns of the over-allocation an edit would leave, and still saves it", async () => {
+    const { user, store } = renderTeam({ commitments: [busyIn(1)] });
+    node("Role 2").focus();
+    await user.keyboard("{Enter}");
+    await user.click(within(menu()).getByRole("menuitem", { name: "Editar…" }));
+    const dialog = screen.getByRole("dialog");
+    const warning = within(dialog).getByRole("status");
+    expect(warning).toHaveTextContent(OVER);
+    expect(warning).toHaveTextContent("Es un aviso: puedes seguir adelante.");
+
+    // Nobody, or no more than the rest of the week, and there is nothing to warn about.
+    const who = within(dialog).getByRole("combobox", { name: "Persona o vacante" });
+    await user.selectOptions(who, "");
+    expect(warning).toBeEmptyDOMElement();
+    await user.selectOptions(who, personId(1));
+    const allocation = within(dialog).getByRole("textbox", { name: "Dedicación (%)" });
+    await user.clear(allocation);
+    // A form that cannot be saved yet has no load to tell.
+    expect(warning).toBeEmptyDOMElement();
+    await user.type(allocation, "41");
+    expect(warning).toHaveTextContent(/101\s% con Other project/);
+    await user.clear(allocation);
+    await user.type(allocation, "40");
+    expect(warning).toBeEmptyDOMElement();
+
+    await user.clear(allocation);
+    await user.type(allocation, "90");
+    expect(warning).toHaveTextContent(/150\s% con Other project/);
+    await user.click(within(dialog).getByRole("button", { name: "Guardar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      store.getState().history.team.find((member) => member.id === seatId(2))?.allocation,
+    ).toBe(90);
   });
 
   it("keeps a typed project role when the choice changes", async () => {
