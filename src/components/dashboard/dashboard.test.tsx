@@ -321,6 +321,8 @@ describe("Dashboard", () => {
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: settled }} {...props} />);
 
     expect(inbox()).toHaveTextContent("Nada por decidir.");
+    expect(inbox().querySelector('[data-scene="done"]')).toBeInTheDocument();
+    expect(within(inbox()).queryByRole("heading", { name: "Nada por decidir." })).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: "Por corregir 0" }));
     expect(inbox()).toHaveTextContent("Nada que corregir.");
     await userEvent.click(screen.getByRole("tab", { name: "Avisos 0" }));

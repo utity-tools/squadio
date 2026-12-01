@@ -132,6 +132,7 @@ describe("PeopleList", () => {
 
     await user.type(screen.getByRole("searchbox"), "x");
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Ninguna persona coincide");
+    expect(document.querySelector('[data-scene="search"]')).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Quitar filtros" }));
     expect(rows()).toHaveLength(2);
     // The button went with the empty state: the search keeps the focus.
@@ -189,6 +190,7 @@ describe("PeopleList", () => {
     expect(screen.queryByRole("button", { name: "Añadir persona" })).not.toBeInTheDocument();
     expect(screen.getByText(/Aún no hay personas/)).toBeInTheDocument();
     expect(screen.getByText(/primero una categoría/)).toBeInTheDocument();
+    expect(document.querySelector('[data-scene="people"]')).toBeInTheDocument();
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     // The import creates a category a person names.
     expect(screen.getByRole("link", { name: "Importar desde una hoja de cálculo" })).toBeVisible();

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FilterList, useListQuery } from "@/components/ui/filter-list";
 import { InfoTip } from "@/components/ui/info-tip";
+import { StatePanel } from "@/components/ui/state-panel";
 import { useToast } from "@/components/ui/toast";
 import { Link } from "@/i18n/navigation";
 import {
@@ -120,10 +121,11 @@ export function PeopleList({
       </div>
 
       {people.length === 0 ? (
-        <div className="flex flex-col gap-1 rounded-lg border border-dashed p-6 text-body">
-          <p className="font-medium">{t("empty")}</p>
-          {categories.length === 0 && <p className="text-muted-foreground">{t("needsCategory")}</p>}
-        </div>
+        <StatePanel
+          scene="people"
+          title={t("empty")}
+          text={categories.length === 0 && t("needsCategory")}
+        />
       ) : (
         <FilterList
           searchLabel={t("list.search")}

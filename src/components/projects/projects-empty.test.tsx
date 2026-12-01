@@ -17,10 +17,10 @@ describe("ProjectsEmpty", () => {
     );
   });
 
-  it("draws the logo's squares, all still dashed", () => {
+  it("draws the list there would be", () => {
     renderWithIntl(<ProjectsEmpty />);
 
-    expect(document.querySelector('[data-art="outline"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-scene="projects"]')).toBeInTheDocument();
   });
 
   it("offers the action it is given", () => {

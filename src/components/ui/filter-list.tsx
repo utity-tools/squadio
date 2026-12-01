@@ -6,7 +6,7 @@ import { Tabs } from "radix-ui";
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
+import { StatePanel } from "@/components/ui/state-panel";
 
 // ADR 0017's list pattern, as GitHub's issues: a search above one bordered box whose grey header
 // holds the tabs with their counts, and the order and filter menus; one row per item; and, when
@@ -132,13 +132,12 @@ export function FilterList<T extends string>({
                   {rows}
                 </ul>
               ) : (
-                <EmptyState
+                <StatePanel
+                  scene="search"
                   level={2}
-                  compact
-                  className="py-12"
-                  art={<EmptyArt variant="search" className="size-16" />}
+                  framed={false}
                   title={empty.title}
-                  description={empty.description}
+                  text={empty.description}
                   actions={
                     <Button
                       variant="outline"

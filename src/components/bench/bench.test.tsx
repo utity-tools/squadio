@@ -184,7 +184,7 @@ describe("Bench", () => {
       screen.getByRole("heading", { level: 3, name: "Nadie coincide con «zz»" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Prueba con otro nombre.")).toBeInTheDocument();
-    expect(document.querySelector('[data-art="search"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-scene="search"]')).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Quitar filtros" }));
     expect(names()).toHaveLength(3);
     expect(screen.getByRole("searchbox", { name: "Buscar persona" })).toHaveFocus();

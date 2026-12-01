@@ -1,8 +1,7 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 
-import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
-import { Panel } from "@/components/ui/panel";
+import { StatePanel } from "@/components/ui/state-panel";
 
 /**
  * The projects list of an organization without projects (board 05). `action` is «Crear proyecto»,
@@ -14,14 +13,15 @@ export function ProjectsEmpty({ action }: { action?: ReactNode }) {
   const titleId = useId();
 
   return (
-    <Panel aria-labelledby={titleId} className="px-8 py-12">
-      <EmptyState
-        art={<EmptyArt variant="outline" />}
+    <section aria-labelledby={titleId}>
+      <StatePanel
+        scene="projects"
+        level={2}
         title={t("title")}
-        description={t("description")}
+        text={t("description")}
         titleId={titleId}
         actions={action}
       />
-    </Panel>
+    </section>
   );
 }
