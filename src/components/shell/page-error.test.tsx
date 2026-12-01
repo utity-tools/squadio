@@ -42,6 +42,12 @@ describe("PageError", () => {
     ).toBeInTheDocument();
   });
 
+  it("draws the page that is missing, out of the accessibility tree", () => {
+    renderWithIntl(<PageError error={new Error("down")} retry={() => {}} />);
+
+    expect(document.querySelector('[data-scene="broken"]')).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("tries again on request", async () => {
     const retry = vi.fn();
     renderWithIntl(<PageError error={new Error("down")} retry={retry} />, { locale: "en" });
@@ -72,6 +78,13 @@ describe("PageError", () => {
 
     expect(writeText).toHaveBeenCalledWith("7f3a21c0");
     expect(await screen.findByRole("status")).toHaveTextContent("Referencia copiada");
+  });
+
+  it("keeps the copy button big enough for a mouse and for a finger", () => {
+    renderWithIntl(<PageError error={serverError("7f3a21c0")} retry={() => {}} />);
+
+    const copy = screen.getByRole("button", { name: "Copiar la referencia" });
+    expect(copy).toHaveClass("h-6", "pointer-coarse:min-h-11");
   });
 
   it("shows no reference for an error without one", () => {

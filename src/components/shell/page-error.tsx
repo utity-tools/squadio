@@ -1,10 +1,10 @@
 "use client";
 
-import { TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { StatePanel } from "@/components/ui/state-panel";
 import { Link } from "@/i18n/navigation";
 
 type PageErrorProps = {
@@ -32,21 +32,27 @@ export function PageError({ error, retry, of = "page", exit }: PageErrorProps) {
   const reference = digestOf(error);
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-      <span className="flex size-10 items-center justify-center rounded-lg tint-bad text-status-bad-text">
-        <TriangleAlertIcon aria-hidden className="size-5" />
-      </span>
-      <h1 className="text-page font-semibold text-balance">{t("title")}</h1>
-      <p className="max-w-md text-balance text-muted-foreground">{t("description")}</p>
-      <div className="mt-1 flex flex-wrap justify-center gap-2">
-        <Button onClick={() => retry()}>{tShared("retry")}</Button>
-        {exit && (
-          <Button asChild variant="outline">
-            <Link href={EXITS[exit].href}>{tShared(EXITS[exit].label)}</Link>
-          </Button>
-        )}
+    <main className="flex flex-1 flex-col items-center justify-center p-8 max-sm:p-4">
+      <div className="w-full max-w-4xl">
+        <StatePanel
+          size="large"
+          scene="broken"
+          level={1}
+          title={t("title")}
+          text={t("description")}
+          actions={
+            <>
+              <Button onClick={() => retry()}>{tShared("retry")}</Button>
+              {exit && (
+                <Button asChild variant="outline">
+                  <Link href={EXITS[exit].href}>{tShared(EXITS[exit].label)}</Link>
+                </Button>
+              )}
+            </>
+          }
+          note={reference && <Reference value={reference} />}
+        />
       </div>
-      {reference && <Reference value={reference} />}
     </main>
   );
 }
@@ -77,7 +83,7 @@ function Reference({ value }: { value: string }) {
   };
 
   return (
-    <div className="mt-2 flex items-center gap-2 text-small text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-2 text-small">
       <span>
         {t("reference")} <span className="font-mono select-all">{value}</span>
       </span>
@@ -85,7 +91,7 @@ function Reference({ value }: { value: string }) {
       <Button
         variant="link"
         size="xs"
-        className="h-auto p-0"
+        className="px-0 pointer-coarse:min-h-11"
         aria-label={t("copyReference")}
         onClick={copy}
       >

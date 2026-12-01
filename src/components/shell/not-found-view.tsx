@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
-import { EmptyArt } from "@/components/ui/empty-state";
+import { StatePanel } from "@/components/ui/state-panel";
 import { Link } from "@/i18n/navigation";
 import { GUIDE_SCENARIO_ID } from "@/lib/demo/demo-ids";
 
-// Board «Errores», 2: a header to go on from, the logo with its top square gone (the page's only
+// Board «Errores», 2: a header to go on from, the tree with a place missing (the page's only
 // wink; the words stay serious) and two ways out, home and the demo. A route's own page not found
 // may add one more; the app's stays static, so the page that called notFound() sets its title.
 export function NotFoundView({ children }: { children?: ReactNode }) {
@@ -20,20 +20,28 @@ export function NotFoundView({ children }: { children?: ReactNode }) {
           <Logo />
         </Link>
       </header>
-      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <EmptyArt variant="missing" className="mb-2 size-32" />
-        <p className="font-mono text-small text-muted-foreground uppercase">{t("code")}</p>
-        <h1 className="text-page font-semibold text-balance">{t("title")}</h1>
-        <p className="max-w-md text-balance text-muted-foreground">{t("description")}</p>
-        <div className="mt-2 flex flex-wrap justify-center gap-2">
-          <Button asChild>
-            <Link href="/">{t("back")}</Link>
-          </Button>
-          <Button asChild variant="outline">
-            {/* A visitor with a copy is sent on to their copy (ADR 0011). */}
-            <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>{t("demo")}</Link>
-          </Button>
-          {children}
+      <main className="flex flex-1 flex-col items-center justify-center p-8 max-sm:p-4">
+        <div className="w-full max-w-4xl">
+          <StatePanel
+            size="large"
+            scene="missing"
+            level={1}
+            code={t("code")}
+            title={t("title")}
+            text={t("description")}
+            actions={
+              <>
+                <Button asChild>
+                  <Link href="/">{t("back")}</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  {/* A visitor with a copy is sent on to their copy (ADR 0011). */}
+                  <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>{t("demo")}</Link>
+                </Button>
+                {children}
+              </>
+            }
+          />
         </div>
       </main>
     </div>
