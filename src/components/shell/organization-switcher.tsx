@@ -21,7 +21,7 @@ import { answered } from "@/lib/actions/answered";
 import { initials } from "@/lib/format/initials";
 import { cn } from "@/lib/utils";
 
-import { sidebarAlertClass, useShellPlacement } from "./placement";
+import { sidebarAlertClass, useCloseMenu, useShellPlacement } from "./placement";
 import { SidebarTip } from "./sidebar-tip";
 
 type Organization = { id: string; name: string; example: boolean };
@@ -44,6 +44,7 @@ export function OrganizationSwitcher({
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   const router = useRouter();
+  const closeMenu = useCloseMenu();
 
   function choose(id: string) {
     if (id === activeId || pending) return;
@@ -51,8 +52,11 @@ export function OrganizationSwitcher({
     startTransition(async () => {
       const result = await answered(switchTo, () => ({ ok: false }))(id);
       // The page the person was on may belong to the other organization: its own page does not.
-      if (result.ok) router.push("/organization");
-      else setFailed(true);
+      // Already there, that page stays, and the ☰ menu would stay over it.
+      if (result.ok) {
+        closeMenu();
+        router.push("/organization");
+      } else setFailed(true);
     });
   }
 
