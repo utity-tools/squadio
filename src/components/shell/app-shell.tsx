@@ -99,11 +99,7 @@ export function AppShell({
           }
           bottom={
             <>
-              {organization && !card && (
-                <div className="flex w-full min-w-0 flex-col gap-1 sidebar-folded:hidden">
-                  {organization}
-                </div>
-              )}
+              {!card && organization}
               <ThemeSwitch className="sidebar-folded:flex-col sidebar-folded:[&_[role=radio]]:px-1.5" />
               {account}
             </>
