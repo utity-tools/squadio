@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import type { SceneName } from "@/components/ui/scene";
+import { SkeletonPanel } from "@/components/ui/skeleton";
 import { StatePanel } from "@/components/ui/state-panel";
 import { Doc } from "./doc";
 
@@ -115,56 +116,12 @@ export function Empties() {
   );
 }
 
-/** A shape on its way. It breathes softly, and is still for who asks for less motion. */
-const Ghost = ({ className }: { className?: string }) => (
-  <span
-    className={cn(
-      "block animate-pulse rounded-full bg-muted motion-reduce:animate-none",
-      className,
-    )}
-  />
-);
-
-const GhostRow = () => (
-  <div className="flex items-center gap-4 px-4 py-3">
-    <Ghost className="size-4 rounded-sm" />
-    <div className="flex flex-1 flex-col gap-2">
-      <Ghost className="h-2.5 w-40 max-w-full" />
-      <Ghost className="h-2 w-24" />
-    </div>
-    <Ghost className="h-5 w-16 rounded-sm" />
-    <Ghost className="h-2.5 w-20 max-sm:hidden" />
-  </div>
-);
-
 export function Loading() {
-  const t = useSay();
   return (
     <Doc id="loading">
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" aria-hidden>
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="flex h-14 items-center justify-between border-b px-4">
-            <p className="font-heading text-heading font-semibold">{t("projects")}</p>
-            <Ghost className="h-7 w-28 rounded-md" />
-          </div>
-          <div className="divide-y">
-            <GhostRow />
-            <GhostRow />
-            <GhostRow />
-          </div>
-        </div>
-        <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
-          <div className="flex h-14 items-center border-b px-4">
-            <p className="font-heading text-heading font-semibold">{t("netMargin")}</p>
-          </div>
-          <div className="flex flex-1 flex-col justify-between gap-6 p-4">
-            <div className="flex flex-col gap-3">
-              <Ghost className="h-6 w-48 max-w-full rounded-md" />
-              <Ghost className="h-5 w-24 rounded-sm" />
-            </div>
-            <Ghost className="h-2 w-full" />
-          </div>
-        </div>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <SkeletonPanel rows={3} />
+        <SkeletonPanel rows={2} />
       </div>
     </Doc>
   );
