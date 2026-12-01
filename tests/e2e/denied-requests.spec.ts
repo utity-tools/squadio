@@ -254,6 +254,107 @@ test("a change of role", async ({ page, browser, signInAs }) => {
   }
 });
 
+test("a switch of organization", async ({ page, browser, signInAs }) => {
+  const ownerContext = await browser.newContext();
+  try {
+    const owner = await signInAs("owner", { in: ownerContext });
+    const member = await signInAs("member");
+    await ownerContext.newPage().then(async (ownerPage) => {
+      await ownerPage.goto("/organization/members");
+      const form = ownerPage.getByRole("region", { name: "Invitar a alguien" });
+      const send = form.getByRole("button", { name: "Crear la invitación" });
+      await expectHydrated(send);
+      await form.getByRole("textbox", { name: "Email" }).fill(member.email);
+      await send.click();
+      const link = ownerPage.getByText(/\/invitations\//);
+      await page.goto(new URL((await link.textContent())!).pathname);
+    });
+    await press(button(page, "Aceptar la invitación"));
+    await expect(page).toHaveURL(/\/organization$/);
+    const list = page.getByRole("region", { name: "Tus organizaciones" });
+    const other = list.getByRole("button", { name: /^Trabajar aquí/ });
+    await expectHydrated(other);
+    await deny(page);
+    await other.click();
+
+    await expect(list.getByRole("alert")).toHaveText(
+      "No se ha podido cambiar de organización. Vuelve a intentarlo.",
+    );
+    await expect(other).toBeFocused();
+
+    await allow(page);
+    await other.click();
+    await expect(page.getByRole("heading", { name: "Tus organizaciones" })).toBeFocused();
+    await expect(list.getByRole("alert")).toHaveCount(0);
+    expect(owner.organizationId).not.toBe(member.organizationId);
+  } finally {
+    await ownerContext.close();
+  }
+});
+
+test("a deletion of the organization", async ({ page, signInAs }) => {
+  await signInAs("owner");
+  await page.goto("/organization");
+  await press(button(page, "Borrar la organización…"));
+  const dialog = page.getByRole("alertdialog");
+  const name = dialog.getByRole("textbox");
+  await name.fill("Synthetic organization");
+  await deny(page);
+  await dialog.getByRole("button", { name: "Borrar la organización" }).click();
+
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "No se ha podido borrar. Vuelve a intentarlo.",
+  );
+  await expect(name).toHaveValue("Synthetic organization");
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(button(page, "Borrar la organización…")).toBeFocused();
+  await expectPage(page, "Synthetic organization");
+});
+
+test("a start of an organization", async ({ page, signInAsNewcomer }) => {
+  await signInAsNewcomer();
+  await page.goto("/organization");
+  const name = page.getByRole("textbox", { name: "Nombre de la organización" });
+  await expectHydrated(name);
+  await name.fill("Synthetic Consulting");
+  await page.getByRole("radio", { name: "Vacía" }).check();
+  await deny(page);
+  await button(page, "Crear organización").click();
+
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "No se ha podido crear la organización. Vuelve a intentarlo.",
+  );
+  await expect(name).toHaveValue("Synthetic Consulting");
+  await expect(page.getByRole("radio", { name: "Vacía" })).toBeChecked();
+
+  await allow(page);
+  await button(page, "Crear organización").click();
+  await expect(page).toHaveURL(/\/home$/);
+});
+
+test("a comparison", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
+  const tick = (name: string) => page.getByRole("checkbox", { name: `Comparar ${name}` });
+  await expectHydrated(tick("Plan A"));
+  await tick("Plan A").check();
+  await tick("Plan B").check();
+  // It is a page, not a Server Action: what is denied is the page itself.
+  await page.route(/\/compare\?/, (route) =>
+    route.fulfill({ status: 403, contentType: "text/plain", body: "Forbidden" }),
+  );
+  await button(page, "Comparar").click();
+  await expect(page.getByText("Forbidden")).toBeVisible();
+
+  await allow(page);
+  await page.goBack();
+  // The browser brings the ticks back as they were, and the bar says so.
+  await expect(tick("Plan B")).toBeChecked();
+  await expect(page.getByText("2 marcados.")).toBeVisible();
+  await button(page, "Comparar").click();
+  await expect(page.getByRole("table", { name: "Resultado" })).toBeVisible();
+});
+
 test("an import", async ({ page, signInAs }) => {
   await signInAs("member");
   await page.goto("/import");

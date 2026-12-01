@@ -58,3 +58,20 @@ test("gives a menu's items 44 px", async ({ page }) => {
     expect((await item.boundingBox())?.height).toBeGreaterThanOrEqual(43.5);
   }
 });
+
+test("gives each tick to compare 44 px, and its edge marks it", async ({ page }) => {
+  await page.goto(`/projects/${demoId(100)}`);
+  const scenarios = page.getByRole("region", { name: "Escenarios" });
+  const ticks = scenarios.getByRole("checkbox");
+  await expectHydrated(ticks.first());
+  const count = await ticks.count();
+  expect(count).toBeGreaterThan(1);
+  for (let at = 0; at < count; at++) {
+    const label = scenarios.locator("label").nth(at);
+    const box = (await label.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(43.5);
+    expect(box.width).toBeGreaterThanOrEqual(43.5);
+    await label.tap({ position: { x: 3, y: box.height / 2 } });
+    await expect(ticks.nth(at)).toBeChecked();
+  }
+});

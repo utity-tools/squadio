@@ -1,6 +1,10 @@
-import { type Page, expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+import { copyId } from "@/lib/visitors/copy-id";
 
 import { expectNoAxeViolations } from "./support/axe";
+import { expectHydrated } from "./support/hydration";
+import { expect, test } from "./support/signed-in";
 
 // docs/domain.md, "Comparing scenarios": the demo's Customer portal holds Plan A and Plan B, and a
 // visitor ticks them on the project's page to see them side by side. Read-only, so the demo stays
@@ -124,3 +128,67 @@ for (const [what, url] of [
     await expect(page.locator('meta[name="robots"][content="noindex"]').first()).toBeAttached();
   });
 }
+
+test("a member marks scenarios in a bar that counts them, and unmarks them", async ({
+  page,
+  signInAs,
+}) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
+  const scenarios = page.getByRole("region", { name: "Escenarios" });
+  const tick = (name: string) => scenarios.getByRole("checkbox", { name: `Comparar ${name}` });
+  const send = scenarios.getByRole("button", { name: "Comparar", exact: true });
+  await expectHydrated(tick("Plan A"));
+  await expect(scenarios.getByText("Marca dos o tres escenarios")).toBeVisible();
+  await expect(send).toHaveCount(0);
+
+  await tick("Plan B").check();
+  await expect(scenarios.getByText("1 marcado: marca otro para comparar.")).toBeVisible();
+  // Marked unavailable, and Enter in a tick sends nothing either.
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  await tick("Plan B").press("Enter");
+  await expect(page).not.toHaveURL(/compare/);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    await expectNoAxeViolations(page);
+  }
+  // The bar's two buttons keep one line, on a phone too, where they share its width.
+  const unmark = scenarios.getByRole("button", { name: "Desmarcar" });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [first, second] = [(await unmark.boundingBox())!, (await send.boundingBox())!];
+    expect(Math.abs(first.y - second.y)).toBeLessThan(2);
+    if (width === 390) expect(Math.abs(first.width - second.width)).toBeLessThan(2);
+  }
+  await unmark.press("Enter");
+  await expect(tick("Plan A")).toBeFocused();
+  await expect(send).toHaveCount(0);
+
+  await tick("Plan A").press("Space");
+  await tick("Plan B").press("Space");
+  await send.press("Enter");
+  await expect(page.getByRole("table", { name: "Resultado" })).toBeVisible();
+});
+
+test("with three marked the others wait", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  const project = `/projects/${copyId(PORTAL, organizationId)}`;
+  await page.goto(project);
+  for (const copy of ["Plan A (copia)", "Plan A (copia 2)"]) {
+    const duplicate = page.getByRole("button", { name: "Duplicar Plan A", exact: true });
+    await expectHydrated(duplicate);
+    await duplicate.click();
+    await expect(page.getByRole("heading", { level: 1, name: copy })).toBeVisible();
+    await page.goto(project);
+  }
+  const ticks = page.getByRole("region", { name: "Escenarios" }).getByRole("checkbox");
+  await expect(ticks).toHaveCount(4);
+  await expectHydrated(ticks.first());
+  for (const at of [1, 2, 3]) await ticks.nth(at).check();
+  await expect(ticks.first()).toBeDisabled();
+  await expect(page.getByText("3 marcados, el máximo.")).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.getByRole("button", { name: "Desmarcar" }).click();
+  await expect(ticks.first()).toBeFocused();
+});

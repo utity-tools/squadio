@@ -102,3 +102,40 @@ for (const role of ["member", "viewer"] as const) {
     await expectAccessible(page);
   });
 }
+
+for (const [path, name] of [
+  ["/organization", "Borrar la organización…"],
+  ["/organization/members", "Crear la invitación"],
+] as const) {
+  test(`${path} fits a phone, with 1 rem at each side`, async ({ page, signInAs }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signInAs("owner");
+    await page.goto(path);
+    await expect(page.getByRole("button", { name })).toBeVisible();
+    const heading = page.getByRole("main").getByRole("heading", { level: 1 });
+    expect((await heading.boundingBox())!.x).toBe(16);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
+    await expectAccessible(page);
+  });
+}
+
+test("on a phone a setting's button takes the row, and on a laptop it stays at its end", async ({
+  page,
+  signInAs,
+}) => {
+  await signInAs("owner");
+  await page.goto("/organization");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(deleteOrganization(page)).toBeVisible();
+  // 390 less the page's and the row's margins and the box's hairlines.
+  expect((await deleteOrganization(page).boundingBox())!.width).toBe(390 - 4 * 16 - 2);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const title = page.getByRole("heading", { level: 3, name: "Borrar la organización" });
+  const row = (await title.boundingBox())!;
+  const open = (await deleteOrganization(page).boundingBox())!;
+  expect(open.x).toBeGreaterThan(row.x + 400);
+  expect(open.width).toBeLessThan(300);
+});
