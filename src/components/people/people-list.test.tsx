@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ToastProvider } from "@/components/ui/toast";
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
@@ -57,14 +58,16 @@ const tabs = () => screen.getByRole("tablist", { name: "Filtrar personas" });
 
 function renderList(props: Partial<Parameters<typeof PeopleList>[0]> = {}) {
   return renderWithIntl(
-    <PeopleList
-      people={people}
-      categories={categories}
-      defaultWeeklyHours={40}
-      rates={null}
-      action={null}
-      {...props}
-    />,
+    <ToastProvider>
+      <PeopleList
+        people={people}
+        categories={categories}
+        defaultWeeklyHours={40}
+        rates={null}
+        action={null}
+        {...props}
+      />
+    </ToastProvider>,
   );
 }
 
@@ -100,6 +103,22 @@ describe("PeopleList", () => {
     expect(within(rows()[0]!).getByText("Marc Puig")).toBeInTheDocument();
     expect(within(rows()[0]!).getByText("Inactiva")).toBeInTheDocument();
     expect(window.location.search).toBe("?tab=inactive");
+  });
+
+  it("says in a toast who was saved, once the sheet closes", async () => {
+    const user = userEvent.setup();
+    const save = vi.fn<SavePersonAction>(async () => ({
+      saved: "Pablo Ruiz",
+      error: null,
+      errors: {},
+    }));
+    renderList({ action: save });
+    await user.click(screen.getByRole("button", { name: "Añadir persona" }));
+    await user.click(screen.getByRole("button", { name: "Guardar persona" }));
+
+    const said = await screen.findByText("Persona «Pablo Ruiz» guardada");
+    expect(said.closest("[aria-live=polite]")).not.toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("searches without accents, keeps the search in the URL, and clears the filters", async () => {

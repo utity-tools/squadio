@@ -92,7 +92,7 @@ describe("the samples", () => {
 
   it("keep a result while the mouse is on it", async () => {
     const user = await click(Toasts, "Guardar revisión");
-    const toast = screen.getByRole("status");
+    const toast = document.querySelector<HTMLElement>("[aria-live] [data-slot=toast]")!;
     await user.hover(toast);
     await user.unhover(toast);
 

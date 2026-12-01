@@ -6,6 +6,7 @@ import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { sidebarScript } from "@/components/shell/sidebar-state";
 import { themeScript } from "@/components/theme/theme";
 import { ThemeBootstrap } from "@/components/theme/theme-bootstrap";
+import { ToastProvider } from "@/components/ui/toast";
 import { routing } from "@/i18n/routing";
 
 import "../globals.css";
@@ -52,7 +53,9 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       </head>
       <body className="flex min-h-full flex-col">
         <ThemeBootstrap />
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

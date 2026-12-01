@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useToast } from "@/components/ui/toast";
 import { Link } from "@/i18n/navigation";
 import { summarizeCategory } from "@/lib/categories/category-summary";
 import type { PricingModel } from "@/lib/projects/new-project";
@@ -54,7 +55,8 @@ export function CategoryCosts({
   const titleId = useId();
   // The first render's: a category saved later never folds it.
   const [startsOpen] = useState(categories.length === 0);
-  const [saved, setSaved] = useState<string | null>(null);
+  const say = useToast();
+  const onSaved = (name: string) => say({ tone: "done", text: t("saved", { name }) });
   const small = new Set(findSmallCategories(people).map((category) => category.categoryId));
   const pendingCount = categories.filter(
     ({ rate }) => summarizeCategory(rate, netAnnualHours).status !== "complete",
@@ -91,7 +93,7 @@ export function CategoryCosts({
                   <UploadIcon aria-hidden="true" />
                   {t("import")}
                 </Link>
-                <CategorySheet action={action} onSaved={setSaved} />
+                <CategorySheet action={action} onSaved={onSaved} />
               </div>
             )}
           </div>
@@ -186,7 +188,7 @@ export function CategoryCosts({
                               <CategorySheet
                                 action={action}
                                 category={category}
-                                onSaved={setSaved}
+                                onSaved={onSaved}
                               />
                             </TableCell>
                           )}
@@ -201,9 +203,6 @@ export function CategoryCosts({
           )}
         </div>
       </details>
-      <p role="status" className="text-small text-status-ok-text empty:hidden">
-        {saved && t("saved", { name: saved })}
-      </p>
     </Panel>
   );
 }

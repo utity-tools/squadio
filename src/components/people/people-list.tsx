@@ -2,7 +2,7 @@
 
 import { ArrowUpDownIcon, UploadIcon, ListFilterIcon, UserIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FilterList, useListQuery } from "@/components/ui/filter-list";
 import { InfoTip } from "@/components/ui/info-tip";
+import { useToast } from "@/components/ui/toast";
 import { Link } from "@/i18n/navigation";
 import {
   PEOPLE_ORDERS,
@@ -64,7 +65,7 @@ export function PeopleList({
 }: PeopleListProps) {
   const t = useTranslations("People");
   const format = useFormatter();
-  const [saved, setSaved] = useState<string | null>(null);
+  const say = useToast();
   const names = new Map(categories.map((category) => [category.id, category.name]));
   const locale = useLocale();
   const read = useCallback(
@@ -85,7 +86,7 @@ export function PeopleList({
         rates={sheetRates}
         defaultWeeklyHours={defaultWeeklyHours}
         person={person}
-        onSaved={setSaved}
+        onSaved={(name) => say({ tone: "done", text: t("saved", { name }) })}
       />
     );
 
@@ -232,9 +233,6 @@ export function PeopleList({
           {t("occupancyNote")}
         </InfoTip>
         {t("openRoles")}
-      </p>
-      <p role="status" className="text-small text-status-ok-text empty:hidden">
-        {saved && t("saved", { name: saved })}
       </p>
     </div>
   );

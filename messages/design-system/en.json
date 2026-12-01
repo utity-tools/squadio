@@ -863,8 +863,7 @@
         "fail": "With a failure",
         "failed": "It could not be duplicated.",
         "retry": "Retry",
-        "undo": "Undo",
-        "close": "Close"
+        "undo": "Undo"
       },
       "patterns": {
         "projects": "Projects",

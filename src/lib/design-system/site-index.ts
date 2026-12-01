@@ -32,7 +32,7 @@ export const SITE_PAGES = [
       { id: "tables", code: "C-05", state: "available" },
       { id: "inputs", code: "C-06", state: "available" },
       { id: "menus", code: "C-07", state: "available" },
-      { id: "toasts", code: "C-08", state: "inDesign" },
+      { id: "toasts", code: "C-08", state: "available" },
     ],
   },
   {
