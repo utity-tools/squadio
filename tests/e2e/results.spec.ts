@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { expect } from "@playwright/test";
 
+import { deny } from "./support/deny";
 import { expectHydrated } from "./support/hydration";
 import { test } from "./support/signed-in";
 
@@ -9,14 +10,6 @@ import { test } from "./support/signed-in";
 // an error in its place when the request never answers, as when the firewall denies it.
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-
-/** Denies every Server Action, as Vercel's firewall does, from now on. */
-const deny = (page: Page) =>
-  page.route("**/*", (route) =>
-    route.request().method() === "POST" && route.request().headers()["next-action"]
-      ? route.fulfill({ status: 403, contentType: "text/plain", body: "Forbidden" })
-      : route.fallback(),
-  );
 
 async function createProject(page: Page, name: string) {
   await page.goto("/projects");
