@@ -21,7 +21,8 @@ import { answered } from "@/lib/actions/answered";
 import { initials } from "@/lib/format/initials";
 import { cn } from "@/lib/utils";
 
-import { useShellPlacement } from "./placement";
+import { sidebarAlertClass, useShellPlacement } from "./placement";
+import { SidebarTip } from "./sidebar-tip";
 
 type Organization = { id: string; name: string; example: boolean };
 
@@ -35,10 +36,10 @@ type OrganizationSwitcherProps = {
 };
 
 /**
- * The active organization, on the left of the top bar (design board 14): it opens «Tus
- * organizaciones», the active one checked, and «Ajustes de la organización». With one
- * organization the menu offers only the settings. An example organization (adopted from a
- * visitor's copy) carries the «Demo» chip.
+ * The active organization (design board 14): it opens «Tus organizaciones», the active one
+ * checked, and «Ajustes de la organización». With one organization the menu offers only the
+ * settings. An example organization (adopted from a visitor's copy) carries the «Demo» chip. The
+ * folded sidebar shows its initials, with the same menu (design system, N-04).
  */
 export function OrganizationSwitcher({
   organizations,
@@ -65,32 +66,56 @@ export function OrganizationSwitcher({
     });
   }
 
+  const sidebar = placement === "sidebar";
+  const trigger = (
+    <DropdownMenuTrigger asChild>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-busy={pending}
+        className={cn(
+          "min-w-0 justify-start gap-2 max-lg:h-11",
+          placement === "menu" && "min-h-11 w-full text-heading",
+          sidebar &&
+            "h-9 w-full overflow-hidden pointer-coarse:min-h-11 sidebar-folded:justify-center",
+          sidebar && "sidebar-folded:has-[>svg]:px-0",
+        )}
+      >
+        {/* Its name is what it shows, after a hidden prefix (WCAG 2.5.3, label in name). */}
+        <span className="sr-only">{t("organizationPrefix")}</span>{" "}
+        {sidebar && (
+          <span aria-hidden className="hidden sidebar-folded:block">
+            {initials(active.name)}
+          </span>
+        )}
+        <span className={cn("truncate", sidebar && "sidebar-folded:sr-only")}>{active.name}</span>
+        {active.example && (
+          <>
+            {" "}
+            <Chip tone="demo" className={cn(sidebar && "sidebar-folded:sr-only")}>
+              {t("demo")}
+            </Chip>
+          </>
+        )}
+        <ChevronDownIcon
+          aria-hidden
+          className={cn("ms-auto size-4 text-muted-foreground", sidebar && "sidebar-folded:hidden")}
+        />
+      </Button>
+    </DropdownMenuTrigger>
+  );
+
   return (
-    <div className={cn("flex min-w-0 flex-col gap-1", placement === "menu" && "w-full")}>
+    <div
+      className={cn("flex min-w-0 flex-col gap-1", (sidebar || placement === "menu") && "w-full")}
+    >
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-busy={pending}
-            className={cn(
-              "min-w-0 justify-start gap-2 max-lg:h-11",
-              placement === "menu" && "min-h-11 w-full text-heading",
-            )}
-          >
-            {/* Its name is what it shows, after a hidden prefix (WCAG 2.5.3, label in name). */}
-            <span className="sr-only">{t("organizationPrefix")}</span>{" "}
-            <span className="truncate">{active.name}</span>
-            {active.example && (
-              <>
-                {" "}
-                <Chip tone="demo">{t("demo")}</Chip>
-              </>
-            )}
-            <ChevronDownIcon aria-hidden className="ms-auto size-4 text-muted-foreground" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-72 max-w-[calc(100vw-2rem)]">
+        {sidebar ? <SidebarTip label={active.name}>{trigger}</SidebarTip> : trigger}
+        <DropdownMenuContent
+          side={sidebar ? "top" : "bottom"}
+          align="start"
+          className="w-72 max-w-[calc(100vw-2rem)]"
+        >
           {organizations.length > 1 && (
             <>
               <DropdownMenuLabel id={groupLabel}>{t("yourOrganizations")}</DropdownMenuLabel>
@@ -133,7 +158,12 @@ export function OrganizationSwitcher({
         </DropdownMenuContent>
       </DropdownMenu>
       {failed && (
-        <p role="alert" className="text-body text-status-bad-text">
+        <p
+          role="alert"
+          className={
+            sidebar ? cn(sidebarAlertClass, "bottom-24") : "text-body text-status-bad-text"
+          }
+        >
           {t("switchFailed")}
         </p>
       )}
@@ -149,11 +179,15 @@ export function DemoOrganization({ copy }: { copy: boolean }) {
   const t = useTranslations("Shell");
   const placement = useShellPlacement();
 
-  return (
+  const sidebar = placement === "sidebar";
+  const note = copy ? t("fictitiousCopy") : t("fictitious");
+
+  const named = (
     <div
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-body",
         placement === "menu" && "min-h-11 px-3",
+        sidebar && "px-3 sidebar-folded:hidden",
       )}
     >
       <span className="truncate font-medium">{t("demoOrganization")}</span>
@@ -164,8 +198,24 @@ export function DemoOrganization({ copy }: { copy: boolean }) {
       <span
         className={cn("text-small text-muted-foreground", placement === "bar" && "max-lg:sr-only")}
       >
-        {copy ? t("fictitiousCopy") : t("fictitious")}
+        {note}
       </span>
     </div>
+  );
+  if (!sidebar) return named;
+  return (
+    <>
+      {named}
+      {/* A button, so the keyboard reaches what the initials stand for. It opens nothing. */}
+      <SidebarTip label={`${t("demoOrganization")} · ${note}`}>
+        <button
+          type="button"
+          className="hidden h-9 w-full cursor-help items-center justify-center rounded-md border border-input text-small font-medium pointer-coarse:min-h-11 sidebar-folded:flex"
+        >
+          <span aria-hidden>{initials(t("demoOrganization"))}</span>
+          <span className="sr-only">{t("demoOrganization")}</span>
+        </button>
+      </SidebarTip>
+    </>
   );
 }

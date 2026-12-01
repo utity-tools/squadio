@@ -7,10 +7,20 @@ import { renderWithIntl } from "@/test/render";
 
 import { DemoOrganization, OrganizationSwitcher } from "./organization-switcher";
 import { ShellPlacement } from "./placement";
+import { SidebarScopeProvider } from "./sidebar-tip";
 
 const push = vi.fn();
 
 beforeEach(() => {
+  // Radix measures the tooltip it places.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   push.mockClear();
 });
 
@@ -146,6 +156,72 @@ describe("OrganizationSwitcher", () => {
     );
 
     expect(screen.getByRole("button", { name: /Organización/ })).toHaveClass("min-h-11", "w-full");
+  });
+});
+
+describe("at the sidebar's foot", () => {
+  it("is a row with the name that folds to the initials, with the same menu", async () => {
+    renderWithIntl(
+      <ShellPlacement value="sidebar">
+        <SidebarScopeProvider scope="editor">
+          <OrganizationSwitcher
+            organizations={[mine, adopted]}
+            activeId={adopted.id}
+            switchTo={vi.fn()}
+          />
+        </SidebarScopeProvider>
+      </ShellPlacement>,
+    );
+
+    // The same name in both states: the initials are for the eye, and a tooltip says the name.
+    const trigger = screen.getByRole("button", { name: "Organización: Consultora Demo Demo" });
+    expect(trigger).toHaveClass("h-9", "w-full");
+    const badge = within(trigger).getByText("CD");
+    expect(badge).toHaveAttribute("aria-hidden", "true");
+    expect(badge).toHaveClass("hidden", "sidebar-folded:block");
+    await userEvent.tab();
+    expect(trigger).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Consultora Demo");
+
+    await userEvent.click(trigger);
+    expect(screen.getByRole("group", { name: "Tus organizaciones" })).toBeInTheDocument();
+  });
+
+  it("says beside the sidebar that the switch did not happen, where a folded one has no room", async () => {
+    renderWithIntl(
+      <ShellPlacement value="sidebar">
+        <SidebarScopeProvider scope="app">
+          <OrganizationSwitcher
+            organizations={[mine, adopted]}
+            activeId={mine.id}
+            switchTo={vi.fn().mockResolvedValue({ ok: false })}
+          />
+        </SidebarScopeProvider>
+      </ShellPlacement>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /Organización/ }));
+    await userEvent.click(screen.getByRole("menuitemradio", { name: /Consultora Demo/ }));
+
+    expect(await screen.findByRole("alert")).toHaveClass("fixed");
+  });
+
+  it("folds a visitor's demo to its initials, which say what it is on focus", async () => {
+    renderWithIntl(
+      <ShellPlacement value="sidebar">
+        <SidebarScopeProvider scope="editor">
+          <DemoOrganization copy />
+        </SidebarScopeProvider>
+      </ShellPlacement>,
+    );
+
+    const initials = screen.getByRole("button", { name: "Consultora Demo" });
+    expect(initials).toHaveClass("hidden", "sidebar-folded:flex");
+    await userEvent.tab();
+    expect(initials).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Consultora Demo · Nombres y cifras ficticios · tu copia",
+    );
   });
 });
 

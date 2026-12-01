@@ -104,8 +104,8 @@ describe("AppShell", () => {
     for (const [index, element] of order.slice(1).entries()) {
       expect(order[index]!.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     }
-    // The organization's name has no room in the folded 56 px rail, and the switch stacks there.
-    expect(organization.parentElement).toHaveClass("sidebar-folded:hidden");
+    // Folded, the organization stays, as its initials (N-01), and the switch stacks.
+    expect(organization.closest('[class*="sidebar-folded:hidden"]')).toBeNull();
     expect(theme).toHaveClass("sidebar-folded:flex-col");
   });
 
