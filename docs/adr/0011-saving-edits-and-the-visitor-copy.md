@@ -249,7 +249,7 @@ organization, as ADR 0005 already requires for rate access.
     account) is cleared, nothing is written and the answer is `signed-out`: the demo's page says
     the session ended, with the sign-in and the demo as ways on. On a scenario or a revision of an
     organization, clearing the cookie draws the page again without the session: its page not found
-    offers to sign in.
+    offers to sign in. (Both offer the sign-in only while sign-up is open; see the next entry.)
   - **A valid session makes no copy either,** with or without an organization, or exempting it
     would leave it only the daily limit. The answer is `signed-in`, for what the demo holds, and
     the page says to sign out to try it ([ADR 0012](0012-sign-in-and-membership.md), amended the
@@ -257,3 +257,7 @@ organization, as ADR 0005 already requires for rate access.
     Rejected: a few copies per account and day, which needs a counter per account and a migration.
   - A request that only names a cookie still skips the rule, but makes nothing: it costs a few
     lookups. What the rule does not count is not limited by IP at all, as signed-in saves.
+- **2026-12-01, the sign-in only while it works:** with sign-up off, as in production, the sign-in
+  page has no buttons, so the two ways on above led nowhere. The window of a session that ended and
+  the pages not found now offer «Entrar» only while sign-up is open; while it is off, the window
+  offers the demo alone ([ADR 0012](0012-sign-in-and-membership.md), amended the same day).
