@@ -7,7 +7,7 @@ import { Skeleton, SkeletonPanel } from "@/components/ui/skeleton";
 export default async function Loading() {
   const t = await getTranslations("Project");
   return (
-    <AppShell scope="app" current="inside-projects">
+    <AppShell scope="app" current="inside-projects" account={null}>
       <main className="flex w-full max-w-page flex-col gap-6 px-8 py-8 max-sm:px-4">
         <p role="status" className="sr-only">
           {t("loading")}

@@ -1,10 +1,17 @@
 "use client";
 
-import { ChevronDownIcon, LogInIcon, LogOutIcon } from "lucide-react";
+import { LogInIcon, LogOutIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 
-import { menuItemClass, useShellPlacement } from "@/components/shell/placement";
+import { menuItemClass, sidebarAlertClass, useShellPlacement } from "@/components/shell/placement";
+import { SidebarTip } from "@/components/shell/sidebar-tip";
+import {
+  isThemePreference,
+  themePreferences,
+  writeThemePreference,
+} from "@/components/theme/theme";
+import { SidebarTheme, themeIcons, useThemePreference } from "@/components/theme/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import {
@@ -34,9 +41,10 @@ type AccountStatusViewProps = {
 };
 
 /**
- * The account corner (design board 14, "Cuenta · a la derecha"): an avatar with the account's
- * initials that opens its name and email, the language and «Cerrar sesión», or an outline
- * «Entrar» while accounts are open. In the ☰ menu it is a 44 px «Salir» or «Entrar» row.
+ * The account at the sidebar's foot (design system, N-01 and N-03): the avatar and the name open
+ * its name and email, the theme, the language and «Cerrar sesión». Without an account, the theme
+ * switch is in its place, with an outline «Entrar» while accounts are open. In the ☰ menu it is a
+ * 44 px «Salir» or «Entrar» row.
  */
 export function AccountStatusView({ account, signUp }: AccountStatusViewProps) {
   const t = useTranslations("Account");
@@ -49,19 +57,34 @@ export function AccountStatusView({ account, signUp }: AccountStatusViewProps) {
       <AccountMenu account={account} />
     );
   }
-  if (!signUp) return null;
   if (placement === "menu") {
     return (
-      <Link href="/sign-in" className={menuItemClass}>
-        <LogInIcon aria-hidden />
-        {t("signIn")}
-      </Link>
+      signUp && (
+        <Link href="/sign-in" className={menuItemClass}>
+          <LogInIcon aria-hidden />
+          {t("signIn")}
+        </Link>
+      )
     );
   }
   return (
-    <Button asChild variant="outline" size="sm">
-      <Link href="/sign-in">{t("signIn")}</Link>
-    </Button>
+    <>
+      <SidebarTheme />
+      {signUp && (
+        <SidebarTip label={t("signIn")}>
+          <Button
+            asChild
+            variant="outline"
+            className="w-full justify-start gap-2 overflow-hidden has-[>svg]:px-3 pointer-coarse:min-h-11"
+          >
+            <Link href="/sign-in">
+              <LogInIcon aria-hidden />
+              <span className="sidebar-folded:sr-only">{t("signIn")}</span>
+            </Link>
+          </Button>
+        </SidebarTip>
+      )}
+    </>
   );
 }
 
@@ -106,28 +129,34 @@ function AccountMenu({ account }: { account: Account }) {
   const { locale, changeLanguage } = useChangeLanguage();
   const { signOut, pending, failed } = useSignOut();
   const identity = useId();
+  const themeLabel = useId();
   const languageLabel = useId();
+  const theme = useTranslations("Theme");
+  const preference = useThemePreference();
 
   return (
-    <div className="relative">
+    <div className="w-full">
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            title={t("accountOf", { name: account.name })}
-            aria-busy={pending}
-            className="h-9 gap-1 rounded-full ps-1 pe-1.5"
-          >
-            {/* Named by its text, not aria-label: an aria-label must include the visible text,
-                and the initials are not words. */}
-            <span className="sr-only">{t("accountOf", { name: account.name })}</span>
-            <Avatar name={account.name} className="size-7 text-caption" />
-            <ChevronDownIcon aria-hidden className="size-4 text-muted-foreground" />
-          </Button>
-        </DropdownMenuTrigger>
+        <SidebarTip label={t("accountOf", { name: account.name })}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              aria-busy={pending}
+              className="w-full justify-start gap-2 overflow-hidden border-0 px-2 pointer-coarse:min-h-11"
+            >
+              {/* Named by its text, not aria-label: an aria-label must include the visible text,
+                  and the initials are not words. */}
+              <span className="sr-only">{t("accountOf", { name: account.name })}</span>
+              <Avatar name={account.name} className="size-6 text-caption" />
+              <span aria-hidden className="truncate sidebar-folded:hidden">
+                {account.name}
+              </span>
+            </Button>
+          </DropdownMenuTrigger>
+        </SidebarTip>
         <DropdownMenuContent
-          align="end"
+          side="top"
+          align="start"
           aria-describedby={identity}
           className="w-72 max-w-[calc(100vw-2rem)]"
         >
@@ -138,6 +167,30 @@ function AccountMenu({ account }: { account: Account }) {
               <p className="truncate text-small text-muted-foreground">{account.email}</p>
             </div>
           </div>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel id={themeLabel}>{theme("label")}</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            aria-labelledby={themeLabel}
+            value={preference}
+            onValueChange={(value) => {
+              if (isThemePreference(value)) writeThemePreference(value);
+            }}
+          >
+            {themePreferences.map((option) => {
+              const Icon = themeIcons[option];
+              return (
+                <DropdownMenuRadioItem
+                  key={option}
+                  value={option}
+                  // The menu stays open, to see the theme and choose another.
+                  onSelect={(event) => event.preventDefault()}
+                >
+                  <Icon aria-hidden className="text-muted-foreground" />
+                  {theme(option)}
+                </DropdownMenuRadioItem>
+              );
+            })}
+          </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuLabel id={languageLabel}>{t("language")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
@@ -159,10 +212,7 @@ function AccountMenu({ account }: { account: Account }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {failed && (
-        <p
-          role="alert"
-          className="absolute end-0 top-full z-popover mt-2 w-64 rounded-md border bg-popover p-2 text-body text-status-bad-text shadow-md"
-        >
+        <p role="alert" className={sidebarAlertClass}>
           {t("signOutFailed")}
         </p>
       )}
