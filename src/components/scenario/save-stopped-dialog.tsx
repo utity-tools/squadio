@@ -1,7 +1,7 @@
 "use client";
 
 import { ClockIcon, LogOutIcon, RefreshCwIcon, Trash2Icon, UserIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -14,7 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Link } from "@/i18n/navigation";
+import { Link, getPathname } from "@/i18n/navigation";
 import { GUIDE_SCENARIO_ID } from "@/lib/demo/demo-ids";
 import type { SaveStatus } from "@/lib/scenarios/store";
 
@@ -44,6 +44,8 @@ function interrupts(status: SaveStatus): status is Interrupting {
 export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
   const t = useTranslations("SaveStatus");
   const tDialog = useTranslations("SaveDialog");
+  // A whole load, not a client one: the page may be the demo already, and its editor has stopped.
+  const demo = getPathname({ href: `/scenarios/${GUIDE_SCENARIO_ID}`, locale: useLocale() });
   const [dismissed, setDismissed] = useState(false);
   if (!interrupts(status)) return null;
   const { icon, tone, dismissible } = INTERRUPTING[status];
@@ -76,14 +78,14 @@ export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
                 <Link href="/home">{tDialog("home")}</Link>
               </AlertDialogCancel>
               <AlertDialogAction asChild>
-                <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>{tDialog("demo")}</Link>
+                <a href={demo}>{tDialog("demo")}</a>
               </AlertDialogAction>
             </>
           )}
           {status === "signed-out" && (
             <>
               <AlertDialogCancel asChild>
-                <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>{tDialog("demo")}</Link>
+                <a href={demo}>{tDialog("demo")}</a>
               </AlertDialogCancel>
               <AlertDialogAction asChild>
                 <Link href="/sign-in">{tDialog("signIn")}</Link>
