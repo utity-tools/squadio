@@ -14,16 +14,9 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/checks";
 import { Chip } from "@/components/ui/chip";
+import { DECISION_TONES, DecisionBox } from "@/components/ui/decision-box";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
-import {
-  Checks,
-  Confirm,
-  DecisionBox,
-  Swap,
-  TONES,
-  type Check,
-  type Side,
-} from "./decision-pieces";
+import { Checks, Confirm, Swap, type Check, type Side } from "./decision-pieces";
 import { Doc } from "./doc";
 import { type Figures, useFigures } from "./figures";
 
@@ -548,7 +541,7 @@ export function InboxDemo() {
     <Doc id="inbox">
       <ul className="@container divide-y rounded-lg border">
         {rows.map(({ tone, title, detail, amount, delta, action }) => {
-          const { icon: Icon, disc } = TONES[tone];
+          const { icon: Icon, disc } = DECISION_TONES[tone];
           return (
             <li
               key={title}

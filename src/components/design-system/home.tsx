@@ -15,6 +15,7 @@ import {
 import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { DecisionBox } from "@/components/ui/decision-box";
 import { Chip } from "@/components/ui/chip";
 import { Checkbox } from "@/components/ui/choice";
 import {
@@ -25,7 +26,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { DecisionBox } from "./decision-pieces";
 import { Doc } from "./doc";
 import { type Figures, useFigures } from "./figures";
 

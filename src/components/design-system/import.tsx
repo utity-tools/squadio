@@ -6,8 +6,8 @@ import { CheckIcon, FileSpreadsheetIcon, TriangleAlertIcon, UploadIcon, XIcon } 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DecisionBox } from "@/components/ui/decision-box";
 import { Select } from "@/components/ui/select";
-import { DecisionBox } from "./decision-pieces";
 import { Doc, Sample } from "./doc";
 
 const useSay = () => useTranslations("DesignSystem.samples.import");
