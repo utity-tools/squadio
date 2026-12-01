@@ -429,3 +429,119 @@ test("a switch denied from the folded sidebar says so beside it, and then switch
   await expect(page.getByRole("heading", { level: 1, name: otherName })).toBeVisible();
   await otherContext.close();
 });
+
+async function openMenu(page: Page) {
+  const open = page.getByRole("banner").getByRole("button", { name: "Abrir el menú" });
+  await expectHydrated(open);
+  await open.click();
+  return page.getByRole("dialog", { name: "Menú" });
+}
+
+test("signed in, the phone's menu holds the organization, theme and account at its foot", async ({
+  page,
+  signInAs,
+}) => {
+  const { email } = await signInAs("owner");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/home");
+  const panel = await openMenu(page);
+
+  const sections = panel.getByRole("navigation", { name: "Secciones" });
+  await expect(sections.getByRole("link")).toHaveText([
+    "Inicio",
+    "Proyectos",
+    "Personas",
+    "Organización",
+  ]);
+  const rows = [
+    sections,
+    panel.getByRole("button", { name: /^Organización: / }),
+    panel.getByRole("radiogroup", { name: "Tema" }),
+    panel.getByText(email),
+    panel.getByRole("radiogroup", { name: "Idioma" }),
+    panel.getByRole("button", { name: "Cerrar sesión" }),
+  ];
+  const boxes = await Promise.all(rows.map(async (row) => (await row.boundingBox())!));
+  const tops = boxes.map(({ y }) => y);
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  for (const at of [1, 5]) expect(boxes[at]!.height).toBe(44);
+  for (const row of rows) await expect(row).toBeInViewport({ ratio: 1 });
+  await expectNoAxeViolations(page);
+
+  // Its menu opens over the panel, and Escape closes only it.
+  const organization = rows[1]!;
+  await organization.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Ajustes de la organización" })).toBeVisible();
+  await expectNoAxeViolations(page, '[role="menu"]');
+  await page.keyboard.press("Escape");
+  await expect(organization).toBeFocused();
+  await expect(panel).toBeVisible();
+});
+
+test("from the phone's menu a sign-out that does not happen says so, and then signs out", async ({
+  page,
+  signInAs,
+}) => {
+  await signInAs("owner");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/home");
+  const panel = await openMenu(page);
+  const signOut = panel.getByRole("button", { name: "Cerrar sesión" });
+  await page.route("**/api/auth/sign-out", (route) => route.abort());
+  await signOut.click();
+
+  const alert = panel.getByRole("alert");
+  await expect(alert).toHaveText("No se ha podido cerrar la sesión. Vuelve a intentarlo.");
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  await expect(signOut).toBeFocused();
+
+  // Sent again once requests pass, it signs out, and the focus stays in the panel.
+  await page.unrouteAll();
+  await signOut.click();
+  await expect(signOut).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: /^Organización: / })).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(panel.locator(":focus")).toHaveCount(1);
+});
+
+for (const from of ["/home", "/organization"] as const) {
+  test(`from the phone's menu on ${from}, a switch denied says so, and then switches`, async ({
+    page,
+    browser,
+    database,
+    signInAs,
+  }) => {
+    const otherContext = await browser.newContext();
+    const other = await signInAs("owner", { in: otherContext });
+    const mine = await signInAs("owner");
+    const otherName = `Synthetic ${randomUUID()}`;
+    await database.query(`update auth.organization set name = $1 where id = $2`, [
+      otherName,
+      other.organizationId,
+    ]);
+    await database.query(
+      `insert into auth.member (organization_id, user_id, role) values ($1, $2, 'viewer')`,
+      [other.organizationId, mine.userId],
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(from);
+    const panel = await openMenu(page);
+    const organization = panel.getByRole("button", { name: /^Organización: / });
+    await deny(page);
+    await organization.click();
+    await page.getByRole("menuitemradio", { name: otherName }).click();
+
+    const alert = panel.getByRole("alert");
+    await expect(alert).toHaveText("No se ha podido cambiar de organización. Vuelve a intentarlo.");
+    await expect(alert).toBeInViewport({ ratio: 1 });
+
+    await page.unrouteAll();
+    await organization.click();
+    await page.getByRole("menuitemradio", { name: otherName }).click();
+    await expect(page).toHaveURL(/\/organization$/);
+    // The panel closes, so the page it leads to can be read.
+    await expect(panel).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: otherName })).toBeVisible();
+    await otherContext.close();
+  });
+}
