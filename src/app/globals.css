@@ -11,6 +11,10 @@
   :root[data-sidebar-editor="collapsed"] [data-sidebar-scope="editor"] & {
     @slot;
   }
+  /* A sidebar that is not a page's, as the design system's: its own state. */
+  [data-sidebar-sample="collapsed"] & {
+    @slot;
+  }
 }
 
 /*

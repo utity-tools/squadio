@@ -1,30 +1,28 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import {
-  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   FolderIcon,
   HouseIcon,
   LogOutIcon,
   MenuIcon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
   UsersIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { AccountMenuView } from "@/components/account/account-status";
 import { Logo } from "@/components/brand/logo";
+import { SidebarLink, SidebarRows } from "@/components/shell/app-sidebar";
+import { DemoOrganization, OrganizationMenu } from "@/components/shell/organization-switcher";
+import { ShellPlacement } from "@/components/shell/placement";
+import { SidebarScopeProvider } from "@/components/shell/sidebar-tip";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import { pagePath } from "@/lib/design-system/site-index";
+import { cn } from "@/lib/utils";
+
 import { Doc, Sample } from "./doc";
 
 const useSay = () => useTranslations("DesignSystem.samples.navigation");
@@ -39,69 +37,69 @@ const sectionsOf = (t: Say) =>
     [UsersIcon, t("people")],
   ] as const;
 
-function Side({ open, at }: { open: boolean; at: string }) {
+function Side({ start, at }: { start: "expanded" | "collapsed"; at: string }) {
   const t = useSay();
+  const shell = useTranslations("Shell");
+  const [state, setState] = useState(start);
   return (
-    <div
-      className={cn(
-        "flex h-112 flex-col gap-4 rounded-lg border bg-background p-2",
-        open ? "w-56" : "w-14",
-      )}
-    >
-      <span className="flex h-9 items-center px-1.5">
-        <Logo className={open ? undefined : "[&>span]:hidden"} />
-      </span>
-      <div className="flex flex-col gap-1">
-        {sectionsOf(t).map(([Icon, name]) => (
-          <a
-            key={name}
-            href="#sidebar"
-            aria-label={name}
-            aria-current={name === at ? "page" : undefined}
-            className={cn(
-              "flex h-9 items-center gap-3 rounded-md px-3 text-body text-muted-foreground hover:bg-muted hover:text-foreground",
-              name === at && "bg-selected font-semibold text-selected-foreground",
-            )}
-          >
-            <Icon aria-hidden className="size-4 shrink-0" />
-            {open && name}
-          </a>
-        ))}
-      </div>
-      <div className="mt-auto flex flex-col gap-2">
-        <Button
-          variant="outline"
-          size={open ? "sm" : "icon"}
-          className={open ? "justify-start" : undefined}
-          aria-label={open ? undefined : t("cnOrganizationNorthConsulting")}
-        >
-          {open ? t("northConsulting") : "CN"}
-        </Button>
-        <Button
-          variant="ghost"
-          size={open ? "sm" : "icon"}
-          className={open ? "justify-start" : undefined}
-          aria-label={open ? undefined : t("lfAccountOfLucia")}
-        >
-          <span
-            aria-hidden
-            className="grid size-6 place-items-center rounded-full tint-brand text-caption font-semibold text-brand-text"
-          >
-            LF
-          </span>
-          {open && "Lucía Ferrer"}
-        </Button>
-        <Button
-          variant="ghost"
-          size={open ? "sm" : "icon"}
-          className={cn("border-t", open && "justify-start")}
-          aria-label={open ? undefined : t("unfoldTheSidebar")}
-        >
-          {open ? <PanelLeftCloseIcon aria-hidden /> : <PanelLeftOpenIcon aria-hidden />}
-          {open && t("fold")}
-        </Button>
+    <div data-sidebar-sample={state}>
+      <div className="flex h-112 w-58 flex-col gap-2 rounded-lg border bg-background px-2 py-3 sidebar-folded:w-14">
+        <SidebarScopeProvider scope={state}>
+          <ShellPlacement value="sidebar">
+            <SidebarRows
+              label={`${shell("sections")} · ${t(start === "expanded" ? "open" : "folded")}`}
+              onFold={(folded) => setState(folded ? "collapsed" : "expanded")}
+              top={
+                <span className="p-2">
+                  <Logo className="sidebar-folded:[&>span]:hidden" />
+                </span>
+              }
+              bottom={
+                <>
+                  <Organizations />
+                  <AccountMenuView
+                    account={LUCIA}
+                    signOut={nothing}
+                    pending={false}
+                    failed={false}
+                  />
+                </>
+              }
+            >
+              {(["home", "projects", "people"] as const).map((section) => (
+                <SidebarLink
+                  key={section}
+                  href={pagePath("navigation")}
+                  icon={section}
+                  label={t(section)}
+                  current={section === at}
+                />
+              ))}
+            </SidebarRows>
+          </ShellPlacement>
+        </SidebarScopeProvider>
       </div>
     </div>
+  );
+}
+
+const LUCIA = { name: "Lucía Ferrer", email: "lucia@ejemplo.test" };
+const nothing = () => {};
+
+/** The switcher, over two organizations that are not there: choosing one only marks it. */
+function Organizations() {
+  const t = useSay();
+  const [active, setActive] = useState("north");
+  return (
+    <OrganizationMenu
+      organizations={[
+        { id: "north", name: t("northConsulting"), example: false },
+        { id: "south", name: t("southStudio"), example: false },
+      ]}
+      activeId={active}
+      settingsHref={pagePath("navigation")}
+      onChoose={setActive}
+    />
   );
 }
 
@@ -111,13 +109,10 @@ export function Sidebar() {
     <Doc id="sidebar">
       <div className="flex flex-wrap gap-6">
         <Sample name={t("open")}>
-          <Side open at={t("home")} />
+          <Side start="expanded" at="home" />
         </Sample>
         <Sample name={t("folded")}>
-          <Side open={false} at={t("home")} />
-        </Sample>
-        <Sample name={t("insideASection")}>
-          <Side open at={t("projects")} />
+          <Side start="collapsed" at="projects" />
         </Sample>
       </div>
     </Doc>
@@ -258,29 +253,21 @@ export function Organization() {
   const t = useSay();
   return (
     <Doc id="organization-switch">
-      <div className="flex flex-wrap items-center gap-2">
-        {[t("northConsulting"), "CN"].map((name) => (
-          <DropdownMenu key={name}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size={name === "CN" ? "icon" : "sm"}
-                aria-label={name === "CN" ? t("cnOrganizationNorthConsulting") : undefined}
-              >
-                {name}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuLabel>{t("yourOrganizations")}</DropdownMenuLabel>
-              <DropdownMenuItem>
-                <span className="flex-1">{t("northConsulting")}</span>
-                <CheckIcon aria-label={t("current")} />
-              </DropdownMenuItem>
-              <DropdownMenuItem>{t("southStudio")}</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>{t("organizationSettings")}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+      <div className="flex flex-wrap items-start gap-6">
+        {(["expanded", "collapsed"] as const).map((state) => (
+          <Sample key={state} name={t(state === "expanded" ? "open" : "folded")}>
+            <div data-sidebar-sample={state}>
+              {" "}
+              <div className="flex w-54 flex-col gap-4 sidebar-folded:w-10">
+                <SidebarScopeProvider scope={state}>
+                  <ShellPlacement value="sidebar">
+                    <Organizations />
+                    <DemoOrganization copy={false} />
+                  </ShellPlacement>
+                </SidebarScopeProvider>
+              </div>
+            </div>{" "}
+          </Sample>
         ))}
       </div>
     </Doc>

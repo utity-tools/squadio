@@ -35,25 +35,15 @@ type OrganizationSwitcherProps = {
   switchTo: (organizationId: string) => Promise<{ ok: boolean }>;
 };
 
-/**
- * The active organization (design board 14): it opens «Tus organizaciones», the active one
- * checked, and «Ajustes de la organización». With one organization the menu offers only the
- * settings. An example organization (adopted from a visitor's copy) carries the «Demo» chip. The
- * folded sidebar shows its initials, with the same menu (design system, N-04).
- */
+/** The active organization, which opens the account's: the request's answer moves the page on. */
 export function OrganizationSwitcher({
   organizations,
   activeId,
   switchTo,
 }: OrganizationSwitcherProps) {
-  const t = useTranslations("Shell");
-  const placement = useShellPlacement();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
-  const groupLabel = useId();
   const router = useRouter();
-  const active = organizations.find((organization) => organization.id === activeId);
-  if (!active) return null;
 
   function choose(id: string) {
     if (id === activeId || pending) return;
@@ -65,6 +55,45 @@ export function OrganizationSwitcher({
       else setFailed(true);
     });
   }
+
+  return (
+    <OrganizationMenu
+      organizations={organizations}
+      activeId={activeId}
+      settingsHref="/organization"
+      pending={pending}
+      failed={failed}
+      onChoose={choose}
+    />
+  );
+}
+
+type OrganizationMenuProps = Pick<OrganizationSwitcherProps, "organizations" | "activeId"> & {
+  settingsHref: string;
+  pending?: boolean;
+  failed?: boolean;
+  onChoose: (organizationId: string) => void;
+};
+
+/**
+ * The active organization (design board 14): it opens «Tus organizaciones», the active one
+ * checked, and «Ajustes de la organización». With one organization the menu offers only the
+ * settings. An example organization (adopted from a visitor's copy) carries the «Demo» chip. The
+ * folded sidebar shows its initials, with the same menu (design system, N-04).
+ */
+export function OrganizationMenu({
+  organizations,
+  activeId,
+  settingsHref,
+  pending = false,
+  failed = false,
+  onChoose,
+}: OrganizationMenuProps) {
+  const t = useTranslations("Shell");
+  const placement = useShellPlacement();
+  const groupLabel = useId();
+  const active = organizations.find((organization) => organization.id === activeId);
+  if (!active) return null;
 
   const sidebar = placement === "sidebar";
   const trigger = (
@@ -122,7 +151,7 @@ export function OrganizationSwitcher({
               <DropdownMenuRadioGroup
                 aria-labelledby={groupLabel}
                 value={activeId}
-                onValueChange={choose}
+                onValueChange={onChoose}
               >
                 {organizations.map((organization) => (
                   <DropdownMenuRadioItem
@@ -150,7 +179,7 @@ export function OrganizationSwitcher({
             </>
           )}
           <DropdownMenuItem asChild className="max-lg:min-h-11">
-            <Link href="/organization">
+            <Link href={settingsHref}>
               <BuildingIcon aria-hidden />
               {t("organizationSettings")}
             </Link>

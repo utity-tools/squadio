@@ -125,9 +125,18 @@ function useChangeLanguage() {
 }
 
 function AccountMenu({ account }: { account: Account }) {
+  return <AccountMenuView account={account} {...useSignOut()} />;
+}
+
+type AccountMenuViewProps = { account: Account } & Pick<
+  ReturnType<typeof useSignOut>,
+  "pending" | "failed"
+> & { signOut: () => void };
+
+/** The sidebar's account and its menu; what signing out does is its owner's. */
+export function AccountMenuView({ account, signOut, pending, failed }: AccountMenuViewProps) {
   const t = useTranslations("Account");
   const { locale, changeLanguage } = useChangeLanguage();
-  const { signOut, pending, failed } = useSignOut();
   const identity = useId();
   const themeLabel = useId();
   const languageLabel = useId();
@@ -205,7 +214,7 @@ function AccountMenu({ account }: { account: Account }) {
             ))}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void signOut()}>
+          <DropdownMenuItem onSelect={() => signOut()}>
             <LogOutIcon aria-hidden />
             {t("signOut")}
           </DropdownMenuItem>
