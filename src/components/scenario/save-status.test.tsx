@@ -13,6 +13,7 @@ import { SaveStatus } from "./save-status";
 import { ScenarioEditor, ScenarioStoreProvider } from "./scenario-editor";
 
 vi.mock("@/i18n/navigation", () => ({
+  getPathname: ({ href }: { href: string }) => href,
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}
