@@ -239,9 +239,7 @@
           "Un menú de filtro enseña lo que hay puesto.",
           "La ayuda va siempre antes del término que explica."
         ],
-        "build": [
-          "Los menús y la ayuda ya están en la app; las pestañas en línea llegarán con el rediseño."
-        ]
+        "build": ["Elegir una pestaña no mueve las demás: todas tienen el mismo peso."]
       },
       "toasts": {
         "name": "Aviso de resultado",

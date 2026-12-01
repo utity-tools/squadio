@@ -26,12 +26,12 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { controlClassName } from "@/components/ui/field";
 import { InfoTip } from "@/components/ui/info-tip";
+import { LineTabs } from "@/components/ui/line-tabs";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { DecisionBox } from "./decision-pieces";
 import { Doc, Sample } from "./doc";
 import { type Figures, useFigures } from "./figures";
-import { LineTabs } from "./upcoming";
 
 const useSay = () => useTranslations("DesignSystem.samples.editor");
 type Say = ReturnType<typeof useSay>;

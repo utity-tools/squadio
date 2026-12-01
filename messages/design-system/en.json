@@ -234,7 +234,7 @@
           "A filter's menu shows what is set.",
           "Help always comes before the term it explains."
         ],
-        "build": ["Menus and help are in the app already; tabs on a line come with the redesign."]
+        "build": ["Choosing a tab moves no other: all of them have the same weight."]
       },
       "toasts": {
         "name": "Result notice",

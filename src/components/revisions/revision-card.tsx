@@ -2,8 +2,8 @@ import { CircleCheckIcon, HistoryIcon, LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { CardTabs } from "@/components/scenario/card-tabs";
 import { Chip } from "@/components/ui/chip";
+import { LineTabs } from "@/components/ui/line-tabs";
 import type { LoadedRevision } from "@/db/load-revision";
 import { Link } from "@/i18n/navigation";
 
@@ -123,11 +123,11 @@ export function RevisionCard({
           </div>
         )}
       </div>
-      <CardTabs
+      <LineTabs
         label={t("tabsLabel")}
         tabs={[
-          { value: "result", label: card("result"), content: result },
-          { value: "history", label: card("history"), content: history },
+          { value: "result", name: card("result"), content: result },
+          { value: "history", name: card("history"), content: history },
         ]}
       />
     </div>

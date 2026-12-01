@@ -21,6 +21,7 @@ import {
 import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
 import { Field, controlClassName } from "@/components/ui/field";
 import { InfoTip } from "@/components/ui/info-tip";
+import { LineTabs } from "@/components/ui/line-tabs";
 import { Kpi, Panel } from "@/components/ui/panel";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
@@ -36,7 +37,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Doc, Scroll } from "./doc";
-import { LineTabs, type Said, Toast } from "./upcoming";
+import { type Said, Toast } from "./upcoming";
 
 const useSample = () => useTranslations("DesignSystem.samples.components");
 
