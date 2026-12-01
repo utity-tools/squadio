@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -242,24 +242,127 @@ describe("ProjectScenarios", () => {
       expect(within(card()).getByRole("checkbox", { name: "Comparar Plan A" })).toBeInTheDocument();
     });
 
-    it("asks for two or three before it compares", async () => {
+    const tick = (name: string) => screen.getByRole("checkbox", { name: `Comparar ${name}` });
+    const status = () => screen.getByRole("status");
+    const submit = () => screen.queryByRole("button", { name: "Comparar" });
+
+    it("says what to do until one is marked, with no bar to answer to", async () => {
+      render({ compare });
+
+      expect(status()).toHaveTextContent("Marca dos o tres escenarios para verlos lado a lado.");
+      expect(submit()).toBeNull();
+      expect(screen.queryByRole("button", { name: "Desmarcar" })).toBeNull();
+      await expectNoAxeViolations();
+    });
+
+    it("counts what is marked in the same live region, and compares from two", async () => {
       const user = userEvent.setup();
       render({ compare });
-      const submit = vi.fn((event: SubmitEvent) => event.preventDefault());
-      document.addEventListener("submit", submit);
-
-      await user.click(screen.getByRole("checkbox", { name: "Comparar Plan A" }));
-      await user.click(screen.getByRole("button", { name: "Comparar" }));
-      expect(screen.getByRole("status")).toHaveTextContent("Marca al menos dos escenarios.");
-      expect(submit.mock.calls[0]?.[0].defaultPrevented).toBe(true);
-
-      for (const name of ["Plan B", "Vacantes", "Draft"]) {
-        await user.click(screen.getByRole("checkbox", { name: `Comparar ${name}` }));
-      }
-      await user.click(screen.getByRole("button", { name: "Comparar" }));
-      expect(screen.getByRole("status")).toHaveTextContent("Marca tres escenarios como mucho.");
-      document.removeEventListener("submit", submit);
+      const live = status();
+      await user.click(tick("Plan A"));
+      expect(live).toHaveTextContent("1 marcado: marca otro para comparar.");
+      expect(submit()).toHaveAttribute("aria-disabled", "true");
+      expect(submit()).toHaveAccessibleDescription("1 marcado: marca otro para comparar.");
       await expectNoAxeViolations();
+
+      await user.click(tick("Plan B"));
+      expect(live).toHaveTextContent("2 marcados.");
+      expect(status()).toBe(live);
+      expect(submit()).toHaveAttribute("aria-disabled", "false");
+      await user.click(tick("Plan B"));
+      expect(live).toHaveTextContent("1 marcado");
+      await user.click(tick("Plan A"));
+      expect(submit()).toBeNull();
+    });
+
+    it("sends nothing until two are marked", async () => {
+      const user = userEvent.setup();
+      render({ compare });
+      const sent = vi.fn((event: SubmitEvent) => {
+        const prevented = event.defaultPrevented;
+        event.preventDefault();
+        return prevented;
+      });
+      document.addEventListener("submit", sent);
+
+      await user.click(tick("Plan A"));
+      await user.click(submit()!);
+      await user.click(tick("Plan B"));
+      await user.click(submit()!);
+      document.removeEventListener("submit", sent);
+
+      expect(sent.mock.results.map(({ value }) => value)).toEqual([true, false]);
+    });
+
+    it("turns off the others with three marked, and back on with one fewer", async () => {
+      const user = userEvent.setup();
+      render({ compare });
+      for (const name of ["Plan A", "Plan B", "Vacantes"]) await user.click(tick(name));
+
+      expect(status()).toHaveTextContent("3 marcados, el máximo.");
+      expect(tick("Draft")).toBeDisabled();
+      expect(tick("Plan A")).toBeEnabled();
+      await expectNoAxeViolations();
+
+      await user.click(tick("Plan B"));
+      expect(tick("Draft")).toBeEnabled();
+    });
+
+    it("unmarks them all, and leads the focus back to the first", async () => {
+      const user = userEvent.setup();
+      render({ compare }, { locale: "en" });
+      await user.click(screen.getByRole("checkbox", { name: "Compare Plan B" }));
+      expect(status()).toHaveTextContent("1 marked: mark another one to compare.");
+      await user.click(screen.getByRole("button", { name: "Unmark" }));
+
+      for (const each of screen.getAllByRole("checkbox")) expect(each).not.toBeChecked();
+      expect(screen.getByRole("checkbox", { name: "Compare Plan A" })).toHaveFocus();
+      expect(screen.queryByRole("button", { name: "Unmark" })).toBeNull();
+    });
+
+    it("leads the focus back to the first even when it was turned off", async () => {
+      const user = userEvent.setup();
+      render({ compare });
+      for (const name of ["Plan B", "Vacantes", "Draft"]) await user.click(tick(name));
+      expect(tick("Plan A")).toBeDisabled();
+      await user.click(screen.getByRole("button", { name: "Desmarcar" }));
+
+      expect(tick("Plan A")).toBeEnabled();
+      expect(tick("Plan A")).toHaveFocus();
+    });
+
+    it("counts the marks the browser brings back once the page shows, with no change said", () => {
+      render({ compare });
+      for (const name of ["Plan A", "Plan B"]) {
+        (tick(name) as HTMLInputElement).checked = true;
+      }
+      fireEvent(window, new Event("pageshow"));
+
+      expect(status()).toHaveTextContent("2 marcados.");
+      expect(submit()).toHaveAttribute("aria-disabled", "false");
+    });
+
+    it("keeps two projects' marks apart, as a hidden page stays in the document", async () => {
+      const user = userEvent.setup();
+      render({ compare });
+      render({ compare: { action: "/projects/p2/compare" } });
+      const [first, second] = screen.getAllByRole("checkbox", { name: "Comparar Plan A" });
+      await user.click(second!);
+
+      const form = (of: HTMLElement) => document.getElementById(of.getAttribute("form")!);
+      expect(form(first!)).toHaveAttribute("action", "/projects/p1/compare");
+      expect(form(second!)).toHaveAttribute("action", "/projects/p2/compare");
+      const [one, two] = screen.getAllByRole("status");
+      expect(one).toHaveTextContent("Marca dos o tres");
+      expect(two).toHaveTextContent("1 marcado");
+    });
+
+    it("gives each tick 44 px under a finger", () => {
+      render({ compare });
+
+      for (const each of screen.getAllByRole("checkbox")) {
+        expect(each.closest("label")).toHaveClass("pointer-coarse:min-h-11");
+      }
     });
   });
 });

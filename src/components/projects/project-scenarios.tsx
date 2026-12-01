@@ -6,7 +6,6 @@ import { DuplicateButton, type SendDuplicate } from "@/components/scenario/dupli
 import { ScenarioStateChip } from "@/components/scenario/scenario-state-chip";
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { buttonVariants } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/choice";
 import { StatePanel } from "@/components/ui/state-panel";
 import { Panel, PanelTitle } from "@/components/ui/panel";
 import type { AlternativeOrigin } from "@/db/load-alternative-origin";
@@ -21,7 +20,7 @@ import {
 } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
 
-import { CompareForm, PICKED } from "./compare-form";
+import { CompareForm, CompareSelection, CompareTick } from "./compare-form";
 import { MarginFigure, MarginState } from "./margin";
 
 // docs/domain.md, "The project page", and ADR 0017: the scenario that speaks for the project in a
@@ -50,8 +49,8 @@ export type ProjectScenariosProps = {
 /** What the card and the branches share of the page. */
 type Shared = Pick<ProjectScenariosProps, "project" | "categories" | "activity" | "duplicate"> & {
   query: string;
-  /** The one comparison form's id, or null when there is nothing to tick. */
-  compareId: string | null;
+  /** Whether there is something to compare, so each scenario has its tick. */
+  picking: boolean;
 };
 
 /** The project's scenarios: the one that speaks for it, and the others hanging from it. */
@@ -66,7 +65,6 @@ export function ProjectScenarios({
   query = "",
 }: ProjectScenariosProps) {
   const t = useTranslations("Project");
-  const formId = useId();
   const titleId = useId();
   const { scenarios } = project;
 
@@ -103,48 +101,50 @@ export function ProjectScenarios({
     // Extra costs are restricted money: duplicating needs rate access (ADR 0005).
     duplicate: rateAccess ? duplicate : undefined,
     query,
-    compareId: picking ? formId : null,
+    picking,
   };
 
   return (
-    <section aria-label={t("scenarios")} className="flex min-w-0 flex-col">
-      {shown.state === "unchosen" ? (
-        <NoneChosen count={shown.count} />
-      ) : (
-        <ShownCard scenario={shown.scenario} shared={shared} />
-      )}
-      <div className="relative flex min-h-4 flex-wrap items-center justify-between gap-3 py-2 ps-11">
-        {branches.length > 0 && (
-          <>
-            {/* The thread, from the card down to the branches. */}
-            <span aria-hidden className="absolute inset-y-0 start-4 w-px bg-border" />
-            <h2 id={titleId} className="py-1.5 text-body font-semibold">
-              {t(shown.state === "unchosen" ? "branches.all" : "branches.others", {
-                count: branches.length,
-              })}
-            </h2>
-          </>
+    <CompareSelection>
+      <section aria-label={t("scenarios")} className="flex min-w-0 flex-col">
+        {shown.state === "unchosen" ? (
+          <NoneChosen count={shown.count} />
+        ) : (
+          <ShownCard scenario={shown.scenario} shared={shared} />
         )}
-        {action && <div className="ms-auto">{action}</div>}
-      </div>
-      {branches.length > 0 && (
-        // role="list": Tailwind removes list-style, and Safari then drops the list's semantics.
-        <ul role="list" aria-labelledby={titleId} className="flex flex-col gap-2">
-          {branches.map((scenario, index) => (
-            <Branch
-              key={scenario.id}
-              scenario={scenario}
-              shared={shared}
-              last={index === branches.length - 1}
-            />
-          ))}
-        </ul>
-      )}
-      <div className="flex flex-col gap-2 ps-11 pt-3">
-        {picking && <CompareForm id={formId} action={compare.action} access={compare.access} />}
-        <p className="text-small text-muted-foreground">{t("note")}</p>
-      </div>
-    </section>
+        <div className="relative flex min-h-4 flex-wrap items-center justify-between gap-3 py-2 ps-11">
+          {branches.length > 0 && (
+            <>
+              {/* The thread, from the card down to the branches. */}
+              <span aria-hidden className="absolute inset-y-0 start-4 w-px bg-border" />
+              <h2 id={titleId} className="py-1.5 text-body font-semibold">
+                {t(shown.state === "unchosen" ? "branches.all" : "branches.others", {
+                  count: branches.length,
+                })}
+              </h2>
+            </>
+          )}
+          {action && <div className="ms-auto">{action}</div>}
+        </div>
+        {branches.length > 0 && (
+          // role="list": Tailwind removes list-style, and Safari then drops the list's semantics.
+          <ul role="list" aria-labelledby={titleId} className="flex flex-col gap-2">
+            {branches.map((scenario, index) => (
+              <Branch
+                key={scenario.id}
+                scenario={scenario}
+                shared={shared}
+                last={index === branches.length - 1}
+              />
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-col gap-2 ps-11 pt-3">
+          {picking && <CompareForm action={compare.action} access={compare.access} />}
+          <p className="text-small text-muted-foreground">{t("note")}</p>
+        </div>
+      </section>
+    </CompareSelection>
   );
 }
 
@@ -216,11 +216,14 @@ function ShownCard({ scenario, shared }: { scenario: PortfolioScenario; shared: 
         )}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t pt-3">
-        {shared.compareId && (
-          <label className="me-auto flex min-h-8 items-center gap-2 text-small text-muted-foreground">
-            <CompareTick scenario={scenario} formId={shared.compareId} />
+        {shared.picking && (
+          <CompareTick
+            id={scenario.id}
+            name={scenario.name}
+            className="me-auto min-h-8 text-small text-muted-foreground"
+          >
             <span aria-hidden>{t("compare")}</span>
-          </label>
+          </CompareTick>
         )}
         <Duplicate scenario={scenario} shared={shared} />
         <Link
@@ -267,7 +270,7 @@ function Branch({
         <Icon className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-card px-3 py-3">
-        {shared.compareId && <CompareTick scenario={scenario} formId={shared.compareId} />}
+        {shared.picking && <CompareTick id={scenario.id} name={scenario.name} />}
         <div className="flex min-w-0 flex-1 basis-40 flex-col">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <Link
@@ -299,18 +302,6 @@ function Branch({
 function useMargin(scenario: PortfolioScenario, { project, categories }: Shared) {
   if (!scenario.money) return null;
   return marginOf(scenario.money, categoryNames({ categories }), project.pricingModel);
-}
-
-function CompareTick({ scenario, formId }: { scenario: PortfolioScenario; formId: string }) {
-  const t = useTranslations("Comparison.pick");
-  return (
-    <Checkbox
-      name={PICKED}
-      value={scenario.id}
-      form={formId}
-      aria-label={t("label", { name: scenario.name })}
-    />
-  );
 }
 
 function Duplicate({ scenario, shared }: { scenario: PortfolioScenario; shared: Shared }) {
