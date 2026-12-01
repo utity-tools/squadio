@@ -37,11 +37,17 @@ function interrupts(status: SaveStatus): status is Interrupting {
  * The window that interrupts when saving stops for good (Errors board, section 4), beside the
  * header's status, which keeps saying why. A conflict has one safe way on, a reload; a deleted
  * copy, the app's Inicio (`/home`, not the landing at `/`) or a new demo; a session that ended, the
- * sign-in or the demo. None closes with
+ * demo and, while sign-up is open, the sign-in, which has no buttons otherwise. None closes with
  * Escape or an outside click, which would leave edits that are never saved. The day's limit, and
  * a signed-in account on the demo, let the person keep looking, and do not come back.
  */
-export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
+export function SaveStoppedDialog({
+  status,
+  signUpOpen,
+}: {
+  status: SaveStatus;
+  signUpOpen: boolean;
+}) {
   const t = useTranslations("SaveStatus");
   const tDialog = useTranslations("SaveDialog");
   // A whole load, not a client one: the page may be the demo already, and its editor has stopped.
@@ -64,7 +70,9 @@ export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
       >
         <AlertDialogHeader icon={icon} tone={tone}>
           <AlertDialogTitle>{t(status)}</AlertDialogTitle>
-          <AlertDialogDescription>{tDialog(status)}</AlertDialogDescription>
+          <AlertDialogDescription>
+            {tDialog(status === "signed-out" && !signUpOpen ? "signed-out-closed" : status)}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           {status === "conflict" && (
@@ -82,7 +90,7 @@ export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
               </AlertDialogAction>
             </>
           )}
-          {status === "signed-out" && (
+          {status === "signed-out" && signUpOpen && (
             <>
               <AlertDialogCancel asChild>
                 <a href={demo}>{tDialog("demo")}</a>
@@ -91,6 +99,11 @@ export function SaveStoppedDialog({ status }: { status: SaveStatus }) {
                 <Link href="/sign-in">{tDialog("signIn")}</Link>
               </AlertDialogAction>
             </>
+          )}
+          {status === "signed-out" && !signUpOpen && (
+            <AlertDialogAction asChild>
+              <a href={demo}>{tDialog("demo")}</a>
+            </AlertDialogAction>
           )}
           {dismissible && <AlertDialogAction>{tDialog("keepLooking")}</AlertDialogAction>}
         </AlertDialogFooter>

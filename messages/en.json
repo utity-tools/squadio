@@ -710,6 +710,7 @@
     "gone": "Demo copies are deleted after 30 days without use. You can start another from the sample data.",
     "limit": "No more copies of the demo can be created today. Try again tomorrow. You can keep looking at the demo without saving.",
     "signed-out": "This change was not saved. Sign in again to go on with your organization, or open the demo without an account.",
+    "signed-out-closed": "This change was not saved. You can open the demo without an account.",
     "signed-in": "Sign out to try the demo. You can keep looking at it without saving.",
     "signIn": "Sign in",
     "home": "Go to the home page",

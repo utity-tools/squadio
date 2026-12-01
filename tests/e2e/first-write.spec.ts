@@ -61,6 +61,10 @@ test("a forged session makes no copy, and the demo can be edited once it is clea
   await remove(page, "Tech lead");
 
   await expect(ended(page)).toBeVisible();
+  // Sign-up is off here: the sign-in page has no buttons, so nothing leads to it.
+  await expect(ended(page)).toContainText("Puedes abrir la demo sin cuenta.");
+  await expect(ended(page).getByRole("link", { name: "Entrar" })).toHaveCount(0);
+  await expect(ended(page).getByRole("link", { name: "Abrir la demo" })).toBeFocused();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
@@ -103,7 +107,7 @@ for (const [label, end] of Object.entries(ENDED)) {
   });
 }
 
-test("a member whose session expired on their own scenario can sign in again", async ({
+test("a session expired on its own scenario leads nowhere while sign-up is off", async ({
   page,
   signInAs,
   database,
@@ -119,8 +123,12 @@ test("a member whose session expired on their own scenario can sign in again", a
     page.getByRole("heading", { level: 1, name: "No encontramos esta página" }),
   ).toBeVisible();
   await expectNoAxeViolations(page);
-  await page.getByRole("link", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/sign-in/);
+  // The whole answer is in by now: «Entrar» streams in with the page when it is offered.
+  await page.reload({ waitUntil: "load" });
+  await expect(
+    page.getByRole("heading", { level: 1, name: "No encontramos esta página" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar" })).toHaveCount(0);
   expect(await cookieNames(page)).not.toContain(VISITOR_COOKIE);
 });
 
