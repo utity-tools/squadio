@@ -75,3 +75,20 @@ test("gives each tick to compare 44 px, and its edge marks it", async ({ page })
     await expect(ticks.nth(at)).toBeChecked();
   }
 });
+
+test("gives the sidebar's rows 44 px on a tablet held sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto("/home");
+  const banner = page.getByRole("banner");
+  await expectHydrated(banner.getByRole("button", { name: "Plegar la barra lateral" }));
+
+  const rows = await banner
+    .locator("nav a, button")
+    .evaluateAll((elements) =>
+      elements
+        .filter((element) => element.checkVisibility())
+        .map((element) => element.getBoundingClientRect().height),
+    );
+  expect(rows.length).toBeGreaterThan(6);
+  expect(Math.min(...rows)).toBeGreaterThanOrEqual(43.5);
+});
