@@ -1,0 +1,155 @@
+import type { Page } from "@playwright/test";
+
+import { copyId } from "@/lib/visitors/copy-id";
+
+import { expectHydrated } from "./support/hydration";
+import { historySteps, openHistory } from "./support/scenario-card";
+import { expect, test } from "./support/signed-in";
+
+// The main flows of a signed-in member (ADR 0012, amendment of 2026-11-23), each read back after a
+// reload: people, categories, a project, its scenarios and their revisions. Each test signs in an
+// account of its own, in an organization holding a copy of the demo's synthetic rows. Needs the
+// demo organization (`pnpm db:migrate` and `pnpm db:seed`).
+
+const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const PORTAL = demoId(100);
+const GUIDE_SCENARIO = demoId(200);
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const sheet = (page: Page) => page.getByRole("dialog");
+const field = (page: Page, name: string | RegExp) => sheet(page).getByRole("textbox", { name });
+const toast = (page: Page) => page.locator("[data-slot=toast]");
+const person = (page: Page, name: string) =>
+  page
+    .getByRole("list", { name: "Personas" })
+    .getByRole("listitem")
+    .filter({ hasText: new RegExp(`^${name}`) });
+const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
+
+/** Presses a button once its handlers run. */
+async function press(page: Page, name: string) {
+  await expectHydrated(button(page, name));
+  await button(page, name).click();
+}
+
+test("a member adds a person, then edits them", async ({ page, signInAs }) => {
+  await signInAs("member");
+  await page.goto("/people");
+  await press(page, "Añadir persona");
+  await field(page, "Nombre").fill("Synthetic Person");
+  await sheet(page)
+    .getByRole("combobox", { name: "Categoría" })
+    .selectOption({ label: "DevOps Engineer" });
+  await field(page, /^Jornada/).fill("32,5");
+  await button(page, "Guardar persona").click();
+
+  await expect(sheet(page)).toBeHidden();
+  await expect(toast(page)).toContainText("Persona «Synthetic Person» guardada");
+  await expect(person(page, "Synthetic Person")).toContainText(/32,5\sh\/sem/);
+
+  await press(page, "Editar Synthetic Person");
+  await expect(field(page, "Nombre")).toHaveValue("Synthetic Person");
+  await field(page, /^Jornada/).fill("20");
+  await field(page, /^Área/).fill("Plataforma");
+  await button(page, "Guardar persona").click();
+
+  await expect(sheet(page)).toBeHidden();
+  await page.reload();
+  await expect(person(page, "Synthetic Person")).toHaveCount(1);
+  await expect(person(page, "Synthetic Person")).toContainText(/20\sh\/sem/);
+  await expect(person(page, "Synthetic Person")).toContainText("Plataforma");
+});
+
+test("a member adds a category with its cost, then changes its sell rate", async ({
+  page,
+  signInAs,
+}) => {
+  const { organizationId } = await signInAs("member");
+  const project = `/projects/${copyId(PORTAL, organizationId)}`;
+  const costs = page.getByRole("table", { name: "Categorías y costes" });
+  const row = costs.getByRole("row", { name: /^Synthetic Analyst/ });
+  const unfold = () => page.locator("summary", { hasText: "Categorías y costes" }).click();
+
+  await page.goto(project);
+  await unfold();
+  await press(page, "Añadir categoría");
+  await field(page, "Nombre").fill("Synthetic Analyst");
+  await field(page, /^Salario bruto anual/).fill("40.000");
+  await field(page, /^Seguridad Social/).fill("30");
+  await field(page, /^Otros costes anuales/).fill("3.000");
+  await field(page, /^Tarifa de venta/).fill("50");
+  await button(page, "Guardar categoría").click();
+
+  await expect(sheet(page)).toBeHidden();
+  await expect(toast(page)).toContainText("Categoría «Synthetic Analyst» guardada");
+  // 40.000 € + 30 % + 3.000 €.
+  await expect(row).toContainText(/55\.000\s€/);
+  await expect(row).toContainText(/50,00\s€\/h/);
+
+  await press(page, "Editar Synthetic Analyst");
+  await field(page, /^Tarifa de venta/).fill("62,50");
+  await button(page, "Guardar categoría").click();
+
+  await expect(sheet(page)).toBeHidden();
+  await page.reload();
+  await unfold();
+  await expect(row).toContainText(/55\.000\s€/);
+  await expect(row).toContainText(/62,50\s€\/h/);
+});
+
+test("a member renames a project, and its name stays", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
+  await press(page, "Editar proyecto");
+  await field(page, "Nombre").fill("Renamed portal");
+  await button(page, "Guardar cambios").click();
+
+  await expect(sheet(page)).toBeHidden();
+  const heading = page.getByRole("heading", { level: 1, name: "Renamed portal" });
+  await expect(heading).toBeVisible();
+  await page.reload();
+  await expect(heading).toBeVisible();
+});
+
+test("a member creates a scenario, which the project then lists", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  const project = `/projects/${copyId(PORTAL, organizationId)}`;
+  await page.goto(project);
+  const scenarios = page.getByRole("region", { name: "Escenarios" });
+  const listed = scenarios.getByRole("link", { name: /^(Plan|Escenario) / });
+  await expect(scenarios.getByRole("link", { name: "Plan A", exact: true })).toBeVisible();
+  const before = await listed.count();
+  await press(page, "Crear escenario");
+
+  await expect(page).toHaveURL(/\/scenarios\/[0-9a-f-]{36}/);
+  const name = await page.getByRole("heading", { level: 1 }).innerText();
+  await page.goto(project);
+  await expect(scenarios.getByRole("link", { name, exact: true })).toBeVisible();
+  await expect(listed).toHaveCount(before + 1);
+});
+
+test("a member duplicates their scenario and saves a revision of the copy", async ({
+  page,
+  signInAs,
+}) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/scenarios/${copyId(GUIDE_SCENARIO, organizationId)}`);
+  const duplicate = banner(page).getByRole("button", { name: "Duplicar" });
+  await expectHydrated(duplicate);
+  await duplicate.click();
+
+  const heading = page.getByRole("heading", { level: 1, name: "Plan A (copia)" });
+  await expect(heading).toBeVisible();
+  const save = banner(page).getByRole("button", { name: "Guardar revisión" });
+  await expectHydrated(save);
+  await save.click();
+
+  await expect(banner(page).getByRole("status").filter({ hasText: "Revisión" })).toHaveText(
+    "Revisión 1 guardada",
+  );
+  await page.reload();
+  await expect(heading).toBeVisible();
+  await openHistory(page);
+  // The author's name, not «visitante».
+  await expect(historySteps(page).first()).toContainText("Synthetic member guardó la revisión 1");
+});
