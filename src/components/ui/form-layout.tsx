@@ -51,11 +51,11 @@ export function FormPanel({ title, description, footer, children, onSubmit }: Fo
   );
 }
 
-/** Side by side at the end, or one under the other: its own width decides. */
+/** Side by side at the end, as in a side panel, or one under the other in a phone's width. */
 export function FormFooter({ children }: { children: ReactNode }) {
   return (
     <div className="@container shrink-0 border-t">
-      <div className="flex flex-col-reverse items-stretch gap-2 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] @md:flex-row @md:items-center @md:justify-end">
+      <div className="flex flex-col-reverse items-stretch gap-2 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] @min-[27.25rem]:flex-row @min-[27.25rem]:items-center @min-[27.25rem]:justify-end">
         {children}
       </div>
     </div>

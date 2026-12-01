@@ -13,8 +13,10 @@ import { Checkbox, Radio } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
 import { FormDialog, FormSheet } from "@/components/ui/form-layout";
+import { OptionCard } from "@/components/ui/option-card";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
+import { UnitInput } from "@/components/ui/unit-input";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
 
@@ -83,23 +85,24 @@ type TextProps = {
 function Text({ label, value = "", unit, help, optional, type, onChange }: TextProps) {
   return (
     <Field label={label} help={help} optional={optional}>
-      {(control) => (
-        <span className="relative">
+      {(control) =>
+        unit ? (
+          <UnitInput
+            {...control}
+            unit={unit}
+            defaultValue={value}
+            onChange={(event) => onChange?.(event.target.value)}
+          />
+        ) : (
           <input
             {...control}
             type={type}
             defaultValue={value}
             onChange={(event) => onChange?.(event.target.value)}
-            inputMode={unit ? "decimal" : undefined}
-            className={cn(controlClassName({ numeric: Boolean(unit) }), unit && "pe-16")}
+            className={controlClassName()}
           />
-          {unit && (
-            <span className="pointer-events-none absolute inset-y-px end-px flex w-14 items-center justify-center rounded-e-md border-s border-input bg-subtle text-small text-muted-foreground">
-              {unit}
-            </span>
-          )}
-        </span>
-      )}
+        )
+      }
     </Field>
   );
 }
@@ -119,24 +122,14 @@ function Options({
       <legend className="mb-1.5 text-body font-medium">{legend}</legend>
       <div className="grid gap-2 @sm:grid-cols-2">
         {options.map(([name, hint], index) => (
-          <label
+          <OptionCard
             key={name}
-            className={cn(
-              "flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3",
-              at === index ? "border-brand-solid" : "hover:bg-subtle",
-            )}
-          >
-            <Radio
-              name={group}
-              checked={at === index}
-              onChange={() => setAt(index)}
-              className="mt-1"
-            />
-            <span>
-              <span className="block text-body font-semibold">{name}</span>
-              <span className="text-small text-muted-foreground">{hint}</span>
-            </span>
-          </label>
+            name={group}
+            label={name}
+            hint={hint}
+            checked={at === index}
+            onChange={() => setAt(index)}
+          />
         ))}
       </div>
     </fieldset>
