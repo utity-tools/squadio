@@ -1,9 +1,9 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { WifiIcon, WifiOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ConnectionBand } from "@/components/shell/connection-banner";
 import { Button } from "@/components/ui/button";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import type { SceneName } from "@/components/ui/scene";
@@ -127,41 +127,18 @@ export function Loading() {
   );
 }
 
-const linksOf = (t: Say) =>
-  [
-    ["off", WifiOffIcon, t("noConnection"), t("nothingCanBeSavedUntil")],
-    ["on", WifiIcon, t("connectionRecovered"), t("savingYourChanges")],
-  ] as const;
-
 export function Connection() {
   const t = useSay();
   return (
     <Doc id="connection">
       <div className="grid gap-4 md:grid-cols-2">
-        {linksOf(t).map(([state, Icon, title, detail]) => (
+        {(["off", "back"] as const).map((state) => (
           <div key={state} className="overflow-hidden rounded-xl border bg-card">
-            <div className="flex min-h-12 items-center gap-3 border-b px-4 py-2 text-body">
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-full",
-                  state === "off"
-                    ? "tint-warn text-status-warn-text"
-                    : "tint-ok text-status-ok-text",
-                )}
-              >
-                <Icon className="size-4" />
-              </span>
-              <p className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold">{title}</span>
-                <span className="text-small text-muted-foreground">{detail}</span>
-              </p>
-              {state === "off" && (
-                <Button size="sm" variant="outline">
-                  {t("retry")}
-                </Button>
-              )}
-            </div>
+            <ConnectionBand
+              state={state}
+              title={t(state === "off" ? "noConnection" : "connectionRecovered")}
+              detail={state === "off" ? t("nothingCanBeSavedUntil") : undefined}
+            />
             <div
               aria-hidden
               className={cn(
