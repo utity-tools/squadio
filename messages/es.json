@@ -1511,8 +1511,9 @@
       "column": "Comparar",
       "submit": "Comparar",
       "hint": "Marca dos o tres escenarios para verlos lado a lado.",
-      "tooFew": "Marca al menos dos escenarios.",
-      "tooMany": "Marca tres escenarios como mucho."
+      "marked": "{count, plural, one {# marcado: marca otro para comparar.} other {# marcados.}}",
+      "most": "{count} marcados, el máximo.",
+      "unmark": "Desmarcar"
     },
     "amountWithPoints": "{amount} · {points}"
   },

@@ -1511,8 +1511,9 @@
       "column": "Compare",
       "submit": "Compare",
       "hint": "Tick two or three scenarios to see them side by side.",
-      "tooFew": "Tick at least two scenarios.",
-      "tooMany": "Tick three scenarios at most."
+      "marked": "{count, plural, one {# marked: mark another one to compare.} other {# marked.}}",
+      "most": "{count} marked, the maximum.",
+      "unmark": "Unmark"
     },
     "amountWithPoints": "{amount} · {points}"
   },
