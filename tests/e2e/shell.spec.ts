@@ -30,8 +30,14 @@ test("from lg the sidebar is the only banner: the logo on top, the theme at its 
   await expect(banner.getByRole("radiogroup", { name: "Tema" })).toBeVisible();
   // It stays in view at the window's height.
   expect((await banner.boundingBox())?.height).toBe(page.viewportSize()?.height);
+  // Once there is something to scroll: Inicio's content streams in after the sidebar.
+  const overflow = () =>
+    page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  await expect.poll(overflow).toBeGreaterThan(100);
   await page.mouse.wheel(0, 2000);
-  expect((await banner.boundingBox())?.y).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  // Within a pixel: at the very end the browser scrolls to a whole one, past a fractional height.
+  await expect.poll(async () => Math.abs((await banner.boundingBox())?.y ?? NaN)).toBeLessThan(1);
 });
 
 test("a visitor's sidebar names the demo, with its chip and its fictitious figures", async ({
