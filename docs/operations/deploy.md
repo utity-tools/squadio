@@ -314,10 +314,12 @@ so the app makes a copy only for a request the rule counts (ADR 0011, amended 20
 publish the session cookie's condition before production runs that change, and never exempt another
 cookie, header or path without changing `src/lib/visitors/first-write.ts` first.
 
-After publishing, check in production, waiting 10 minutes between the first and the second:
+After publishing, check the three below. The first needs signing in, which production does not allow
+while sign-up is off: run it on a preview, whose branch must contain the app's half of this (the
+rule covers the previews too). Run the other two in production. Wait 10 minutes before the second:
 
-1. **Signed in,** in your own organization: save more than ten times within ten minutes. All are
-   saved, and the project's firewall log shows no denial.
+1. **On a preview, signed in,** in your own organization: save more than ten times within ten
+   minutes. All are saved, and the project's firewall log shows no denial.
 2. **Signed out,** in a private window: open the demo, change the team, and delete the
    `squadio_visitor` cookie after each change before opening the demo again. The eleventh change
    within ten minutes is not saved, and the firewall log shows a denial.

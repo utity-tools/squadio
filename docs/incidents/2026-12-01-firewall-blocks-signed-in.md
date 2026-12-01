@@ -3,8 +3,9 @@
 - **Date:** 2026-12-01
 - **Duration:** latent since sign-in shipped; about five minutes of denials observed, on a preview
 - **Impact:** a signed-in account's eleventh action within ten minutes was denied with a 403, and
-  forms without a catch lost their page. No data lost. The rule covers the whole project, so
-  production is very probably affected too, but no denial was observed there.
+  forms without a catch lost their page. No data lost. The rule covers production
+  too, but sign-up is off there, so nobody is known to be able to sign in and meet it; no denial
+  was observed there.
 - **Status:** the app's half is fixed; the rule changes after it is deployed
 
 ## Summary

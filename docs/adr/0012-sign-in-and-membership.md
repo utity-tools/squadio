@@ -297,4 +297,9 @@ Decided when the code lands, as amendments here (settled on 2026-11-03, see
   ([ADR 0011](0011-saving-edits-and-the-visitor-copy.md#amendments), amended the same day). The
   account reads the demo, and edits a copy its browser already has; to try the demo it signs out
   first, and may still adopt the copy after signing in. A scenario's and a revision's page not
-  found offer to sign in to whoever is signed out, the same for every id.
+  found offer to sign in to whoever is signed out, the same for every id (only while sign-up is
+  open; see the next entry).
+- **2026-12-01, «Entrar» only while sign-up is open:** with sign-up off the sign-in page shows no
+  buttons, for members that exist either, so a scenario's and a revision's page not found, and the
+  window of a save whose session ended, no longer lead to it then. The landing's «Entrar» stays: the
+  sign-in page says there that accounts are closed.
