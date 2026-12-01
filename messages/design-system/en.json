@@ -597,7 +597,7 @@
       "errors": {
         "name": "Errors",
         "rules": [
-          "Code, what is going on, what to do, a main button and a way out, beside the missing screen in outline.",
+          "What is going on (with its code, if it has one), what to do, a main button and a way out, beside the missing screen in outline.",
           "Inside the app the sidebar stays."
         ],
         "build": [
@@ -1541,8 +1541,7 @@
         "everyProjectHasAChosen": "Every project has a chosen scenario.",
         "noConnection": "No connection",
         "nothingCanBeSavedUntil": "Nothing can be saved until it is back.",
-        "connectionRecovered": "Connection recovered",
-        "savingYourChanges": "Saving your changes…"
+        "connectionRecovered": "Connection recovered"
       }
     }
   }
