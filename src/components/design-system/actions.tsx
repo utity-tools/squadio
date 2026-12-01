@@ -9,8 +9,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox, Radio } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
@@ -124,8 +126,7 @@ function Options({
               at === index ? "border-brand-solid" : "hover:bg-subtle",
             )}
           >
-            <input
-              type="radio"
+            <Radio
               name={group}
               checked={at === index}
               onChange={() => setAt(index)}
@@ -258,7 +259,7 @@ export function Person() {
             footer={
               <>
                 <label className="flex flex-1 items-center gap-2 text-small">
-                  <input type="checkbox" />
+                  <Checkbox />
                   {t("addAnotherOneNext")}
                 </label>
                 <SheetClose asChild>
@@ -273,10 +274,10 @@ export function Person() {
             <Text label={t("name")} />
             <Field label={t("category")}>
               {(control) => (
-                <select {...control} className={controlClassName()}>
+                <Select {...control}>
                   <option>{t("chooseACategory")}</option>
                   <option>Senior Developer</option>
-                </select>
+                </Select>
               )}
             </Field>
             <Text label={t("weeklyHours")} unit={t("hWeek")} value="40" />
@@ -317,7 +318,7 @@ export function Member() {
                 at === index ? "border-brand-solid" : "hover:bg-subtle",
               )}
             >
-              <input type="radio" name="who" checked={at === index} onChange={() => setAt(index)} />
+              <Radio name="who" checked={at === index} onChange={() => setAt(index)} />
               <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-semibold">{name}</span>
@@ -334,10 +335,10 @@ export function Member() {
         <Text label={t("allocation")} unit="%" value={share} onChange={setShare} />
         <Field label={t("reportsTo")}>
           {(control) => (
-            <select {...control} className={controlClassName()}>
+            <Select {...control}>
               <option>Project manager</option>
               <option>{t("nobody")}</option>
-            </select>
+            </Select>
           )}
         </Field>
       </div>
@@ -404,8 +405,7 @@ export function Compare() {
                     full && !on ? "text-muted-foreground" : "cursor-pointer hover:bg-subtle",
                   )}
                 >
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={on}
                     disabled={full && !on}
                     onChange={() =>

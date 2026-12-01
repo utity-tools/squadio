@@ -5,6 +5,7 @@ import { type FormEvent, useId, useState } from "react";
 
 import { useScenarioStore } from "@/components/scenario/scenario-editor";
 import { Button } from "@/components/ui/button";
+import { Radio } from "@/components/ui/choice";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
 import { madridToday } from "@/lib/bench/occupancy";
 import {
   EXAMPLE_TEAMS,
@@ -27,7 +29,7 @@ import {
 import type { Change } from "@/lib/scenarios/change";
 import { cn } from "@/lib/utils";
 
-import { FIELD, useFieldProblem } from "./fields";
+import { useFieldProblem } from "./fields";
 
 export type ExampleTeamDialogProps = {
   /** Applies the example's adds as one step (the store's `dispatchAll`). */
@@ -126,13 +128,12 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
                       selected && "border-primary ring-1 ring-primary",
                     )}
                   >
-                    <input
-                      type="radio"
+                    <Radio
                       name={`${formId}-example`}
                       value={example.id}
                       checked={selected}
                       onChange={() => pick(example)}
-                      className="mt-0.5 accent-primary"
+                      className="mt-0.5 *:focus-visible:outline-none"
                     />
                     <span className="flex flex-col gap-0.5">
                       <span className="font-medium">{t(`teams.${example.id}.name`)}</span>
@@ -269,11 +270,10 @@ function RoleRow({
         {format.number(role.allocation / 100, { style: "percent" })}
       </td>
       <td className="py-2">
-        <select
+        <Select
           id={selectId}
           value={choice ?? ""}
           onChange={(event) => onChoose(event.target.value)}
-          className={FIELD}
           {...fieldProps}
           // The hint that the organization lacks the role's category stays read with the problem.
           aria-describedby={
@@ -291,7 +291,7 @@ function RoleRow({
             </option>
           ))}
           <option value={OMIT}>{t("omit")}</option>
-        </select>
+        </Select>
         {matched === null && (
           <p id={hintId} className="mt-1 text-caption text-muted-foreground">
             {t("noMatch", { role: role.projectRole })}

@@ -6,6 +6,7 @@ import { DuplicateButton, type SendDuplicate } from "@/components/scenario/dupli
 import { ScenarioStateChip } from "@/components/scenario/scenario-state-chip";
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/choice";
 import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
 import { Panel, PanelTitle } from "@/components/ui/panel";
 import type { AlternativeOrigin } from "@/db/load-alternative-origin";
@@ -302,13 +303,11 @@ function useMargin(scenario: PortfolioScenario, { project, categories }: Shared)
 function CompareTick({ scenario, formId }: { scenario: PortfolioScenario; formId: string }) {
   const t = useTranslations("Comparison.pick");
   return (
-    <input
-      type="checkbox"
+    <Checkbox
       name={PICKED}
       value={scenario.id}
       form={formId}
       aria-label={t("label", { name: scenario.name })}
-      className="size-4 shrink-0 accent-brand-solid"
     />
   );
 }

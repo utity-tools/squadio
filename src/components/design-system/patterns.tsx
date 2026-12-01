@@ -22,6 +22,7 @@ import { Chip } from "@/components/ui/chip";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
 import { FilterList } from "@/components/ui/filter-list";
+import { Select } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 
 import { Doc, Sample } from "./doc";
@@ -34,7 +35,6 @@ import {
   SettingsSection,
   Standalone,
 } from "./upcoming-patterns";
-import { Select } from "./upcoming";
 
 const useSample = () => useTranslations("DesignSystem.samples.patterns");
 

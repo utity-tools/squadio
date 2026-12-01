@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
 import { madridToday } from "@/lib/bench/occupancy";
 import type { Change } from "@/lib/scenarios/change";
 import { newMember } from "@/lib/scenarios/new-member";
@@ -134,14 +135,13 @@ export function AddMemberDialog({
             <label htmlFor={whoId} className="text-body font-medium">
               {t("who")}
             </label>
-            <select
+            <Select
               id={whoId}
               value={choice}
               onChange={(event) => {
                 const { value } = event.target;
                 choose(isChoice(value) ? value : "");
               }}
-              className={FIELD}
               {...problem.fieldProps("who")}
             >
               <option value="" disabled>
@@ -172,7 +172,7 @@ export function AddMemberDialog({
                   </optgroup>
                 );
               })}
-            </select>
+            </Select>
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={roleId} className="text-body font-medium">

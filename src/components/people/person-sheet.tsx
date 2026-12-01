@@ -6,7 +6,9 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 
 import type { SavePersonState } from "@/app/[locale]/people/actions";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/choice";
 import { Field, controlClassName } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import {
   Sheet,
   SheetClose,
@@ -208,13 +210,12 @@ function PersonFormBody({
         <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
           <Field label={t("category")} error={categoryError}>
             {(control) => (
-              <select
+              <Select
                 {...control}
                 name="categoryId"
                 value={categoryId}
                 onChange={(event) => setCategoryId(event.target.value)}
                 required
-                className={TEXT}
               >
                 <option value="" disabled>
                   {t("chooseCategory")}
@@ -224,7 +225,7 @@ function PersonFormBody({
                     {option.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
           <Field label={t("weeklyHours")} error={hoursError}>
@@ -275,14 +276,13 @@ function PersonFormBody({
         </Field>
 
         <div className="flex items-start gap-2">
-          <input
+          <Checkbox
             id={activeId}
-            type="checkbox"
             name="active"
             checked={active}
             onChange={(event) => setActive(event.target.checked)}
             aria-describedby={`${activeId}-help`}
-            className="mt-0.5 size-4 accent-primary"
+            className="mt-0.5"
           />
           <div className="flex flex-col gap-0.5">
             <label htmlFor={activeId} className="text-body font-medium">
@@ -309,12 +309,7 @@ function PersonFormBody({
       <footer className="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t bg-popover px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {!person && (
           <label className="me-auto flex items-center gap-2 text-body">
-            <input
-              type="checkbox"
-              checked={another}
-              onChange={(event) => setAnother(event.target.checked)}
-              className="size-4 accent-primary"
-            />
+            <Checkbox checked={another} onChange={(event) => setAnother(event.target.checked)} />
             {t("another")}
           </label>
         )}

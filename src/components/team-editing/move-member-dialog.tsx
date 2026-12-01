@@ -12,10 +12,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
 import type { Change } from "@/lib/scenarios/change";
 import { moveTargets } from "@/lib/scenarios/move-targets";
 
-import { FIELD, useFieldProblem } from "./fields";
+import { useFieldProblem } from "./fields";
 
 export type MoveMemberDialogProps = {
   id: string;
@@ -70,14 +71,13 @@ export function MoveMemberDialog({
             <label htmlFor={fieldId} className="text-body font-medium">
               {t("reportsTo")}
             </label>
-            <select
+            <Select
               id={fieldId}
               value={reportsTo}
               onChange={(event) => {
                 setReportsTo(event.target.value);
                 problem.clear();
               }}
-              className={FIELD}
               {...problem.fieldProps("reportsTo")}
             >
               {root && <option value={TOP}>{t("nobody")}</option>}
@@ -86,7 +86,7 @@ export function MoveMemberDialog({
                   {nameOf(manager)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {problem.alert}
           <DialogFooter>

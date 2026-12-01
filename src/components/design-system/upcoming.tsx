@@ -1,57 +1,15 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, CircleAlertIcon, XIcon } from "lucide-react";
+import { CheckIcon, CircleAlertIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Tabs } from "radix-ui";
-import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { controlClassName } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
 // The pieces «En diseño» that the samples need. A slice of the redesign that builds one in
 // components/ui takes it from here, and its sample then shows the real one.
-
-const BOX =
-  "grid size-4 shrink-0 appearance-none place-items-center border border-input bg-background transition-colors checked:border-brand-solid checked:bg-brand-solid disabled:cursor-not-allowed disabled:bg-muted";
-
-/** The system's own box, the same on every device. */
-export function Checkbox(props: ComponentProps<"input">) {
-  return (
-    <span className="relative inline-grid shrink-0 place-items-center">
-      <input type="checkbox" className={cn(BOX, "peer rounded-[0.25rem]")} {...props} />
-      <CheckIcon
-        aria-hidden
-        strokeWidth={3}
-        className="pointer-events-none absolute hidden size-3 text-brand-solid-foreground peer-checked:block"
-      />
-    </span>
-  );
-}
-
-export function Radio(props: ComponentProps<"input">) {
-  return (
-    <span className="relative inline-grid shrink-0 place-items-center">
-      <input type="radio" className={cn(BOX, "peer rounded-full")} {...props} />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute hidden size-1.5 rounded-full bg-brand-solid-foreground peer-checked:block"
-      />
-    </span>
-  );
-}
-
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return (
-    <span className="relative flex min-w-0">
-      <select className={cn(controlClassName(), "appearance-none pe-9", className)} {...props} />
-      <ChevronDownIcon
-        aria-hidden
-        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-    </span>
-  );
-}
 
 /** Tabs on a line: a card's or a panel's parts. The other kind is the list's, in its header. */
 export function LineTabs({

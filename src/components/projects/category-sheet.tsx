@@ -8,6 +8,7 @@ import type { SaveCategoryState } from "@/app/[locale]/projects/[id]/actions";
 import { Button } from "@/components/ui/button";
 import { Field, type FieldControlProps, controlClassName } from "@/components/ui/field";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/select";
 import {
   Sheet,
   SheetClose,
@@ -183,13 +184,13 @@ function CategoryFormBody({ action, category, onSaved, small }: CategoryFormBody
           {period === "month" && (
             <Field label={t("payments")} error={errors.payments && t("errors.payments")}>
               {(control) => (
-                <select {...control} name="payments" defaultValue="14" className={TEXT}>
+                <Select {...control} name="payments" defaultValue="14">
                   {PAYMENTS.map((count) => (
                     <option key={count} value={count}>
                       {count}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </Field>
           )}
