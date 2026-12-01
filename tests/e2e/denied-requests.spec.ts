@@ -57,6 +57,43 @@ test("a person", async ({ page, signInAs }) => {
   ).toHaveCount(1);
 });
 
+test("a project", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
+  await press(button(page, "Editar proyecto"));
+  await deny(page);
+  await field(page, "Nombre").fill("Renamed portal");
+  await button(page, "Guardar cambios").click();
+
+  await expect(sheet(page).getByRole("alert")).toHaveText(/^No se ha podido guardar/);
+  await expect(field(page, "Nombre")).toHaveValue("Renamed portal");
+  await expectPage(page, "Customer portal");
+
+  await allow(page);
+  await button(page, "Guardar cambios").click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1, name: "Renamed portal" })).toBeVisible();
+});
+
+test("a new project", async ({ page, signInAs }) => {
+  await signInAs("member");
+  await page.goto("/projects");
+  await press(button(page, "Nuevo proyecto"));
+  await deny(page);
+  await field(page, "Nombre").fill("Synthetic project");
+  await field(page, "Cliente").fill("Synthetic client");
+  await button(page, "Crear proyecto").click();
+
+  await expect(sheet(page).getByRole("alert")).toHaveText(/^No se ha podido crear/);
+  await expect(field(page, "Nombre")).toHaveValue("Synthetic project");
+  await expectPage(page, "Proyectos");
+
+  await allow(page);
+  await button(page, "Crear proyecto").click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}/);
+  await expect(page.getByRole("heading", { level: 1, name: "Synthetic project" })).toBeVisible();
+});
+
 test("a category", async ({ page, signInAs }) => {
   const { organizationId } = await signInAs("member");
   await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
