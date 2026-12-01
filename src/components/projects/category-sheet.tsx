@@ -17,6 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { answered } from "@/lib/actions/answered";
 import {
   type CategoryRateValues,
   MAX_CATEGORY_NAME,
@@ -32,6 +33,7 @@ export type SaveCategoryAction = (
 ) => Promise<SaveCategoryState>;
 
 const INITIAL: SaveCategoryState = { saved: null, error: null, errors: {} };
+const FAILED: SaveCategoryState = { saved: null, error: "failed", errors: {} };
 
 type CategorySheetProps = {
   action: SaveCategoryAction;
@@ -115,7 +117,7 @@ function CategoryFormBody({ action, category, onSaved, small }: CategoryFormBody
     // Not the form's `action`: React would reset the fields after it, losing what was typed.
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
-      const next = await action(state, data);
+      const next = await answered(action, () => FAILED)(state, data);
       setState(next);
       if (next.saved !== null) onSaved(next.saved);
     });

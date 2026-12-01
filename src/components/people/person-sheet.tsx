@@ -17,6 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { answered } from "@/lib/actions/answered";
 import { MAX_PERSON_TEXT, type Person, personFormValues } from "@/lib/people/person-form";
 import { type HeadcountPerson, activePeopleAfterSaving } from "@/lib/rates/small-categories";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export type SavePersonAction = (
 ) => Promise<SavePersonState>;
 
 const INITIAL: SavePersonState = { saved: null, error: null, errors: {} };
+const FAILED: SavePersonState = { saved: null, error: "failed", errors: {} };
 
 /** What rate access lets the form tell: which categories lack a rate, and who rule j counts. */
 export type PersonSheetRates = {
@@ -139,14 +141,7 @@ function PersonFormBody({
     // Not the form's `action`: React would reset the fields after it, losing what was typed.
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
-      let next: SavePersonState;
-      try {
-        next = await action(state, data);
-      } catch {
-        // A request that never answered: keep what was typed and say so.
-        setState({ saved: null, error: "failed", errors: {} });
-        return;
-      }
+      const next = await answered(action, () => FAILED)(state, data);
       if (next.saved === null) {
         setState(next);
         return;

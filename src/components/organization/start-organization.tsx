@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Radio } from "@/components/ui/choice";
 import { controlClassName } from "@/components/ui/field";
+import { answered } from "@/lib/actions/answered";
 import { CONSULTANCY_CONFIG, CONSULTANCY_COST_CONFIG } from "@/lib/organizations/consultancy";
 import { MAX_ORGANIZATION_NAME } from "@/lib/organizations/name";
 import { START_WAYS, type StartWay } from "@/lib/organizations/start";
@@ -35,7 +36,10 @@ type StartOrganizationProps = {
 export function StartOrganization({ canAdopt, action }: StartOrganizationProps) {
   const t = useTranslations("Organization");
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState(action, INITIAL);
+  const [state, formAction, pending] = useActionState(
+    answered(action, () => ({ error: "failed" })),
+    INITIAL,
+  );
   const [way, setWay] = useState<StartWay>("import");
   const id = useId();
   const nameId = `${id}-name`;

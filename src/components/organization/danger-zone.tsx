@@ -16,6 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { controlClassName } from "@/components/ui/field";
+import { answered } from "@/lib/actions/answered";
 
 /** What a delete form's Server Action returns: why it did not delete, or null. */
 export type DeleteFormState = { error: "signed-out" | "no-organization" | "failed" | null };
@@ -42,7 +43,10 @@ type DeleteDialogProps = {
 function DeleteDialog({ kind, action, confirmName }: DeleteDialogProps) {
   const t = useTranslations("Organization.delete");
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState(action, INITIAL);
+  const [state, formAction, pending] = useActionState(
+    answered(action, () => ({ error: "failed" })),
+    INITIAL,
+  );
   const [typed, setTyped] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const id = useId();

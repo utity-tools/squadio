@@ -5,6 +5,7 @@ import { useId, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { OwnOrganization } from "@/db/switch-organization";
+import { answered } from "@/lib/actions/answered";
 
 type OwnOrganizationsProps = {
   organizations: OwnOrganization[];
@@ -30,7 +31,7 @@ export function OwnOrganizations({ organizations, activeId, switchTo }: OwnOrgan
     if (pending) return;
     setFailed(false);
     startTransition(async () => {
-      const result = await switchTo(id);
+      const result = await answered(switchTo, () => ({ ok: false }))(id);
       if (!result.ok) setFailed(true);
       // The button that had the focus goes away with the switch: the list's heading takes it.
       else heading.current?.focus();

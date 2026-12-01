@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import type { PendingInvitation } from "@/db/members";
+import { answered } from "@/lib/actions/answered";
 import { INVITABLE_ROLES, MAX_INVITED_EMAIL } from "@/lib/invitations/rules";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,12 @@ type InvitationsPanelProps = {
 const FIELD = controlClassName();
 const INVITE_INITIAL: InviteFormState = { error: null, invitationId: null, values: null };
 const REVOKE_INITIAL: RevokeFormState = { error: null };
+/** The invitation that could not be sent, with what was typed. */
+const unsentInvitation = (_previous: InviteFormState, form: FormData): InviteFormState => ({
+  error: "failed",
+  invitationId: null,
+  values: { email: String(form.get("email") ?? ""), role: String(form.get("role") ?? "") },
+});
 const EMAIL_ERRORS = new Set(["blank", "invalid", "too-long"]);
 
 /**
@@ -62,7 +69,10 @@ export function InvitationsPanel({
   revoke,
 }: InvitationsPanelProps) {
   const t = useTranslations("Members");
-  const [state, inviteAction, inviting] = useActionState(invite, INVITE_INITIAL);
+  const [state, inviteAction, inviting] = useActionState(
+    answered(invite, unsentInvitation),
+    INVITE_INITIAL,
+  );
   const id = useId();
   const ids = {
     heading: `${id}-invite`,
@@ -182,7 +192,10 @@ function PendingInvitations({
 }: PendingInvitationsProps) {
   const t = useTranslations("Members");
   const format = useFormatter();
-  const [state, revokeAction, revoking] = useActionState(revoke, REVOKE_INITIAL);
+  const [state, revokeAction, revoking] = useActionState(
+    answered(revoke, () => ({ error: "failed" })),
+    REVOKE_INITIAL,
+  );
   // The invitation whose link was just copied.
   const [copied, setCopied] = useState<string | null>(null);
   const headingId = useId();

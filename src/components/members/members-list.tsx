@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { MemberRole, MemberRow } from "@/db/members";
+import { answered } from "@/lib/actions/answered";
 
 /** Why changing a role or removing a member did not happen; the row or the window says so. */
 export type ManageFormState = { error: "signed-out" | "not-owner" | "not-found" | "failed" | null };
@@ -35,6 +36,7 @@ export type RemoveMemberAction = (
 type Manage = { changeRole: ChangeRoleAction; remove: RemoveMemberAction };
 
 const INITIAL: ManageFormState = { error: null };
+const FAILED: ManageFormState = { error: "failed" };
 
 /** The role a member or a viewer can be given instead of their own. */
 const OTHER_ROLE = { member: "viewer", viewer: "member" } as const;
@@ -122,7 +124,7 @@ function MemberControls({ member, manage, onChanged, onRemoved }: MemberControls
   const target = OTHER_ROLE[member.role];
   const [state, changeAction, changing] = useActionState(
     async (previous: ManageFormState, form: FormData) => {
-      const next = await manage.changeRole(previous, form);
+      const next = await answered(manage.changeRole, () => FAILED)(previous, form);
       if (next.error === null) onChanged(target);
       return next;
     },
@@ -178,7 +180,7 @@ function RemoveDialog({ member, remove, onRemoved }: RemoveDialogProps) {
   const errorId = useId();
   const [state, removeAction, removing] = useActionState(
     async (previous: ManageFormState, form: FormData) => {
-      const next = await remove(previous, form);
+      const next = await answered(remove, () => FAILED)(previous, form);
       if (next.error === null) {
         removed.current = true;
         setOpen(false);
