@@ -5,6 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import type { PendingInvitation } from "@/db/members";
 import { INVITABLE_ROLES, MAX_INVITED_EMAIL } from "@/lib/invitations/rules";
 import { cn } from "@/lib/utils";
@@ -108,7 +109,7 @@ export function InvitationsPanel({
             <label htmlFor={ids.role} className="text-body font-medium">
               {t("invite.role")}
             </label>
-            <select
+            <Select
               // A select's reset goes back to the option chosen when it mounted, not to its
               // defaultValue: a refused role mounts it again with that one chosen.
               key={state.values?.role ?? INVITABLE_ROLES[0]}
@@ -116,14 +117,13 @@ export function InvitationsPanel({
               name="role"
               defaultValue={state.values?.role ?? INVITABLE_ROLES[0]}
               aria-describedby={ids.roleHint}
-              className={FIELD}
             >
               {INVITABLE_ROLES.map((role) => (
                 <option key={role} value={role}>
                   {t(`roles.${role}`)}
                 </option>
               ))}
-            </select>
+            </Select>
             <p id={ids.roleHint} className="text-small text-muted-foreground">
               {t("invite.roleHint")}
             </p>

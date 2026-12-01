@@ -6,8 +6,8 @@ import { type Ref, useId } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { controlClassName } from "@/components/ui/field";
 import { LIST_HEADER } from "@/components/ui/filter-list";
+import { Select } from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -27,8 +27,6 @@ import { columnExamples, fieldAt } from "@/lib/import/review";
 
 import { useFieldLabel } from "./kinds";
 import type { LoadedFile } from "./upload-step";
-
-const SELECT = controlClassName();
 
 type ColumnsStepProps<K extends ImportKind> = {
   /** Which file this is: it says which fields a column can feed. */
@@ -126,14 +124,13 @@ export function ColumnsStep<K extends ImportKind>({
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <select
+                        <Select
                           aria-label={t("columns.fieldFor", { column })}
                           value={field ?? ""}
                           onChange={(event) =>
                             // The options are this file's fields, or "" to leave the column out.
                             onMatch(index, (event.target.value || null) as ImportField<K> | null)
                           }
-                          className={SELECT}
                         >
                           <option value="">{t("columns.leaveOut")}</option>
                           {fields.map((option) => (
@@ -141,7 +138,7 @@ export function ColumnsStep<K extends ImportKind>({
                               {label(option)}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                         {isSuggested && (
                           <span className="shrink-0 rounded-sm tint-brand px-1.5 py-0.5 text-caption font-semibold text-brand-text">
                             {t("columns.suggested")}

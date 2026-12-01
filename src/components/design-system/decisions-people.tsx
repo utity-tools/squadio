@@ -4,9 +4,11 @@ import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Radio } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { controlClassName, Field } from "@/components/ui/field";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/select";
 import { Confirm, DecisionBox, Effects, Who } from "./decision-pieces";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
@@ -230,12 +232,7 @@ export function Example() {
                       at === index ? "border-brand-solid" : "hover:bg-subtle",
                     )}
                   >
-                    <input
-                      type="radio"
-                      name="example"
-                      checked={at === index}
-                      onChange={() => setAt(index)}
-                    />
+                    <Radio name="example" checked={at === index} onChange={() => setAt(index)} />
                     <span>
                       <span className="block text-body font-semibold">{name}</span>
                       <span className="text-small text-muted-foreground">{size}</span>
@@ -247,10 +244,10 @@ export function Example() {
                 {chosen?.[2].map(([role, share]) => (
                   <Field key={role} label={`${role} · ${f.percent(share)}`}>
                     {(control) => (
-                      <select {...control} className={controlClassName()}>
+                      <Select {...control}>
                         <option>{role}</option>
                         <option>{t("leaveOut")}</option>
-                      </select>
+                      </Select>
                     )}
                   </Field>
                 ))}

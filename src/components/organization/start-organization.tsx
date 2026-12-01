@@ -6,6 +6,7 @@ import { startTransition, useActionState, useEffect, useId, useRef, useState } f
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { Radio } from "@/components/ui/choice";
 import { controlClassName } from "@/components/ui/field";
 import { CONSULTANCY_CONFIG, CONSULTANCY_COST_CONFIG } from "@/lib/organizations/consultancy";
 import { MAX_ORGANIZATION_NAME } from "@/lib/organizations/name";
@@ -151,8 +152,7 @@ function WayCard({ way, checked, onChange }: WayCardProps) {
         way === "adopt" && "sm:col-span-2",
       )}
     >
-      <input
-        type="radio"
+      <Radio
         name="way"
         value={way}
         checked={checked}
@@ -160,7 +160,7 @@ function WayCard({ way, checked, onChange }: WayCardProps) {
         // Named by the title alone; the rest describes it.
         aria-labelledby={titleId}
         aria-describedby={recommended ? `${recommendedId} ${descriptionId}` : descriptionId}
-        className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none"
+        className="mt-0.5 *:focus-visible:outline-none"
       />
       <span className="flex flex-col items-start gap-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

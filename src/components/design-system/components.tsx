@@ -8,6 +8,7 @@ import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
+import { Checkbox, Radio } from "@/components/ui/choice";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +23,7 @@ import { Field, controlClassName } from "@/components/ui/field";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Kpi, Panel } from "@/components/ui/panel";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -34,7 +36,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Doc, Scroll } from "./doc";
-import { Checkbox, LineTabs, Radio, type Said, Select, Toast } from "./upcoming";
+import { LineTabs, type Said, Toast } from "./upcoming";
 
 const useSample = () => useTranslations("DesignSystem.samples.components");
 
@@ -138,10 +140,10 @@ export function Fields() {
         </Field>
         <Field label={t("category")}>
           {(control) => (
-            <select {...control} className={controlClassName()}>
+            <Select {...control}>
               <option>{t("senior")}</option>
               <option>{t("junior")}</option>
-            </select>
+            </Select>
           )}
         </Field>
         <Field label={t("readOnly")}>

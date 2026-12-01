@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { Checkbox } from "@/components/ui/choice";
 import {
   Table,
   TableBody,
@@ -27,7 +28,6 @@ import {
 import { DecisionBox } from "./decision-pieces";
 import { Doc } from "./doc";
 import { type Figures, useFigures } from "./figures";
-import { Checkbox } from "./upcoming";
 
 const useSay = () => useTranslations("DesignSystem.samples.home");
 type Say = ReturnType<typeof useSay>;

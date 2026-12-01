@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
 import type { Change } from "@/lib/scenarios/change";
 import { type MemberForm, editFromForm, formOf, hoursText } from "@/lib/scenarios/member-form";
 import type { StepRejection } from "@/lib/scenarios/store";
@@ -169,11 +170,10 @@ export function EditMemberDialog({
           </div>
           <div className="flex flex-col gap-1.5">
             {label("personId", t("filledBy"))}
-            <select
+            <Select
               id={ids.personId}
               value={form.personId ?? OPEN_ROLE}
               onChange={(event) => choosePerson(event.target.value)}
-              className={FIELD}
               {...problem.fieldProps("personId")}
             >
               <option value={OPEN_ROLE}>{t("openRoleChoice")}</option>
@@ -187,7 +187,7 @@ export function EditMemberDialog({
                   })}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">

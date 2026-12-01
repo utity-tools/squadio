@@ -15,6 +15,7 @@ import { useScenarioStore } from "@/components/scenario/scenario-editor";
 import { useDragState, useTeamDrag } from "@/components/team-drag/team-drag";
 import { Button } from "@/components/ui/button";
 import { EmptyArt, EmptyState } from "@/components/ui/empty-state";
+import { Select } from "@/components/ui/select";
 import {
   type BenchFilter,
   type BenchGroup,
@@ -121,11 +122,12 @@ export function Bench({
           <label htmlFor={categoryId} className="sr-only">
             {t("category")}
           </label>
-          <select
+          <Select
             id={categoryId}
             value={filter.categoryId ?? ""}
+            size="sm"
+            className="max-w-52 min-w-20 flex-1"
             onChange={(event) => setFilter({ ...filter, categoryId: event.target.value || null })}
-            className={cn(FIELD, "max-w-52 min-w-20 flex-1")}
           >
             <option value="">{t("allCategories")}</option>
             {basis.categories.map((category) => (
@@ -133,7 +135,7 @@ export function Bench({
                 {category.name}
               </option>
             ))}
-          </select>
+          </Select>
           {/*
           The number of people the filter leaves follows each keystroke on screen; a screen reader
           hears it once typing stops, not once per letter.

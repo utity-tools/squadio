@@ -6,6 +6,7 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 import type { ProjectFormState } from "@/app/[locale]/projects/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Radio } from "@/components/ui/choice";
 import { Field, controlClassName } from "@/components/ui/field";
 import {
   Sheet,
@@ -383,8 +384,7 @@ function PricingCard({ model, checked, onChange }: PricingCardProps) {
           {t(`${model}.hint`)}
         </span>
       </span>
-      <input
-        type="radio"
+      <Radio
         name="pricingModel"
         value={model}
         checked={checked}
@@ -392,7 +392,7 @@ function PricingCard({ model, checked, onChange }: PricingCardProps) {
         // Named by the label alone; the hint describes it.
         aria-labelledby={labelId}
         aria-describedby={hintId}
-        className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-none"
+        className="mt-0.5 *:focus-visible:outline-none"
       />
     </label>
   );
