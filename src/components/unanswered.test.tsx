@@ -58,7 +58,7 @@ const cases: Case[] = [
   },
   {
     what: "saving a category",
-    ui: <CategorySheet action={rejects} />,
+    ui: <CategorySheet netAnnualHours={1550} action={rejects} />,
     press: ["Añadir categoría", "Guardar categoría"],
   },
   {

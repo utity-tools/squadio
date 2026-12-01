@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderSite } from "@/test/render-site";
 
@@ -12,6 +12,16 @@ import { Bar } from "./editor";
 import { TeamScreen } from "./editor-table";
 import { Fix } from "./import";
 import { Errors } from "./states";
+
+// Radix's radio group measures its hidden input; jsdom has no ResizeObserver.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const dialog = () => within(screen.getByRole("dialog"));
@@ -115,11 +125,11 @@ describe("the actions", () => {
   it("work out the cost per hour as the app does", async () => {
     const user = userEvent.setup();
     await renderSite(<Category />, "en");
-    await user.click(button("New category"));
+    await user.click(button("Edit Senior Developer"));
     // (42,000 × 1.32 + 2,500) ÷ 1,550
     expect(dialog().getByText("€37.38/h")).toBeVisible();
 
-    const salary = dialog().getByLabelText("Gross annual salary");
+    const salary = dialog().getByRole("textbox", { name: "Gross annual salary" });
     await user.clear(salary);
     await user.type(salary, "50000");
     expect(dialog().getByText("€44.19/h")).toBeVisible();

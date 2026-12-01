@@ -46,7 +46,7 @@ describe("CategorySheet", () => {
   it("adds a category, starting from the template's social security and other costs", async () => {
     const action = succeeding();
     const onSaved = vi.fn();
-    renderWithIntl(<CategorySheet action={action} onSaved={onSaved} />);
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={action} onSaved={onSaved} />);
     await userEvent.click(screen.getByRole("button", { name: "Añadir categoría" }));
 
     expect(screen.getByRole("dialog", { name: "Nueva categoría" })).toBeInTheDocument();
@@ -75,7 +75,7 @@ describe("CategorySheet", () => {
 
   it("takes a monthly salary with its number of payments", async () => {
     const action = succeeding();
-    renderWithIntl(<CategorySheet action={action} />);
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={action} />);
     await userEvent.click(screen.getByRole("button", { name: "Añadir categoría" }));
 
     await userEvent.click(screen.getByRole("radio", { name: "Mensual" }));
@@ -89,7 +89,7 @@ describe("CategorySheet", () => {
 
   it("edits a category with its rate filled in and its id", async () => {
     const action = succeeding();
-    renderWithIntl(<CategorySheet action={action} category={devOps} />);
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={action} category={devOps} />);
     await userEvent.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
 
     expect(screen.getByRole("dialog", { name: "Editar categoría" })).toBeInTheDocument();
@@ -102,7 +102,9 @@ describe("CategorySheet", () => {
   });
 
   it("warns, while editing, that a small category's rate may reveal a salary (rule j)", async () => {
-    renderWithIntl(<CategorySheet action={succeeding()} category={devOps} small />);
+    renderWithIntl(
+      <CategorySheet netAnnualHours={1550} action={succeeding()} category={devOps} small />,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
 
     expect(screen.getByRole("dialog")).toHaveTextContent(
@@ -110,8 +112,85 @@ describe("CategorySheet", () => {
     );
   });
 
+  it("shows the cost per hour as it is typed, and none while something is missing", async () => {
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={succeeding()} category={devOps} />);
+    await userEvent.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
+    const cost = () => screen.getByText("Coste por hora", { exact: true }).closest("dl");
+    const salary = screen.getByRole("textbox", { name: "Salario bruto anual" });
+
+    // (50.000 × 1,31 + 3.000) ÷ 1.550
+    expect(cost()).toHaveTextContent(/44,19\s€\/h/);
+    expect(cost()).toHaveTextContent("Con 1550 h netas al año");
+    await userEvent.clear(salary);
+    expect(cost()).toHaveTextContent("—");
+    expect(cost()).not.toHaveTextContent("€");
+    await userEvent.type(salary, "60.000");
+    expect(cost()).toHaveTextContent(/52,65\s€\/h/);
+
+    // A monthly salary starts afresh, with 14 payments.
+    await userEvent.click(screen.getByRole("radio", { name: "Mensual" }));
+    expect(cost()).toHaveTextContent("—");
+    await userEvent.type(screen.getByRole("textbox", { name: "Salario bruto mensual" }), "5.000");
+    expect(cost()).toHaveTextContent(/61,10\s€\/h/);
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Número de pagas" }), "12");
+    expect(cost()).toHaveTextContent(/52,65\s€\/h/);
+    // Back to the year's, the salary is the saved one again.
+    await userEvent.click(screen.getByRole("radio", { name: "Anual" }));
+    expect(cost()).toHaveTextContent(/44,19\s€\/h/);
+  });
+
+  it("folds the manual cost per hour away, and counts it once it is typed", async () => {
+    const action = succeeding();
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={action} category={devOps} />);
+    await userEvent.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
+    const manual = screen.getByLabelText(/Coste por hora manual/);
+    expect(manual).not.toBeVisible();
+
+    await userEvent.click(screen.getByText("Escribir el coste por hora a mano"));
+    expect(manual).toBeVisible();
+    await userEvent.type(manual, "40");
+    expect(screen.getByText("Coste por hora", { exact: true }).closest("dl")).toHaveTextContent(
+      /Escrito a mano.*40,00\s€\/h/,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Guardar categoría" }));
+
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(sent(action)).toMatchObject({ manualCostPerHour: "40" });
+  });
+
+  it("opens with the manual cost in sight when the category has one", async () => {
+    renderWithIntl(
+      <CategorySheet
+        netAnnualHours={1550}
+        action={succeeding()}
+        category={{ ...devOps, rate: { ...devOps.rate, manualCostPerHourCents: 4000 } }}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
+
+    expect(screen.getByLabelText(/Coste por hora manual/)).toBeVisible();
+  });
+
+  it("unfolds the manual cost when it is what is wrong", async () => {
+    const action = vi.fn<SaveCategoryAction>(async () => ({
+      saved: null,
+      error: null,
+      errors: { manualCostPerHour: "invalid" },
+    }));
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={action} />);
+    await userEvent.click(screen.getByRole("button", { name: "Añadir categoría" }));
+    const summary = screen.getByText("Escribir el coste por hora a mano");
+    await userEvent.click(summary);
+    await userEvent.type(screen.getByLabelText(/Coste por hora manual/), "x");
+    await userEvent.click(summary);
+    await userEvent.click(screen.getByRole("button", { name: "Guardar categoría" }));
+
+    await waitFor(() => expect(screen.getByLabelText(/Coste por hora manual/)).toBeVisible());
+    expect(screen.getByLabelText(/Coste por hora manual/)).toBeInvalid();
+  });
+
   it("starts the salary afresh when its period changes", async () => {
-    renderWithIntl(<CategorySheet action={succeeding()} category={devOps} />);
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={succeeding()} category={devOps} />);
     await userEvent.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
 
     await userEvent.click(screen.getByRole("radio", { name: "Mensual" }));
@@ -125,7 +204,7 @@ describe("CategorySheet", () => {
       error: null,
       errors: { name: "taken", sellRate: "invalid", socialSecurity: "invalid" },
     }));
-    renderWithIntl(<CategorySheet action={action} />);
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={action} />);
     await userEvent.click(screen.getByRole("button", { name: "Añadir categoría" }));
     await userEvent.type(screen.getByRole("textbox", { name: "Nombre" }), "DevOps Engineer");
     await userEvent.click(screen.getByRole("button", { name: "Guardar categoría" }));
@@ -148,7 +227,7 @@ describe("CategorySheet", () => {
       error: "no-rate-access",
       errors: {},
     }));
-    renderWithIntl(<CategorySheet action={action} />);
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={action} />);
     await userEvent.click(screen.getByRole("button", { name: "Añadir categoría" }));
     await userEvent.click(screen.getByRole("button", { name: "Guardar categoría" }));
 
@@ -158,14 +237,14 @@ describe("CategorySheet", () => {
   });
 
   it("speaks English under /en", async () => {
-    renderWithIntl(<CategorySheet action={succeeding()} />, { locale: "en" });
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={succeeding()} />, { locale: "en" });
     await userEvent.click(screen.getByRole("button", { name: "Add category" }));
 
     expect(screen.getByRole("textbox", { name: "Gross annual salary" })).toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {
-    renderWithIntl(<CategorySheet action={succeeding()} />);
+    renderWithIntl(<CategorySheet netAnnualHours={1550} action={succeeding()} />);
     await userEvent.click(screen.getByRole("button", { name: "Añadir categoría" }));
     await userEvent.click(screen.getByRole("radio", { name: "Mensual" }));
 

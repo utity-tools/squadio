@@ -83,7 +83,7 @@ export const SITE_PAGES = [
     group: "product",
     sections: [
       { id: "project-form", code: "A-01", state: "available" },
-      { id: "category-form", code: "A-02", state: "inDesign" },
+      { id: "category-form", code: "A-02", state: "available" },
       { id: "person-form", code: "A-03", state: "available" },
       { id: "team-member", code: "A-04", state: "inDesign" },
       { id: "compare-selection", code: "A-05", state: "inDesign" },

@@ -1,23 +1,20 @@
 "use client";
 
-import { parseEuros } from "@/lib/money/euros";
-import { parsePercent } from "@/lib/money/percent";
-import { toEngineRate } from "@/lib/rates/engine-rate";
 import { cn } from "@/lib/utils";
 import { CheckIcon as TickIcon, CopyIcon, UserIcon, UserRoundSearchIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Radio } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
-import { FormDialog, FormSheet } from "@/components/ui/form-layout";
+import { FormDialog } from "@/components/ui/form-layout";
 import { OptionCard } from "@/components/ui/option-card";
 import { Select } from "@/components/ui/select";
-import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { UnitInput } from "@/components/ui/unit-input";
 import { PersonSheet } from "@/components/people/person-sheet";
+import { CategorySheet } from "@/components/projects/category-sheet";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
@@ -30,48 +27,6 @@ const Row = ({ children }: { children: ReactNode }) => (
 );
 
 // ---------------------------------------------------------------- actions
-
-function Panel({
-  open,
-  title,
-  description,
-  submit,
-  children,
-}: {
-  open: string;
-  title: string;
-  description: string;
-  submit: string;
-  children: ReactNode;
-}) {
-  const t = useSay();
-  return (
-    <div>
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button variant="outline">{open}</Button>
-        </SheetTrigger>
-        <FormSheet
-          title={title}
-          description={description}
-          closeLabel={t("close")}
-          footer={
-            <>
-              <SheetClose asChild>
-                <Button variant="outline">{t("cancel")}</Button>
-              </SheetClose>
-              <SheetClose asChild>
-                <Button>{submit}</Button>
-              </SheetClose>
-            </>
-          }
-        >
-          {children}
-        </FormSheet>
-      </Sheet>
-    </div>
-  );
-}
 
 type TextProps = {
   label: string;
@@ -138,19 +93,6 @@ function Options({
   );
 }
 
-/** What the form is about to give, worked out as one types. It stays at the form's end. */
-function Outcome({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 rounded-lg bg-subtle px-4 py-3">
-      <span className="text-small text-muted-foreground">
-        {label}
-        {note && <span className="block">{note}</span>}
-      </span>
-      <span className="text-title font-semibold whitespace-nowrap tabular-nums">{value}</span>
-    </div>
-  );
-}
-
 export function Project() {
   return (
     <Doc id="project-form">
@@ -168,56 +110,36 @@ export function Project() {
 /** docs/domain.md: Config's, by default. */
 const NET_ANNUAL_HOURS = 1550;
 
+/** The app's own form, empty and with a category two people share. */
 export function Category() {
-  const t = useSay();
-  const f = useFigures();
-  const locale = useLocale();
-  const [salary, setSalary] = useState("42000");
-  const [social, setSocial] = useState("32");
-  const [other, setOther] = useState("2500");
-  // The app's own function, with the sample's figures: what is typed wrong counts as nothing.
-  const { cost } = toEngineRate({
-    categoryId: "sample",
-    grossAnnualSalaryCents: parseEuros(salary, locale) ?? 0,
-    socialSecurityBasisPoints: parsePercent(social, locale) ?? 0,
-    otherYearlyCostsCents: parseEuros(other, locale) ?? 0,
-    manualCostPerHourCents: null,
-    sellRateCents: 0,
-  });
-  const yearly = cost.kind === "annual" ? cost.fullyLoadedCents / 100 : 0;
+  const form = {
+    netAnnualHours: NET_ANNUAL_HOURS,
+    action: async (_: unknown, data: FormData) => ({
+      saved: String(data.get("name")),
+      error: null,
+      errors: {},
+    }),
+  };
   return (
     <Doc id="category-form">
-      <Panel
-        open={t("newCategory")}
-        title={t("newCategory")}
-        description={t("itServesEveryProjectOf")}
-        submit={t("saveCategory")}
-      >
-        <Text label={t("name")} value="Senior Developer" />
-        <Text label={t("grossAnnualSalary")} unit="€" value={salary} onChange={setSalary} />
-        <div className="grid gap-4 @sm:grid-cols-2">
-          <Text label={t("socialSecurity")} unit="%" value={social} onChange={setSocial} />
-          <Text label={t("otherCosts")} unit={t("year")} value={other} onChange={setOther} />
-        </div>
-        <details className="text-small">
-          <summary className="w-fit cursor-pointer rounded-sm font-medium">
-            {t("enterTheCostPerHour")}
-          </summary>
-          <div className="pt-3">
-            <Text label={t("costPerHour")} unit="€/h" help={t("itReplacesTheOneWorked")} />
-          </div>
-        </details>
-        <Text label={t("sellRate")} unit="€/h" optional />
-        <Outcome
-          label={t("costPerHour")}
-          note={t("with1550NetHours")}
-          value={f.rate(yearly / NET_ANNUAL_HOURS)}
+      <Row>
+        <CategorySheet {...form} />
+        <CategorySheet
+          {...form}
+          small
+          category={{
+            id: "senior",
+            name: "Senior Developer",
+            rate: {
+              grossAnnualSalaryCents: 4_200_000,
+              socialSecurityBasisPoints: 3200,
+              otherYearlyCostsCents: 250_000,
+              manualCostPerHourCents: null,
+              sellRateCents: 7500,
+            },
+          }}
         />
-        <Alert tone="warn">
-          <AlertTitle>{t("smallCategory")}</AlertTitle>
-          <p>{t("twoPeopleShareItIts")}</p>
-        </Alert>
-      </Panel>
+      </Row>
     </Doc>
   );
 }
