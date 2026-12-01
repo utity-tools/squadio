@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
-import { ThemeSwitch } from "@/components/theme/theme-switch";
+import { SidebarTheme } from "@/components/theme/theme-switch";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,10 @@ type AppShellProps = {
   organization?: ReactNode;
   /** The trail after the organization, as `Breadcrumbs`. */
   crumbs?: ReactNode;
-  /** The account corner, which reads the request: render it inside Suspense. */
+  /**
+   * The account corner, which reads the request: render it inside Suspense. `null` while the page
+   * loads, to keep its place empty; without one, the sidebar's foot offers the theme.
+   */
   account?: ReactNode;
   /**
    * The section the page belongs to: Inicio, Proyectos, Personas, or a page inside Proyectos (a
@@ -37,8 +40,8 @@ type AppShellProps = {
 
 /**
  * The app's frame, one for every page (ADR 0017). From lg there is no top bar: the sidebar is the
- * banner, with the logo on top and the organization, the theme and the account at its foot, and
- * the trail sits above the page when it has two crumbs or more (one would repeat the heading).
+ * banner, with the logo on top and the organization and the account, which holds the theme, at its
+ * foot, and the trail sits above the page when it has two crumbs or more (one would repeat the heading).
  * Below lg (boards 28–30) a 56 px top bar holds the logo, the organization and the trail, and its
  * ☰ menu the sections, the theme and the account. In the editor, from `md`, the frame holds to the
  * window's height, so the canvas fits it. There a band atop the page says when the connection is
@@ -100,8 +103,10 @@ export function AppShell({
           bottom={
             <>
               {!card && organization}
-              <ThemeSwitch className="sidebar-folded:flex-col sidebar-folded:[&_[role=radio]]:px-1.5" />
-              {account}
+              {/* Its row is kept while the account streams in, so the foot does not jump. */}
+              <div className="flex min-h-9 w-full flex-col items-start gap-2 pointer-coarse:min-h-11">
+                {account === undefined ? <SidebarTheme /> : account}
+              </div>
             </>
           }
         >

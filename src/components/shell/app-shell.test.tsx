@@ -95,18 +95,40 @@ describe("AppShell", () => {
     expect(side).toHaveClass("max-lg:hidden", "lg:sticky");
     const logo = within(side).getByRole("link", { name: "Squadio, Inicio" });
     expect(logo).toHaveAttribute("href", "/home");
-    const theme = within(side).getByRole("radiogroup", { name: "Tema" });
     const account = within(side).getByRole("button", { name: "Entrar" });
     const organization = within(side).getByText("Consultora Norte");
-    // Logo, sections, then organization, theme and account, in that order.
+    // Logo, sections, then organization and account, in that order.
     const sections = within(side).getByRole("navigation", { name: "Secciones" });
-    const order = [logo, sections, organization, theme, account];
+    const order = [logo, sections, organization, account];
     for (const [index, element] of order.slice(1).entries()) {
       expect(order[index]!.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     }
-    // Folded, the organization stays, as its initials (N-01), and the switch stacks.
+    // The theme is in the account's menu.
+    expect(within(side).queryByRole("radiogroup", { name: "Tema" })).not.toBeInTheDocument();
+    // Folded, the organization stays, as its initials (N-01).
     expect(organization.closest('[class*="sidebar-folded:hidden"]')).toBeNull();
-    expect(theme).toHaveClass("sidebar-folded:flex-col");
+  });
+
+  it("offers the theme where a page has no account, as an error, and folds it upright", () => {
+    renderWithIntl(
+      <AppShell scope="app">
+        <main />
+      </AppShell>,
+    );
+
+    expect(within(sidebar()).getByRole("radiogroup", { name: "Tema" })).toHaveClass(
+      "sidebar-folded:flex-col",
+    );
+  });
+
+  it("leaves the account's place empty while its page loads", () => {
+    renderWithIntl(
+      <AppShell scope="app" account={null}>
+        <main />
+      </AppShell>,
+    );
+
+    expect(within(sidebar()).queryByRole("radiogroup")).not.toBeInTheDocument();
   });
 
   it("shows an app page's trail above it from lg, when the trail has two crumbs or more", () => {
