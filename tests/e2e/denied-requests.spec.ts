@@ -1,0 +1,216 @@
+import type { Locator, Page } from "@playwright/test";
+
+import { copyId } from "@/lib/visitors/copy-id";
+
+import { deny } from "./support/deny";
+import { expectHydrated } from "./support/hydration";
+import { expect, test } from "./support/signed-in";
+
+// A form whose request never answers, as when the firewall denies it (the incident of 2026-12-01),
+// says so where it was sent, keeps what was typed and never takes the page with it. And it is not
+// spent: sent again once requests pass, it saves. Needs the demo organization (`pnpm db:migrate`
+// and `pnpm db:seed`).
+
+const PORTAL = "6d656d6f-0000-4000-8000-000000000100";
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const sheet = (page: Page) => page.getByRole("dialog");
+const field = (page: Page, name: string | RegExp) => sheet(page).getByRole("textbox", { name });
+const allow = (page: Page) => page.unrouteAll();
+
+async function press(target: Locator) {
+  await expectHydrated(target);
+  await target.click();
+}
+
+/** The page is still the one that was open: not its error page. */
+async function expectPage(page: Page, heading: string) {
+  await expect(page.locator("h1").filter({ hasText: heading })).toBeVisible();
+  await expect(page.locator("h1").filter({ hasText: "No se ha podido abrir" })).toHaveCount(0);
+}
+
+test("a person", async ({ page, signInAs }) => {
+  await signInAs("member");
+  await page.goto("/people");
+  await press(button(page, "Añadir persona"));
+  await deny(page);
+  await field(page, "Nombre").fill("Synthetic Person");
+  await sheet(page)
+    .getByRole("combobox", { name: "Categoría" })
+    .selectOption({ label: "DevOps Engineer" });
+  await button(page, "Guardar persona").click();
+
+  await expect(sheet(page).getByRole("alert")).toHaveText(
+    "No se ha podido guardar la persona. Vuelve a intentarlo.",
+  );
+  await expect(field(page, "Nombre")).toHaveValue("Synthetic Person");
+  await expectPage(page, "Personas");
+
+  await allow(page);
+  await button(page, "Guardar persona").click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(
+    page
+      .getByRole("list", { name: "Personas" })
+      .getByRole("listitem")
+      .filter({ hasText: /^Synthetic Person/ }),
+  ).toHaveCount(1);
+});
+
+test("a category", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
+  await page.locator("summary", { hasText: "Categorías y costes" }).click();
+  await press(button(page, "Añadir categoría"));
+  await deny(page);
+  await field(page, "Nombre").fill("Synthetic Analyst");
+  await field(page, /^Salario bruto anual/).fill("40.000");
+  await field(page, /^Seguridad Social/).fill("30");
+  await field(page, /^Otros costes anuales/).fill("3.000");
+  await field(page, /^Tarifa de venta/).fill("50");
+  await button(page, "Guardar categoría").click();
+
+  await expect(sheet(page).getByRole("alert")).toHaveText(/^No se ha podido guardar/);
+  await expect(field(page, "Nombre")).toHaveValue("Synthetic Analyst");
+  await expect(field(page, /^Salario bruto anual/)).toHaveValue("40.000");
+  await expectPage(page, "Customer portal");
+
+  await allow(page);
+  await button(page, "Guardar categoría").click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(
+    page
+      .getByRole("table", { name: "Categorías y costes" })
+      .getByRole("row", { name: /^Synthetic Analyst/ }),
+  ).toBeVisible();
+});
+
+test("a new scenario", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
+  await expectHydrated(button(page, "Crear escenario"));
+  await deny(page);
+  await button(page, "Crear escenario").click();
+
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "No se ha podido crear el escenario. Vuelve a intentarlo." }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/projects\//);
+  await expectPage(page, "Customer portal");
+
+  await allow(page);
+  await button(page, "Crear escenario").click();
+  await expect(page).toHaveURL(/\/scenarios\/[0-9a-f-]{36}/);
+});
+
+test("a duplicate", async ({ page, signInAs }) => {
+  const { organizationId } = await signInAs("member");
+  await page.goto(`/projects/${copyId(PORTAL, organizationId)}`);
+  await expectHydrated(button(page, "Duplicar Plan A"));
+  await deny(page);
+  await button(page, "Duplicar Plan A").click();
+
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "No se ha podido duplicar el escenario. Vuelve a intentarlo." }),
+  ).toBeVisible();
+  await expectPage(page, "Customer portal");
+
+  await allow(page);
+  await button(page, "Duplicar Plan A").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia)" })).toBeVisible();
+});
+
+test("an invitation", async ({ page, signInAs }) => {
+  await signInAs("owner");
+  await page.goto("/organization/members");
+  const form = page.getByRole("region", { name: "Invitar a alguien" });
+  const email = form.getByRole("textbox", { name: "Email" });
+  const role = form.getByRole("combobox", { name: "Rol" });
+  const send = form.getByRole("button", { name: "Crear la invitación" });
+  await expectHydrated(send);
+  await deny(page);
+  await email.fill("someone@squadio.example");
+  await role.selectOption({ label: "Lector" });
+  await send.click();
+
+  await expect(form.getByRole("alert")).toHaveText(
+    "No se ha podido crear la invitación. Vuelve a intentarlo.",
+  );
+  await expect(email).toHaveValue("someone@squadio.example");
+  await expect(role.locator("option:checked")).toHaveText("Lector");
+  await expectPage(page, "Miembros");
+
+  await allow(page);
+  await send.click();
+  await expect(form.getByRole("status")).toHaveText(/Invitación creada/);
+  await expect(
+    page
+      .getByRole("region", { name: "Invitaciones pendientes" })
+      .getByRole("listitem")
+      .filter({ hasText: "someone@squadio.example" }),
+  ).toBeVisible();
+});
+
+test("a change of role", async ({ page, browser, signInAs }) => {
+  const owner = await signInAs("owner");
+  const memberContext = await browser.newContext();
+  try {
+    await signInAs("member", { in: memberContext, into: owner });
+    await page.goto("/organization/members");
+    const list = page.getByRole("region", { name: "Quién está en la organización" });
+    const row = list.getByRole("listitem").filter({ hasText: "Synthetic member" });
+    const change = button(page, "Hacer lector a Synthetic member");
+    await expectHydrated(change);
+    await deny(page);
+    await change.click();
+
+    await expect(row.getByRole("alert")).toHaveText(
+      "No se ha podido guardar el cambio. Vuelve a intentarlo.",
+    );
+    await expect(change).toBeVisible();
+    await expect(row).toContainText("Miembro");
+
+    await allow(page);
+    await change.click();
+    await expect(list.getByRole("status")).toHaveText(
+      "Synthetic member ahora tiene el rol Lector.",
+    );
+    await expect(row.getByRole("alert")).toHaveCount(0);
+  } finally {
+    await memberContext.close();
+  }
+});
+
+test("an import", async ({ page, signInAs }) => {
+  await signInAs("member");
+  await page.goto("/import");
+  const main = page.getByRole("main");
+  await expectHydrated(main.getByRole("button", { name: "Continuar" }));
+  await page.getByLabel("Archivo CSV de categorías y costes").setInputFiles({
+    name: "costes.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      ["categoria;salario_bruto_anual;tarifa_venta_hora", "QA Engineer;38.000;45"].join("\n"),
+    ),
+  });
+  await main.getByRole("button", { name: "Continuar" }).click();
+  await main.getByRole("button", { name: "Revisar 1 fila" }).click();
+  await deny(page);
+  const send = main.getByRole("button", { name: "Importar 1 categoría" });
+  await send.click();
+
+  await expect(
+    main.getByRole("alert").filter({ hasText: "No se ha podido importar." }),
+  ).toBeVisible();
+  // The rows stay to be sent again.
+  await expect(send).toBeVisible();
+  await expectPage(page, "Importar desde una hoja de cálculo");
+
+  await allow(page);
+  await send.click();
+  await expect(page.getByRole("heading", { name: "Categorías importadas" })).toBeFocused();
+});
