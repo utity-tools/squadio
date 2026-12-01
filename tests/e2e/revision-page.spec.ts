@@ -161,6 +161,12 @@ test("the revision reads on a phone, its table first and its card below", async 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`/revisions/${DELIVERY_REVISION}`);
   await expect(team(page).getByRole("treegrid")).toBeVisible();
+  // The bar leads back to the scenario.
+  const bar = page.getByRole("banner");
+  await expect(
+    bar.getByRole("navigation", { name: "Ruta de navegación" }).getByRole("link"),
+  ).toHaveAttribute("href", `/scenarios/${DELIVERY_SCENARIO}`);
+  expect((await bar.boundingBox())?.height).toBe(56);
   await expect(rail(page).getByRole("tab", { name: "Resultado" })).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
