@@ -1412,6 +1412,7 @@
     "people": "People",
     "organization": "Organization",
     "fold": "Collapse the sidebar",
+    "foldShort": "Collapse",
     "unfold": "Expand the sidebar",
     "homeLink": "Squadio, Home",
     "breadcrumb": "Breadcrumb",
