@@ -293,19 +293,37 @@ When it finishes, check that `https://squadio.utitytools.com` loads and its cert
 ### 7. Rate limit on first saves
 
 A visitor's first save makes their copy of the demo ([ADR 0011](../adr/0011-saving-edits-and-the-visitor-copy.md),
-"Abuse"). One firewall rule limits first saves per IP; saves from a visitor whose cookie leads to their
-copy never meet it. In the Vercel dashboard, project `squadio`, Firewall, Configure,
+"Abuse"). One firewall rule limits first saves per IP; a visitor with the copy's cookie and a
+signed-in account never meet it. In the Vercel dashboard, project `squadio`, Firewall, Configure,
 New Rule:
 
 - **Name:** `First saves per IP`.
-- **If:** Request Method equals `POST`, and Request Header `Next-Action` exists, and Cookie
-  `squadio_visitor` does not exist.
+- **If:** all of these, joined with AND:
+  - Request Method equals `POST`;
+  - Request Header `Next-Action` exists;
+  - Cookie `squadio_visitor` does not exist;
+  - Cookie `__Secure-squadio.session_token` does not exist.
 - **Then:** Rate Limit, fixed window, 10 minutes, 10 requests, keyed by IP, action Deny.
 
-Review Changes, then Publish. Hobby allows one rate limit rule per project, so this is it.
+Review Changes, then Publish. Hobby allows one rate limit rule per project, so this is it. It covers
+production and the previews, which are both HTTPS: Better Auth's cookie has the `__Secure-` prefix
+in both, and none locally.
 
-A made-up cookie does not skip the rule: a write whose cookie leads to no copy makes none and
-clears the cookie, so the next write meets the rule (ADR 0011, amended 2026-11-26).
+**Only the app makes the last two conditions safe.** The rule can only tell that a cookie exists,
+so the app makes a copy only for a request the rule counts (ADR 0011, amended 2026-12-01). Never
+publish the session cookie's condition before production runs that change, and never exempt another
+cookie, header or path without changing `src/lib/visitors/first-write.ts` first.
+
+After publishing, check in production, waiting 10 minutes between the first and the second:
+
+1. **Signed in,** in your own organization: save more than ten times within ten minutes. All are
+   saved, and the project's firewall log shows no denial.
+2. **Signed out,** in a private window: open the demo, change the team, and delete the
+   `squadio_visitor` cookie after each change before opening the demo again. The eleventh change
+   within ten minutes is not saved, and the firewall log shows a denial.
+3. **With a forged session,** in another private window: open the demo, add in the browser's tools a
+   Secure cookie named `__Secure-squadio.session_token` with any value, and change the team. The
+   page says the session ended, no `squadio_visitor` cookie is set and the forged one is gone.
 
 ### 8. Sign-in
 

@@ -67,7 +67,8 @@ membership in the organization and builds the access context from it before any 
   so a member's edit context carries the member's rate access.
 - **Anonymous visitors are unchanged.** Without a session the demo template and the visitor's copy
   work as before. A signed-in account that opens the demo sees it as a visitor does, cookie and copy
-  included: the demo never becomes part of an organization except by adopting a copy.
+  included: the demo never becomes part of an organization except by adopting a copy
+  (amended 2026-12-01: it makes no copy while signed in).
 
 ### Starting an organization
 
@@ -291,3 +292,9 @@ Decided when the code lands, as amendments here (settled on 2026-11-03, see
     answered an account without an organization.
   - **E2E can sign in an account without an organization** (`signInAsNewcomer`), and deletes what
     it starts.
+- **2026-12-01:** **A signed-in account makes no copy of the demo.** The firewall's limit on first
+  writes leaves signed-in requests out, so a copy made by one would only meet the daily limit
+  ([ADR 0011](0011-saving-edits-and-the-visitor-copy.md#amendments), amended the same day). The
+  account reads the demo, and edits a copy its browser already has; to try the demo it signs out
+  first, and may still adopt the copy after signing in. A scenario's and a revision's page not
+  found offer to sign in to whoever is signed out, the same for every id.

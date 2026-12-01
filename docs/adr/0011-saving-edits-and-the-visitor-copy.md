@@ -210,7 +210,8 @@ organization, as ADR 0005 already requires for rate access.
   write or the daily limit leaving no copy and no cookie. A save runs without rate access; a choice
   runs with the request's, so its Server Action takes the page's `?access=none`, which can only
   take rate access away. The firewall rule needs no change: a first choice is also a POST with the
-  `Next-Action` header and without the cookie.
+  `Next-Action` header and without the cookie. (True of visitors only: once accounts could sign in,
+  every action of theirs matched the rule too; see 2026-12-01.)
 - **2026-10-29:** Sign-in moves to v0.3 and settles the open consequence about claiming a copy
   ([ADR 0012](0012-sign-in-and-membership.md)): a signed-in visitor may adopt their copy, by an
   explicit action, as a new organization, which leaves `visitor_copies` and the clean-up. It is
@@ -229,7 +230,30 @@ organization, as ADR 0005 already requires for rate access.
   the clean-up deleted, now makes no copy: it clears the cookie and returns `not-found`, which each
   write's page already shows as a refusal (a save, as a copy that no longer exists, with a way back
   to the demo). The next write, without
-  the cookie, meets the firewall rule like any first write. The rule itself is unchanged. One IP
+  the cookie, meets the firewall rule like any first write. The rule itself is unchanged (it should have changed for
+  signed-in accounts, and a cookie Next cannot decode still got past; see 2026-12-01). One IP
   can still spend the day's copies at the rule's pace, 10 every 10 minutes; anything finer would
   need the app to count by address, which this ADR rules out. A request with a made-up cookie
   still skips the rule, but now costs only a hash and one lookup, and makes nothing.
+- **2026-12-01:** **Only a request the firewall counts makes a copy.** The rule matched every
+  Server Action of a signed-in account, which has no `squadio_visitor` cookie
+  ([post-mortem](../incidents/2026-12-01-firewall-blocks-signed-in.md)). It now also leaves out
+  requests with Better Auth's session cookie. Since it can only tell that a cookie exists, the app
+  holds the other half (`src/lib/visitors/first-write.ts`, `src/db/visitor-write.ts`): a write
+  without a copy makes one only when its raw headers carry `Next-Action` and name neither the
+  visitor's cookie nor a session cookie, in any case and with any value. This closes three ways
+  past the limit: a made-up session cookie; a cookie whose value does not decode
+  (`squadio_visitor=%`), which Next's parser drops though the header has it; and an action sent as
+  a form, which Next runs without the header.
+  - **A session cookie that leads to no session** (forged, expired, signed out or of a deleted
+    account) is cleared, nothing is written and the answer is `signed-out`: the demo's page says
+    the session ended, with the sign-in and the demo as ways on. On a scenario or a revision of an
+    organization, clearing the cookie draws the page again without the session: its page not found
+    offers to sign in.
+  - **A valid session makes no copy either,** with or without an organization, or exempting it
+    would leave it only the daily limit. The answer is `signed-in`, for what the demo holds, and
+    the page says to sign out to try it ([ADR 0012](0012-sign-in-and-membership.md), amended the
+    same day). A copy the account's browser already has is still edited and adopted as before.
+    Rejected: a few copies per account and day, which needs a counter per account and a migration.
+  - A request that only names a cookie still skips the rule, but makes nothing: it costs a few
+    lookups. What the rule does not count is not limited by IP at all, as signed-in saves.
