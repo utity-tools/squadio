@@ -6,7 +6,7 @@
   forms without a catch lost their page. No data lost. The rule covers production
   too, but sign-up is off there, so nobody is known to be able to sign in and meet it; no denial
   was observed there.
-- **Status:** the app's half is fixed; the rule changes after it is deployed
+- **Status:** closed
 
 ## Summary
 
@@ -61,8 +61,12 @@ of request without that cookie, and nothing linked the rule to the requests it c
 ## Follow-ups
 
 - [x] The app's half, with unit, database and E2E tests.
-- [ ] Once it is in production, the rule's new condition, and the runbook's three checks (the
-      owner).
+- [x] Once it is in production, the rule's new condition (the owner), read back from the active
+      configuration, and the runbook's three checks, all passed on 2026-12-01 (times in UTC). On
+      the preview of [#181](https://github.com/utity-tools/squadio/pull/181), 14 signed-in saves
+      between 12:34:04 and 12:34:28, all allowed. In production, 12:29, a forged session made no
+      copy and its cookie was cleared; from 12:30 to 12:31, ten first saves allowed and the eleventh
+      denied. The denial was missing from the first read of the request logs.
 
 ## Lessons
 
