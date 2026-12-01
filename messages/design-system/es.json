@@ -273,11 +273,8 @@
         "name": "Formulario",
         "rules": [
           "Título, campos que se desplazan y pie fijo, con el primario al final.",
-          "Panel para más de cuatro campos; diálogo para menos; confirmación para lo que no se deshace.",
+          "Panel para más de cuatro campos; diálogo para menos; confirmación para lo que no se deshace. Editar a alguien del equipo es un diálogo aunque tenga seis.",
           "Al abrir, el foco va al primer campo."
-        ],
-        "build": [
-          "La confirmación ya está en la app; el panel y el diálogo con pie fijo llegarán con el rediseño."
         ]
       },
       "settings": {
@@ -454,10 +451,10 @@
       "team-member": {
         "name": "Miembro del equipo",
         "rules": [
-          "Un diálogo para añadir, editar y mover: cambian el título y el verbo.",
+          "Añadir, editar y mover son tres diálogos con la misma anatomía. Mover solo pregunta de quién depende.",
           "Cada persona lleva su ocupación. La sobreasignación avisa antes de confirmar y no impide."
         ],
-        "build": ["Editar incluye la jornada semanal, las fechas y las horas nominales."]
+        "build": ["El aviso se calcula semana a semana, como el del equipo."]
       },
       "compare-selection": {
         "name": "Selección para comparar",
@@ -1176,21 +1173,6 @@
       "actions": {
         "close": "Cerrar",
         "cancel": "Cancelar",
-        "name": "Nombre",
-        "openRole": "Vacante",
-        "personOrOpenRole": "Persona o vacante",
-        "noPerson": "sin persona",
-        "today": "{percent} hoy",
-        "allocation": "Dedicación",
-        "reportsTo": "Depende de",
-        "nobody": "Nadie",
-        "overAllocation": "Sobreasignación",
-        "wouldBeAtYouCan": "{who} quedaría al {percent}. Puedes añadirle igual.",
-        "addToTheTeam": "Añadir al equipo",
-        "add": "Añadir",
-        "edit": "Editar…",
-        "editTechLead": "Editar Tech lead",
-        "saveChanges": "Guardar cambios",
         "oneMarkedMarkAnotherOne": "1 marcado: marca otro para comparar.",
         "markedTheMaximum": "{count} marcados, el máximo.",
         "marked": "{count} marcados.",

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { renderSite } from "@/test/render-site";
 
-import { Category, Compare, Invite, Member, Person, Project } from "./actions";
+import { Category, Compare, Invite, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange } from "./decisions-people";
@@ -12,6 +12,7 @@ import { Bar } from "./editor";
 import { TeamScreen } from "./editor-table";
 import { Fix } from "./import";
 import { Errors } from "./states";
+import { Member } from "./team-member";
 
 // Radix's radio group measures its hidden input; jsdom has no ResizeObserver.
 vi.stubGlobal(
@@ -147,15 +148,33 @@ describe("the actions", () => {
     await waitFor(() => expect(dialog().getByRole("textbox", { name: "Nombre" })).toHaveFocus());
   });
 
-  it("warn of an over-allocation without preventing it", async () => {
+  it("open the app's own add dialog, which warns of an over-allocation and does not prevent it", async () => {
     const user = userEvent.setup();
     await renderSite(<Member />);
-    await user.click(button("Añadir al equipo"));
-    expect(dialog().getByText(/Marc Oliva quedaría al 130\s%/)).toBeVisible();
-    expect(dialog().getByRole("button", { name: "Añadir" })).toBeEnabled();
+    await user.click(button("Añadir al equipo…"));
+    await user.click(dialog().getByRole("radio", { name: /^Marc Oliva, .*80\s%/ }));
+    expect(dialog().getByRole("status")).toHaveTextContent(
+      /Por encima del 100\s% en 2 semanas: .*180\s% con Mobile app/,
+    );
+    await user.click(dialog().getByRole("radio", { name: /^Inés Prado/ }));
+    expect(dialog().getByRole("status")).toBeEmptyDOMElement();
 
-    await user.click(dialog().getByRole("radio", { name: /Vacante/ }));
-    expect(dialog().queryByText("Sobreasignación")).toBeNull();
+    await user.click(dialog().getByRole("button", { name: "Añadir" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(button("Añadir al equipo…")).toHaveFocus());
+  });
+
+  it("open the app's own edit and move dialogs", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Member />, "en");
+    await user.click(button("Edit…"));
+    expect(dialog().getByRole("textbox", { name: "Allocation (%)" })).toHaveValue("100");
+    await user.click(dialog().getByRole("button", { name: "Cancel" }));
+
+    await user.click(button("Move to…"));
+    expect(dialog().getByRole("combobox", { name: "Reports to" })).toBeVisible();
+    await user.click(dialog().getByRole("button", { name: "Move" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("mark up to three scenarios to compare", async () => {

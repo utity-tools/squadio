@@ -1,26 +1,22 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { CheckIcon as TickIcon, CopyIcon, UserIcon, UserRoundSearchIcon } from "lucide-react";
+import { CheckIcon as TickIcon, CopyIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
-import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Radio } from "@/components/ui/choice";
+import { Checkbox } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
 import { FormDialog } from "@/components/ui/form-layout";
 import { OptionCard } from "@/components/ui/option-card";
-import { Select } from "@/components/ui/select";
 import { UnitInput } from "@/components/ui/unit-input";
 import { PersonSheet } from "@/components/people/person-sheet";
 import { CategorySheet } from "@/components/projects/category-sheet";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { Doc } from "./doc";
-import { useFigures } from "./figures";
 
 const useSay = () => useTranslations("DesignSystem.samples.actions");
-type Say = ReturnType<typeof useSay>;
 
 const Row = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap items-center gap-2">{children}</div>
@@ -161,103 +157,6 @@ export function Person() {
           defaultWeeklyHours={40}
         />
       </div>
-    </Doc>
-  );
-}
-
-const peopleOf = (t: Say) =>
-  [
-    ["Marc Oliva", "Senior Developer", 80],
-    ["Inés Prado", "Senior Developer", 20],
-    [t("openRole"), "Senior Developer", null],
-  ] as const;
-
-export function Member() {
-  const t = useSay();
-  const f = useFigures();
-  const [at, setAt] = useState(0);
-  const [share, setShare] = useState("50");
-  const who = peopleOf(t)[at]?.[0] ?? "";
-  const busy = peopleOf(t)[at]?.[2] ?? null;
-  const total = busy === null ? null : busy + (Number(share) || 0);
-  const form = (
-    <>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-body font-medium">{t("personOrOpenRole")}</legend>
-        {peopleOf(t).map(([name, category, load], index) => {
-          const Icon = load === null ? UserRoundSearchIcon : UserIcon;
-          return (
-            <label
-              key={name}
-              className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3",
-                at === index ? "border-brand-solid" : "hover:bg-subtle",
-              )}
-            >
-              <Radio name="who" checked={at === index} onChange={() => setAt(index)} />
-              <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold">{name}</span>
-                <span className="text-small text-muted-foreground">{category}</span>
-              </span>
-              <span className="text-small text-muted-foreground tabular-nums">
-                {load === null ? t("noPerson") : t("today", { percent: f.percent(load) })}
-              </span>
-            </label>
-          );
-        })}
-      </fieldset>
-      <div className="grid gap-4 @sm:grid-cols-2">
-        <Text label={t("allocation")} unit="%" value={share} onChange={setShare} />
-        <Field label={t("reportsTo")}>
-          {(control) => (
-            <Select {...control}>
-              <option>Project manager</option>
-              <option>{t("nobody")}</option>
-            </Select>
-          )}
-        </Field>
-      </div>
-      {total !== null && total > 100 && (
-        <Alert tone="warn">
-          <AlertTitle>{t("overAllocation")}</AlertTitle>
-          <p>{t("wouldBeAtYouCan", { who, percent: f.percent(total) })}</p>
-        </Alert>
-      )}
-    </>
-  );
-  return (
-    <Doc id="team-member">
-      <Row>
-        {(
-          [
-            [t("addToTheTeam"), t("addToTheTeam"), t("add")],
-            [t("edit"), t("editTechLead"), t("saveChanges")],
-          ] as const
-        ).map(([open, title, submit]) => (
-          <Dialog key={open}>
-            <DialogTrigger asChild>
-              <Button variant="outline">{open}</Button>
-            </DialogTrigger>
-            <FormDialog
-              title={title}
-              closeLabel={t("close")}
-              footer={
-                <>
-                  <DialogClose asChild>
-                    <Button variant="outline">{t("cancel")}</Button>
-                  </DialogClose>
-                  <DialogClose asChild>
-                    <Button>{submit}</Button>
-                  </DialogClose>
-                </>
-              }
-            >
-              {form}
-            </FormDialog>
-          </Dialog>
-        ))}
-      </Row>
     </Doc>
   );
 }

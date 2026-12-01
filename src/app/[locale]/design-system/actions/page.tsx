@@ -1,11 +1,5 @@
-import {
-  Category,
-  Compare,
-  Invite,
-  Member,
-  Person,
-  Project,
-} from "@/components/design-system/actions";
+import { Category, Compare, Invite, Person, Project } from "@/components/design-system/actions";
+import { Member } from "@/components/design-system/team-member";
 import { DocPage } from "@/components/design-system/doc";
 import { siteMetadata } from "@/components/design-system/metadata";
 import { assertLocale } from "@/i18n/locale";

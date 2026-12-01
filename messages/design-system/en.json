@@ -268,11 +268,8 @@
         "name": "Form",
         "rules": [
           "Title, fields that scroll and a footer that stays, with the primary last.",
-          "A panel for more than four fields; a dialog for fewer; a confirmation for what cannot be undone.",
+          "A panel for more than four fields; a dialog for fewer; a confirmation for what cannot be undone. Editing someone on the team is a dialog even with six.",
           "On opening, the focus goes to the first field."
-        ],
-        "build": [
-          "The confirmation is in the app already; the panel and the dialog with a fixed footer come with the redesign."
         ]
       },
       "settings": {
@@ -449,10 +446,10 @@
       "team-member": {
         "name": "Team member",
         "rules": [
-          "One dialog to add, edit and move: the title and the verb change.",
+          "Add, edit and move are three dialogs with the same anatomy. Move only asks whom to report to.",
           "Each person comes with their load. An over-allocation warns before confirming and does not prevent it."
         ],
-        "build": ["Editing includes the weekly hours, the dates and the nominal hours."]
+        "build": ["The warning is worked out week by week, like the team's."]
       },
       "compare-selection": {
         "name": "Selection to compare",
@@ -1165,21 +1162,6 @@
       "actions": {
         "close": "Close",
         "cancel": "Cancel",
-        "name": "Name",
-        "openRole": "Open role",
-        "personOrOpenRole": "Person or open role",
-        "noPerson": "no person",
-        "today": "{percent} today",
-        "allocation": "Allocation",
-        "reportsTo": "Reports to",
-        "nobody": "Nobody",
-        "overAllocation": "Over-allocation",
-        "wouldBeAtYouCan": "{who} would be at {percent}. You can add them anyway.",
-        "addToTheTeam": "Add to the team",
-        "add": "Add",
-        "edit": "Edit…",
-        "editTechLead": "Edit Tech lead",
-        "saveChanges": "Save changes",
         "oneMarkedMarkAnotherOne": "1 marked: mark another one to compare.",
         "markedTheMaximum": "{count} marked, the maximum.",
         "marked": "{count} marked.",
