@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { AppMenu } from "./app-menu";
 import { AppSidebar, SidebarLink } from "./app-sidebar";
+import { Breadcrumbs } from "./breadcrumbs";
 import { ConnectionBanner } from "./connection-banner";
 import { ShellPlacement } from "./placement";
 import type { SidebarScope } from "./sidebar-state";
@@ -15,9 +16,15 @@ import type { SidebarScope } from "./sidebar-state";
 type AppShellProps = {
   /** The app's pages, where the sidebar starts open, or the scenario editor, where it is folded. */
   scope: SidebarScope;
-  /** The organization after the logo, which reads the request: render it inside Suspense. */
+  /**
+   * The organization, at the sidebar's foot and the ☰ menu's, which reads the request: render it
+   * inside Suspense.
+   */
   organization?: ReactNode;
-  /** The trail after the organization, as `Breadcrumbs`. */
+  /**
+   * The trail, as `Breadcrumbs`. A section's own page may leave it out: the bar below lg is then
+   * titled with the section.
+   */
   crumbs?: ReactNode;
   /**
    * The account corner, which reads the request: render it inside Suspense. `null` while the page
@@ -43,8 +50,8 @@ type AppShellProps = {
  * The app's frame, one for every page (ADR 0017). From lg there is no top bar: the sidebar is the
  * banner, with the logo on top and the organization and the account, which holds the theme, at its
  * foot, and the trail sits above the page when it has two crumbs or more (one would repeat the heading).
- * Below lg (boards 28–30) a 56 px top bar holds the logo, the organization and the trail, and its
- * ☰ menu the sections, the theme and the account. In the editor, from `md`, the frame holds to the
+ * Below lg (boards 28–30) a 56 px top bar holds the logo and the way back, or the page's title, and
+ * its ☰ menu the sections, the organization, the theme and the account. In the editor, from `md`, the frame holds to the
  * window's height, so the canvas fits it. There a band atop the page says when the connection is
  * down (Errors board, section 5): the editor is the only page that saves.
  */
@@ -83,15 +90,23 @@ export function AppShell({
       data-sidebar-scope={scope}
       className={cn("flex min-h-dvh flex-1 flex-col", scope === "editor" && "md:max-h-dvh")}
     >
-      <header className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-background py-1 ps-4 pe-2 lg:hidden">
-        <Link href="/home" aria-label={t("homeLink")} className="rounded-md">
+      <header className="flex min-h-14 items-center gap-3 border-b bg-background py-1 ps-4 pe-2 lg:hidden">
+        <Link
+          href="/home"
+          aria-label={t("homeLink")}
+          className="-mx-2 flex min-h-11 items-center rounded-md px-2"
+        >
           <Logo wordmark="from-sm" />
         </Link>
         <span aria-hidden className="h-6 w-px bg-border max-sm:hidden" />
-        <ShellPlacement value="bar">
-          {organization}
-          <div className="min-w-0 flex-1">{crumbs}</div>
-        </ShellPlacement>
+        <div className="min-w-0 flex-1">
+          <ShellPlacement value="bar">
+            {crumbs ??
+              (current && current !== "inside-projects" && (
+                <Breadcrumbs items={[{ label: t(current) }]} />
+              ))}
+          </ShellPlacement>
+        </div>
         <AppMenu organization={organization} sections={nav} account={account} />
       </header>
       <div className="flex min-h-0 flex-1">

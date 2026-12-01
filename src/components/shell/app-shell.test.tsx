@@ -16,7 +16,7 @@ vi.mock("@/i18n/navigation", () => ({
 // One frame (ADR 0017). From lg there is no top bar: the sidebar is the page's banner, with the
 // logo on top and the organization, the theme and the account at its foot, and the trail sits
 // above the page when it has two crumbs or more. Below lg the 56 px top bar holds the logo, the
-// organization, the trail and the ☰ menu, which holds the rest (boards 28–30).
+// trail and the ☰ menu, which holds the rest (boards 28–30).
 // jsdom applies no media queries, so both banners are in the document: each test looks in one.
 
 const topBar = () => screen.getAllByRole("banner")[0] as HTMLElement;
@@ -54,7 +54,7 @@ beforeEach(() => {
 });
 
 describe("AppShell", () => {
-  it("keeps a 56 px top bar only below lg, with the logo, the organization and the trail", () => {
+  it("keeps a 56 px top bar only below lg, with the logo, the trail and the ☰ menu", () => {
     renderWithIntl(
       <AppShell
         scope="app"
@@ -68,16 +68,35 @@ describe("AppShell", () => {
 
     const bar = topBar();
     expect(bar).toHaveClass("min-h-14", "lg:hidden");
+    // One row, whatever its words: the trail is cut instead.
+    expect(bar).not.toHaveClass("flex-wrap");
     expect(within(bar).getByRole("link", { name: "Squadio, Inicio" })).toHaveAttribute(
       "href",
       "/home",
     );
-    expect(within(bar).getByText("Consultora Norte")).toBeInTheDocument();
     expect(within(bar).getByRole("navigation", { name: "Ruta de navegación" })).toBeInTheDocument();
-    // Below lg the theme and the account are in the ☰ menu, not on the bar.
+    // Below lg the organization, the theme and the account are in the ☰ menu, not on the bar.
+    expect(within(bar).queryByText("Consultora Norte")).not.toBeInTheDocument();
     expect(within(bar).queryByRole("radiogroup", { name: "Tema" })).not.toBeInTheDocument();
     expect(within(bar).queryByRole("button", { name: "Entrar" })).not.toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("Contenido");
+  });
+
+  it.each([
+    ["home", "Inicio"],
+    ["projects", "Proyectos"],
+    ["people", "Personas"],
+  ] as const)("titles the bar with the section when %s has no trail", (current, title) => {
+    renderWithIntl(
+      <AppShell scope="app" current={current}>
+        <main />
+      </AppShell>,
+    );
+
+    const trail = within(topBar()).getByRole("navigation", { name: "Ruta de navegación" });
+    expect(within(trail).getByText(title)).toHaveAttribute("aria-current", "page");
+    // Above the page it would repeat the heading.
+    expect(screen.getAllByRole("navigation", { name: "Ruta de navegación" })).toEqual([trail]);
   });
 
   it("makes the sidebar the banner from lg: the logo on top, the rest at its foot", () => {
@@ -165,7 +184,6 @@ describe("AppShell", () => {
       within(topBar()).getByRole("navigation", { name: "Ruta de navegación" }),
     ]);
     expect(within(sidebar()).queryByText("Consultora Norte")).not.toBeInTheDocument();
-    expect(within(topBar()).getByText("Consultora Norte")).toBeInTheDocument();
   });
 
   it("says in the editor, atop the page beside the sidebar, when the connection is down", () => {
