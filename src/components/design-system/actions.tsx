@@ -17,6 +17,7 @@ import { OptionCard } from "@/components/ui/option-card";
 import { Select } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
 import { UnitInput } from "@/components/ui/unit-input";
+import { PersonSheet } from "@/components/people/person-sheet";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
@@ -221,47 +222,22 @@ export function Category() {
   );
 }
 
+/** Synthetic, as every sample's data. */
+const CATEGORIES = [
+  { id: "senior", name: "Senior Developer" },
+  { id: "junior", name: "Junior Developer" },
+];
+
 export function Person() {
-  const t = useSay();
   return (
     <Doc id="person-form">
       <div>
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="outline">{t("addPerson")}</Button>
-          </SheetTrigger>
-          <FormSheet
-            title={t("addPerson")}
-            description={t("onlyWhatBuildingTeamsNeeds")}
-            closeLabel={t("close")}
-            footer={
-              <>
-                <label className="flex flex-1 items-center gap-2 text-small">
-                  <Checkbox />
-                  {t("addAnotherOneNext")}
-                </label>
-                <SheetClose asChild>
-                  <Button variant="outline">{t("cancel")}</Button>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Button>{t("save")}</Button>
-                </SheetClose>
-              </>
-            }
-          >
-            <Text label={t("name")} />
-            <Field label={t("category")}>
-              {(control) => (
-                <Select {...control}>
-                  <option>{t("chooseACategory")}</option>
-                  <option>Senior Developer</option>
-                </Select>
-              )}
-            </Field>
-            <Text label={t("weeklyHours")} unit={t("hWeek")} value="40" />
-            <Text label={t("area")} optional />
-          </FormSheet>
-        </Sheet>
+        <PersonSheet
+          action={async (_, form) => ({ saved: String(form.get("name")), error: null, errors: {} })}
+          categories={CATEGORIES}
+          rates={null}
+          defaultWeeklyHours={40}
+        />
       </div>
     </Doc>
   );
