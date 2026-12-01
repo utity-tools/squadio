@@ -874,8 +874,7 @@
         "fail": "Con fallo",
         "failed": "No se ha podido duplicar.",
         "retry": "Reintentar",
-        "undo": "Deshacer",
-        "close": "Cerrar"
+        "undo": "Deshacer"
       },
       "patterns": {
         "projects": "Proyectos",

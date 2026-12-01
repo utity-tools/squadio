@@ -2,7 +2,7 @@
 
 import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -34,10 +34,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { type Said, ToastCard, useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 import { Doc, Scroll } from "./doc";
-import { type Said, Toast } from "./upcoming";
 
 const useSample = () => useTranslations("DesignSystem.samples.components");
 
@@ -380,32 +380,27 @@ export function Menus() {
 
 export function Toasts() {
   const t = useSample();
-  const [said, setSaid] = useState<{ what: Said; key: number } | null>(null);
-  const close = useCallback(() => setSaid(null), []);
+  const say = useToast();
+  const act = () => undefined;
   const samples: readonly (readonly [string, Said])[] = [
     [t("saveRevision"), { text: t("saved"), tone: "done" }],
-    [t("remove"), { text: t("removed"), tone: "done", undo: true }],
-    [t("fail"), { text: t("failed"), tone: "failed" }],
+    [t("remove"), { text: t("removed"), tone: "done", action: { label: t("undo"), act } }],
+    [t("fail"), { text: t("failed"), tone: "failed", action: { label: t("retry"), act } }],
   ];
   return (
     <Doc id="toasts">
       <div className="flex flex-wrap gap-2">
-        {samples.map(([name, what]) => (
-          <Button
-            key={name}
-            variant="outline"
-            onClick={() => setSaid((last) => ({ what, key: (last?.key ?? 0) + 1 }))}
-          >
+        {samples.map(([name, said]) => (
+          <Button key={name} variant="outline" onClick={() => say(said)}>
             {name}
           </Button>
         ))}
       </div>
       <div className="flex flex-wrap gap-4">
-        {samples.map(([name, what]) => (
-          <Toast key={name} said={what} />
+        {samples.map(([name, said]) => (
+          <ToastCard key={name} said={said} />
         ))}
       </div>
-      {said && <Toast key={said.key} said={said.what} onClose={close} />}
     </Doc>
   );
 }

@@ -37,7 +37,7 @@ type CategorySheetProps = {
   action: SaveCategoryAction;
   /** The category to edit, with its id and its rate if it has one; none to add one. */
   category?: { id: string; name: string; rate: CategoryRateValues | null };
-  /** Told the name of the category once it is saved, for the page to announce. */
+  /** Told the name of the category once it is saved, for the page to say it. */
   onSaved?: (name: string) => void;
   /** 1 or 2 active people share it: its rate may reveal a salary (rule j). */
   small?: boolean;

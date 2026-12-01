@@ -46,7 +46,7 @@ type PersonSheetProps = {
   defaultWeeklyHours: number;
   /** The person to edit; none to add one. */
   person?: Person;
-  /** Told the name of the person once they are saved, for the page to announce. */
+  /** Told the name of the person once they are saved, for the page to say it. */
   onSaved?: (name: string) => void;
 };
 

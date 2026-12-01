@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { ToastProvider } from "@/components/ui/toast";
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
@@ -11,6 +12,16 @@ import type { SaveCategoryAction } from "./category-sheet";
 
 // Board 06's «Categorías y costes»: the organization's categories with their costs, read with rate
 // access, pending without a rate (rule k) and warned when small (rule j).
+
+// Radix's radio group measures its hidden input; jsdom has no ResizeObserver.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 
 const rate = {
   grossAnnualSalaryCents: 5_000_000,
@@ -33,19 +44,33 @@ const action = vi.fn<SaveCategoryAction>();
 
 const render = (props: Partial<Parameters<typeof CategoryCosts>[0]> = {}) =>
   renderWithIntl(
-    <CategoryCosts
-      netAnnualHours={1550}
-      categories={categories}
-      people={people}
-      pricingModel="fixed"
-      action={action}
-      {...props}
-    />,
+    <ToastProvider>
+      <CategoryCosts
+        netAnnualHours={1550}
+        categories={categories}
+        people={people}
+        pricingModel="fixed"
+        action={action}
+        {...props}
+      />
+    </ToastProvider>,
   );
 
 const fold = () => screen.getByRole("heading", { name: "Categorías y costes" }).closest("details")!;
 
 describe("CategoryCosts", () => {
+  it("says in a toast which category was saved, once the sheet closes", async () => {
+    const user = userEvent.setup();
+    action.mockResolvedValueOnce({ saved: "DevOps Engineer", error: null, errors: {} });
+    render();
+    await user.click(fold().querySelector("summary")!);
+    await user.click(screen.getByRole("button", { name: "Añadir categoría" }));
+    await user.click(screen.getByRole("button", { name: "Guardar categoría" }));
+
+    const said = await screen.findByText("Categoría «DevOps Engineer» guardada");
+    expect(said.closest("[aria-live=polite]")).not.toBeNull();
+  });
+
   it("folds under its title, which counts what needs attention", async () => {
     render();
     const summary = fold().querySelector("summary")!;
@@ -69,7 +94,7 @@ describe("CategoryCosts", () => {
     function Page() {
       const [saved, setSaved] = useState<typeof categories>([]);
       return (
-        <>
+        <ToastProvider>
           <CategoryCosts
             netAnnualHours={1550}
             categories={saved}
@@ -78,7 +103,7 @@ describe("CategoryCosts", () => {
             action={action}
           />
           <button onClick={() => setSaved(categories)}>save</button>
-        </>
+        </ToastProvider>
       );
     }
     renderWithIntl(<Page />);

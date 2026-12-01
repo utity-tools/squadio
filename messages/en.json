@@ -1377,6 +1377,9 @@
       "failed": "The invitation could not be accepted. Try again."
     }
   },
+  "Toast": {
+    "close": "Close notice"
+  },
   "Field": {
     "optional": "Optional"
   },
