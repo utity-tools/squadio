@@ -64,8 +64,8 @@ export const SITE_PAGES = [
     sections: [
       { id: "decision-flow", code: "D-01", state: "inDesign" },
       { id: "decision-box", code: "D-02", state: "available" },
-      { id: "choose", code: "D-03", state: "inDesign" },
-      { id: "unchoose", code: "D-04", state: "inDesign" },
+      { id: "choose", code: "D-03", state: "available" },
+      { id: "unchoose", code: "D-04", state: "available" },
       { id: "save-revision", code: "D-05", state: "inDesign" },
       { id: "propose", code: "D-06", state: "inDesign" },
       { id: "history", code: "D-07", state: "inDesign" },
