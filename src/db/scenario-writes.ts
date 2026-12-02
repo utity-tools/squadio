@@ -6,8 +6,13 @@ import { type Member, memberAccessContext, memberEditContext } from "./access";
 import {
   type ChoiceInput,
   type ChoiceMaker,
+  type ScenarioChoicePreview,
+  type ScenarioPreviewInput,
   choiceInputSchema,
   chooseScenario,
+  previewScenarioChoice,
+  previewScenarioChoiceAsVisitor,
+  scenarioPreviewInputSchema,
   unchooseScenario,
 } from "./choose-scenario";
 import {
@@ -273,4 +278,30 @@ export async function previewChoiceFor(
     return { ok: false, reason: "no-rate-access" };
   }
   return previewChoice(db, withRates, request, member, today);
+}
+
+/**
+ * What confirming the choice of a scenario shows before it is made: in the member's organization
+ * when it holds the scenario, their role read again inside the transaction, or else in the
+ * visitor's copy or the demo template. Writes nothing. Throws a ZodError on input that is not a
+ * valid request.
+ */
+export async function previewScenarioChoiceFor(
+  db: NodePgDatabase,
+  member: Member | null,
+  visitor: AccessContext,
+  input: ScenarioPreviewInput,
+  { rateAccess }: { rateAccess: boolean },
+): Promise<ScenarioChoicePreview> {
+  const request = scenarioPreviewInputSchema.parse(input);
+  const context = await memberWriteContext(db, member, request.scenarioId);
+  if (!context || !member) {
+    const withRates = { ...visitor, rateAccess: visitor.rateAccess && rateAccess };
+    return previewScenarioChoiceAsVisitor(db, withRates, request);
+  }
+  const withRates = { ...context, rateAccess: context.rateAccess && rateAccess };
+  if (!member.capabilities.choose || !withRates.rateAccess) {
+    return { ok: false, reason: "no-rate-access" };
+  }
+  return previewScenarioChoice(db, withRates, request, member);
 }

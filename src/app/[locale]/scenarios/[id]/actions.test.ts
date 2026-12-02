@@ -12,6 +12,8 @@ const mocks = vi.hoisted(() => ({
   setChoiceFor: vi.fn(),
   duplicateScenarioFor: vi.fn(),
   saveRevisionFor: vi.fn(),
+  previewScenarioChoiceFor: vi.fn(),
+  visitor: { organizationId: "0b5e0c1e-0000-4000-8000-000000000002", rateAccess: true },
   env: { VERCEL_GIT_COMMIT_SHA: "0123456789abcdef0123456789abcdef01234567" as string | undefined },
   refresh: vi.fn(),
   revalidatePath: vi.fn(),
@@ -21,17 +23,20 @@ vi.mock("@/env", () => ({ env: mocks.env }));
 vi.mock("next/cache", () => ({ refresh: mocks.refresh, revalidatePath: mocks.revalidatePath }));
 vi.mock("@/db/request-access", () => ({
   currentWriter: async () => ({ member: mocks.member, jar: mocks.cookies }),
+  currentMember: async () => mocks.member,
+  currentAccessContext: async () => mocks.visitor,
 }));
 vi.mock("@/db/scenario-writes", () => ({
   saveScenarioFor: mocks.saveScenarioFor,
   setChoiceFor: mocks.setChoiceFor,
   duplicateScenarioFor: mocks.duplicateScenarioFor,
   saveRevisionFor: mocks.saveRevisionFor,
+  previewScenarioChoiceFor: mocks.previewScenarioChoiceFor,
 }));
 
 const writer = { member: mocks.member, jar: mocks.cookies };
 
-const { duplicateScenario, saveRevision, saveScenario, setScenarioChoice } =
+const { duplicateScenario, previewScenarioChoice, saveRevision, saveScenario, setScenarioChoice } =
   await import("./actions");
 
 const valid = {
@@ -46,6 +51,7 @@ beforeEach(() => {
     mocks.setChoiceFor,
     mocks.duplicateScenarioFor,
     mocks.saveRevisionFor,
+    mocks.previewScenarioChoiceFor,
     mocks.refresh,
     mocks.revalidatePath,
   ]) {
@@ -153,6 +159,39 @@ describe("setScenarioChoice", () => {
       reason: "failed",
     });
     expect(log).toHaveBeenCalledWith("setScenarioChoice failed: Error 40P01");
+  });
+});
+
+describe("previewScenarioChoice", () => {
+  const scenarioId = valid.scenarioId;
+
+  it("reads the revision that leaves for the member or the visitor, writing nothing", async () => {
+    const preview = { ok: true, leaving: null };
+    mocks.previewScenarioChoiceFor.mockResolvedValue(preview);
+    expect(await previewScenarioChoice({ scenarioId })).toEqual(preview);
+    expect(mocks.previewScenarioChoiceFor).toHaveBeenCalledWith(
+      { client: "app" },
+      mocks.member,
+      mocks.visitor,
+      { scenarioId },
+      { rateAccess: true },
+    );
+    expect(mocks.refresh).not.toHaveBeenCalled();
+
+    await previewScenarioChoice({ scenarioId, access: "none" });
+    expect(mocks.previewScenarioChoiceFor.mock.calls[1]?.[4]).toEqual({ rateAccess: false });
+  });
+
+  it("refuses input that is not a valid request, and answers failed on an error", async () => {
+    for (const input of [undefined, { scenarioId: "nope" }, { scenarioId, access: "all" }]) {
+      expect(await previewScenarioChoice(input)).toEqual({ ok: false, reason: "invalid" });
+    }
+    expect(mocks.previewScenarioChoiceFor).not.toHaveBeenCalled();
+    mocks.previewScenarioChoiceFor.mockRejectedValue(new Error("boom"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await previewScenarioChoice({ scenarioId })).toEqual({ ok: false, reason: "failed" });
+    expect(log).toHaveBeenCalledWith("previewScenarioChoice failed: Error");
+    log.mockRestore();
   });
 });
 
