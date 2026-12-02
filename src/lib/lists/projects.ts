@@ -1,4 +1,4 @@
-import type { Margin } from "@/lib/portfolio/portfolio";
+import type { ProjectMargin } from "@/lib/portfolio/portfolio";
 
 import { ORDER_PARAM, SEARCH_PARAM, TAB_PARAM, oneOf, searchIn, withParams } from "./query";
 import { byName, matches } from "./search";
@@ -27,15 +27,15 @@ export type BrowsedProject = {
   risk: number;
 };
 
-/** Under target or a loss is at risk, on target is ok; a pending margin or none is neither. */
-export function standingOf(margin: Margin | null): BrowsedProject["standing"] {
+/** Under target or a loss is at risk (a range's worst status counts), on target is ok; a pending margin or none is neither. */
+export function standingOf(margin: ProjectMargin | null): BrowsedProject["standing"] {
   if (margin?.status === "red" || margin?.status === "amber") return "risk";
   if (margin?.status === "green") return "ok";
   return null;
 }
 
 /** Lowest first: a loss, under target, a margin still pending, no margin, then on target. */
-export function riskOf(margin: Margin | null): number {
+export function riskOf(margin: ProjectMargin | null): number {
   if (!margin) return 3;
   if (margin.status === "red") return 0;
   if (margin.status === "amber") return 1;

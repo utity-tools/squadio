@@ -36,7 +36,9 @@ test("lists the demo's projects with their scenario, margin and status", async (
   ]);
   await expect(row(page, "Customer portal")).toContainText("Demo Client · Precio cerrado");
   await expect(row(page, "Customer portal")).toContainText("Sin elegir · 2 escenarios");
-  await expect(row(page, "Customer portal")).not.toContainText("€");
+  // Two unchosen scenarios: the range of their margins, with the worst status, and no %.
+  await expect(row(page, "Customer portal")).toContainText(/€\s–\s[-−]?[\d.]+\s€/);
+  await expect(row(page, "Customer portal")).not.toContainText("%");
 
   const mobile = row(page, "Mobile app");
   await expect(mobile).toContainText("Delivery plan");

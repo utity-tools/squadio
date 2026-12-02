@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { riskOf, standingOf } from "@/lib/lists/projects";
 import {
-  type Margin,
+  type ProjectMargin,
   type Portfolio,
   type PortfolioProject,
   categoryNames,
@@ -53,7 +53,7 @@ export function ProjectRow({
   rateAccess,
 }: {
   project: PortfolioProject;
-  margin: Margin | null;
+  margin: ProjectMargin | null;
   rateAccess: boolean;
 }) {
   const t = useTranslations("Projects");

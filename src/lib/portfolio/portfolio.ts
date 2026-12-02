@@ -106,14 +106,53 @@ export function marginOf(
   };
 }
 
-/** The project's margin: its shown scenario's, or null with none or without rate access. */
+/**
+ * Two or more unchosen scenarios' net margins, from the lowest to the highest, with the worst
+ * status. Restricted. It has no percent: each is over its own revenue (rule f).
+ */
+export type MarginRange = {
+  range: { lowCents: number; highCents: number };
+  status: MarginStatus | null;
+};
+
+/** What a project shows: one scenario's margin, or the range of its unchosen scenarios'. */
+export type ProjectMargin = Margin | MarginRange;
+
+export const isRange = (margin: ProjectMargin): margin is MarginRange => "range" in margin;
+
+/** Worst first: a loss, under target, on target, then a margin without status. */
+const STATUS_ORDER: (MarginStatus | null)[] = ["red", "amber", "green", null];
+
+/**
+ * The project's margin (docs/domain.md, "A project's margin"): its shown scenario's, the range of
+ * its unchosen scenarios', or null without scenarios or rate access. A range is pending while any
+ * of them is: it is then the first pending one's margin, which says what it misses. The project's
+ * scenarios come in name order, as the portfolio keeps them, so the first is the first by name.
+ */
 export function projectMargin(
   project: Pick<PortfolioProject, "scenarios" | "pricingModel">,
   nameOf: (id: string) => string,
-): Margin | null {
+): ProjectMargin | null {
   const shown = shownScenario(project);
-  if (shown.state === "unchosen" || !shown.scenario.money) return null;
-  return marginOf(shown.scenario.money, nameOf, project.pricingModel);
+  if (shown.state !== "unchosen") {
+    return shown.scenario.money && marginOf(shown.scenario.money, nameOf, project.pricingModel);
+  }
+  const margins: Margin[] = [];
+  for (const { money } of project.scenarios) {
+    if (!money) return null;
+    margins.push(marginOf(money, nameOf, project.pricingModel));
+  }
+  if (margins.length === 0) return null;
+  const amounts: number[] = [];
+  for (const margin of margins) {
+    if (typeof margin.netMarginCents !== "number") return margin;
+    amounts.push(margin.netMarginCents);
+  }
+  const status = STATUS_ORDER.find((each) => margins.some((margin) => margin.status === each));
+  return {
+    range: { lowCents: Math.min(...amounts), highCents: Math.max(...amounts) },
+    status: status ?? null,
+  };
 }
 
 /** Names a category id of the portfolio; an unknown id is a bug the database's keys rule out. */

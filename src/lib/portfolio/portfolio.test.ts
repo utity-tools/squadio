@@ -1,7 +1,9 @@
 // @vitest-environment node
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { marginOf, projectMargin, shownScenario } from "./portfolio";
+import type { ScenarioMoney } from "./portfolio";
 import { categories, missing, onTarget, project, scenario } from "./portfolio.fixtures";
 
 // docs/domain.md, "A project's margin".
@@ -83,11 +85,88 @@ describe("projectMargin", () => {
   it("is the shown scenario's margin, chosen or only", () => {
     const shown = projectMargin(project("p", [scenario("a")]), nameOf);
 
-    expect(shown?.netMarginBasisPoints).toBe(3170);
+    expect(shown).toEqual(marginOf(onTarget, nameOf, "fixed"));
   });
 
-  it("is none for several unchosen scenarios, never one picked among them", () => {
-    expect(projectMargin(project("p", [scenario("a"), scenario("b")]), nameOf)).toBeNull();
+  it("is the range of several unchosen scenarios, from the lowest to the highest, never one picked among them", () => {
+    const low = { ...onTarget, netMarginCents: 1_200_000, marginStatus: "amber" as const };
+    const high = { ...onTarget, netMarginCents: 5_400_000 };
+
+    expect(
+      projectMargin(
+        project("p", [scenario("a", { money: high }), scenario("b", { money: low })]),
+        nameOf,
+      ),
+    ).toEqual({ range: { lowCents: 1_200_000, highCents: 5_400_000 }, status: "amber" });
+  });
+
+  it("gives a range the worst status of its scenarios: a loss, under target, on target, then none", () => {
+    const loss = { ...onTarget, netMarginCents: -300_000, marginStatus: "red" as const };
+    const noStatus = { ...onTarget, netMarginBasisPoints: 0, marginStatus: null };
+    const range = (...money: ScenarioMoney[]) =>
+      projectMargin(
+        project(
+          "p",
+          money.map((m, i) => scenario(`s${i}`, { money: m })),
+        ),
+        nameOf,
+      );
+
+    expect(range(onTarget, loss, { ...onTarget, marginStatus: "amber" })).toMatchObject({
+      status: "red",
+    });
+    expect(range(noStatus, onTarget)).toMatchObject({ status: "green" });
+    expect(range(noStatus, noStatus)).toMatchObject({ status: null });
+  });
+
+  it("is pending while any scenario is, saying what the first of them misses", () => {
+    const margin = projectMargin(
+      project("p", [
+        scenario("a"),
+        scenario("b", { money: missing(["senior"]) }),
+        scenario("c", { money: missing(["data"]) }),
+      ]),
+      nameOf,
+    );
+
+    expect(margin).toEqual(marginOf(missing(["senior"]), nameOf, "fixed"));
+  });
+
+  it("keeps a range from the lowest to the highest, with the worst status, whatever the order", () => {
+    const status = fc.constantFrom<ScenarioMoney["marginStatus"]>("red", "amber", "green", null);
+    const money = fc.record({ cents: fc.integer({ min: -10_000_000, max: 10_000_000 }), status });
+    const order: ScenarioMoney["marginStatus"][] = ["red", "amber", "green", null];
+
+    fc.assert(
+      fc.property(fc.array(money, { minLength: 2, maxLength: 6 }), (all) => {
+        const scenarios = all.map(({ cents, status }, index) =>
+          scenario(`s${index}`, {
+            money: { ...onTarget, netMarginCents: cents, marginStatus: status },
+          }),
+        );
+        const margin = projectMargin(project("p", scenarios), nameOf);
+        const reversed = projectMargin(project("p", [...scenarios].reverse()), nameOf);
+        const amounts = all.map(({ cents }) => cents);
+
+        expect(margin).toEqual(reversed);
+        expect(margin).toEqual({
+          range: { lowCents: Math.min(...amounts), highCents: Math.max(...amounts) },
+          status: order.find((each) => all.some((one) => one.status === each)) ?? null,
+        });
+      }),
+    );
+  });
+
+  it("is none for a project without scenarios", () => {
+    expect(projectMargin(project("p", []), nameOf)).toBeNull();
+  });
+
+  it("is no range without rate access", () => {
+    const blind = { money: null };
+
+    expect(
+      projectMargin(project("p", [scenario("a", blind), scenario("b", blind)]), nameOf),
+    ).toBeNull();
   });
 
   it("is none without rate access", () => {

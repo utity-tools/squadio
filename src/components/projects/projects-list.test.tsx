@@ -66,7 +66,12 @@ const projects = [
   project(
     "p3",
     "Support retainer",
-    [scenario("s4", "Data platform"), scenario("s5", "Over budget")],
+    [
+      scenario("s4", "Data platform"),
+      scenario("s5", "Over budget", {
+        money: { ...onTarget, netMarginCents: 1_200_000, marginStatus: "amber" },
+      }),
+    ],
     "time_and_materials",
   ),
   project("p4", "Data lake", [scenario("s6", "Draft", { money: missing(["data"]) })]),
@@ -109,12 +114,12 @@ describe("ProjectsList", () => {
   it("lists every project, riskiest first, each on one row leading to its page", () => {
     renderWithIntl(<ProjectsList portfolio={portfolio} label="Proyectos" />);
 
-    // A pending margin, then none, then on target; ties by name.
+    // Under target, a pending margin, then none, then on target; ties by name.
     expect(names()).toEqual([
+      "Support retainer",
       "Data lake",
       "Internal tooling",
       "Empty idea",
-      "Support retainer",
       "Customer portal",
     ]);
     const row = rowOf("Customer portal");
@@ -137,7 +142,7 @@ describe("ProjectsList", () => {
       within(tabs())
         .getAllByRole("tab")
         .map((tab) => tab.textContent),
-    ).toEqual(["Todos 5", "Por decidir 4", "En riesgo 0", "En objetivo 1"]);
+    ).toEqual(["Todos 5", "Por decidir 4", "En riesgo 1", "En objetivo 1"]);
     await user.click(within(tabs()).getByRole("tab", { name: /Por decidir/ }));
     expect(names()).not.toContain("Customer portal");
     expect(window.location.search).toBe("?tab=decide");
@@ -175,6 +180,26 @@ describe("ProjectsList", () => {
     await user.click(screen.getByRole("button", { name: "Quitar filtros" }));
     expect(names()).toHaveLength(5);
     expect(window.location.search).toBe("");
+  });
+
+  it("gives a project without a chosen scenario the range of its scenarios' margins, with the worst status", () => {
+    renderWithIntl(<ProjectsList portfolio={portfolio} label="Proyectos" />);
+
+    const row = rowOf("Support retainer");
+    expect(plain(row)).toContain("Sin elegir · 2 escenarios");
+    expect(plain(row)).toContain("12.000 € – 63.356 €");
+    expect(plain(row)).not.toContain("%");
+    expect(within(row).getByText("Bajo objetivo")).toHaveAttribute("data-tone", "warn");
+  });
+
+  it("gives one amount when the range's ends are the same", () => {
+    const same = project("p9", "Twin plans", [scenario("t1", "Plan A"), scenario("t2", "Plan B")]);
+    renderWithIntl(
+      <ProjectsList portfolio={{ ...portfolio, projects: [same] }} label="Proyectos" />,
+    );
+
+    expect(plain(rowOf("Twin plans"))).toContain("Sin elegir · 2 escenarios63.356 €");
+    expect(plain(rowOf("Twin plans"))).not.toContain("–");
   });
 
   it("says that margins of different projects are not added", () => {

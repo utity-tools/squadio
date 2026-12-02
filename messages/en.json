@@ -424,7 +424,8 @@
         "clear": "Clear filters"
       }
     },
-    "scenarios": "{count, plural, one {# scenario} other {# scenarios}}"
+    "scenarios": "{count, plural, one {# scenario} other {# scenarios}}",
+    "marginRange": "{low} – {high}"
   },
   "Project": {
     "title": "Project",

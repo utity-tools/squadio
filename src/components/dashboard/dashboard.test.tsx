@@ -178,8 +178,8 @@ describe("Dashboard", () => {
 
     expect(projectNames()).toEqual([
       "Internal tooling",
-      "Customer portal",
       "Support retainer",
+      "Customer portal",
       "Mobile app",
       "Platform upkeep",
     ]);
