@@ -320,3 +320,25 @@ stands, goes with the decision pieces (D-03, D-06, D-07), whose pages it lives o
   says what it misses in one cell, never a 0, and offers «Completar»; the others «Editar». Adding
   and importing sit at the foot.
 - **The activity is a card with a head,** its timeline in the body.
+
+### 2026-12-02: comparing
+
+Slice 17, third part, redraws comparing (I-05, drawn as s-01) and closes the slice.
+
+- **One table, not one per section.** Each scenario's head says whether it is the baseline or
+  against which one it reads, its name, chips and team, and, with rate access, the figure that
+  leads (the effective rate with a fixed price, net margin with its % in T&M), its difference read
+  as «mejor» or «peor», the other figure and the margin status. Below, the lines go in groups:
+  result, staff cost by category, hours, open roles by category, people. The line names stay fixed
+  while a narrow window scrolls the table sideways.
+- **Only what changes, by default.** A switch, «Solo lo que cambia» or «Todo», folds the lines
+  whose differences are all 0, and says how many it folds; a group with nothing left folds with
+  them. The page renders every line; the switch only hides them, so folding hides no figure from
+  someone who may see it (docs/domain.md, «What it shows first», amended today). This reverses
+  v0.4's «a difference of 0 is shown, not hidden»: it still is, one switch away.
+- **Better or worse is said, not only coloured.** The leading figure's difference carries a word
+  and an arrow next to the green or red; with a figure missing, the head says which one and gives
+  no difference.
+- **«Abrir», not «Elegir».** The drawing offers choosing from each column. Choosing goes with the
+  decision pieces (D-03, D-06, D-07), which confirm it, so for now each column opens its scenario.
+- **Without rate access** only hours and people remain, and the heads have no figure.
