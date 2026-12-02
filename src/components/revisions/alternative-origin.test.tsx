@@ -25,7 +25,12 @@ const props = (
   overrides: Partial<AlternativeOriginProps["origin"]> = {},
 ): AlternativeOriginProps => ({
   origin: {
-    revision: { id: REVISION, number: 2, scenarioName: "Plan A" },
+    revision: {
+      id: REVISION,
+      number: 2,
+      scenarioId: "6d656d6f-0000-4000-8000-000000000301",
+      scenarioName: "Plan A",
+    },
     author: "Ada Synthetic",
     derivedAt: new Date("2026-10-28T12:00:00Z"),
     ...overrides,

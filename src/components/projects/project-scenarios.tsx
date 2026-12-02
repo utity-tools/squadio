@@ -1,9 +1,10 @@
-import { ArrowRightIcon, FilePenLineIcon, GitBranchIcon, GitCompareArrowsIcon } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { CheckIcon, FilePenLineIcon, GitBranchIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 
 import { DuplicateButton, type SendDuplicate } from "@/components/scenario/duplicate-scenario";
 import { ScenarioStateChip } from "@/components/scenario/scenario-state-chip";
+import { Chip } from "@/components/ui/chip";
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { buttonVariants } from "@/components/ui/button";
 import { StatePanel } from "@/components/ui/state-panel";
@@ -16,15 +17,16 @@ import {
   type PortfolioScenario,
   categoryNames,
   marginOf,
-  shownScenario,
 } from "@/lib/portfolio/portfolio";
+import { scenarioRows } from "@/lib/portfolio/scenario-rows";
 import { cn } from "@/lib/utils";
 
 import { CompareForm, CompareSelection, CompareTick } from "./compare-form";
 import { MarginFigure, MarginState } from "./margin";
 
-// docs/domain.md, "The project page", and ADR 0017: the scenario that speaks for the project in a
-// card, as a repository shows what it runs on, and the others hanging from it as branches.
+// docs/domain.md, "The project page", and ADR 0017 (I-04): the project's scenarios as rows of one
+// grid. The chosen one goes on top with the brand's edge; each alternative hangs from the scenario
+// it was derived from.
 
 export type ProjectScenariosProps = {
   project: PortfolioProject;
@@ -46,14 +48,16 @@ export type ProjectScenariosProps = {
   query?: string;
 };
 
-/** What the card and the branches share of the page. */
+/** What every row shares of the page. */
 type Shared = Pick<ProjectScenariosProps, "project" | "categories" | "activity" | "duplicate"> & {
   query: string;
   /** Whether there is something to compare, so each scenario has its tick. */
   picking: boolean;
 };
 
-/** The project's scenarios: the one that speaks for it, and the others hanging from it. */
+const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
+
+/** The project's scenarios: one row each, the chosen one first, alternatives under their source. */
 export function ProjectScenarios({
   project,
   categories,
@@ -87,11 +91,13 @@ export function ProjectScenarios({
     );
   }
 
-  const shown = shownScenario(project);
-  const branches =
-    shown.state === "unchosen"
-      ? scenarios
-      : scenarios.filter((scenario) => scenario !== shown.scenario);
+  const sources = new Map(
+    [...activity.origins].flatMap(([id, origin]) =>
+      origin.revision ? [[id, origin.revision.scenarioId] as const] : [],
+    ),
+  );
+  const rows = scenarioRows(scenarios, sources);
+  const undecided = scenarios.length >= 2 && !scenarios.some((scenario) => scenario.chosen);
   // A comparison takes two or three scenarios: with one, there is nothing to tick.
   const picking = compare !== undefined && scenarios.length >= 2;
   const shared: Shared = {
@@ -106,40 +112,44 @@ export function ProjectScenarios({
 
   return (
     <CompareSelection>
-      <section aria-label={t("scenarios")} className="flex min-w-0 flex-col">
-        {shown.state === "unchosen" ? (
-          <NoneChosen count={shown.count} />
-        ) : (
-          <ShownCard scenario={shown.scenario} shared={shared} />
-        )}
-        <div className="relative flex min-h-4 flex-wrap items-center justify-between gap-3 py-2 ps-11">
-          {branches.length > 0 && (
-            <>
-              {/* The thread, from the card down to the branches. */}
-              <span aria-hidden className="absolute inset-y-0 start-4 w-px bg-border" />
-              <h2 id={titleId} className="py-1.5 text-body font-semibold">
-                {t(shown.state === "unchosen" ? "branches.all" : "branches.others", {
-                  count: branches.length,
-                })}
-              </h2>
-            </>
+      <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-col gap-0.5">
+          <h2 id={titleId} className="text-heading font-semibold">
+            {t("scenarios")}
+          </h2>
+          {undecided && (
+            <p className="text-small text-muted-foreground">
+              {t("noneChosen", { count: scenarios.length })}
+            </p>
           )}
-          {action && <div className="ms-auto">{action}</div>}
         </div>
-        {branches.length > 0 && (
-          // role="list": Tailwind removes list-style, and Safari then drops the list's semantics.
-          <ul role="list" aria-labelledby={titleId} className="flex flex-col gap-2">
-            {branches.map((scenario, index) => (
-              <Branch
-                key={scenario.id}
-                scenario={scenario}
-                shared={shared}
-                last={index === branches.length - 1}
-              />
-            ))}
-          </ul>
-        )}
-        <div className="flex flex-col gap-2 ps-11 pt-3">
+        {/* role="list": Tailwind removes list-style, and Safari then drops the list's semantics. */}
+        <ul role="list" aria-labelledby={titleId} className="flex flex-col gap-3">
+          {rows.map(({ scenario, hangs }, index) => (
+            <li
+              key={scenario.id}
+              data-hangs={hangs || undefined}
+              className={cn("relative", hangs && "ps-10")}
+            >
+              {hangs && (
+                <>
+                  {/* The elbow, from the row above to this one. */}
+                  <span
+                    aria-hidden
+                    className="absolute start-5 -top-3 h-[calc(50%+0.75rem)] w-5 rounded-es-lg border-s border-b"
+                  />
+                  {rows[index + 1]?.hangs && (
+                    // On to the next row that hangs: a deeper alternative hangs at the same indent.
+                    <span aria-hidden className="absolute start-5 top-1/2 -bottom-3 border-s" />
+                  )}
+                </>
+              )}
+              <ScenarioRow scenario={scenario} hangs={hangs} shared={shared} />
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-2">
+          {action && <div className="self-start">{action}</div>}
           {picking && <CompareForm action={compare.action} access={compare.access} />}
           <p className="text-small text-muted-foreground">{t("note")}</p>
         </div>
@@ -148,130 +158,46 @@ export function ProjectScenarios({
   );
 }
 
-/** With none chosen and two or more, how many wait to be compared. */
-function NoneChosen({ count }: { count: number }) {
-  const t = useTranslations("Project.running");
-  return (
-    <Panel className="flex-row items-center gap-4 border-dashed shadow-none">
-      <span
-        aria-hidden
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
-      >
-        <GitCompareArrowsIcon className="size-5" />
-      </span>
-      <div className="flex min-w-0 flex-col">
-        <h2 className="text-heading font-semibold">{t("none")}</h2>
-        <p className="text-body text-muted-foreground">{t("noneDetail", { count })}</p>
-      </div>
-    </Panel>
-  );
-}
-
-/** The chosen scenario, or the only one, as a preview with a way in. */
-function ShownCard({ scenario, shared }: { scenario: PortfolioScenario; shared: Shared }) {
-  const t = useTranslations("Project.running");
-  const format = useFormatter();
-  const titleId = useId();
-  const margin = useMargin(scenario, shared);
-  const { running } = shared.activity;
-
-  return (
-    <Panel aria-labelledby={titleId} className="gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-caption text-muted-foreground">
-        <p className="font-semibold">{t(scenario.chosen ? "title" : "only")}</p>
-        {scenario.chosen && running && (
-          <Link
-            href={`/revisions/${running.id}${shared.query}`}
-            className="underline decoration-border underline-offset-4 hover:decoration-foreground"
-          >
-            {t("pointsAt", {
-              number: running.number,
-              date: format.dateTime(running.madeAt, {
-                dateStyle: "medium",
-                timeZone: "Europe/Madrid",
-              }),
-            })}
-          </Link>
-        )}
-      </div>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h2 id={titleId} className="text-title font-semibold wrap-anywhere">
-              {scenario.name}
-            </h2>
-            <ScenarioStateChip chosen={scenario.chosen} alternative={scenario.alternative} />
-          </div>
-          <TeamLine scenario={scenario} className="text-body" />
-          <OriginLine scenario={scenario} shared={shared} />
-        </div>
-        {margin && (
-          <div className="flex flex-col items-start gap-1 sm:items-end">
-            <p className="text-caption text-muted-foreground">{t("netMargin")}</p>
-            <p className="text-page font-semibold whitespace-nowrap tabular-nums">
-              <MarginFigure margin={margin} />
-            </p>
-            <MarginState margin={margin} />
-          </div>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t pt-3">
-        {shared.picking && (
-          <CompareTick
-            id={scenario.id}
-            name={scenario.name}
-            className="me-auto min-h-8 text-small text-muted-foreground"
-          >
-            <span aria-hidden>{t("compare")}</span>
-          </CompareTick>
-        )}
-        <Duplicate scenario={scenario} shared={shared} />
-        <Link
-          href={`/scenarios/${scenario.id}${shared.query}`}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-        >
-          {t("open")}
-          <ArrowRightIcon aria-hidden />
-        </Link>
-      </div>
-    </Panel>
-  );
-}
-
-/** A scenario hanging from the card: a dot in its state's colour and its row. */
-function Branch({
+/**
+ * One scenario: its tick or its state's icon, its name, state, team, hours and origin, its margin
+ * with rate access only, and its ways in. Narrow, the margin and the actions go below.
+ */
+function ScenarioRow({
   scenario,
+  hangs,
   shared,
-  last,
 }: {
   scenario: PortfolioScenario;
+  hangs: boolean;
   shared: Shared;
-  last: boolean;
 }) {
+  const t = useTranslations("Project");
   const margin = useMargin(scenario, shared);
-  const Icon = scenario.alternative ? GitBranchIcon : FilePenLineIcon;
+  const { running } = shared.activity;
+  const Icon = scenario.chosen ? CheckIcon : scenario.alternative ? GitBranchIcon : FilePenLineIcon;
 
   return (
-    <li className="relative flex items-center gap-3">
-      {/* The thread, across the gap above and down to this dot, or on to the next branch. */}
-      <span
-        aria-hidden
-        className={cn("absolute start-4 -top-2 w-px bg-border", last ? "bottom-1/2" : "bottom-0")}
-      />
-      <span
-        aria-hidden
+    <div
+      data-slot="scenario-row"
+      className={cn(
+        "@container rounded-lg border bg-card px-4 py-3",
+        scenario.chosen && "border-brand-solid",
+      )}
+    >
+      <div
         className={cn(
-          "relative grid size-8 shrink-0 place-items-center rounded-full",
-          scenario.alternative
-            ? "bg-alt text-alt-foreground"
-            : "bg-background text-muted-foreground ring-1 ring-border",
+          "grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2",
+          margin
+            ? "@xl:grid-cols-[1rem_minmax(0,1fr)_11rem_auto]"
+            : "@xl:grid-cols-[1rem_minmax(0,1fr)_auto]",
         )}
       >
-        <Icon className="size-4" />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-card px-3 py-3">
-        {shared.picking && <CompareTick id={scenario.id} name={scenario.name} />}
-        <div className="flex min-w-0 flex-1 basis-40 flex-col">
+        {shared.picking ? (
+          <CompareTick id={scenario.id} name={scenario.name} />
+        ) : (
+          <Icon aria-hidden className="size-4 text-muted-foreground" />
+        )}
+        <div className="flex min-w-0 flex-col gap-0.5">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <Link
               href={`/scenarios/${scenario.id}${shared.query}`}
@@ -279,22 +205,39 @@ function Branch({
             >
               {scenario.name}
             </Link>{" "}
-            <ScenarioStateChip chosen={false} alternative={scenario.alternative} />
+            {scenario.chosen && running ? (
+              <Chip tone="chosen">
+                <CheckIcon aria-hidden />
+                {t("chosenAt", { number: running.number })}
+              </Chip>
+            ) : (
+              <ScenarioStateChip chosen={scenario.chosen} alternative={scenario.alternative} />
+            )}
           </span>
-          <TeamLine scenario={scenario} className="text-caption" />
-          <OriginLine scenario={scenario} shared={shared} />
+          <p className="text-small text-muted-foreground">
+            <TeamLine scenario={scenario} />
+            <OriginLine scenario={scenario} hangs={hangs} shared={shared} />
+          </p>
         </div>
         {margin && (
-          <div className="ms-auto flex max-w-56 flex-col items-end gap-0.5 text-end text-body">
-            <span className="font-semibold whitespace-nowrap tabular-nums">
+          <span className="col-start-2 flex flex-wrap items-center gap-x-2 gap-y-1 @xl:col-start-auto @xl:flex-col @xl:items-end @xl:gap-0.5 @xl:text-end">
+            <span className="text-body font-semibold whitespace-nowrap tabular-nums">
               <MarginFigure margin={margin} />
             </span>
             <MarginState margin={margin} />
-          </div>
+          </span>
         )}
-        <Duplicate scenario={scenario} shared={shared} />
+        <span className="col-start-2 flex items-center gap-1 @xl:col-start-auto">
+          <Duplicate scenario={scenario} shared={shared} />
+          <Link
+            href={`/scenarios/${scenario.id}${shared.query}`}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            {t.rich("open", { name: scenario.name, hidden })}
+          </Link>
+        </span>
       </div>
-    </li>
+    </div>
   );
 }
 
@@ -317,7 +260,7 @@ function Duplicate({ scenario, shared }: { scenario: PortfolioScenario; shared: 
 }
 
 /** The team's size and its effective hours. */
-function TeamLine({ scenario, className }: { scenario: PortfolioScenario; className: string }) {
+function TeamLine({ scenario }: { scenario: PortfolioScenario }) {
   const t = useTranslations("Project");
   const { hours } = useSummaryFormat();
   const { people, openRoles } = scenario;
@@ -325,39 +268,61 @@ function TeamLine({ scenario, className }: { scenario: PortfolioScenario; classN
   if (people > 0) team = t("team", { people, openRoles });
   else if (openRoles > 0) team = t("openRolesOnly", { openRoles });
   return (
-    <p className={cn("text-muted-foreground", className)}>
+    <>
       {team}
-      <span aria-hidden> · </span>
-      <span className="sr-only">, </span>
+      <Dot />
       <span className="whitespace-nowrap">
         {t("effectiveHours", { hours: hours(scenario.effectiveHours) })}
       </span>
-    </p>
+    </>
   );
 }
 
-/** Where an alternative came from: the thread alone would say the card's scenario. */
-function OriginLine({ scenario, shared }: { scenario: PortfolioScenario; shared: Shared }) {
+/** « · » to the eye, a comma to a screen reader. */
+function Dot() {
+  return (
+    <>
+      <span aria-hidden> · </span>
+      <span className="sr-only">, </span>
+    </>
+  );
+}
+
+/**
+ * Where an alternative came from: under its source, the revision's number is enough; on its own,
+ * the scenario's name too, or that the revision is gone.
+ */
+function OriginLine({
+  scenario,
+  hangs,
+  shared,
+}: {
+  scenario: PortfolioScenario;
+  hangs: boolean;
+  shared: Shared;
+}) {
   const t = useTranslations("Project.origin");
   const origin: AlternativeOrigin | undefined = shared.activity.origins.get(scenario.id);
   if (!origin) return null;
   const { revision } = origin;
+  const link = (chunks: ReactNode) =>
+    revision && (
+      <Link
+        href={`/revisions/${revision.id}${shared.query}`}
+        className="underline decoration-border underline-offset-4 hover:decoration-foreground"
+      >
+        {chunks}
+      </Link>
+    );
+  let text: ReactNode = t("deleted");
+  if (revision && hangs) text = t.rich("fromHere", { number: revision.number, link });
+  else if (revision) {
+    text = t.rich("from", { scenario: revision.scenarioName, number: revision.number, link });
+  }
   return (
-    <p className="text-caption wrap-anywhere text-muted-foreground">
-      {revision
-        ? t.rich("from", {
-            scenario: revision.scenarioName,
-            number: revision.number,
-            link: (chunks) => (
-              <Link
-                href={`/revisions/${revision.id}${shared.query}`}
-                className="underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                {chunks}
-              </Link>
-            ),
-          })
-        : t("deleted")}
-    </p>
+    <>
+      <Dot />
+      <span className="wrap-anywhere">{text}</span>
+    </>
   );
 }

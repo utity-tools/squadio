@@ -441,23 +441,13 @@
     "noCap": "No cap",
     "scenarios": "Scenarios",
     "effectiveHours": "{hours} effective",
-    "running": {
-      "title": "Running",
-      "only": "Only scenario, not chosen",
-      "none": "No scenario running",
-      "noneDetail": "There are {count} scenarios: compare them and choose one.",
-      "pointsAt": "Revision {number} · {date}",
-      "netMargin": "Net margin",
-      "compare": "Compare",
-      "open": "Open the scenario"
-    },
-    "branches": {
-      "all": "{count, plural, one {# scenario} other {# scenarios}}",
-      "others": "{count, plural, one {# more scenario} other {# more scenarios}}"
-    },
+    "chosenAt": "Chosen · rev. {number}",
+    "noneChosen": "There are {count} scenarios: compare them and choose one.",
+    "open": "Open <hidden>{name}</hidden>",
     "origin": {
       "from": "from <link>{scenario} · revision {number}</link>",
-      "deleted": "from a revision since deleted"
+      "deleted": "from a revision since deleted",
+      "fromHere": "from <link>revision {number}</link>"
     },
     "team": "{people, plural, one {# person} other {# people}}{openRoles, plural, =0 {} one { · # open role} other { · # open roles}}",
     "openRolesOnly": "{openRoles, plural, one {# open role} other {# open roles}}",

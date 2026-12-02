@@ -18,8 +18,9 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-// docs/domain.md, "The project page": the scenario that speaks for the project in a card, the others
-// hanging from it as branches. Synthetic names and figures.
+// docs/domain.md, "The project page", and I-04: the project's scenarios as rows, the chosen one on
+// top with the brand's edge, each alternative hanging from the scenario it came from. Synthetic
+// names and figures.
 
 const planA = { ...scenario("a", { chosen: true }), name: "Plan A" };
 const alternative = {
@@ -31,7 +32,8 @@ const alternative = {
 };
 const vacancies = { ...scenario("c"), name: "Vacantes", people: 0, openRoles: 2 };
 const draft = { ...scenario("d"), name: "Draft", people: 0, openRoles: 0, effectiveHours: 0 };
-const portal = project("p1", [planA, alternative, vacancies, draft]);
+const branch = { ...scenario("e", { derivedFromRevisionId: "a-revision" }), name: "Plan A bis" };
+const portal = project("p1", [vacancies, planA, alternative, draft, branch]);
 const withoutMoney = (of: PortfolioProject): PortfolioProject => ({
   ...of,
   price: null,
@@ -44,7 +46,15 @@ const origins = new Map([
   [
     "b",
     {
-      revision: { id: "z-revision", number: 1, scenarioName: "Plan Z" },
+      revision: { id: "z-revision", number: 1, scenarioId: "z", scenarioName: "Plan Z" },
+      author: null,
+      derivedAt,
+    },
+  ],
+  [
+    "e",
+    {
+      revision: { id: "a-revision", number: 3, scenarioId: "a", scenarioName: "Plan A" },
       author: null,
       derivedAt,
     },
@@ -65,89 +75,96 @@ const render = (props: Partial<ProjectScenariosProps> = {}, options?: { locale: 
     options,
   );
 
-const card = (name = "Plan A") => screen.getByRole("region", { name });
-const branches = () => screen.getByRole("list");
-const branch = (name: string) =>
-  within(branches()).getByRole("link", { name }).closest("li") as HTMLElement;
+const rows = () => within(screen.getByRole("list")).getAllByRole("listitem");
+const row = (name: string) => screen.getByRole("link", { name }).closest("li") as HTMLElement;
 const plain = (element: Element) => element.textContent?.replace(/[\u00a0\u202f]/g, " ") ?? "";
+const order = () =>
+  rows().map((each) => {
+    const name = within(each).getAllByRole("link")[0]!.textContent;
+    return each.hasAttribute("data-hangs") ? `  ${name}` : name;
+  });
 
 describe("ProjectScenarios", () => {
-  it("shows the chosen scenario with its state, revision, team, hours and margin", () => {
+  it("lists the chosen scenario first, its alternatives under it, then the rest in order", () => {
     render();
 
-    expect(within(card()).getByText("En marcha")).toBeInTheDocument();
-    expect(within(card()).getByRole("heading", { level: 2, name: "Plan A" })).toBeInTheDocument();
-    expect(within(card()).getByText("Elegido")).toHaveAttribute("data-tone", "chosen");
-    expect(within(card()).getByRole("link", { name: "Revisión 3 · 28 oct 2026" })).toHaveAttribute(
-      "href",
-      "/revisions/a-revision",
+    expect(screen.getByRole("heading", { level: 2, name: "Escenarios" })).toBeInTheDocument();
+    expect(order()).toEqual(["Plan A", "  Plan A bis", "Vacantes", "Plan B", "Draft"]);
+  });
+
+  it("marks the chosen scenario with the brand's edge and the revision it points at", () => {
+    render();
+
+    const chosen = row("Plan A");
+    expect(chosen.querySelector("[data-slot=scenario-row]")).toHaveClass("border-brand-solid");
+    expect(row("Vacantes").querySelector("[data-slot=scenario-row]")).not.toHaveClass(
+      "border-brand-solid",
     );
-    expect(plain(card())).toContain("2 personas · 1 vacante");
-    expect(plain(card())).toContain("1983,27 h efectivas");
-    expect(plain(card())).toContain("63.356 € · 31,7 %");
-    expect(within(card()).getByText("En objetivo")).toBeInTheDocument();
-    expect(within(card()).getByRole("link", { name: "Abrir el escenario" })).toHaveAttribute(
+    expect(within(chosen).getByText("Elegido · rev. 3")).toHaveAttribute("data-tone", "chosen");
+    expect(plain(chosen)).toContain("2 personas · 1 vacante");
+    expect(plain(chosen)).toContain("1983,27 h efectivas");
+    expect(plain(chosen)).toContain("63.356 € · 31,7 %");
+    expect(within(chosen).getByText("En objetivo")).toBeInTheDocument();
+    expect(within(chosen).getByRole("link", { name: "Abrir Plan A" })).toHaveAttribute(
       "href",
       "/scenarios/a",
     );
   });
 
-  it("hangs the others from it, each with its state, team, hours and margin", () => {
+  it("gives every row its state, team, hours and margin", () => {
     render();
 
-    expect(screen.getByRole("heading", { level: 2, name: "3 escenarios más" })).toBeInTheDocument();
-    expect(within(branches()).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(branch("Plan B")).getByText("Alternativa")).toHaveAttribute(
+    expect(within(row("Plan B")).getByText("Alternativa")).toHaveAttribute(
       "data-tone",
       "alternative",
     );
-    expect(plain(branch("Plan B"))).toContain("2 personas");
-    expect(plain(branch("Plan B"))).not.toContain("vacante");
-    expect(plain(branch("Plan B"))).toContain("Pendiente");
-    expect(plain(branch("Plan B"))).toContain("Falta el coste de Data Engineer");
-    expect(within(branch("Vacantes")).getByText("Borrador")).toHaveAttribute("data-tone", "draft");
-    expect(plain(branch("Vacantes"))).toContain("2 vacantes");
-    expect(plain(branch("Draft"))).toContain("Sin equipo");
+    expect(plain(row("Plan B"))).toContain("2 personas");
+    expect(plain(row("Plan B"))).not.toContain("vacante");
+    expect(plain(row("Plan B"))).toContain("Pendiente");
+    expect(plain(row("Plan B"))).toContain("Falta el coste de Data Engineer");
+    expect(within(row("Vacantes")).getByText("Borrador")).toHaveAttribute("data-tone", "draft");
+    expect(plain(row("Vacantes"))).toContain("2 vacantes");
+    expect(plain(row("Draft"))).toContain("Sin equipo");
   });
 
-  it("says which scenario and revision an alternative came from, or that it was deleted", () => {
+  it("says which revision an alternative came from: its number under its source, else its scenario too", () => {
     const { unmount } = render();
+    expect(within(row("Plan A bis")).getByRole("link", { name: "revisión 3" })).toHaveAttribute(
+      "href",
+      "/revisions/a-revision",
+    );
+    expect(plain(row("Plan A bis"))).toContain("desde la revisión 3");
     expect(
-      within(branch("Plan B")).getByRole("link", { name: "Plan Z · revisión 1" }),
+      within(row("Plan B")).getByRole("link", { name: "Plan Z · revisión 1" }),
     ).toHaveAttribute("href", "/revisions/z-revision");
     unmount();
 
     render({
       activity: { running, origins: new Map([["b", { revision: null, author: null, derivedAt }]]) },
     });
-    expect(branch("Plan B")).toHaveTextContent("de una revisión ya eliminada");
-    expect(within(branch("Plan B")).getByText("Alternativa")).toBeInTheDocument();
+    expect(row("Plan B")).toHaveTextContent("de una revisión ya eliminada");
+    expect(row("Plan B")).not.toHaveAttribute("data-hangs");
   });
 
-  it("with none chosen, says how many wait and hangs them all", () => {
+  it("with none chosen, says how many wait to be compared", () => {
     render({ project: project("p1", [vacancies, draft]), activity: nothing });
 
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Ningún escenario en marcha" }),
-    ).toBeInTheDocument();
     expect(screen.getByText("Hay 2 escenarios: compáralos y elige uno.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "2 escenarios" })).toBeInTheDocument();
-    expect(within(branches()).getAllByRole("listitem")).toHaveLength(2);
+    expect(rows()).toHaveLength(2);
   });
 
-  it("shows the only scenario once, in the card, and nothing to compare", () => {
+  it("shows the only scenario as a row, with nothing to compare", () => {
     render({ project: project("p1", [vacancies]), activity: nothing, compare, duplicate: vi.fn() });
 
-    expect(within(card("Vacantes")).getByText("Único escenario, sin elegir")).toBeInTheDocument();
-    expect(within(card("Vacantes")).getByText("Borrador")).toBeInTheDocument();
-    expect(screen.getAllByText("Vacantes")).toHaveLength(1);
-    expect(screen.queryByRole("list")).toBeNull();
+    expect(rows()).toHaveLength(1);
+    expect(within(row("Vacantes")).getByText("Borrador")).toBeInTheDocument();
+    expect(screen.queryByText(/compáralos/)).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comparar" })).toBeNull();
     expect(screen.getByRole("button", { name: "Duplicar Vacantes" })).toBeInTheDocument();
   });
 
-  it("keeps the action with branches, alone, with none chosen and without scenarios", () => {
+  it("keeps the action under the rows, and without scenarios", () => {
     for (const scenarios of [[planA, draft], [planA], [vacancies, draft], []]) {
       const { unmount } = render({
         project: project("p1", scenarios),
@@ -172,15 +189,15 @@ describe("ProjectScenarios", () => {
     render({ project: withoutMoney(portal), rateAccess: false, duplicate: vi.fn() });
 
     expect(plain(document.body)).not.toMatch(/€|%|Margen|Pendiente|Falta/);
-    expect(plain(card())).toContain("2 personas · 1 vacante");
-    expect(branch("Plan B")).toHaveTextContent("de Plan Z · revisión 1");
+    expect(plain(row("Plan A"))).toContain("2 personas · 1 vacante");
+    expect(row("Plan B")).toHaveTextContent("de Plan Z · revisión 1");
   });
 
   it("keeps the page's query on every link", () => {
     render({ query: "?access=none" });
 
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toHaveLength(6);
+    expect(hrefs).toHaveLength(12);
     for (const href of hrefs) expect(href).toMatch(/\?access=none$/);
   });
 
@@ -190,11 +207,13 @@ describe("ProjectScenarios", () => {
 
     await userEvent
       .setup()
-      .click(within(branch("Plan B")).getByRole("button", { name: "Duplicar Plan B" }));
+      .click(within(row("Plan B")).getByRole("button", { name: "Duplicar Plan B" }));
     expect(send).toHaveBeenCalledWith({ scenarioId: "b", locale: "es" });
-    expect(within(branch("Plan B")).getByRole("alert")).toBeInTheDocument();
-    expect(within(card()).getByRole("button", { name: "Duplicar Plan A" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /^Duplicar / })).toHaveLength(4);
+    expect(within(row("Plan B")).getByRole("alert")).toBeInTheDocument();
+    expect(
+      within(row("Plan A")).getByRole("button", { name: "Duplicar Plan A" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^Duplicar / })).toHaveLength(5);
     await expectNoAxeViolations();
   });
 
@@ -207,8 +226,10 @@ describe("ProjectScenarios", () => {
   it("speaks English under /en", () => {
     render({}, { locale: "en" });
 
-    expect(card()).toHaveTextContent("2 people · 1 open role");
-    expect(screen.getByRole("heading", { name: "3 more scenarios" })).toBeInTheDocument();
+    expect(row("Plan A")).toHaveTextContent("2 people · 1 open role");
+    expect(within(row("Plan A")).getByText("Chosen · rev. 3")).toBeInTheDocument();
+    expect(within(row("Plan A bis")).getByRole("link", { name: "revision 3" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Plan A" })).toBeInTheDocument();
   });
 
   it("has no accessibility violations, with or without rate access", async () => {
@@ -221,7 +242,7 @@ describe("ProjectScenarios", () => {
   });
 
   describe("picking scenarios to compare", () => {
-    it("ticks the card and the branches into one GET form, for everyone", () => {
+    it("ticks every row into one GET form, for everyone", () => {
       render({
         project: withoutMoney(portal),
         rateAccess: false,
@@ -237,9 +258,11 @@ describe("ProjectScenarios", () => {
       // Without rate access the comparison keeps it away: the form carries the page's ?access=.
       expect(form?.querySelector('input[name="access"]')).toHaveAttribute("value", "none");
       const ticks = screen.getAllByRole("checkbox");
-      expect(ticks).toHaveLength(4);
+      expect(ticks).toHaveLength(5);
       expect(new Set(ticks.map((each) => each.getAttribute("form"))).size).toBe(1);
-      expect(within(card()).getByRole("checkbox", { name: "Comparar Plan A" })).toBeInTheDocument();
+      expect(
+        within(row("Plan A")).getByRole("checkbox", { name: "Comparar Plan A" }),
+      ).toBeInTheDocument();
     });
 
     const tick = (name: string) => screen.getByRole("checkbox", { name: `Comparar ${name}` });

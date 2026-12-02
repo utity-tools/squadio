@@ -79,14 +79,16 @@ test("duplicating from the project's page names the copy after the ones it has",
 
   // Back on the project, now the visitor's copy of it: a second copy is numbered.
   await page.goBack();
-  await expect(scenarios.getByRole("link", { name: "Plan A (copia)" })).toBeVisible();
+  await expect(scenarios.getByRole("link", { name: "Plan A (copia)", exact: true })).toBeVisible();
   await expectHydrated(scenarios.getByRole("button", { name: "Duplicar Plan A", exact: true }));
   await scenarios.getByRole("button", { name: "Duplicar Plan A", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia 2)" })).toBeVisible();
 
   // Back again, the button that made it is ready, and a copy of a copy is numbered with Plan A.
   await page.goBack();
-  await expect(scenarios.getByRole("link", { name: "Plan A (copia 2)" })).toBeVisible();
+  await expect(
+    scenarios.getByRole("link", { name: "Plan A (copia 2)", exact: true }),
+  ).toBeVisible();
   await expect(scenarios.getByRole("button", { name: "Duplicar Plan A", exact: true })).toHaveText(
     "Duplicar",
   );

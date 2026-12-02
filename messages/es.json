@@ -441,23 +441,13 @@
     "noCap": "Sin tope",
     "scenarios": "Escenarios",
     "effectiveHours": "{hours} efectivas",
-    "running": {
-      "title": "En marcha",
-      "only": "Único escenario, sin elegir",
-      "none": "Ningún escenario en marcha",
-      "noneDetail": "Hay {count} escenarios: compáralos y elige uno.",
-      "pointsAt": "Revisión {number} · {date}",
-      "netMargin": "Margen neto",
-      "compare": "Comparar",
-      "open": "Abrir el escenario"
-    },
-    "branches": {
-      "all": "{count, plural, one {# escenario} other {# escenarios}}",
-      "others": "{count, plural, one {# escenario más} other {# escenarios más}}"
-    },
+    "chosenAt": "Elegido · rev. {number}",
+    "noneChosen": "Hay {count} escenarios: compáralos y elige uno.",
+    "open": "Abrir <hidden>{name}</hidden>",
     "origin": {
       "from": "de <link>{scenario} · revisión {number}</link>",
-      "deleted": "de una revisión ya eliminada"
+      "deleted": "de una revisión ya eliminada",
+      "fromHere": "desde la <link>revisión {number}</link>"
     },
     "team": "{people, plural, one {# persona} other {# personas}}{openRoles, plural, =0 {} one { · # vacante} other { · # vacantes}}",
     "openRolesOnly": "{openRoles, plural, one {# vacante} other {# vacantes}}",

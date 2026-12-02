@@ -47,7 +47,12 @@ const lines: RevisionLine[] = [
 ];
 
 const origin: AlternativeOrigin = {
-  revision: { id: SOURCE, number: 3, scenarioName: "Plan A" },
+  revision: {
+    id: SOURCE,
+    number: 3,
+    scenarioId: "6d656d6f-0000-4000-8000-000000000301",
+    scenarioName: "Plan A",
+  },
   author: "Grace Synthetic",
   derivedAt: new Date("2026-10-20T08:15:00Z"),
 };
