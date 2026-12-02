@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { inboxOf } from "./inbox";
-import { missing, overCap, portfolio, project, scenario } from "./portfolio.fixtures";
+import { alternativeStake, inboxOf } from "./inbox";
+import type { ScenarioMoney } from "./portfolio";
+import { missing, onTarget, overCap, portfolio, project, scenario } from "./portfolio.fixtures";
 
 // What needs the reader (docs/domain.md): to decide, to fix and warnings.
 
@@ -97,5 +98,43 @@ describe("inboxOf", () => {
 
     expect(found.money).toBeNull();
     expect(found.undecided).toHaveLength(1);
+  });
+});
+
+describe("alternativeStake", () => {
+  const nameOf = (id: string) => id;
+  const waiting = (alternativeMoney: ScenarioMoney | null, chosenMoney: ScenarioMoney | null) => {
+    const chosen = scenario("plan", { chosen: true, money: chosenMoney });
+    const other = scenario("other", {
+      derivedFromRevisionId: "plan-revision",
+      money: alternativeMoney,
+    });
+    return { project: project("a", [chosen, other]), scenario: other, chosen };
+  };
+
+  it("gives the alternative's margin and how much more it is than the chosen one's", () => {
+    const stake = alternativeStake(
+      waiting(
+        { ...onTarget, netMarginCents: 3_920_000 },
+        { ...onTarget, netMarginCents: 3_800_000 },
+      ),
+      nameOf,
+    );
+
+    expect(stake?.margin.netMarginCents).toBe(3_920_000);
+    expect(stake?.differenceCents).toBe(120_000);
+  });
+
+  it("gives no difference while either margin is pending", () => {
+    expect(
+      alternativeStake(waiting(onTarget, missing(["data"])), nameOf)?.differenceCents,
+    ).toBeNull();
+    expect(
+      alternativeStake(waiting(missing(["data"]), onTarget), nameOf)?.differenceCents,
+    ).toBeNull();
+  });
+
+  it("is nothing without rate access", () => {
+    expect(alternativeStake(waiting(null, null), nameOf)).toBeNull();
   });
 });
