@@ -17,11 +17,11 @@ import { historySteps, openHistory, openResult } from "./support/scenario-card";
 const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
 /** The merge box's areas when nothing changed in them, but the team's. */
 const UNTOUCHED_AREAS = [
-  "TarifasLas de las categorías de la revisión no han cambiado",
-  "Carga de las personasNadie empieza ni deja de pasar del 100 %",
-  "Costes extraSin cambios desde que se hizo",
-  "Condiciones del proyectoSin cambios desde que se hizo",
-  "Reglas de cálculoSin cambios desde que se hizo",
+  "Tarifas",
+  "Carga de las personas",
+  "Costes extra",
+  "Condiciones del proyecto",
+  "Reglas de cálculo",
 ];
 const GUIDE_SCENARIO = demoId(200);
 const DELIVERY_REVISION = demoId(500);
@@ -75,12 +75,18 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan A · Revisión 1");
   await expectHydrated(chooseButton(page));
 
-  // From the keyboard: the dialog opens, lists the change and chooses.
+  // From the keyboard: the dialog opens, shows the revision that enters, lists the change, folds
+  // the rest and chooses.
   await chooseButton(page).focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "¿Elegir la revisión 1?" });
+  await expect(dialog.getByText("Plan A · revisión 1", { exact: true })).toBeVisible();
   const checks = dialog.getByRole("region", { name: "Comprobaciones" });
   await expect(checks.getByRole("status")).toHaveText(/^1 cambio desde que se hizo$/);
+  await expect(checks.getByRole("listitem")).toHaveText([
+    /^Equipo.*se ha guardado otro desde entonces \(1 quitada\)\./,
+  ]);
+  await checks.getByText("5 sin cambios").click();
   await expect(checks.getByRole("listitem")).toHaveText([
     /^Equipo.*se ha guardado otro desde entonces \(1 quitada\)\./,
     ...UNTOUCHED_AREAS,
@@ -132,7 +138,7 @@ test("chosen with the panel hidden, the focus goes to the revision's name", asyn
   await expect(rail(page)).toBeHidden();
   await chooseButton(page).click();
   const dialog = page.getByRole("dialog", { name: "¿Elegir la revisión 1?" });
-  await expect(dialog.getByRole("listitem")).toHaveCount(6);
+  await expect(dialog.getByRole("status")).toHaveText(/desde que se hizo$/);
   await dialog.getByRole("button", { name: "Elegir la revisión 1" }).click();
 
   await expect(dialog).toHaveCount(0);

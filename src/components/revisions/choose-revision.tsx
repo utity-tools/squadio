@@ -4,20 +4,15 @@ import { CircleCheckIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { Swap, useRevisionSide } from "@/components/decisions/choice-sides";
+import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { FoldedChecks } from "@/components/decisions/folded-checks";
 import { useSummaryFormat } from "@/components/summary/summary-format";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { CheckIcon, Verdict } from "@/components/ui/checks";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { changesByArea } from "@/lib/revisions/change-areas";
 import type { Change } from "@/lib/revisions/change-check";
+import type { ChoiceSide } from "@/lib/revisions/choice-side";
 
 /** What the page sends to check and to choose a revision; `access` is the page's `?access=none`. */
 export type PreviewRequest = { revisionId: string; access?: "none" };
@@ -25,7 +20,7 @@ export type ChooseRevisionRequest = PreviewRequest & { baseVersion: number };
 
 /** The Server Actions' answers, as far as the dialog reads them. */
 export type PreviewAnswer =
-  | { ok: true; changes: Change[]; replaces: { id: string; name: string } | null }
+  | { ok: true; changes: Change[]; leaving: ChoiceSide | null; entering: ChoiceSide }
   | { ok: false; reason: string };
 export type ChooseRevisionAnswer = { ok: true } | { ok: false; reason: string };
 
@@ -71,12 +66,13 @@ export type ChooseRevisionProps = {
 };
 
 /**
- * «Elegir esta revisión» (docs/domain.md, "Choosing a revision"): a dialog that lists what changed
- * since the revision was made, the change check, or says nothing did, names the scenario it
- * replaces (rule i), and chooses it on confirmation. Nothing in the list blocks; a refusal is said
- * in the dialog, which stays open. Once the page shows the revision chosen, the focus goes to the
- * card's chip, or to the bar's name with the panel hidden, and a status says so. The page offers it with rate access and to whoever may
- * choose; the server checks both again.
+ * «Elegir esta revisión» (docs/domain.md, "Choosing a revision", and the design system's D-03): a
+ * dialog that shows the revision that leaves and this one, face to face with their net margins,
+ * then what changed since this one was made, the change check, with what did not folded, and
+ * chooses it on confirmation. Nothing in the check blocks; a refusal is said in the dialog, which
+ * stays open. Once the page shows the revision chosen, the focus goes to the card's chip, or to the
+ * bar's name with the panel hidden, and a status says so. The page offers it with rate access and
+ * to whoever may choose; the server checks both again.
  */
 export function ChooseRevision({
   revisionId,
@@ -137,6 +133,8 @@ export function ChooseRevision({
     }
     setBusy(false);
     if (answer.ok) {
+      // The next opening checks again: what this one read has just changed.
+      setChecked(null);
       setOpen(false);
       return;
     }
@@ -148,11 +146,9 @@ export function ChooseRevision({
     <>
       <p ref={status} role="status" className="sr-only" />
       {!chosen && (
-        <Dialog
+        <DecisionDialog
           open={open}
           onOpenChange={(next) => {
-            // A choice on its way is not abandoned halfway: its answer closes the dialog.
-            if (busy) return;
             // A choice sent before and never shown is over: only the next one moves the focus.
             if (next) pending.current = false;
             setOpen(next);
@@ -161,133 +157,110 @@ export function ChooseRevision({
               setRefusal(null);
             }
           }}
-        >
-          <DialogTrigger asChild>
+          busy={busy}
+          trigger={
             <Button type="button" size="sm">
               <CircleCheckIcon aria-hidden="true" />
               {t("button")}
             </Button>
-          </DialogTrigger>
-          <DialogContent
-            size="sm"
-            aria-busy={busy}
-            // The button it would return to goes once the revision is chosen: the chip takes it.
-            onCloseAutoFocus={(event) => pending.current && event.preventDefault()}
-          >
-            <DialogHeader>
-              <DialogTitle>{t("title", { number })}</DialogTitle>
-              <DialogDescription asChild>
-                <div className="flex flex-col gap-2">
-                  <p>{t("description")}</p>
-                  {checked?.ok && checked.replaces && (
-                    <p className="text-foreground">
-                      {t("replaces", { name: checked.replaces.name })}
-                    </p>
-                  )}
-                </div>
-              </DialogDescription>
-            </DialogHeader>
-            <ChangeList checked={checked} />
-            {refusal && (
-              <p key={refusal.attempt} role="alert" className="text-body text-status-bad-text">
-                {t(`refused.${refusal.reason}`)}
-              </p>
-            )}
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                aria-disabled={busy}
-                onClick={() => !busy && setOpen(false)}
-                className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              >
-                {checked?.ok === false ? t("close") : t("cancel")}
-              </Button>
-              {checked?.ok !== false && (
-                // Focusable while it waits, so the focus stays on it rather than leaving the dialog.
-                <Button
-                  type="button"
-                  aria-disabled={busy || checked === null}
-                  onClick={() => void confirm()}
-                  className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-                >
-                  {busy ? t("busy") : t("confirm", { number })}
-                </Button>
-              )}
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          }
+          title={t("title", { number })}
+          description={t("description")}
+          refusal={
+            refusal && {
+              title: t("refusedTitle"),
+              message: t(`refused.${refusal.reason}`),
+              attempt: refusal.attempt,
+            }
+          }
+          confirm={
+            checked?.ok === false
+              ? null
+              : {
+                  label: t("confirm", { number }),
+                  busyLabel: t("busy"),
+                  ready: checked !== null,
+                  onConfirm: () => void confirm(),
+                }
+          }
+          cancelLabel={t("cancel")}
+          closeLabel={t("close")}
+          // The button it would return to goes once the revision is chosen: the chip takes it.
+          onCloseAutoFocus={(event) => pending.current && event.preventDefault()}
+        >
+          <ChangeList checked={checked} />
+        </DecisionDialog>
       )}
     </>
   );
 }
 
-/** The change check as the dialog lists it: loading, failed, or the merge box. */
+/** The choice as the dialog shows it: loading, failed, or the two sides and the change check. */
 function ChangeList({ checked }: { checked: PreviewAnswer | null }) {
   const t = useTranslations("ChooseRevision");
+  const side = useRevisionSide();
 
   if (checked && !checked.ok) {
     return (
-      <p role="alert" className="text-body text-status-bad-text">
-        {t("refused.preview")}
-      </p>
+      <Alert tone="bad" role="alert">
+        <p>{t("refused.preview")}</p>
+      </Alert>
     );
   }
-  return <MergeBox changes={checked?.changes ?? null} />;
+  return (
+    <>
+      {checked && (
+        <Swap
+          leaving={checked.leaving && side(checked.leaving)}
+          entering={side(checked.entering)}
+        />
+      )}
+      <ChangeChecks changes={checked?.changes ?? null} />
+    </>
+  );
 }
 
 /**
- * The change check as a pull request's merge box (ADR 0017): a verdict on top, then every area, a
- * check where nothing changed and a warning with what changed where something did. Nothing here
- * blocks choosing: the revision keeps the values it was made with. Until the check answers, null,
- * the box only says it is loading: the verdict then changes in the same live region, which a screen
- * reader announces, as it would not one that arrives with its text.
+ * The change check (ADR 0017): a verdict, then the areas where something changed, each with what
+ * did, and the ones where nothing did folded into one line. Nothing here blocks choosing: the
+ * revision keeps the values it was made with. Until the check answers, null, the verdict only says
+ * it is loading: it then changes in the same live region, which a screen reader announces, as it
+ * would not one that arrives with its text.
  */
-function MergeBox({ changes }: { changes: readonly Change[] | null }) {
+function ChangeChecks({ changes }: { changes: readonly Change[] | null }) {
   const t = useTranslations("ChooseRevision.checks");
   const dialog = useTranslations("ChooseRevision");
   const line = useChangeLine();
   const changed = changes !== null && changes.length > 0;
+  const areas = changes ? changesByArea(changes) : [];
 
   return (
-    <section
-      aria-label={changes ? t("label") : undefined}
-      className="overflow-hidden rounded-lg border"
-    >
-      <Verdict
-        tone={changes === null ? null : changed ? "warn" : "ok"}
-        title={
-          changes === null
-            ? dialog("loading")
-            : changed
-              ? t("changed", { count: changes.length })
-              : t("nothing")
-        }
-        detail={changed ? t("keeps") : undefined}
-      />
-      {/* role="list": Tailwind removes list-style, and Safari then drops the list's semantics. */}
+    <section aria-label={changes ? t("label") : undefined} className="flex flex-col gap-2">
+      <p
+        role="status"
+        className={changes ? "text-body font-semibold" : "text-body text-muted-foreground"}
+      >
+        {changes === null
+          ? dialog("loading")
+          : changed
+            ? t("changed", { count: changes.length })
+            : t("nothing")}
+      </p>
       {changes && (
-        <ul role="list" className="flex flex-col">
-          {changesByArea(changes).map(({ area, changes: found }) => {
-            return (
-              <li key={area} className="flex gap-3 border-t px-4 py-2">
-                <CheckIcon tone={found.length > 0 ? "warn" : "ok"} className="mt-0.5" />
-                <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-                  <p className="text-body font-medium">{t(`areas.${area}`)}</p>
-                  {found.length === 0 && (
-                    <p className="text-small text-muted-foreground">{t(`unchanged.${area}`)}</p>
-                  )}
-                  {found.map((change, index) => (
-                    <p key={`${change.kind}-${index}`} className="text-small text-muted-foreground">
-                      {line(change)}
-                    </p>
-                  ))}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <FoldedChecks
+          found={areas
+            .filter(({ changes: found }) => found.length > 0)
+            .map(({ area, changes: found }) => ({
+              tone: "warn",
+              area: t(`areas.${area}`),
+              lines: found.map(line),
+            }))}
+          same={areas
+            .filter(({ changes: found }) => found.length === 0)
+            .map(({ area }) => t(`areas.${area}`))}
+        />
       )}
+      {changed && <p className="text-small text-muted-foreground">{t("keeps")}</p>}
     </section>
   );
 }

@@ -1584,8 +1584,7 @@
   "ChooseRevision": {
     "button": "Choose this revision",
     "title": "Choose revision {number}?",
-    "description": "The choice points at this revision with the values it was made with: its team, rates, price and result stay as they are. Nothing that changed since stops it.",
-    "replaces": "“{name}” stops being the project's chosen scenario.",
+    "description": "The choice points at this revision with the values it was made with: its team, rates, price and result stay as they are.",
     "loading": "Checking what changed…",
     "confirm": "Choose revision {number}",
     "busy": "Choosing…",
@@ -1597,14 +1596,6 @@
       "nothing": "Nothing has changed since it was made",
       "changed": "{count, plural, one {# change} other {# changes}} since it was made",
       "keeps": "The revision keeps its values: none of this stops choosing it.",
-      "unchanged": {
-        "team": "Unchanged since it was made",
-        "rates": "Those of the revision's categories are unchanged",
-        "load": "Nobody starts or stops going above 100%",
-        "extraCosts": "Unchanged since it was made",
-        "conditions": "Unchanged since it was made",
-        "rules": "Unchanged since it was made"
-      },
       "areas": {
         "team": "Team",
         "rates": "Rates",
@@ -1639,6 +1630,7 @@
       "availability": "Available hours: then {thenNet} net a year over {thenCalendar} in the calendar; now {nowNet} over {nowCalendar}.",
       "rulesVersion": "Costing rules: the revision was made with version {then}, and version {now} applies now. Its result is not recalculated."
     },
+    "refusedTitle": "It could not be chosen",
     "refused": {
       "conflict": "The scenario changed in another tab. Reload the page.",
       "no-change": "This revision is already the chosen one. Reload the page.",
