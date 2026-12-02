@@ -5,18 +5,11 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useStore } from "zustand";
 
-import { STATUS_TONE, useSummaryFormat, useWhyNoAmount } from "@/components/summary/summary-format";
+import { type Side, Swap, useRevisionSide } from "@/components/decisions/choice-sides";
+import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { StaysAndChanges } from "@/components/decisions/stays-and-changes";
 import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import type { ChoiceSide } from "@/lib/revisions/choice-side";
 import type { ChoiceRequest, SaveStatus } from "@/lib/scenarios/store";
 import { ledger } from "@/lib/summary/summary";
 
@@ -59,23 +52,31 @@ const WAITING: Record<
   "signed-in": "signed-in",
 };
 
+/** What the page asks before choosing: the project's chosen revision, which would leave. */
+export type ScenarioPreviewRequest = { scenarioId: string };
+export type ScenarioPreviewAnswer =
+  { ok: true; leaving: ChoiceSide | null } | { ok: false; reason: string };
+
 export type ScenarioChoiceProps = {
   /** The page's scenario: the template's on a page the first choice moves to the copy's. */
   scenarioId: string;
+  /** The Server Action that reads the revision that would leave; a fake in tests. */
+  preview: (request: ScenarioPreviewRequest) => Promise<ScenarioPreviewAnswer>;
   /** The Server Action that chooses or unchooses the scenario; a fake in tests. */
   send: (request: ChoiceRequest) => Promise<unknown>;
 };
 
 /**
  * "Choose scenario" in the header, or "Unchoose" on a chosen one (docs/domain.md, "Choosing a
- * scenario"): with rate access only, confirmed in a dialog that says what its revision keeps and
- * which scenario it replaces (rule i). A team with a category without a rate cannot be chosen
- * (rule k), so its dialog says why and offers no confirmation. The choice waits for the changes
- * to be saved, and a refusal is said in the dialog, which stays open. Once the page shows the
- * choice made, also on the copy's page after a first choice, the focus goes back to the button
- * and a status says so.
+ * scenario", and the design system's D-03 and D-04): with rate access only. Choosing is confirmed
+ * in a dialog that faces the project's chosen revision, which leaves (rule i), with the result the
+ * page shows, which enters, and says what its revision keeps; unchoosing, in one that says in rows
+ * what stays and what changes. A team with a category without a rate cannot be chosen (rule k), so
+ * its dialog says why and offers no confirmation. The choice waits for the changes to be saved, and
+ * a refusal is said in the dialog, which stays open. Once the page shows the choice made, also on
+ * the copy's page after a first choice, the focus goes back to the button and a status says so.
  */
-export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
+export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProps) {
   const t = useTranslations("ScenarioChoice");
   const format = useFormatter();
   const store = useScenarioStore();
@@ -93,7 +94,23 @@ export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<{ reason: Refusal; attempt: number } | null>(null);
+  const [leaving, setLeaving] = useState<ScenarioPreviewAnswer | null>(null);
   const { name, chosen, otherChosen } = view.scenario;
+  // The revision that would leave is read when the dialog opens, so it is today's; with no other
+  // scenario chosen there is none to read.
+  const readsLeaving = open && !chosen && otherChosen !== null && view.rateAccess;
+
+  useEffect(() => {
+    if (!readsLeaving) return;
+    let current = true;
+    preview({ scenarioId: store.getState().scenarioId }).then(
+      (answer) => current && setLeaving(answer),
+      () => current && setLeaving({ ok: false, reason: "failed" }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [readsLeaving, preview, store]);
 
   // The page shows the choice it sent as made: here, or on the copy's page after the move, never
   // on the template's page that is about to go.
@@ -130,6 +147,8 @@ export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
     setBusy(false);
     if (answer.ok) {
       setRefusal(null);
+      // The next opening reads the revision that leaves again: this one has just changed.
+      setLeaving(null);
       setOpen(false);
       return;
     }
@@ -140,16 +159,17 @@ export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
   return (
     <>
       <p ref={status} role="status" className="sr-only" />
-      <Dialog
+      <DecisionDialog
         open={open}
         onOpenChange={(next) => {
-          // A choice on its way is not abandoned halfway: its answer closes the dialog.
-          if (busy) return;
           setOpen(next);
-          if (!next) setRefusal(null);
+          if (!next) {
+            setRefusal(null);
+            setLeaving(null);
+          }
         }}
-      >
-        <DialogTrigger asChild>
+        busy={busy}
+        trigger={
           <Button
             ref={trigger}
             variant={chosen ? "outline" : "default"}
@@ -162,78 +182,109 @@ export function ScenarioChoice({ scenarioId, send }: ScenarioChoiceProps) {
           >
             {t(`${action}.button`)}
           </Button>
-        </DialogTrigger>
-        <DialogContent size="sm" aria-busy={busy}>
-          <DialogHeader>
-            <DialogTitle>
-              {t(blocked ? "choose.blockedTitle" : `${action}.title`, {
-                name,
-                project: view.project.name,
-              })}
-            </DialogTitle>
-            <DialogDescription asChild>
-              <div className="flex flex-col gap-2">
-                {blocked ? (
-                  <p>
-                    {t("choose.missingRate", {
-                      categories: format.list(missingNames, { type: "conjunction" }),
-                      count: missingNames.length,
-                    })}
-                  </p>
-                ) : chosen ? (
-                  <p>{t("unchoose.description")}</p>
-                ) : (
-                  <Consequences name={name} />
-                )}
-                {!chosen && !blocked && otherChosen && (
-                  <p className="text-foreground">{t("choose.replaces", { name: otherChosen })}</p>
-                )}
-              </div>
-            </DialogDescription>
-          </DialogHeader>
-          {!chosen && !blocked && <MarginOfChoice />}
-          {!blocked && (
-            // Always there, so the reason is heard when it appears and when it goes.
-            <p id={noteId} role="status" className="text-body text-muted-foreground empty:hidden">
-              {waiting && t(`waiting.${waiting}`)}
-            </p>
-          )}
-          {refusal && (
-            <p key={refusal.attempt} role="alert" className="text-body text-status-bad-text">
-              {t(`refused.${refusal.reason}`)}
-            </p>
-          )}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              aria-disabled={busy}
-              onClick={() => !busy && setOpen(false)}
-              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-            >
-              {blocked ? t("close") : t("cancel")}
-            </Button>
-            {!blocked && (
-              // Focusable while it waits, so the focus stays on it rather than leaving the dialog.
-              <Button
-                type="button"
-                aria-disabled={!ready}
-                aria-describedby={waiting ? noteId : undefined}
-                onClick={() => void confirm()}
-                className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              >
-                {busy ? t(`${action}.busy`) : t(`${action}.button`)}
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        }
+        title={t(blocked ? "choose.blockedTitle" : `${action}.title`, {
+          name,
+          project: view.project.name,
+        })}
+        description={
+          blocked
+            ? t("choose.missingRate", {
+                categories: format.list(missingNames, { type: "conjunction" }),
+                count: missingNames.length,
+              })
+            : t(`${action}.description`, { project: view.project.name })
+        }
+        refusal={
+          refusal && {
+            title: t(`${action}.refusedTitle`),
+            message: t(`refused.${refusal.reason}`),
+            attempt: refusal.attempt,
+          }
+        }
+        confirm={
+          blocked
+            ? null
+            : {
+                label: t(`${action}.button`),
+                busyLabel: t(`${action}.busy`),
+                ready,
+                describedBy: waiting ? noteId : undefined,
+                onConfirm: () => void confirm(),
+              }
+        }
+        cancelLabel={t("cancel")}
+        closeLabel={t("close")}
+      >
+        {!blocked &&
+          (chosen ? (
+            <Unchoosing />
+          ) : (
+            <>
+              <FaceToFace otherChosen={otherChosen} leaving={leaving} />
+              <Consequences name={name} />
+            </>
+          ))}
+        {!blocked && (
+          // Always there, so the reason is heard when it appears and when it goes.
+          <p id={noteId} role="status" className="text-body text-muted-foreground empty:hidden">
+            {waiting && t(`waiting.${waiting}`)}
+          </p>
+        )}
+      </DecisionDialog>
       {empty && (
         <p id={emptyId} className="max-w-40 text-caption/tight text-muted-foreground">
           {t("choose.emptyTeam")}
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * The revision that leaves, the project's chosen one, and the result that enters, the page's own,
+ * which the revision choosing makes or reuses holds (docs/domain.md, «The two face to face»).
+ */
+function FaceToFace({
+  otherChosen,
+  leaving,
+}: {
+  otherChosen: string | null;
+  leaving: ScenarioPreviewAnswer | null;
+}) {
+  const view = useScenarioView();
+  const side = useRevisionSide();
+  if (!view.rateAccess) return null;
+  const { netMarginCents, netMarginBasisPoints, status } = ledger(view).headline;
+  const entering: Side = {
+    name: view.scenario.name,
+    margin: { netMarginCents, netMarginBasisPoints, status },
+  };
+  const left: Side | null =
+    otherChosen === null
+      ? null
+      : leaving === null
+        ? { name: otherChosen, margin: "loading" }
+        : !leaving.ok
+          ? { name: otherChosen, margin: "failed" }
+          : leaving.leaving && side(leaving.leaving);
+  return <Swap leaving={left} entering={entering} />;
+}
+
+/** What unchoosing keeps and what it changes (docs/domain.md, "Choosing a scenario"). */
+function Unchoosing() {
+  const t = useTranslations("ScenarioChoice.unchoose");
+  const { team } = useScenarioView();
+  const people = new Set(team.flatMap((member) => (member.person ? [member.person.id] : []))).size;
+  return (
+    <StaysAndChanges
+      rows={[
+        ["kept", t("keeps")],
+        ["changes", t("edits")],
+        // A team of open roles frees no one: that stays as it is.
+        [people > 0 ? "changes" : "kept", t("frees", { count: people })],
+      ]}
+    />
   );
 }
 
@@ -251,9 +302,9 @@ function Consequences({ name }: { name: string }) {
   const icon = "mt-0.5 size-4 shrink-0 text-muted-foreground";
 
   return (
-    <>
+    <div className="flex flex-col gap-2 text-body text-muted-foreground">
       <p>{t("intro")}</p>
-      <ul className="flex flex-col gap-2 text-body">
+      <ul role="list" className="flex flex-col gap-2">
         <li className={item}>
           <LockIcon aria-hidden className={icon} />
           {t("freezes", { count: categories, name })}
@@ -267,43 +318,6 @@ function Consequences({ name }: { name: string }) {
           {t("occupies", { count: people })}
         </li>
       </ul>
-    </>
-  );
-}
-
-/** The net margin the choice commits to, with its status. */
-function MarginOfChoice() {
-  const t = useTranslations("Summary");
-  const { euros, percent } = useSummaryFormat();
-  const whyNoAmount = useWhyNoAmount();
-  const view = useScenarioView();
-  if (!view.rateAccess) return null;
-  const { headline } = ledger(view);
-  const cents = headline.netMarginCents;
-  const basisPoints = headline.netMarginBasisPoints;
-
-  return (
-    <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl bg-muted px-4 py-3 text-body">
-      <span className="text-muted-foreground">{t("headline.netMargin")}</span>
-      {typeof cents !== "number" ? (
-        // The reason is words, not a figure: the text face, as in the rail.
-        <span className="flex flex-col font-semibold text-status-warn-text">
-          <span>{t(cents.state)} </span>
-          <span className="text-caption font-normal text-muted-foreground">
-            {whyNoAmount(cents)}
-          </span>
-        </span>
-      ) : (
-        // The figure never splits: it moves down whole when it does not fit by its name.
-        <span className="font-semibold whitespace-nowrap tabular-nums">
-          {typeof basisPoints === "number"
-            ? t("amountWithPercent", { amount: euros(cents), percent: percent(basisPoints) })
-            : t("amountPercentNotApplicable", { amount: euros(cents) })}
-        </span>
-      )}
-      {headline.status && (
-        <Chip tone={STATUS_TONE[headline.status]}>{t(`headline.status.${headline.status}`)}</Chip>
-      )}
-    </p>
+    </div>
   );
 }

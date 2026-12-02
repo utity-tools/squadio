@@ -12,15 +12,19 @@ import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 import { StoreSpy } from "@/test/store-spy";
 
-import { ScenarioChoice } from "./scenario-choice";
+import { ScenarioChoice, type ScenarioChoiceProps } from "./scenario-choice";
 import { ScenarioEditor, ScenarioStoreProvider } from "./scenario-editor";
 
-// docs/domain.md, "Choosing a scenario": the header's choice, with rate access only, confirmed in
-// a dialog that says what its revision keeps and what it replaces.
+// docs/domain.md, "Choosing a scenario", and the design system's D-03 and D-04: the header's
+// choice, with rate access only, confirmed in a dialog that faces the revision that leaves with the
+// result that enters and says what its revision keeps; unchoosing says what stays and what changes.
 
 const never = () => new Promise<SaveOutcome>(() => {});
 
 type Send = (request: ChoiceRequest) => Promise<unknown>;
+type Preview = ScenarioChoiceProps["preview"];
+
+const nobodyLeaves: Preview = async () => ({ ok: true, leaving: null });
 
 const answered: Send = async (request) => ({
   ok: true,
@@ -31,9 +35,16 @@ const answered: Send = async (request) => ({
 function renderChoice({
   basis = ratesBasis,
   send = vi.fn(answered),
+  preview = vi.fn(nobodyLeaves),
   team: members = team,
   locale = "es",
-}: { basis?: ScenarioBasis; send?: Send; team?: Member[]; locale?: "es" | "en" } = {}) {
+}: {
+  basis?: ScenarioBasis;
+  send?: Send;
+  preview?: Preview;
+  team?: Member[];
+  locale?: "es" | "en";
+} = {}) {
   const stores: ScenarioStore[] = [];
   renderWithIntl(
     <ScenarioStoreProvider>
@@ -42,7 +53,7 @@ function renderChoice({
         editing={{ basis, team: members, version: 3 }}
         save={never}
       >
-        <ScenarioChoice scenarioId={seatId(99)} send={send} />
+        <ScenarioChoice scenarioId={seatId(99)} preview={preview} send={send} />
         <StoreSpy onStore={(store) => void stores.push(store)} />
       </ScenarioEditor>
     </ScenarioStoreProvider>,
@@ -50,7 +61,7 @@ function renderChoice({
   );
   const store = stores[0];
   if (!store) throw new Error("expected a store");
-  return { store, send, user: userEvent.setup() };
+  return { store, send, preview, user: userEvent.setup() };
 }
 
 const chosen = (basis: ScenarioBasis): ScenarioBasis => ({
@@ -87,16 +98,25 @@ describe("ScenarioChoice", () => {
     const { store, send, user } = renderChoice();
     await user.click(chooseButton());
     const dialog = screen.getByRole("dialog", { name: "¿Elegir «Plan A» para Project 1?" });
-    // Two categories, three people and two open roles (change.fixtures.ts).
     expect(dialog).toHaveAccessibleDescription(
-      "Es el equipo con el que te comprometes. Al elegirlo: " +
-        "Se guarda una revisión de «Plan A», o se usa de nuevo la última si nada ha cambiado, con el coste y la tarifa de venta de hoy de sus 2 categorías, el overhead, el buffer, la disponibilidad, el precio, el periodo y los costes extra: si cambian después, ya no mueven «Plan A». Solo el margen objetivo sigue juzgando su color. " +
-        "El equipo queda bloqueado: para cambiarlo, quita la elección. " +
-        "Sus 3 personas pasan a contar como ocupadas en este proyecto.",
+      "Es el equipo con el que te comprometes en Project 1.",
     );
-    expect(within(dialog).getAllByRole("listitem")).toHaveLength(3);
-    // The margin it commits to, as the rail shows it.
-    expect(within(dialog).getByText("Margen neto").parentElement).toHaveTextContent(/€/);
+    // The first choice of the project: only the result that enters, as the rail shows it.
+    expect(within(dialog).queryByText("Deja de ser la elegida")).toBeNull();
+    expect(within(dialog).getByText("Pasa a ser la elegida").parentElement).toHaveTextContent(
+      /Plan A.*€/,
+    );
+    // Two categories, three people and two open roles (change.fixtures.ts).
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "Se guarda una revisión de «Plan A», o se usa de nuevo la última si nada ha cambiado, con el coste y la tarifa de venta de hoy de sus 2 categorías, el overhead, el buffer, la disponibilidad, el precio, el periodo y los costes extra: si cambian después, ya no mueven «Plan A». Solo el margen objetivo sigue juzgando su color.",
+      "El equipo queda bloqueado: para cambiarlo, quita la elección.",
+      "Sus 3 personas pasan a contar como ocupadas en este proyecto.",
+    ]);
+    await expectNoAxeViolations();
     await user.click(within(dialog).getByRole("button", { name: "Elegir escenario" }));
 
     expect(send).toHaveBeenCalledWith({ scenarioId: seatId(99), baseVersion: 3, chosen: true });
@@ -121,7 +141,7 @@ describe("ScenarioChoice", () => {
           editing={{ basis: chosen(ratesBasis), team, version: 2 }}
           save={never}
         >
-          <ScenarioChoice scenarioId={seatId(98)} send={answered} />
+          <ScenarioChoice scenarioId={seatId(98)} preview={nobodyLeaves} send={answered} />
         </ScenarioEditor>
       ) : (
         <ScenarioEditor
@@ -132,6 +152,7 @@ describe("ScenarioChoice", () => {
         >
           <ScenarioChoice
             scenarioId={seatId(99)}
+            preview={nobodyLeaves}
             send={async () => {
               // As the action answers, with the copy's ids, the page moves to the copy.
               setTimeout(move);
@@ -180,20 +201,71 @@ describe("ScenarioChoice", () => {
     expect(dialog).toHaveTextContent("Its 3 people count as busy on this project.");
   });
 
-  it("says which scenario stops being the project's chosen one", async () => {
+  it("faces the project's chosen revision, which leaves, with the result that enters", async () => {
+    let answer: (value: Awaited<ReturnType<Preview>>) => void = () => {};
+    const preview = vi.fn<Preview>(() => new Promise((resolve) => (answer = resolve)));
     const { user } = renderChoice({
       basis: { ...ratesBasis, scenario: { ...ratesBasis.scenario, otherChosen: "Plan B" } },
+      preview,
     });
     await user.click(chooseButton());
-    expect(screen.getByRole("dialog")).toHaveTextContent(
-      "«Plan B» dejará de ser el escenario elegido del proyecto: su revisión se conserva y su equipo se podrá editar de nuevo.",
+    const dialog = within(screen.getByRole("dialog"));
+    expect(preview).toHaveBeenCalledWith({ scenarioId: seatId(99) });
+    const leaving = () => dialog.getByText("Deja de ser la elegida").parentElement;
+    expect(leaving()).toHaveTextContent("Plan BLeyendo su margen…");
+
+    await act(async () =>
+      answer({
+        ok: true,
+        leaving: {
+          scenario: { id: seatId(97), name: "Plan B" },
+          number: 2,
+          netMarginCents: 2_940_000,
+          netMarginBasisPoints: 2450,
+          status: "amber",
+        },
+      }),
     );
+    expect(leaving()?.textContent?.replace(/\s/g, " ")).toBe(
+      "Deja de ser la elegidaPlan B · revisión 229.400 € · 24,5 %Bajo objetivo",
+    );
+    await expectNoAxeViolations();
+  });
+
+  it("still chooses when the revision that leaves cannot be read", async () => {
+    const { send, user } = renderChoice({
+      basis: { ...ratesBasis, scenario: { ...ratesBasis.scenario, otherChosen: "Plan B" } },
+      preview: async () => ({ ok: false, reason: "failed" }),
+    });
+    await user.click(chooseButton());
+    const dialog = within(screen.getByRole("dialog"));
+    expect(await dialog.findByText("No se ha podido leer su margen.")).toBeTruthy();
+    await user.click(dialog.getByRole("button", { name: "Elegir escenario" }));
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads no revision that leaves when no other scenario is chosen", async () => {
+    const { preview, user } = renderChoice();
+    await user.click(chooseButton());
+    expect(preview).not.toHaveBeenCalled();
   });
 
   it("unchooses a chosen scenario once confirmed", async () => {
     const { store, send, user } = renderChoice({ basis: chosen(ratesBasis) });
     await user.click(screen.getByRole("button", { name: "Quitar la elección" }));
     const dialog = screen.getByRole("dialog", { name: "¿Quitar la elección de «Plan A»?" });
+    expect(dialog).toHaveAccessibleDescription("Project 1 se queda sin escenario elegido.");
+    // Not a danger: what stays and what changes, in rows.
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "Se conservaSu revisión, con su equipo y su resultado.",
+      "CambiaEl equipo vuelve a poder editarse, con los costes de hoy.",
+      "CambiaSus 3 personas dejan de contar como ocupadas en este proyecto.",
+    ]);
+    await expectNoAxeViolations();
     await user.click(within(dialog).getByRole("button", { name: "Quitar la elección" }));
     expect(send).toHaveBeenCalledWith({ scenarioId: seatId(99), baseVersion: 3, chosen: false });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -201,6 +273,19 @@ describe("ScenarioChoice", () => {
     act(() => store.getState().adopt(ratesBasis));
     expect(chooseButton()).toHaveFocus();
     expect(screen.getByRole("status")).toHaveTextContent("Se ha quitado la elección de «Plan A».");
+  });
+
+  it("says unchoosing a team of open roles only frees no one", async () => {
+    const { user } = renderChoice({
+      basis: chosen(ratesBasis),
+      team: team
+        .filter((member) => member.personId === null)
+        .map((member) => ({ ...member, reportsTo: null })),
+    });
+    await user.click(screen.getByRole("button", { name: "Quitar la elección" }));
+    expect(within(screen.getByRole("dialog")).getAllByRole("listitem")[2]).toHaveTextContent(
+      "Se conservaNadie deja de estar ocupado: su equipo son solo vacantes.",
+    );
   });
 
   it("changes nothing when cancelled", async () => {

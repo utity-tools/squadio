@@ -40,7 +40,13 @@ import { assertLocale, currentLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
 import { madridToday } from "@/lib/bench/occupancy";
 
-import { duplicateScenario, saveRevision, saveScenario, setScenarioChoice } from "./actions";
+import {
+  duplicateScenario,
+  previewScenarioChoice,
+  saveRevision,
+  saveScenario,
+  setScenarioChoice,
+} from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("ScenarioPage");
@@ -123,7 +129,11 @@ export default async function ScenarioPage({
                 <DecisionStatus />
                 <ScenarioDuplicate send={duplicateScenario} />
                 <ScenarioRevision send={saveRevision} />
-                <ScenarioChoice scenarioId={id} send={setScenarioChoice} />
+                <ScenarioChoice
+                  scenarioId={id}
+                  preview={previewScenarioChoice}
+                  send={setScenarioChoice}
+                />
                 <RailToggle />
               </>
             )
