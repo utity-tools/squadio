@@ -3,6 +3,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 
 import { type Change, changesSince, checkNowFor } from "@/lib/revisions/change-check";
+import type { ChoiceSide } from "@/lib/revisions/choice-side";
 import { RULES_VERSION } from "@/lib/revisions/rules-version";
 import {
   type OpenPart,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/revisions/snapshot";
 
 import type { Member } from "./access";
+import { chosenSideIn, revisionSideIn } from "./choice-sides";
 import {
   type ChooseRefusal,
   type ChooseResult,
@@ -56,6 +58,10 @@ export type ChoicePreview =
       changes: Change[];
       /** The project's chosen scenario, another one, that choosing would unchoose (rule i). */
       replaces: { id: string; name: string } | null;
+      /** The project's chosen revision, of this scenario or another; none without one. */
+      leaving: ChoiceSide | null;
+      /** The revision, as it would be chosen. */
+      entering: ChoiceSide;
     }
   | { ok: false; reason: "not-found" | "no-rate-access" | "template" };
 
@@ -142,8 +148,9 @@ export function chooseRevision(
 
 /**
  * The change check of a revision of the transaction's organization, against what would be saved
- * today, and the scenario choosing it would unchoose. Writes nothing; needs rate access, as
- * choosing does. `today` is Madrid's day, which the load is observed on.
+ * today, the scenario choosing it would unchoose, and the revision that leaves and the one that
+ * enters, face to face. Writes nothing; needs rate access, as choosing does. `today` is Madrid's
+ * day, which the load is observed on.
  */
 export async function previewChoiceIn(
   tx: TenantTransaction,
@@ -176,7 +183,15 @@ export async function previewChoiceIn(
         ne(scenarios.id, revision.scenarioId),
       ),
     );
-  return { ok: true, changes, replaces: other ?? null };
+  const entering = await revisionSideIn(tx, revisionId);
+  // Rate access was checked above, so its money is there, unless a row is missing.
+  if (!entering) {
+    throw new Error(
+      `Revision ${revisionId} has no restricted part, or its organization no cost config`,
+    );
+  }
+  const leaving = await chosenSideIn(tx, basis.project.id, revisionId);
+  return { ok: true, changes, replaces: other ?? null, leaving, entering };
 }
 
 /**
