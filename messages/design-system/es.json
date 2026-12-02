@@ -355,7 +355,9 @@
         "build": [
           "La comprobación devuelve el margen y el estado de las dos.",
           "Requiere acceso a costes.",
-          "Mientras se elige no se puede cerrar. Al acabar, el foco va a la caja de decisión."
+          "Mientras se elige no se puede cerrar. Al acabar, el foco va a la caja de decisión.",
+          "Al elegir un escenario, el que entra es el resultado que muestra la página.",
+          "Hasta que la caja de decisión llegue a las pantallas, el foco vuelve al botón o a la etiqueta de elegida."
         ]
       },
       "unchoose": {
@@ -364,7 +366,10 @@
           "Qué se conserva y qué cambia, en filas.",
           "No es roja: se puede volver a elegir."
         ],
-        "build": ["Requiere acceso a costes."]
+        "build": [
+          "Requiere acceso a costes.",
+          "Un equipo solo de vacantes no deja libre a nadie, y lo dice."
+        ]
       },
       "save-revision": {
         "name": "Guardar revisión",

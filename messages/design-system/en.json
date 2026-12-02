@@ -348,7 +348,9 @@
         "build": [
           "The check returns the margin and the status of both.",
           "It needs rate access.",
-          "While it is choosing it cannot be closed. When it ends, the focus goes to the decision box."
+          "While it is choosing it cannot be closed. When it ends, the focus goes to the decision box.",
+          "When choosing a scenario, the one that enters is the result the page shows.",
+          "Until the decision box reaches the screens, the focus goes back to the button or the chosen label."
         ]
       },
       "unchoose": {
@@ -357,7 +359,7 @@
           "What stays and what changes, in rows.",
           "It is not red: it can be chosen again."
         ],
-        "build": ["It needs rate access."]
+        "build": ["It needs rate access.", "A team of open roles only frees no one, and says so."]
       },
       "save-revision": {
         "name": "Save a revision",

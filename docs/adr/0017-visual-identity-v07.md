@@ -342,3 +342,25 @@ Slice 17, third part, redraws comparing (I-05, drawn as s-01) and closes the sli
 - **«Abrir», not «Elegir».** The drawing offers choosing from each column. Choosing goes with the
   decision pieces (D-03, D-06, D-07), which confirm it, so for now each column opens its scenario.
 - **Without rate access** only hours and people remain, and the heads have no figure.
+
+### 2026-12-02: choosing and unchoosing
+
+Slice 18, second part, draws choosing (D-03) and unchoosing (D-04) for a scenario and a revision,
+with pieces both share in `src/components/decisions`.
+
+- **The two face to face, before anything else.** Confirming a choice shows the revision that
+  leaves and the one that enters, each with its net margin, amount and % never apart, and its
+  status (docs/domain.md, «The two face to face»). A scenario enters with the result its page
+  shows. The project's first choice shows only the one that enters. If the side that leaves cannot
+  be read, the dialog says so on that side and still chooses: it informs, it does not block.
+- **Only what changed stays open.** Choosing a revision lists the areas where something changed,
+  each with what did; the others fold into one line, «N sin cambios», that opens to name them.
+  This replaces the merge box's full list of areas, each with its own «sin cambios».
+- **One confirmation.** A question, one line on what it means, what it swaps, and the verb. A
+  refusal is an alert inside, with a title, and the dialog stays open; while the decision is on its
+  way, nothing closes it. The dialog is the standard width, 560 px, since two sides do not fit in a
+  confirmation's 440.
+- **Unchoosing is not red.** It says in rows what stays and what changes: the revision stays, the
+  team can be edited again with today's costs, and its people stop counting as busy here.
+- **The focus, for now,** goes back to the button or to the chosen label, as before: the decision
+  box (D-02) reaches the screens in the next part, and the focus will go to it then.
