@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Kpi, Panel, PanelTitle } from "./panel";
+import { expectNoAxeViolations } from "@/test/axe";
+
+import { CardPanel, Kpi, Panel, PanelTitle } from "./panel";
 
 // Structure is drawn with borders and the faintest shadow (ADR 0014): radius 14, --card.
 
@@ -16,6 +18,47 @@ describe("Panel", () => {
     const panel = screen.getByRole("region", { name: "Coste por categoría" });
     expect(panel).toHaveClass("rounded-xl", "border", "bg-card");
     expect(screen.getByRole("heading", { level: 2 })).toHaveClass("text-heading");
+  });
+});
+
+describe("CardPanel", () => {
+  it("is a card named by its head: the title at the start, its action at the end", async () => {
+    render(
+      <CardPanel title="Proyectos" action={<button type="button">Ver todos</button>}>
+        <ul>
+          <li>Customer portal</li>
+        </ul>
+      </CardPanel>,
+    );
+
+    const card = screen.getByRole("region", { name: "Proyectos" });
+    expect(card).toHaveClass("rounded-xl", "border", "bg-card");
+    const head = screen.getByRole("heading", { level: 2, name: "Proyectos" }).parentElement;
+    // Every card's head is as high, with or without an action (I-01).
+    expect(head).toHaveClass("min-h-14", "border-b");
+    expect(head).toContainElement(screen.getByRole("button", { name: "Ver todos" }));
+    expect(card).toHaveTextContent("Customer portal");
+    await expectNoAxeViolations();
+  });
+});
+
+describe("CardPanel's level", () => {
+  it("takes a lower heading where another page draws it", () => {
+    render(<CardPanel title="Carga de hoy" level={3} />);
+
+    expect(screen.getByRole("heading", { level: 3, name: "Carga de hoy" })).toBeVisible();
+  });
+
+  it("is no region where another page draws several, so their names need not be unique", () => {
+    render(
+      <>
+        <CardPanel title="Proyectos" level={3} region={false} />
+        <CardPanel title="Proyectos" level={3} region={false} />
+      </>,
+    );
+
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(screen.getAllByRole("heading", { level: 3, name: "Proyectos" })).toHaveLength(2);
   });
 });
 
