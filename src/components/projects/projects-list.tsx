@@ -11,6 +11,7 @@ import {
   projectMargin,
   shownScenario,
 } from "@/lib/portfolio/portfolio";
+import { cn } from "@/lib/utils";
 
 import { MarginFigure, MarginState, ShownScenarioName } from "./margin";
 import { type ListedProject, ProjectsBrowser } from "./projects-browser";
@@ -46,7 +47,10 @@ export function ProjectsList({ portfolio, label }: { portfolio: Portfolio; label
   );
 }
 
-/** One project: name, client and pricing, the scenario that speaks for it, its margin at the end. */
+/**
+ * One project on the lists' grid (I-03): its icon, name and client, the scenario that speaks for it
+ * and, with rate access only, its margin and status at the end. Narrow, the last two go below.
+ */
 export function ProjectRow({
   project,
   margin,
@@ -58,40 +62,45 @@ export function ProjectRow({
 }) {
   const t = useTranslations("Projects");
   const header = useTranslations("ScenarioHeader");
-  const shown = shownScenario(project);
-  const count = project.scenarios.length;
 
   return (
-    <div className="flex items-start gap-4 px-4 py-3 transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none">
-      <FolderIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 flex-1">
-        <Link
-          href={`/projects/${project.id}`}
-          className="font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline"
-        >
-          {project.name}
-        </Link>
-        <div className="text-small text-muted-foreground">
-          {t("meta", {
-            client: project.client,
-            pricingModel: header(`pricingModels.${project.pricingModel}`),
-          })}
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-small">
-          <ShownScenarioName shown={shown} />
-          {shown.state === "chosen" && count > 1 && (
-            <span className="text-muted-foreground">· {t("scenarios", { count })}</span>
-          )}
-        </div>
-      </div>
-      {rateAccess && margin && (
-        <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-          <span className="font-semibold whitespace-nowrap tabular-nums">
-            <MarginFigure margin={margin} />
+    <div className="@container transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none">
+      <div
+        data-slot="list-row"
+        className={cn(
+          "grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3",
+          rateAccess
+            ? "@2xl:grid-cols-[1rem_minmax(0,1fr)_12rem_11rem]"
+            : "@2xl:grid-cols-[1rem_minmax(0,1fr)_12rem]",
+        )}
+      >
+        <FolderIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <Link
+            href={`/projects/${project.id}`}
+            className="w-fit font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline"
+          >
+            {project.name}
+          </Link>
+          <span className="text-small text-muted-foreground">
+            {t("meta", {
+              client: project.client,
+              pricingModel: header(`pricingModels.${project.pricingModel}`),
+            })}
           </span>
-          <MarginState margin={margin} />
         </div>
-      )}
+        <span className="col-start-2 min-w-0 text-small @2xl:col-start-auto">
+          <ShownScenarioName shown={shownScenario(project)} />
+        </span>
+        {rateAccess && margin && (
+          <span className="col-start-2 flex flex-wrap items-center gap-x-2 gap-y-1 @2xl:col-start-auto @2xl:flex-col @2xl:items-end @2xl:gap-0.5 @2xl:text-end">
+            <span className="font-semibold whitespace-nowrap tabular-nums">
+              <MarginFigure margin={margin} />
+            </span>
+            <MarginState margin={margin} />
+          </span>
+        )}
+      </div>
     </div>
   );
 }

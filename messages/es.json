@@ -321,8 +321,8 @@
   "Projects": {
     "title": "Proyectos",
     "meta": "{client} · {pricingModel}",
-    "notChosen": "sin elegir",
-    "unchosen": "{count, plural, =0 {Sin escenarios} one {Sin elegir · # escenario} other {Sin elegir · # escenarios}}",
+    "undecided": "Sin elegir",
+    "noScenarios": "Sin escenarios",
     "margin": "{amount} · {percent}",
     "note": "El margen es el del escenario elegido de cada proyecto, o el de su único escenario si no ha elegido ninguno. Los márgenes de proyectos distintos no se suman.",
     "noRatesNote": "Los márgenes los ven las personas con acceso a tarifas.",

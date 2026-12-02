@@ -640,7 +640,7 @@ of several:
   made, so the range shows what is at stake without choosing; it has no margin %, since each
   percent is over its own revenue. While any of them is pending, the range is pending too and says
   what the first of them, in name order, misses. Ends that are the same show one amount. The
-  project still says how many scenarios it has.
+  project's row says how many scenarios it has, marked «Sin elegir».
 - **None** for a project without scenarios.
 
 Margins of different projects are never added: each margin % is over its own revenue (rule f). A

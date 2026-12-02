@@ -35,7 +35,7 @@ test("lists the demo's projects with their scenario, margin and status", async (
     "Support retainer",
   ]);
   await expect(row(page, "Customer portal")).toContainText("Demo Client · Precio cerrado");
-  await expect(row(page, "Customer portal")).toContainText("Sin elegir · 2 escenarios");
+  await expect(row(page, "Customer portal")).toContainText("2 escenarios Sin elegir");
   // Two unchosen scenarios: the range of their margins, with the worst status, and no %.
   await expect(row(page, "Customer portal")).toContainText(/€\s–\s[-−]?[\d.]+\s€/);
   await expect(row(page, "Customer portal")).not.toContainText("%");
@@ -49,7 +49,7 @@ test("lists the demo's projects with their scenario, margin and status", async (
   ).toHaveCount(1);
 
   const tooling = row(page, "Internal tooling");
-  await expect(tooling).toContainText("First draft sin elegir");
+  await expect(tooling).toContainText("First draft Borrador");
   await expect(tooling.getByText("Pendiente")).toBeVisible();
   await expect(tooling).toContainText("Falta el precio");
   await expect(page.getByText("Los márgenes de proyectos distintos no se suman.")).toBeVisible();
@@ -121,7 +121,7 @@ test("speaks English under /en", async ({ page }) => {
 
   const projects = page.getByRole("list", { name: "Projects" }).getByRole("listitem");
   await expect(projects.filter({ hasText: /^Customer portal/ })).toContainText(
-    "Not chosen · 2 scenarios",
+    "2 scenarios Not chosen",
   );
   await expect(projects.filter({ hasText: /^Support retainer/ })).toContainText(
     "Demo Client · Time and materials",

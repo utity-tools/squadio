@@ -194,31 +194,44 @@ export function PeopleList({
           rows={shown.map((person) => (
             <li
               key={person.id}
-              className="flex items-center gap-4 px-4 py-3 transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none"
+              className="@container transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none"
             >
-              <UserIcon
-                aria-hidden
-                className="mt-0.5 size-4 shrink-0 self-start text-muted-foreground"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="font-semibold wrap-anywhere">{person.name}</span>
-                  {!person.active && <Chip tone="muted">{t("inactive")}</Chip>}
+              <div
+                data-slot="list-row"
+                className={cn(
+                  "grid items-center gap-x-4 gap-y-2 px-4 py-3",
+                  action
+                    ? "grid-cols-[1rem_minmax(0,1fr)_auto] @2xl:grid-cols-[1rem_minmax(0,1fr)_7rem_auto]"
+                    : "grid-cols-[1rem_minmax(0,1fr)] @2xl:grid-cols-[1rem_minmax(0,1fr)_7rem]",
+                )}
+              >
+                <UserIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-semibold wrap-anywhere">{person.name}</span>
+                    {!person.active && <Chip tone="muted">{t("inactive")}</Chip>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-small text-muted-foreground">
+                    <span>{names.get(person.categoryId)}</span>
+                    {person.area !== null && <span>· {person.area}</span>}
+                    <span>· {t("hours", { hours: format.number(person.weeklyHours) })}</span>
+                    {small.has(person.categoryId) && (
+                      <Chip tone="warn" title={t("small")}>
+                        <span aria-hidden>{t("smallShort")}</span>
+                        <span className="sr-only">{t("small")}</span>
+                      </Chip>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-small text-muted-foreground">
-                  <span>{names.get(person.categoryId)}</span>
-                  {person.area !== null && <span>· {person.area}</span>}
-                  <span>· {t("hours", { hours: format.number(person.weeklyHours) })}</span>
-                  {small.has(person.categoryId) && (
-                    <Chip tone="warn" title={t("small")}>
-                      <span aria-hidden>{t("smallShort")}</span>
-                      <span className="sr-only">{t("small")}</span>
-                    </Chip>
+                <Occupancy
+                  percent={person.occupancy}
+                  className={cn(
+                    "col-start-2 @2xl:col-start-auto",
+                    action && "@max-2xl:order-2 @max-2xl:col-span-2",
                   )}
-                </div>
+                />
+                {action && <div className="justify-self-end">{sheet(person)}</div>}
               </div>
-              <Occupancy percent={person.occupancy} />
-              {action && <div className="shrink-0">{sheet(person)}</div>}
             </li>
           ))}
           status={t("list.count", { count: shown.length })}
@@ -240,25 +253,29 @@ export function PeopleList({
   );
 }
 
-/** Today's occupancy: its percent and a thin bar, amber past 100 %. */
-function Occupancy({ percent }: { percent: number }) {
+/**
+ * Today's occupancy (I-03): its percent and a thin bar, in blues as Inicio's load, never as a
+ * warning: past 100 % the bar is full in the brand's solid, and so is its figure.
+ */
+function Occupancy({ percent, className }: { percent: number; className?: string }) {
   const t = useTranslations("People");
   const format = useFormatter();
   const over = isOverbooked(percent);
   return (
-    <div className="flex w-28 shrink-0 flex-col items-end gap-1">
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <span
         className={cn(
-          "text-body whitespace-nowrap tabular-nums",
+          "text-end text-small whitespace-nowrap tabular-nums",
           percent === 0 ? "text-muted-foreground" : "font-semibold",
-          over && "text-status-warn-text",
+          over && "text-brand-text",
         )}
       >
         {t("occupancyToday", { percent: format.number(percent / 100, { style: "percent" }) })}
       </span>
-      <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-muted">
+      <span aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <span
-          className={cn("block h-full rounded-full", over ? "bg-status-warn" : "bg-brand")}
+          data-slot="occupancy-bar"
+          className={cn("block h-full rounded-full", over ? "bg-brand-solid" : "bg-brand/45")}
           style={{ width: `${Math.min(percent, 100)}%` }}
         />
       </span>
