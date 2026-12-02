@@ -44,7 +44,7 @@ export const SITE_PAGES = [
       { id: "timeline", code: "P-03", state: "available" },
       { id: "form", code: "P-04", state: "available" },
       { id: "settings", code: "P-05", state: "available" },
-      { id: "standalone", code: "P-06", state: "inDesign" },
+      { id: "standalone", code: "P-06", state: "available" },
       { id: "phone", code: "P-07", state: "available" },
     ],
   },
