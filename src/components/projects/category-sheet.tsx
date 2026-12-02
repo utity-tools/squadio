@@ -1,8 +1,7 @@
 "use client";
 
-import { PencilIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type FormEvent, useId, useState, useTransition } from "react";
+import { type FormEvent, type ReactNode, useId, useState, useTransition } from "react";
 
 import type { SaveCategoryState } from "@/app/[locale]/projects/[id]/actions";
 import { useSummaryFormat } from "@/components/summary/summary-format";
@@ -33,6 +32,8 @@ export type SaveCategoryAction = (
 const INITIAL: SaveCategoryState = { saved: null, error: null, errors: {} };
 const FAILED: SaveCategoryState = { saved: null, error: "failed", errors: {} };
 
+const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
+
 type CategorySheetProps = {
   action: SaveCategoryAction;
   /** Config's, which turn the year's cost into the hour's. */
@@ -43,6 +44,8 @@ type CategorySheetProps = {
   onSaved?: (name: string) => void;
   /** 1 or 2 active people share it: its rate may reveal a salary (rule j). */
   small?: boolean;
+  /** The category misses its cost: its row offers to complete it. */
+  pending?: boolean;
 };
 
 /**
@@ -56,6 +59,7 @@ export function CategorySheet({
   category,
   onSaved,
   small = false,
+  pending = false,
 }: CategorySheetProps) {
   const t = useTranslations("Project.categories");
   const [open, setOpen] = useState(false);
@@ -63,16 +67,14 @@ export function CategorySheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         {category ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("edit", { name: category.name })}
-            title={t("edit", { name: category.name })}
-          >
-            <PencilIcon aria-hidden />
+          // I-06: a pending category is completed from its row, the others edited.
+          <Button variant="outline" size="xs">
+            {t.rich(pending ? "completeCost" : "edit", { name: category.name, hidden })}
           </Button>
         ) : (
-          <Button>{t("form.add")}</Button>
+          <Button variant="outline" size="sm">
+            {t("form.add")}
+          </Button>
         )}
       </SheetTrigger>
       <FormSheetContent closeLabel={t("form.close")}>

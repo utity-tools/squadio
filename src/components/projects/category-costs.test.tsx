@@ -75,7 +75,7 @@ describe("CategoryCosts", () => {
     const user = userEvent.setup();
     render();
     await user.click(fold().querySelector("summary")!);
-    await user.click(screen.getByRole("button", { name: "Editar Project Manager" }));
+    await user.click(screen.getByRole("button", { name: "Completar Project Manager" }));
     expect(screen.getByRole("dialog")).not.toHaveTextContent("Categoría pequeña");
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Editar DevOps Engineer" }));
@@ -136,12 +136,25 @@ describe("CategoryCosts", () => {
     expect(within(row).getByText("Completa")).toBeInTheDocument();
   });
 
-  it("leaves a category without a rate pending, never at 0", () => {
+  it("leaves a category without a rate pending, never at 0, completed from its row (I-06)", () => {
     render();
     const row = screen.getByRole("row", { name: /Project Manager/ });
-    expect(within(row).getByText("Pendiente")).toBeInTheDocument();
-    expect(row).toHaveTextContent("Falta el coste y la tarifa de venta");
+    const missing = within(row).getByRole("cell", { name: "Falta el coste y la tarifa de venta" });
+    expect(missing).toHaveAttribute("colspan", "3");
+    expect(missing).toHaveClass("text-status-warn-text");
     expect(row).not.toHaveTextContent("0,00");
+    expect(
+      within(row).getByRole("button", { name: "Completar Project Manager" }),
+    ).toHaveTextContent(/^Completar/);
+  });
+
+  it("heads the fold as a card, with adding and importing at its foot (I-06)", () => {
+    render();
+    const summary = fold().querySelector("summary")!;
+    expect(summary).toHaveClass("min-h-14");
+    const table = screen.getByRole("table");
+    const add = screen.getByRole("button", { name: "Añadir categoría" });
+    expect(table.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("warns about a category with 1 or 2 active people only", () => {
@@ -171,13 +184,15 @@ describe("CategoryCosts", () => {
     expect(
       screen.getByRole("link", { name: "Importar desde una hoja de cálculo" }),
     ).toHaveAttribute("href", "/import");
-    expect(screen.getByRole("button", { name: "Editar Project Manager" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Editar DevOps Engineer" })).toHaveTextContent(
+      /^Editar/,
+    );
   });
 
   it("offers no writing to a visitor or the demo", () => {
     render({ action: null });
     expect(screen.queryByRole("button", { name: "Añadir categoría" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Editar/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Editar|Completar/ })).toBeNull();
     expect(screen.queryByRole("link", { name: /Importar/ })).toBeNull();
   });
 
