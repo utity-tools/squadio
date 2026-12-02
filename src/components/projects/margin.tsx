@@ -1,6 +1,7 @@
 import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { ScenarioStateChip } from "@/components/scenario/scenario-state-chip";
 import { useSummaryFormat, useWhyNoAmount } from "@/components/summary/summary-format";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import type { MarginStatus } from "@/lib/costing/calculate-scenario";
@@ -24,20 +25,26 @@ export function ChosenChip() {
   );
 }
 
-/** The scenario that speaks for a project, or how many there are when none does. */
+/**
+ * The scenario that speaks for a project with its state (I-03): the chosen one, the only one as a
+ * draft or an alternative, or how many wait unchosen.
+ */
 export function ShownScenarioName({ shown }: { shown: ShownScenario }) {
   const t = useTranslations("Projects");
   if (shown.state === "unchosen") {
-    return <span className="text-muted-foreground">{t("unchosen", { count: shown.count })}</span>;
+    if (shown.count === 0) return <span className="text-muted-foreground">{t("noScenarios")}</span>;
+    return (
+      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span>{t("scenarios", { count: shown.count })}</span>{" "}
+        <Chip tone="draft">{t("undecided")}</Chip>
+      </span>
+    );
   }
+  const { scenario } = shown;
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-      <span className="wrap-anywhere">{shown.scenario.name}</span>{" "}
-      {shown.state === "chosen" ? (
-        <ChosenChip />
-      ) : (
-        <span className="text-caption text-muted-foreground">{t("notChosen")}</span>
-      )}
+    <span className="inline-flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+      <span className="wrap-anywhere">{scenario.name}</span>{" "}
+      <ScenarioStateChip chosen={shown.state === "chosen"} alternative={scenario.alternative} />
     </span>
   );
 }

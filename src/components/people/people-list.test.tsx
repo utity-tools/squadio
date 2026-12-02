@@ -89,6 +89,17 @@ describe("PeopleList", () => {
     expect(irene).toHaveTextContent("120 % hoy");
   });
 
+  it("draws today's occupancy in blues, never as a warning: past 100 % solid (I-03)", () => {
+    renderList();
+
+    const [ana, irene] = rows();
+    expect(within(irene!).getByText("120 % hoy")).toHaveClass("text-brand-text");
+    expect(irene!.querySelector("[data-slot=occupancy-bar]")).toHaveClass("bg-brand-solid");
+    expect(within(ana!).getByText(/% hoy/)).not.toHaveClass("text-brand-text");
+    expect(ana!.querySelector("[data-slot=occupancy-bar]")).toHaveClass("bg-brand/45");
+    expect(irene!.innerHTML).not.toMatch(/status-warn/);
+  });
+
   it("counts each tab and shows the inactive ones under their own tab", async () => {
     renderList();
 

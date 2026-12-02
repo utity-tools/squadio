@@ -129,7 +129,7 @@ describe("ProjectsList", () => {
     );
     expect(row).toHaveTextContent("Demo Client · Precio cerrado");
     expect(within(row).getByText("Elegido")).toHaveAttribute("data-tone", "chosen");
-    expect(plain(row)).toContain("· 2 escenarios");
+    expect(plain(row)).toContain("Plan A Elegido");
     expect(plain(row)).toContain("63.356 € · 31,7 %");
     expect(within(row).getByText("En objetivo")).toHaveAttribute("data-tone", "ok");
   });
@@ -186,7 +186,8 @@ describe("ProjectsList", () => {
     renderWithIntl(<ProjectsList portfolio={portfolio} label="Proyectos" />);
 
     const row = rowOf("Support retainer");
-    expect(plain(row)).toContain("Sin elegir · 2 escenarios");
+    expect(plain(row)).toContain("2 escenarios Sin elegir");
+    expect(within(row).getByText("Sin elegir")).toHaveAttribute("data-tone", "draft");
     expect(plain(row)).toContain("12.000 € – 63.356 €");
     expect(plain(row)).not.toContain("%");
     expect(within(row).getByText("Bajo objetivo")).toHaveAttribute("data-tone", "warn");
@@ -198,8 +199,26 @@ describe("ProjectsList", () => {
       <ProjectsList portfolio={{ ...portfolio, projects: [same] }} label="Proyectos" />,
     );
 
-    expect(plain(rowOf("Twin plans"))).toContain("Sin elegir · 2 escenarios63.356 €");
+    expect(plain(rowOf("Twin plans"))).toContain("2 escenarios Sin elegir63.356 €");
     expect(plain(rowOf("Twin plans"))).not.toContain("–");
+  });
+
+  it("names a project's only scenario with its state when none is chosen (I-03)", () => {
+    renderWithIntl(<ProjectsList portfolio={portfolio} label="Proyectos" />);
+
+    const row = rowOf("Internal tooling");
+    expect(plain(row)).toContain("First draft Borrador");
+    expect(within(row).getByText("Borrador")).toHaveAttribute("data-tone", "draft");
+    expect(plain(rowOf("Empty idea"))).toContain("Sin escenarios");
+  });
+
+  it("lays each row on one grid: icon, name and detail, scenario, figure (I-03)", () => {
+    renderWithIntl(<ProjectsList portfolio={portfolio} label="Proyectos" />);
+
+    const cells = rowOf("Customer portal").querySelectorAll("[data-slot=list-row] > *");
+    expect(cells).toHaveLength(4);
+    expect(plain(cells[2]!)).toBe("Plan A Elegido");
+    expect(plain(cells[3]!)).toContain("31,7 %");
   });
 
   it("says that margins of different projects are not added", () => {
