@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSummaryFormat, useWhyNoAmount } from "@/components/summary/summary-format";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import type { MarginStatus } from "@/lib/costing/calculate-scenario";
-import type { Margin, ShownScenario } from "@/lib/portfolio/portfolio";
+import { type ProjectMargin, type ShownScenario, isRange } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
 
 // The pieces of a project's row and a scenario's row (boards 01, 06 and 14): its scenario, its net
@@ -42,11 +42,24 @@ export function ShownScenarioName({ shown }: { shown: ShownScenario }) {
   );
 }
 
-/** The net margin and its percent, or «Pendiente» when an input is missing. */
-export function MarginFigure({ margin }: { margin: Margin }) {
+/**
+ * The net margin and its percent, the range of unchosen scenarios' margins without one, or
+ * «Pendiente» when an input is missing.
+ */
+export function MarginFigure({ margin }: { margin: ProjectMargin }) {
   const t = useTranslations("Projects");
   const summary = useTranslations("Summary");
   const { euros, percent } = useSummaryFormat();
+  if (isRange(margin)) {
+    const { lowCents, highCents } = margin.range;
+    return (
+      <span className={cn(highCents < 0 && "text-status-bad-text")}>
+        {lowCents === highCents
+          ? euros(lowCents)
+          : t("marginRange", { low: euros(lowCents), high: euros(highCents) })}
+      </span>
+    );
+  }
   const { netMarginCents: cents, netMarginBasisPoints: basisPoints } = margin;
   if (typeof cents !== "number") return <Chip tone="pending">{summary("undetermined")}</Chip>;
   return (
@@ -60,12 +73,13 @@ export function MarginFigure({ margin }: { margin: Margin }) {
 }
 
 /** The margin's status chip, or what a pending margin misses, or why there is no status. */
-export function MarginState({ margin }: { margin: Margin }) {
+export function MarginState({ margin }: { margin: ProjectMargin }) {
   const summary = useTranslations("Summary");
   const whyNoAmount = useWhyNoAmount();
   if (margin.status) {
     return <Chip tone={tones[margin.status]}>{summary(`headline.status.${margin.status}`)}</Chip>;
   }
+  if (isRange(margin)) return null;
   const amount =
     typeof margin.netMarginCents !== "number" ? margin.netMarginCents : margin.netMarginBasisPoints;
   if (typeof amount === "number") return null;
