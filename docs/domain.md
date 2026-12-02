@@ -683,6 +683,11 @@ Inicio gathers what waits for someone in three groups:
 - **To fix:** the pending corrections above, except exceeded budget caps. Restricted.
 - **Warnings:** the exceeded budget caps. Restricted.
 
+With rate access, each item to decide also says what is at stake: a project its margin as above
+(one scenario's, the range of several, or none without scenarios), and an alternative its net
+margin and how much more or less it is than its chosen scenario's, while both are known. Both are
+margins of one project, so the difference adds nothing across projects (rule f). Restricted.
+
 The page says they need the reader only to someone who may choose: with rate access and not read
 only, visitors included. Someone without rate access reads the first group as what is left to
 decide, and a viewer with rate access reads all three as what waits on the organization.
