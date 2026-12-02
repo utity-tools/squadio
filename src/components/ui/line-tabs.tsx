@@ -14,6 +14,8 @@ type LineTabsProps = {
   /** The tab it opens on; the first without one. */
   defaultValue?: string;
   className?: string;
+  /** The tabs' own line, such as its padding in a card whose rows run to the edges. */
+  listClassName?: string;
 } & (
   | { label: string; labelledBy?: never }
   /** The id of the heading that names them. */
@@ -21,7 +23,14 @@ type LineTabsProps = {
 );
 
 /** Tabs on a line: a card's or a panel's parts. The other kind is the list's, in its header. */
-export function LineTabs({ tabs, defaultValue, className, label, labelledBy }: LineTabsProps) {
+export function LineTabs({
+  tabs,
+  defaultValue,
+  className,
+  listClassName,
+  label,
+  labelledBy,
+}: LineTabsProps) {
   return (
     <Tabs.Root
       defaultValue={defaultValue ?? tabs[0]?.value}
@@ -30,7 +39,7 @@ export function LineTabs({ tabs, defaultValue, className, label, labelledBy }: L
       <Tabs.List
         aria-label={label}
         aria-labelledby={labelledBy}
-        className="flex flex-wrap gap-x-2 gap-y-1 border-b sm:gap-x-6"
+        className={cn("flex flex-wrap gap-x-2 gap-y-1 border-b sm:gap-x-6", listClassName)}
       >
         {tabs.map(({ value, name, count }) => (
           <Tabs.Trigger key={value} value={value} className={TAB}>

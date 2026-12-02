@@ -19,6 +19,15 @@ export function useSummaryFormat() {
     });
   return {
     euros: (cents: number) => currency(cents, 0),
+    /** A difference in whole euros, signed: «+1.200 €», «−300 €». */
+    change: (cents: number) =>
+      format.number(cents / 100, {
+        style: "currency",
+        currency: "EUR",
+        signDisplay: "exceptZero",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }),
     /** Cost per hour and the effective rate, which the engine rounds to cents. */
     cents: (cents: number) => currency(cents, 2),
     rate: (cents: number) => t("rate", { amount: currency(cents, 2) }),

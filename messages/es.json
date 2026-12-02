@@ -255,11 +255,14 @@
       "decideDetail": "{client} · {count, plural, =0 {sin escenarios todavía} one {un escenario, {only}, sin elegir} other {# escenarios para comparar}}",
       "alternativeTitle": "{scenario}: alternativa por revisar",
       "alternativeDetail": "{project} · propuesta a partir del escenario elegido, {chosen}",
-      "openProject": "Abrir<hidden> {project}</hidden>",
-      "openScenario": "Abrir<hidden> {scenario} de {project}</hidden>",
+      "openProject": "Abrir <hidden>{project}</hidden>",
+      "openScenario": "Abrir <hidden>{scenario} de {project}</hidden>",
       "noDecide": "Nada por decidir.",
       "noFix": "Nada que corregir.",
-      "noWarn": "Sin avisos."
+      "noWarn": "Sin avisos.",
+      "compareProject": "Comparar <hidden>{project}</hidden>",
+      "reviewScenario": "Revisar <hidden>{scenario} de {project}</hidden>",
+      "difference": "{amount} frente al elegido"
     },
     "corrections": {
       "missingCost": "Coste de {category}",
@@ -291,7 +294,6 @@
     "steps": {
       "title": "Primeros pasos",
       "progress": "{done} de {total}",
-      "intro": "Cuatro pasos y tendrás tu primer escenario elegido.",
       "done": "Hecho",
       "categories": {
         "title": "Categorías y costes",

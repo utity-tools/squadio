@@ -3,7 +3,7 @@ import { useId } from "react";
 
 import { ProjectRow } from "@/components/projects/projects-list";
 import { Button } from "@/components/ui/button";
-import { Panel, PanelTitle } from "@/components/ui/panel";
+import { CardPanel, Panel, PanelTitle } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
 import type { CategoryOccupancy } from "@/lib/bench/category-occupancy";
 import { firstSteps } from "@/lib/portfolio/first-steps";
@@ -105,21 +105,18 @@ export function Dashboard({
 function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
   const t = useTranslations("Dashboard");
   const list = useTranslations("Projects");
-  const titleId = useId();
   const nameOf = categoryNames(portfolio);
 
   return (
-    <Panel aria-labelledby={titleId}>
-      <div className="flex items-center justify-between gap-3">
-        <PanelTitle id={titleId}>{t("projects")}</PanelTitle>
-        <Link
-          href="/projects"
-          className="text-small text-brand-text underline underline-offset-2 hover:text-foreground"
-        >
-          {t("seeAll")}
-        </Link>
-      </div>
-      <ul aria-label={t("projects")} className="divide-y overflow-hidden rounded-lg border">
+    <CardPanel
+      title={t("projects")}
+      action={
+        <Button asChild size="sm" variant="ghost">
+          <Link href="/projects">{t("seeAll")}</Link>
+        </Button>
+      }
+    >
+      <ul aria-label={t("projects")} className="divide-y">
         {riskiestProjects(portfolio, SHOWN_PROJECTS).map((project) => (
           <li key={project.id}>
             <ProjectRow
@@ -130,49 +127,52 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
           </li>
         ))}
       </ul>
-      <p className="text-small text-muted-foreground">
+      <p className="border-t px-4 py-3 text-small text-muted-foreground">
         {portfolio.rateAccess ? list("note") : list("noRatesNote")}
       </p>
-    </Panel>
+    </CardPanel>
   );
 }
 
+/** Today's load by category (I-01): in blues, never red; past 100% the bar is full and solid. */
 function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
   const t = useTranslations("Dashboard.occupancy");
   const format = useFormatter();
-  const titleId = useId();
 
   return (
-    <Panel aria-labelledby={titleId} className="flex-[1_1_18.75rem]">
-      <PanelTitle id={titleId}>{t("title")}</PanelTitle>
-      <p className="rounded-lg bg-muted px-3 py-2 text-caption text-muted-foreground">
-        {t("note")}
-      </p>
-      <ul className="flex flex-col gap-2 text-small">
-        {occupancy.map(({ category, percent }) => (
-          <li
-            key={category.id}
-            className="grid grid-cols-[minmax(0,9rem)_1fr_3.5rem] items-center gap-3"
-          >
-            <span className="wrap-anywhere">{category.name}</span>
-            <span aria-hidden className="h-2 overflow-hidden rounded-sm bg-muted">
-              {/* Past 100% the person is over-allocated (rule c): the bar is full, in warning. */}
-              <span
-                data-slot="occupancy-bar"
-                className={cn(
-                  "block h-full rounded-sm bg-muted-foreground",
-                  percent > 100 && "bg-status-warn",
-                )}
-                style={{ width: `${Math.min(percent, 100)}%` }}
-              />
-            </span>
-            <span className="text-right tabular-nums">
-              {format.number(percent / 100, { style: "percent" })}
-            </span>
-          </li>
-        ))}
+    <CardPanel title={t("title")} className="flex-[1_1_18.75rem]">
+      <ul className="divide-y">
+        {occupancy.map(({ category, percent }) => {
+          const over = percent > 100;
+          return (
+            <li key={category.id} className="flex flex-col gap-1.5 px-4 py-3">
+              <span className="flex justify-between gap-3 text-small">
+                <span className="wrap-anywhere">{category.name}</span>
+                <span
+                  className={cn(
+                    "font-semibold whitespace-nowrap tabular-nums",
+                    over && "text-brand-text",
+                  )}
+                >
+                  {format.number(percent / 100, { style: "percent" })}
+                </span>
+              </span>
+              <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <span
+                  data-slot="occupancy-bar"
+                  className={cn(
+                    "block h-full rounded-full",
+                    over ? "bg-brand-solid" : "bg-brand/45",
+                  )}
+                  style={{ width: `${Math.min(percent, 100)}%` }}
+                />
+              </span>
+            </li>
+          );
+        })}
       </ul>
-    </Panel>
+      <p className="border-t px-4 py-3 text-caption text-muted-foreground">{t("note")}</p>
+    </CardPanel>
   );
 }
 

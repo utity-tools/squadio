@@ -1,8 +1,9 @@
 import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CardPanel } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
 import { type FirstStep, chooseTarget, firstSteps } from "@/lib/portfolio/first-steps";
 import type { Portfolio } from "@/lib/portfolio/portfolio";
@@ -14,50 +15,37 @@ export type NewProjectButtons = { next: ReactNode; later: ReactNode };
 type FirstStepsProps = { portfolio: Portfolio; newProject: NewProjectButtons };
 
 /**
- * «Primeros pasos» (ADR 0017, GitHub's quick setup; docs/domain.md, "First steps"): the four steps
- * with the import's dots, those done ticked and only the next one's action primary. The others
- * keep theirs, since the order is advice, not a rule. Nothing once all are done.
+ * «Primeros pasos» (I-02; docs/domain.md, "First steps"): the four steps in a card, those done
+ * ticked, and only the next one on the subtle surface with its action. Nothing once all are done,
+ * which is when the first scenario is chosen.
  */
 export function FirstSteps({ portfolio, newProject }: FirstStepsProps) {
   const t = useTranslations("Dashboard.steps");
-  const titleId = useId();
   const steps = firstSteps(portfolio);
   const done = steps.filter((step) => step.done).length;
   const next = steps.find((step) => !step.done)?.key;
   if (!next) return null;
 
   return (
-    <section aria-labelledby={titleId} className="max-w-3xl overflow-hidden rounded-lg border">
-      <div className="flex flex-col gap-2 border-b bg-subtle px-4 py-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id={titleId} className="font-semibold">
-            {t("title")}
-          </h2>
-          <span className="text-small whitespace-nowrap text-muted-foreground tabular-nums">
-            {t("progress", { done, total: steps.length })}
-          </span>
-        </div>
-        <p className="text-small text-muted-foreground">{t("intro")}</p>
-        <span aria-hidden className="h-1 overflow-hidden rounded-full bg-muted">
-          <span
-            className="block h-full rounded-full bg-brand"
-            style={{ width: `${(done / steps.length) * 100}%` }}
-          />
+    <CardPanel
+      title={t("title")}
+      action={
+        <span className="text-small whitespace-nowrap text-muted-foreground tabular-nums">
+          {t("progress", { done, total: steps.length })}
         </span>
-      </div>
-      <ol className="divide-y">
+      }
+      className="max-w-form"
+    >
+      <ol role="list" className="divide-y">
         {steps.map((step, index) => (
           <Step key={step.key} step={step} number={index + 1} isNext={step.key === next}>
-            <StepActions
-              step={step.key}
-              isNext={step.key === next}
-              portfolio={portfolio}
-              newProject={newProject}
-            />
+            {step.key === next && (
+              <StepActions step={step.key} portfolio={portfolio} newProject={newProject} />
+            )}
           </Step>
         ))}
       </ol>
-    </section>
+    </CardPanel>
   );
 }
 
@@ -76,25 +64,23 @@ function Step({
   return (
     <li
       aria-current={isNext ? "step" : undefined}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3"
+      className={cn(
+        "flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2",
+        isNext && "bg-subtle",
+      )}
     >
       <span
         aria-hidden
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full border text-caption",
-          isNext && "border-transparent bg-brand-solid text-brand-solid-foreground",
+          "grid size-6 shrink-0 place-items-center rounded-full border text-caption font-semibold tabular-nums",
+          step.done && "border-transparent tint-ok text-status-ok-text",
+          isNext && "border-brand-solid text-brand-text",
         )}
       >
         {step.done ? <CheckIcon className="size-4" /> : number}
       </span>
       <div className="flex min-w-0 flex-1 basis-60 flex-col">
-        <span
-          className={cn(
-            "font-medium",
-            step.done && "text-muted-foreground",
-            isNext && "font-semibold",
-          )}
-        >
+        <span className={cn("text-body", isNext ? "font-semibold" : "font-medium")}>
           {t(`${step.key}.title`)}
           {step.done && <span className="sr-only"> · {t("done")}</span>}
         </span>
@@ -102,23 +88,22 @@ function Step({
           <span className="text-small text-muted-foreground">{t(`${step.key}.description`)}</span>
         )}
       </div>
-      {!step.done && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </li>
   );
 }
 
+/** The next step's action, the page's primary one; adding people offers both ways. */
 function StepActions({
   step,
-  isNext,
   portfolio,
   newProject,
 }: {
   step: FirstStep["key"];
-  isNext: boolean;
 } & FirstStepsProps) {
   const t = useTranslations("Dashboard.steps");
   const main = (href: React.ComponentProps<typeof Link>["href"], label: string) => (
-    <Button asChild variant={isNext ? "default" : "outline"} size="sm">
+    <Button asChild size="sm">
       <Link href={href}>{label}</Link>
     </Button>
   );
@@ -135,7 +120,7 @@ function StepActions({
         </>
       );
     case "project":
-      return isNext ? newProject.next : newProject.later;
+      return newProject.next;
     case "choose": {
       const only = chooseTarget(portfolio);
       return only
