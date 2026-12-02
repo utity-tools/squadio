@@ -1132,6 +1132,19 @@ From slice 6 choosing points at a revision; FrozenRate and FrozenCostConfig are 
   same team, rates and conditions by definition, and the editor already shows that team's load
   today.
 
+- **The two face to face.** Before what changed, confirming a choice, of a scenario or of a
+  revision, shows the one that leaves and the one that enters. The one that leaves is the
+  project's chosen revision, of another scenario (rule i) or another revision of the same one;
+  none when the project has no chosen scenario, or when its chosen revision is the one asked
+  for, which choosing would not change. Each side says its scenario's
+  name as it is today, the revision's number and its net margin, amount and %, with its margin
+  status judged against the organization's current target (rule b). A revision's side reads its
+  stored result, never recalculated; choosing a scenario enters with the result the page shows,
+  which is what the revision it makes or reuses holds. A net margin the revision could not
+  determine (rule k, a missing price) says so instead of a figure, and has no status. Every
+  figure is money: the database returns the sides only with rate access, which choosing needs
+  anyway, and refuses the check without it.
+
 - **What reads the chosen revision:** the scenario page, Inicio, the comparison, occupancy and the
   weekly load of other projects all read a chosen scenario's chosen revision, its result and its
   team, not its saved team and current values. Its team cannot be edited while it is chosen, as
