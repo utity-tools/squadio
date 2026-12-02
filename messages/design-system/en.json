@@ -533,12 +533,19 @@
       },
       "list-rows": {
         "name": "List rows",
-        "rules": ["One grid: icon, name and detail, state, figure."]
+        "rules": ["One grid: icon, name and detail, state, figure."],
+        "build": [
+          "Without rate access, the figure's column does not exist.",
+          "A person's occupancy is in blues: past 100%, solid."
+        ]
       },
       "scenario-rows": {
         "name": "A project's scenarios",
         "rules": [
           "The chosen one, on top and with the brand's border; its alternatives hang from it."
+        ],
+        "build": [
+          "Each alternative hangs from the scenario it came from; if its revision was deleted, it stands alone and says so."
         ]
       },
       "compare": {
