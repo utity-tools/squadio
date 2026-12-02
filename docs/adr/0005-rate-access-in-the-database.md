@@ -142,3 +142,9 @@ no rows instead of salaries.
   so the restricted tables are `cost_config`, `category_rates`, `project_pricing`, `extra_costs`
   and `scenario_revision_money`. A revision's restricted part replaces them, still with rate
   access only. The decision itself is unchanged.
+- **2026-12-02, v0.7 slice 18:** confirming a choice shows the revision that leaves and the one
+  that enters, each with its net margin and margin status ([domain](../domain.md#choosing-a-revision)).
+  Both are derived money: `src/db/choice-sides.ts` reads them from `scenario_revision_money` and
+  `cost_config` only, so without rate access they come back empty, whatever the caller checked
+  first, and the check that returns them refuses without it. A database test reads them on a
+  connection reused after a transaction that had rate access. The decision itself is unchanged.
