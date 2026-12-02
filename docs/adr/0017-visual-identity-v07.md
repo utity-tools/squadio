@@ -278,3 +278,20 @@ Slice 16, third part, builds the standalone page (P-06) and moves the pages outs
   beside the words. The header it kept alone is gone.
 - **The design system draws the real piece**, inline: a box in place of the page's `main`, with the
   card's title at the level its place needs.
+
+### 2026-12-02: Inicio's cards, what to decide and the first steps
+
+Slice 17, first part, redraws Inicio (I-01, I-02, D-08).
+
+- **Cards with a head.** Every card's head is 3.5 rem high, its title at the start and its action at
+  the end, and its rows run to the card's edges. Without rate access the money column does not
+  exist.
+- **Today's load** is in blues, never red: past 100% the bar is full in the brand's solid, and so is
+  its figure.
+- **What to decide** says what is expected with its verb: compare a project's scenarios, open a
+  project with one or none, review an alternative. With rate access each item says what is at
+  stake: a project's margin or the range of its scenarios', an alternative's margin and how much
+  more or less it is than the chosen one's (docs/domain.md, amended today).
+- **First steps** are a card whose head counts them; only the next step carries its action, on the
+  subtle surface. The design system's drawing has a fifth step, «Crea tu organización», always done;
+  the app keeps the domain's four.
