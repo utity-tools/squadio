@@ -114,6 +114,15 @@ describe("ProjectActivity", () => {
     expect(screen.getByText("El historial completo está en cada escenario.")).toBeInTheDocument();
   });
 
+  it("is a card with a head, its timeline in the body (I-07)", () => {
+    render([revision("r1")]);
+
+    const card = screen.getByRole("region", { name: "Actividad" });
+    expect(card).toHaveAttribute("data-slot", "card-panel");
+    expect(within(card).getByRole("heading", { level: 2, name: "Actividad" })).toBeInTheDocument();
+    expect(within(card).getByRole("list", { name: "Actividad" })).toBeInTheDocument();
+  });
+
   it("says nothing happened yet", () => {
     render([]);
 
