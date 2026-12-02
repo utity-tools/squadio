@@ -1,18 +1,11 @@
+import { MinusIcon, PencilIcon, PlusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 
 import { ChosenChip } from "@/components/projects/margin";
 import { STATUS_TONE, useWhyNoAmount } from "@/components/summary/summary-format";
+import { buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { Panel, PanelTitle } from "@/components/ui/panel";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import type {
   Cell,
@@ -24,16 +17,28 @@ import type {
   MoneyRow,
   PersonChange,
 } from "@/lib/comparison/compare";
+import {
+  type HeadColumn,
+  type LeadKey,
+  cellChanges,
+  headline,
+  openRoleCategories,
+  whatChanges,
+} from "@/lib/comparison/reading";
 import { cn } from "@/lib/utils";
 
-// docs/domain.md, "Comparing scenarios": read-only, one column per scenario with the baseline
-// first. Narrow windows scroll each table sideways with the line names fixed. A figure and its
-// difference, or an amount and its %, never split across lines. Money only with rate access.
+import { FoldRow, LineFold } from "./line-fold";
+
+// docs/domain.md, "Comparing scenarios" and "What it shows first"; the design system's s-01. One
+// table: each scenario's head leads with its figure, then the lines that change, by group. Narrow
+// windows scroll it sideways with the line names fixed. A figure and its difference, or an amount
+// and its %, never split across lines. Money only with rate access.
 
 type Kind = "money" | "rate" | "hours" | "count";
 
 /** A count and its noun, or an allocation and its %: never split across lines. */
 const nowrap = (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>;
+const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
 /** The comparison's formats: euros to the cent, since differences are exact. */
 function useComparisonFormat() {
@@ -57,17 +62,25 @@ function useComparisonFormat() {
     });
     return kind === "rate" ? summary("rate", { amount: euros }) : euros;
   };
+  const points = (basisPoints: number) =>
+    t("points", {
+      value: format.number(basisPoints / 100, {
+        maximumFractionDigits: 2,
+        signDisplay: "exceptZero",
+      }),
+    });
   return {
     number,
     percent: (basisPoints: number) =>
       format.number(basisPoints / 10_000, { style: "percent", maximumFractionDigits: 2 }),
-    points: (basisPoints: number) =>
-      t("points", {
-        value: format.number(basisPoints / 100, {
-          maximumFractionDigits: 2,
-          signDisplay: "exceptZero",
-        }),
-      }),
+    /** A difference, signed; null at 0, when its % does not move either. */
+    change: (change: Extract<Change, { state: "change" }>, kind: Kind, margin?: Change | null) => {
+      const movedPoints = margin?.state === "change" && margin.value !== 0;
+      if (change.value === 0 && !movedPoints) return null;
+      const amount = number(change.value, kind, true);
+      if (margin?.state !== "change") return amount;
+      return t("amountWithPoints", { amount, points: points(margin.value) });
+    },
   };
 }
 
@@ -79,15 +92,32 @@ function FigureValue({ figure, kind }: { figure: Figure; kind: Kind }) {
   const { number } = useComparisonFormat();
   if (typeof figure === "number") return <>{number(figure, kind, false)}</>;
   if (figure.state === "absent") {
-    return <span className="font-sans text-muted-foreground">{t("absent")}</span>;
+    return <span className="text-muted-foreground">{t("absent")}</span>;
   }
   return (
-    <span className="inline-flex flex-col items-end gap-0.5 font-sans whitespace-normal">
+    <span className="inline-flex flex-col items-start gap-0.5 font-normal whitespace-normal">
       <Chip tone={figure.state === "undetermined" ? "pending" : "na"}>
         {summary(figure.state === "undetermined" ? "undetermined" : "notApplicable")}
       </Chip>
       <span className="text-caption text-muted-foreground">{why(figure)}</span>
     </span>
+  );
+}
+
+/** A figure with a margin's % next to it, when it has one. */
+function FigureText({ cell, kind, percent }: { cell: Cell; kind: Kind; percent?: Cell }) {
+  const summary = useTranslations("Summary");
+  const format = useComparisonFormat();
+  if (percent === undefined || typeof cell.figure !== "number") {
+    return <FigureValue figure={cell.figure} kind={kind} />;
+  }
+  const amount = format.number(cell.figure, kind, false);
+  return (
+    <>
+      {typeof percent.figure === "number"
+        ? summary("amountWithPercent", { amount, percent: format.percent(percent.figure) })
+        : summary("amountPercentNotApplicable", { amount })}
+    </>
   );
 }
 
@@ -108,21 +138,14 @@ function ChangeValue({
   const format = useComparisonFormat();
   if (change.state === "missing") {
     return (
-      <span className="font-sans whitespace-normal">
-        {t(`missingIn.${change.in}`, { name: column })}
-      </span>
+      <span className="whitespace-normal">{t(`missingIn.${change.in}`, { name: column })}</span>
     );
   }
-  if (
-    change.value === 0 &&
-    (points === undefined || points.state !== "change" || points.value === 0)
-  ) {
-    return <span className="font-sans">{t("noChange")}</span>;
-  }
-  const amount = format.number(change.value, kind, true);
-  if (points?.state !== "change") return <>{amount}</>;
-  return <>{t("amountWithPoints", { amount, points: format.points(points.value) })}</>;
+  return <>{format.change(change, kind, points) ?? t("noChange")}</>;
 }
+
+const BASELINE = "bg-subtle";
+const LEAD = "sticky start-0 z-raised border-e bg-card";
 
 /** One column's cell: its figure and, below it, its difference from the baseline. */
 function FigureCell({
@@ -130,36 +153,24 @@ function FigureCell({
   kind,
   column,
   percent,
+  baseline,
 }: {
   cell: Cell;
   kind: Kind;
   column: string;
   /** A margin's % cell. */
   percent?: Cell;
+  baseline: boolean;
 }) {
-  const summary = useTranslations("Summary");
-  const format = useComparisonFormat();
-  const withPercent = (amount: ReactNode) => {
-    if (percent === undefined || typeof cell.figure !== "number") return amount;
-    const p = percent.figure;
-    if (typeof p === "number") {
-      return summary("amountWithPercent", {
-        amount: format.number(cell.figure, kind, false),
-        percent: format.percent(p),
-      });
-    }
-    return summary("amountPercentNotApplicable", {
-      amount: format.number(cell.figure, kind, false),
-    });
-  };
+  const moved = cellChanges(cell);
   return (
-    <TableCell numeric className="align-top">
-      <span className="flex flex-col items-end gap-0.5">
-        <span className="font-semibold">
-          {withPercent(<FigureValue figure={cell.figure} kind={kind} />)}
+    <td className={cn("border-b px-4 py-3 align-top tabular-nums", baseline && BASELINE)}>
+      <span className="flex flex-col items-start gap-0.5">
+        <span className={cn("whitespace-nowrap", moved && "font-semibold")}>
+          <FigureText cell={cell} kind={kind} percent={percent} />
         </span>
         {cell.change && (
-          <span className="text-caption text-muted-foreground">
+          <span className="text-caption whitespace-nowrap text-muted-foreground">
             <ChangeValue
               change={cell.change}
               kind={kind}
@@ -169,108 +180,168 @@ function FigureCell({
           </span>
         )}
       </span>
-    </TableCell>
+    </td>
   );
 }
 
-/** The row's name, fixed at the left while the columns scroll. */
+/** The row's name, fixed at the start while the columns scroll. */
 function RowName({ children, level = 0 }: { children: ReactNode; level?: 0 | 1 }) {
   return (
-    <TableHead
+    <th
       scope="row"
       className={cn(
-        "sticky left-0 z-raised h-auto max-w-40 border-r bg-card py-1.5 align-top font-normal wrap-anywhere whitespace-normal text-foreground",
-        level === 1 && "pl-6 text-muted-foreground",
+        LEAD,
+        "max-w-44 border-b px-4 py-3 text-start align-top font-normal wrap-anywhere",
+        level === 1 && "ps-8 text-muted-foreground",
       )}
     >
       {children}
-    </TableHead>
+    </th>
+  );
+}
+
+/** A group's title, across the table, folded with its rows when none of them changes. */
+function GroupTitle({ title, span, changed }: { title: string; span: number; changed: boolean }) {
+  return (
+    <FoldRow changed={changed}>
+      <th
+        scope="rowgroup"
+        colSpan={span}
+        className="border-b bg-muted px-4 py-2 text-start text-small font-semibold"
+      >
+        <span className="sticky start-4">{title}</span>
+      </th>
+    </FoldRow>
+  );
+}
+
+const LEAD_KIND: Record<LeadKey, Kind> = { effectiveRate: "rate", netMargin: "money" };
+
+/** The leading figure's difference, read as better or worse, or which column lacks it. */
+function LeadChange({ head, lead, column }: { head: HeadColumn; lead: LeadKey; column: string }) {
+  const t = useTranslations("Comparison");
+  const format = useComparisonFormat();
+  const { change } = head.lead;
+  if (change === null) return null;
+  if (change.state === "missing") {
+    return (
+      <p className="text-small text-muted-foreground">
+        {t(`leadMissing.${change.in}`, { figure: lead, name: column })}
+      </p>
+    );
+  }
+  // The verdict, read in src/lib, decides; the text only says it.
+  const text = format.change(change, LEAD_KIND[lead], head.leadPercent?.change);
+  if (head.verdict !== "better" && head.verdict !== "worse") {
+    return <p className="text-small text-muted-foreground">{t("noChange")}</p>;
+  }
+  const Icon = head.verdict === "better" ? TrendingUpIcon : TrendingDownIcon;
+  return (
+    <p
+      className={cn(
+        "flex items-center gap-1.5 text-small font-semibold whitespace-nowrap tabular-nums",
+        head.verdict === "better" ? "text-status-ok-text" : "text-status-bad-text",
+      )}
+    >
+      <Icon aria-hidden className="size-4 shrink-0" />
+      {t(`verdict.${head.verdict}`, { change: text ?? "" })}
+    </p>
+  );
+}
+
+/** A head's figures: the leading one, its verdict, the other one and the margin status. */
+function LeadFigures({
+  head,
+  lead,
+  other,
+  column,
+}: {
+  head: HeadColumn;
+  lead: LeadKey;
+  other: LeadKey;
+  column: string;
+}) {
+  const t = useTranslations("Comparison");
+  const summary = useTranslations("Summary");
+  const lineName = (key: LeadKey) =>
+    key === "effectiveRate" ? t("lines.effectiveRate") : summary("lines.netMargin");
+  return (
+    <>
+      <div className="flex flex-col gap-0.5">
+        <p className="text-caption text-muted-foreground">{lineName(lead)}</p>
+        <p className="text-title font-semibold whitespace-nowrap tabular-nums">
+          <FigureText cell={head.lead} kind={LEAD_KIND[lead]} percent={head.leadPercent} />
+        </p>
+      </div>
+      <div className="min-h-5">
+        <LeadChange head={head} lead={lead} column={column} />
+      </div>
+      <p className="flex flex-wrap items-center gap-2 text-small text-muted-foreground tabular-nums">
+        <span className="sr-only">{lineName(other)}: </span>
+        <span className="whitespace-nowrap">
+          <FigureText cell={head.other} kind={LEAD_KIND[other]} percent={head.otherPercent} />
+        </span>
+        {head.status && (
+          <Chip tone={STATUS_TONE[head.status]}>{summary(`headline.status.${head.status}`)}</Chip>
+        )}
+      </p>
+    </>
   );
 }
 
 function ColumnHead({
   column,
   baseline,
+  index,
+  reading,
   access,
 }: {
   column: ComparisonColumn;
-  baseline: boolean;
+  /** The baseline's name. */
+  baseline: string;
+  index: number;
+  /** The column's leading figure, with rate access. */
+  reading: { head: HeadColumn; lead: LeadKey; other: LeadKey } | null;
   access: string;
 }) {
   const t = useTranslations("Comparison");
+  const nameId = useId();
   const team =
     column.people + column.openRoles === 0
       ? t("noTeam")
       : t.rich("team", { people: column.people, openRoles: column.openRoles, nowrap });
   return (
-    <TableHead scope="col" numeric className="h-auto py-2 align-top whitespace-normal">
-      <span className="flex flex-col items-end gap-1">
-        <Link
-          href={`/scenarios/${column.id}${access}`}
-          className="font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline"
-        >
-          {column.name}
-        </Link>
-        <span className="flex flex-wrap justify-end gap-1">
-          {baseline && <Chip tone="demo">{t("baseline")}</Chip>}
+    <th
+      scope="col"
+      aria-labelledby={nameId}
+      className={cn(
+        "border-s border-b p-4 text-start align-top font-normal",
+        index === 0 && BASELINE,
+      )}
+    >
+      <div className="flex flex-col gap-2">
+        <p className="text-caption text-muted-foreground">
+          {index === 0 ? t("baseline") : t("against", { name: baseline })}
+        </p>
+        <p className="flex flex-wrap items-center gap-2">
+          <span id={nameId} className="text-heading font-semibold wrap-anywhere">
+            {column.name}
+          </span>
           {column.chosen && <ChosenChip />}
           {column.revision !== null && (
             <Chip>{t("chosenRevision", { number: column.revision })}</Chip>
           )}
-        </span>
-        <span className="text-caption font-normal">{team}</span>
-      </span>
-    </TableHead>
-  );
-}
-
-/** A section's table: the line names, then one column per scenario, the baseline first. */
-function Section({
-  title,
-  columns,
-  access,
-  children,
-  note,
-}: {
-  title: string;
-  columns: readonly ComparisonColumn[];
-  access: string;
-  children: ReactNode;
-  note?: ReactNode;
-}) {
-  const t = useTranslations("Comparison");
-  const titleId = useId();
-  return (
-    <Panel>
-      <PanelTitle id={titleId}>{title}</PanelTitle>
-      {note}
-      {/* Narrow windows scroll the table: the keyboard reaches the scroller, so every column. */}
-      <div
-        role="group"
-        aria-labelledby={titleId}
-        tabIndex={0}
-        className="overflow-x-auto rounded-lg"
-      >
-        <Table aria-labelledby={titleId} className="min-w-140">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col" className="sticky left-0 z-raised border-r">
-                {t("line")}
-              </TableHead>
-              {columns.map((column, index) => (
-                <ColumnHead
-                  key={column.id}
-                  column={column}
-                  baseline={index === 0}
-                  access={access}
-                />
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>{children}</TableBody>
-        </Table>
+        </p>
+        <p className="text-caption">{team}</p>
+        {reading && <LeadFigures {...reading} column={column.name} />}
+        <Link
+          href={`/scenarios/${column.id}${access}`}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "self-start")}
+        >
+          {t.rich("open", { name: column.name, hidden })}
+        </Link>
       </div>
-    </Panel>
+    </th>
   );
 }
 
@@ -286,6 +357,8 @@ const LINE_KIND: Record<MoneyLineKey, Kind> = {
   netMargin: "money",
   effectiveRate: "rate",
 };
+
+const PERSON_MARK = { enters: PlusIcon, leaves: MinusIcon, changes: PencilIcon } as const;
 
 function personChangeText(
   change: PersonChange,
@@ -309,254 +382,282 @@ export function ComparisonView({ comparison, access = "" }: ComparisonViewProps)
   const format = useFormatter();
   const { columns } = comparison;
   const names = columns.map(({ name }) => name);
+  const baselineName = names[0] ?? "";
+  const span = columns.length + 1;
+  const head = headline(comparison);
+  const what = whatChanges(comparison);
   const fromRevision = columns.find(
     (column): column is ComparisonColumn & { revision: number } => column.revision !== null,
   );
   const list = (items: string[]) => format.list(items);
+  const isBaseline = (index: number) => index === 0;
 
-  const moneyRow = (row: MoneyRow) => {
-    const label =
-      row.key === "effectiveRate" || row.key === "extraCosts"
-        ? t(`lines.${row.key}`)
-        : summary(`lines.${row.key}`);
-    return (
-      <TableRow key={row.key}>
-        <RowName>{label}</RowName>
-        {row.cells.map((cell, index) => (
-          <FigureCell
-            key={columns[index]?.id}
-            cell={cell}
-            kind={LINE_KIND[row.key]}
-            column={names[index] ?? ""}
-            percent={row.basisPoints?.[index]}
-          />
-        ))}
-      </TableRow>
-    );
-  };
+  const figureCells = (cells: readonly Cell[], kind: Kind, percent?: readonly Cell[]) =>
+    cells.map((cell, index) => (
+      <FigureCell
+        key={columns[index]?.id}
+        cell={cell}
+        kind={kind}
+        column={names[index] ?? ""}
+        percent={percent?.[index]}
+        baseline={isBaseline(index)}
+      />
+    ));
 
-  const hoursRows = (label: string, nominal: Cell[], effective: Cell[], level: 0 | 1 = 0) => (
-    <>
-      <TableRow>
-        <RowName level={level}>{label}</RowName>
-        {nominal.map((cell, index) => (
-          <FigureCell
-            key={columns[index]?.id}
-            cell={cell}
-            kind="hours"
-            column={names[index] ?? ""}
-          />
-        ))}
-      </TableRow>
-      <TableRow>
-        <RowName level={level}>{t("lines.effectiveHours")}</RowName>
-        {effective.map((cell, index) => (
-          <FigureCell
-            key={columns[index]?.id}
-            cell={cell}
-            kind="hours"
-            column={names[index] ?? ""}
-          />
-        ))}
-      </TableRow>
-    </>
+  const textCell = (index: number, children: ReactNode) => (
+    <td
+      key={columns[index]?.id}
+      className={cn("border-b px-4 py-3 align-top", isBaseline(index) && BASELINE)}
+    >
+      {children}
+    </td>
   );
 
-  const openCategories = comparison.categories.filter((category) =>
-    category.openRoles.some(({ figure }) => typeof figure === "number" && figure > 0),
+  const moneyRow = (row: MoneyRow) => (
+    <FoldRow key={row.key} changed={what.money.has(row.key)}>
+      <RowName>
+        {row.key === "effectiveRate" || row.key === "extraCosts"
+          ? t(`lines.${row.key}`)
+          : summary(`lines.${row.key}`)}
+      </RowName>
+      {figureCells(row.cells, LINE_KIND[row.key], row.basisPoints)}
+    </FoldRow>
   );
+
+  /** A category's name as a row of its own, then its lines indented under it, folded together. */
+  const categoryRows = (
+    id: string,
+    name: string,
+    changed: boolean,
+    rows: [label: string, cells: Cell[], kind?: Kind][],
+  ) => [
+    <FoldRow key={`${id}-name`} changed={changed}>
+      <RowName>
+        <span className="font-semibold">{name}</span>
+      </RowName>
+      {columns.map((_, index) => textCell(index, null))}
+    </FoldRow>,
+    ...rows.map(([label, cells, kind = "hours"]) => (
+      <FoldRow key={`${id}-${label}`} changed={changed}>
+        <RowName level={1}>{label}</RowName>
+        {figureCells(cells, kind)}
+      </FoldRow>
+    )),
+  ];
+
+  const openCategories = openRoleCategories(comparison);
 
   return (
     <div className="flex flex-col gap-4">
       {fromRevision && (
         <p className="text-small text-muted-foreground">
-          {t("chosenRevisionNote", {
-            name: fromRevision.name,
-            number: fromRevision.revision,
-          })}
+          {t("chosenRevisionNote", { name: fromRevision.name, number: fromRevision.revision })}
         </p>
       )}
-
-      {comparison.rateAccess && (
-        <>
-          <Section
-            title={t("sections.result")}
-            columns={columns}
-            access={access}
-            note={
-              <p className="text-small text-muted-foreground">
-                {t(`readFirst.${comparison.project.pricingModel}`)}
-              </p>
-            }
+      <LineFold same={what.same} kept={what.kept}>
+        {/* Narrow windows scroll the table: the keyboard reaches the scroller, so every column. */}
+        <div
+          role="region"
+          aria-label={t("table")}
+          tabIndex={0}
+          className="overflow-x-auto rounded-lg border bg-card"
+        >
+          <table
+            aria-label={t("table")}
+            className={cn(
+              "w-full border-separate border-spacing-0 text-small",
+              columns.length > 2 ? "min-w-176" : "min-w-128",
+            )}
           >
-            {(() => {
-              // The figure to read first: the effective rate with a fixed price, else net margin.
-              const first: MoneyLineKey =
-                comparison.project.pricingModel === "fixed" ? "effectiveRate" : "netMargin";
-              const lines = comparison.money.lines;
-              const lead = lines.find((row) => row.key === first);
-              return [lead, ...lines.filter((row) => row.key !== first)].flatMap((row) =>
-                row ? [moneyRow(row)] : [],
-              );
-            })()}
-            <TableRow>
-              <RowName>{t("lines.status")}</RowName>
-              {comparison.money.status.map((status, index) => (
-                <TableCell key={columns[index]?.id} className="text-right align-top">
-                  {status === null ? (
-                    <span className="text-muted-foreground">{t("noStatus")}</span>
-                  ) : (
-                    <Chip tone={STATUS_TONE[status]}>{summary(`headline.status.${status}`)}</Chip>
-                  )}
-                </TableCell>
-              ))}
-            </TableRow>
-            <TableRow>
-              <RowName>{t("lines.extraCostList")}</RowName>
-              {comparison.money.extraCosts.map((extras, index) => (
-                <TableCell key={columns[index]?.id} className="text-right align-top">
-                  {extras.length === 0 ? (
-                    <span className="text-muted-foreground">{t("noExtraCosts")}</span>
-                  ) : (
-                    <ul className="flex flex-col items-end gap-1">
-                      {extras.map((extra) => (
-                        <li key={extra.id} className="flex flex-col items-end">
-                          <span className="wrap-anywhere">
-                            {extra.label ?? summary(`lines.extraCost.${extra.kind}`)}
-                          </span>
-                          <span className="whitespace-nowrap tabular-nums">
-                            <FigureValue figure={extra.cents} kind="money" />
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </TableCell>
-              ))}
-            </TableRow>
-          </Section>
-
-          <Section title={t("sections.categories")} columns={columns} access={access}>
-            {comparison.money.categories.map((row) => (
-              <TableRow key={row.categoryId}>
-                <RowName>
-                  <span className="flex flex-col gap-0.5">
-                    {comparison.categories.find((c) => c.categoryId === row.categoryId)?.name}
-                    {/* Rule j: wherever a category's cost shows, so does the warning. */}
-                    {row.small && (
-                      <span className="text-caption text-muted-foreground">
-                        {summary("categories.small")}
-                      </span>
-                    )}
-                  </span>
-                </RowName>
-                {row.cost.map((cell, index) => (
-                  <FigureCell
-                    key={columns[index]?.id}
-                    cell={cell}
-                    kind="money"
-                    column={names[index] ?? ""}
+            <thead>
+              <tr>
+                <th scope="col" className={cn(LEAD, "w-44 border-b")}>
+                  <span className="sr-only">{t("line")}</span>
+                </th>
+                {columns.map((column, index) => (
+                  <ColumnHead
+                    key={column.id}
+                    column={column}
+                    baseline={baselineName}
+                    index={index}
+                    reading={
+                      head?.columns[index]
+                        ? { head: head.columns[index], lead: head.lead, other: head.other }
+                        : null
+                    }
+                    access={access}
                   />
                 ))}
-              </TableRow>
-            ))}
-          </Section>
-        </>
-      )}
+              </tr>
+            </thead>
 
-      <Section title={t("sections.hours")} columns={columns} access={access}>
-        {hoursRows(t("lines.nominalHours"), comparison.hours.nominal, comparison.hours.effective)}
-        {comparison.categories.map((category) => (
-          <CategoryHours
-            key={category.categoryId}
-            name={category.name}
-            rows={[
-              [t("lines.nominalHours"), category.nominalHours],
-              [t("lines.effectiveHours"), category.effectiveHours],
-            ]}
-            columns={names}
-          />
-        ))}
-      </Section>
+            {comparison.rateAccess && (
+              <>
+                <tbody>
+                  <GroupTitle
+                    title={t("sections.result")}
+                    span={span}
+                    changed={what.money.size > 0 || what.status || what.extraCostList}
+                  />
+                  {comparison.money.lines.map(moneyRow)}
+                  <FoldRow changed={what.status}>
+                    <RowName>{t("lines.status")}</RowName>
+                    {comparison.money.status.map((status, index) =>
+                      textCell(
+                        index,
+                        status === null ? (
+                          <span className="text-muted-foreground">{t("noStatus")}</span>
+                        ) : (
+                          <Chip tone={STATUS_TONE[status]}>
+                            {summary(`headline.status.${status}`)}
+                          </Chip>
+                        ),
+                      ),
+                    )}
+                  </FoldRow>
+                  <FoldRow changed={what.extraCostList}>
+                    <RowName>{t("lines.extraCostList")}</RowName>
+                    {comparison.money.extraCosts.map((extras, index) =>
+                      textCell(
+                        index,
+                        extras.length === 0 ? (
+                          <span className="text-muted-foreground">{t("noExtraCosts")}</span>
+                        ) : (
+                          <ul className="flex flex-col gap-1">
+                            {extras.map((extra) => (
+                              <li key={extra.id} className="flex flex-col">
+                                <span className="wrap-anywhere">
+                                  {extra.label ?? summary(`lines.extraCost.${extra.kind}`)}
+                                </span>
+                                <span className="whitespace-nowrap tabular-nums">
+                                  <FigureValue figure={extra.cents} kind="money" />
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ),
+                      ),
+                    )}
+                  </FoldRow>
+                </tbody>
 
-      {openCategories.length > 0 && (
-        <Section title={t("sections.openRoles")} columns={columns} access={access}>
-          {openCategories.map((category) => (
-            <CategoryHours
-              key={category.categoryId}
-              name={category.name}
-              rows={[
-                [t("lines.openRoles"), category.openRoles, "count"],
-                [t("lines.openRoleHours"), category.openRoleHours],
-              ]}
-              columns={names}
-            />
-          ))}
-        </Section>
-      )}
-
-      <Section title={t("sections.people")} columns={columns} access={access}>
-        {comparison.people.map((row) => (
-          <TableRow key={row.person.id}>
-            <RowName>{row.person.name}</RowName>
-            {row.seats.map((seats, index) => {
-              const change = row.changes[index];
-              return (
-                <TableCell key={columns[index]?.id} className="text-right align-top">
-                  <span className="flex flex-col items-end gap-0.5">
-                    {seats.length === 0 ? (
-                      <span className="text-muted-foreground">{t("absent")}</span>
-                    ) : (
-                      seats.map((seat, n) => (
-                        <span key={n} className="break-words">
-                          {t.rich("person.seat", { ...seat, nowrap })}
+                <tbody>
+                  <GroupTitle
+                    title={t("sections.categories")}
+                    span={span}
+                    changed={what.categoryCosts.size > 0}
+                  />
+                  {comparison.money.categories.map((row) => (
+                    <FoldRow key={row.categoryId} changed={what.categoryCosts.has(row.categoryId)}>
+                      <RowName>
+                        <span className="flex flex-col gap-0.5">
+                          {comparison.categories.find((c) => c.categoryId === row.categoryId)?.name}
+                          {/* Rule j: wherever a category's cost shows, so does the warning. */}
+                          {row.small && (
+                            <span className="text-caption text-muted-foreground">
+                              {summary("categories.small")}
+                            </span>
+                          )}
                         </span>
-                      ))
-                    )}
-                    {change && change.kind !== "absent" && (
-                      <span className="text-caption font-semibold text-muted-foreground">
-                        {personChangeText(change, t, list)}
-                      </span>
-                    )}
-                  </span>
-                </TableCell>
-              );
-            })}
-          </TableRow>
-        ))}
-      </Section>
-    </div>
-  );
-}
+                      </RowName>
+                      {figureCells(row.cost, "money")}
+                    </FoldRow>
+                  ))}
+                </tbody>
+              </>
+            )}
 
-/** A category's name as a row of its own, then its lines indented under it. */
-function CategoryHours({
-  name,
-  rows,
-  columns,
-}: {
-  name: string;
-  rows: [label: string, cells: Cell[], kind?: Kind][];
-  columns: readonly string[];
-}) {
-  return (
-    <>
-      <TableRow>
-        <RowName>
-          <span className="font-semibold">{name}</span>
-        </RowName>
-        {columns.map((column) => (
-          <TableCell key={column} />
-        ))}
-      </TableRow>
-      {rows.map(([label, cells, kind = "hours"]) => (
-        <TableRow key={label}>
-          <RowName level={1}>{label}</RowName>
-          {cells.map((cell, index) => (
-            <FigureCell key={index} cell={cell} kind={kind} column={columns[index] ?? ""} />
-          ))}
-        </TableRow>
-      ))}
-    </>
+            <tbody>
+              <GroupTitle
+                title={t("sections.hours")}
+                span={span}
+                changed={what.hours.nominal || what.hours.effective || what.categoryHours.size > 0}
+              />
+              <FoldRow changed={what.hours.nominal}>
+                <RowName>{t("lines.nominalHours")}</RowName>
+                {figureCells(comparison.hours.nominal, "hours")}
+              </FoldRow>
+              <FoldRow changed={what.hours.effective}>
+                <RowName>{t("lines.effectiveHours")}</RowName>
+                {figureCells(comparison.hours.effective, "hours")}
+              </FoldRow>
+              {comparison.categories.flatMap((category) =>
+                categoryRows(
+                  category.categoryId,
+                  category.name,
+                  what.categoryHours.has(category.categoryId),
+                  [
+                    [t("lines.nominalHours"), category.nominalHours],
+                    [t("lines.effectiveHours"), category.effectiveHours],
+                  ],
+                ),
+              )}
+            </tbody>
+
+            {openCategories.length > 0 && (
+              <tbody>
+                <GroupTitle
+                  title={t("sections.openRoles")}
+                  span={span}
+                  changed={what.openRoles.size > 0}
+                />
+                {openCategories.flatMap((category) =>
+                  categoryRows(
+                    `open-${category.categoryId}`,
+                    category.name,
+                    what.openRoles.has(category.categoryId),
+                    [
+                      [t("lines.openRoles"), category.openRoles, "count"],
+                      [t("lines.openRoleHours"), category.openRoleHours],
+                    ],
+                  ),
+                )}
+              </tbody>
+            )}
+
+            <tbody>
+              <GroupTitle title={t("sections.people")} span={span} changed={what.people.size > 0} />
+              {comparison.people.map((row) => (
+                <FoldRow key={row.person.id} changed={what.people.has(row.person.id)}>
+                  <RowName>{row.person.name}</RowName>
+                  {row.seats.map((seats, index) => {
+                    const change = row.changes[index];
+                    const Mark =
+                      change && change.kind in PERSON_MARK
+                        ? PERSON_MARK[change.kind as keyof typeof PERSON_MARK]
+                        : null;
+                    return textCell(
+                      index,
+                      <span className="flex flex-col gap-0.5">
+                        {change && change.kind !== "absent" && change.kind !== "same" && (
+                          <span className="flex items-center gap-1.5 font-semibold">
+                            {Mark && <Mark aria-hidden className="size-4 shrink-0" />}
+                            {personChangeText(change, t, list)}
+                          </span>
+                        )}
+                        {seats.length === 0 ? (
+                          <span className="text-muted-foreground">{t("absent")}</span>
+                        ) : (
+                          seats.map((seat, n) => (
+                            <span key={n} className="text-muted-foreground">
+                              {t.rich("person.seat", { ...seat, nowrap })}
+                            </span>
+                          ))
+                        )}
+                        {change?.kind === "same" && (
+                          <span className="text-caption text-muted-foreground">
+                            {t("person.same")}
+                          </span>
+                        )}
+                      </span>,
+                    );
+                  })}
+                </FoldRow>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </LineFold>
+    </div>
   );
 }

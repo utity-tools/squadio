@@ -352,7 +352,7 @@ test("a comparison", async ({ page, signInAs }) => {
   await expect(tick("Plan B")).toBeChecked();
   await expect(page.getByText("2 marcados.")).toBeVisible();
   await button(page, "Comparar").click();
-  await expect(page.getByRole("table", { name: "Resultado" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Comparación" })).toBeVisible();
 });
 
 test("an import", async ({ page, signInAs }) => {

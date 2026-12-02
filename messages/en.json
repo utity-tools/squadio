@@ -1466,10 +1466,6 @@
       "openRoles": "Open roles",
       "openRoleHours": "Open roles' nominal hours"
     },
-    "readFirst": {
-      "fixed": "With a fixed price revenue is the same: the effective rate is the figure that tells the teams apart.",
-      "time_and_materials": "In time and materials revenue moves with the team: net margin is the figure to read."
-    },
     "absent": "Not on this team",
     "noExtraCosts": "No extra costs",
     "noStatus": "No status",
@@ -1510,7 +1506,27 @@
       "most": "{count} marked, the maximum.",
       "unmark": "Unmark"
     },
-    "amountWithPoints": "{amount} · {points}"
+    "amountWithPoints": "{amount} · {points}",
+    "table": "Comparison",
+    "against": "Against {name}",
+    "open": "Open <hidden>{name}</hidden>",
+    "verdict": {
+      "better": "{change} · better",
+      "worse": "{change} · worse"
+    },
+    "leadMissing": {
+      "column": "No difference: {name} lacks {figure, select, effectiveRate {the effective rate} other {the net margin}}",
+      "baseline": "No difference: the baseline lacks {figure, select, effectiveRate {the effective rate} other {the net margin}}",
+      "both": "No difference: both lack {figure, select, effectiveRate {the effective rate} other {the net margin}}"
+    },
+    "fold": {
+      "label": "Lines",
+      "changes": "Only what changes",
+      "all": "All",
+      "folded": "{count, plural, one {# line the same, folded} other {# lines the same, folded}}",
+      "shown": "Every line",
+      "none": "No line changes between these scenarios."
+    }
   },
   "Load": {
     "aboveHundred": ">{percent}"

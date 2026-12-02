@@ -55,7 +55,7 @@ const shots: Shot[] = [
     file: "compare-light.png",
     path: `/en/projects/${PORTAL}/compare?s=${PLAN_A}&s=${PLAN_B}`,
     colorScheme: "light",
-    ready: async (page) => expect(page.getByRole("table", { name: "Result" })).toBeVisible(),
+    ready: async (page) => expect(page.getByRole("table", { name: "Comparison" })).toBeVisible(),
   },
   {
     file: "over-allocation-dark.png",

@@ -43,18 +43,32 @@ test("ticking two scenarios with the keyboard compares them, the first picked as
     page.getByRole("heading", { level: 1, name: "Comparar escenarios de Customer portal" }),
   ).toBeVisible();
   await expect(page).toHaveTitle("Comparar escenarios · Squadio");
-  const result = page.getByRole("table", { name: "Resultado" });
-  await expect(result.getByRole("columnheader")).toHaveText([
+  const table = page.getByRole("table", { name: "Comparación" });
+  await expect(table.getByRole("columnheader")).toHaveText([
     "Línea",
-    /^Plan A.*Referencia/,
-    /^Plan B/,
+    /^Referencia.*Plan A/,
+    /^Frente a Plan A.*Plan B/,
   ]);
-  // A fixed price: the effective rate is read first, and revenue does not move.
-  await expect(result.getByRole("rowheader").first()).toHaveText("Tarifa efectiva");
-  await expect(result.getByRole("row", { name: /^Ingresos/ })).toContainText("Sin cambio");
-  await expect(page.getByRole("table", { name: "Personas" })).toContainText("Entra");
+  // A fixed price: the effective rate leads each head (docs/domain.md, "What it shows first").
+  await expect(table.getByRole("columnheader").nth(2)).toContainText("Tarifa efectiva");
+  // Below, only what changes: revenue does not move, so it folds until every line is asked for.
+  const revenue = table.getByRole("row", { name: /^Ingresos/ });
+  await expect(revenue).toHaveCount(0);
+  const every = page.getByRole("radio", { name: "Todo" });
+  await expectHydrated(every);
+  // The arrow moves focus to «Todo»; Space chooses it.
+  await page.getByRole("radio", { name: "Solo lo que cambia" }).press("ArrowRight");
+  await expect(every).toBeFocused();
+  await every.press("Space");
+  await expect(every).toBeChecked();
+  await expect(revenue).toContainText("Sin cambio");
+  await expect(page.getByText("Todas las líneas")).toBeVisible();
+  const people = table
+    .getByRole("rowgroup")
+    .filter({ has: page.getByRole("rowheader", { name: "Personas", exact: true }) });
+  await expect(people).toContainText("Entra");
   // Each column leads to its scenario's editor; the trail leads back to the project.
-  await expect(result.getByRole("link", { name: "Plan B" })).toHaveAttribute(
+  await expect(table.getByRole("link", { name: "Abrir Plan B" })).toHaveAttribute(
     "href",
     `/scenarios/${PLAN_B}`,
   );
@@ -78,21 +92,26 @@ test("without rate access it compares teams and hours, never money", async ({ pa
   await pickBoth(page);
 
   await expect(page).toHaveURL(`${compareUrl(PLAN_A, PLAN_B)}&access=none`);
-  await expect(page.getByRole("table", { name: "Horas" })).toBeVisible();
-  await expect(page.getByRole("table", { name: "Resultado" })).toHaveCount(0);
-  await expect(page.getByRole("main")).not.toContainText(/€|Margen|Pendiente/);
+  const table = page.getByRole("table", { name: "Comparación" });
+  await expect(table.getByRole("rowheader", { name: "Personas" })).toBeVisible();
+  await expect(table.getByRole("rowheader", { name: "Resultado" })).toHaveCount(0);
+  await expect(page.getByRole("main")).not.toContainText(/€|Margen|Tarifa|Pendiente/);
   expect(await (await response).text()).not.toMatch(MONEY);
-  await expect(
-    page.getByRole("table", { name: "Horas" }).getByRole("link", { name: "Plan A" }),
-  ).toHaveAttribute("href", `/scenarios/${PLAN_A}?access=none`);
+  await expect(table.getByRole("link", { name: "Abrir Plan A" })).toHaveAttribute(
+    "href",
+    `/scenarios/${PLAN_A}?access=none`,
+  );
   await expectNoAxeViolations(page);
 });
 
-test("on a phone each table scrolls sideways, and the keyboard reaches it", async ({ page }) => {
+test("on a phone the table scrolls sideways, and the keyboard reaches it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(compareUrl(PLAN_A, PLAN_B));
+  const every = page.getByRole("radio", { name: "Todo" });
+  await expectHydrated(every);
+  await every.click();
 
-  const scroller = page.getByRole("group", { name: "Resultado" });
+  const scroller = page.getByRole("region", { name: "Comparación" });
   await scroller.focus();
   await expect(scroller).toBeFocused();
   const overflows = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth);
@@ -168,7 +187,7 @@ test("a member marks scenarios in a bar that counts them, and unmarks them", asy
   await tick("Plan A").press("Space");
   await tick("Plan B").press("Space");
   await send.press("Enter");
-  await expect(page.getByRole("table", { name: "Resultado" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Comparación" })).toBeVisible();
 });
 
 test("with three marked the others wait", async ({ page, signInAs }) => {
