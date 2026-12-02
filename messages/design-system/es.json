@@ -546,12 +546,19 @@
       },
       "list-rows": {
         "name": "Filas de las listas",
-        "rules": ["Una rejilla: icono, nombre y detalle, estado, cifra."]
+        "rules": ["Una rejilla: icono, nombre y detalle, estado, cifra."],
+        "build": [
+          "Sin acceso a costes, la columna de la cifra no existe.",
+          "La ocupación de una persona va en azules: por encima del 100 %, sólida."
+        ]
       },
       "scenario-rows": {
         "name": "Escenarios de un proyecto",
         "rules": [
           "La elegida, arriba y con el borde de la marca; sus alternativas cuelgan de ella."
+        ],
+        "build": [
+          "Cada alternativa cuelga del escenario del que salió; si su revisión se borró, va suelta y lo dice."
         ]
       },
       "compare": {
