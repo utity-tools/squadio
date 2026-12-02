@@ -36,6 +36,10 @@ test("choosing the guide scenario makes the copy and locks its team", async ({ p
 
   await chooseButton(page).click();
   await expect(dialog(page)).toHaveAccessibleName("¿Elegir «Plan A» para Customer portal?");
+  // The result that enters, face to face with the project's chosen revision when it has one.
+  await expect(dialog(page).getByText("Pasa a ser la elegida")).toBeVisible();
+  await expect(dialog(page).getByText("Leyendo su margen…")).toHaveCount(0);
+  await expect(dialog(page).getByText("No se ha podido leer su margen.")).toHaveCount(0);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
@@ -80,6 +84,17 @@ test("unchoosing a chosen scenario of the demo, from the keyboard, unlocks its t
   await unchooseButton(page).focus();
   await page.keyboard.press("Enter");
   await expect(dialog(page)).toHaveAccessibleName("¿Quitar la elección de «Delivery plan»?");
+  // Not a danger: what stays and what changes, in rows.
+  await expect(dialog(page).getByRole("listitem")).toHaveText([
+    /^Se conserva/,
+    /^Cambia/,
+    /^(Cambia|Se conserva)/,
+  ]);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    await expectNoAxeViolations(page);
+  }
   const confirm = dialog(page).getByRole("button", { name: "Quitar la elección" });
   await confirm.focus();
   await page.keyboard.press("Enter");

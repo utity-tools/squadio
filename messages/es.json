@@ -720,19 +720,24 @@
       "busy": "Eligiendo…",
       "title": "¿Elegir «{name}» para {project}?",
       "blockedTitle": "No se puede elegir «{name}»",
-      "replaces": "«{name}» dejará de ser el escenario elegido del proyecto: su revisión se conserva y su equipo se podrá editar de nuevo.",
       "missingRate": "{count, plural, one {Falta el coste de {categories}} other {Faltan los costes de {categories}}}, así que su coste de personal no se puede calcular.",
-      "intro": "Es el equipo con el que te comprometes. Al elegirlo:",
+      "intro": "Al elegirlo:",
       "freezes": "Se guarda una revisión de «{name}», o se usa de nuevo la última si nada ha cambiado, con el coste y la tarifa de venta de hoy de {count, plural, one {su categoría} other {sus # categorías}}, el overhead, el buffer, la disponibilidad, el precio, el periodo y los costes extra: si cambian después, ya no mueven «{name}». Solo el margen objetivo sigue juzgando su color.",
       "locks": "El equipo queda bloqueado: para cambiarlo, quita la elección.",
       "occupies": "{count, plural, =0 {Su equipo son solo vacantes: no ocupa a nadie.} one {Su persona pasa a contar como ocupada en este proyecto.} other {Sus # personas pasan a contar como ocupadas en este proyecto.}}",
-      "emptyTeam": "Se podrá elegir cuando haya alguien en el equipo."
+      "emptyTeam": "Se podrá elegir cuando haya alguien en el equipo.",
+      "description": "Es el equipo con el que te comprometes en {project}.",
+      "refusedTitle": "No se ha podido elegir"
     },
     "unchoose": {
       "button": "Quitar la elección",
       "busy": "Quitando la elección…",
       "title": "¿Quitar la elección de «{name}»?",
-      "description": "Su revisión se conserva: el escenario vuelve a mostrar su equipo guardado, con los valores actuales, y se puede editar de nuevo."
+      "description": "{project} se queda sin escenario elegido.",
+      "refusedTitle": "No se ha podido quitar la elección",
+      "keeps": "Su revisión, con su equipo y su resultado.",
+      "edits": "El equipo vuelve a poder editarse, con los costes de hoy.",
+      "frees": "{count, plural, =0 {Nadie deja de estar ocupado: su equipo son solo vacantes.} one {Su persona deja de contar como ocupada en este proyecto.} other {Sus # personas dejan de contar como ocupadas en este proyecto.}}"
     },
     "waiting": {
       "unsaved": "Los cambios aún no se han guardado: podrás continuar en cuanto se guarden.",
