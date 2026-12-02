@@ -634,11 +634,17 @@ of several:
 
 - **The chosen scenario's**, when it has one.
 - **Its only scenario's**, when none is chosen and it has exactly one, marked as not chosen.
-- **None** when none is chosen and it has two or more: the project says how many scenarios it has,
-  since picking one of them would be a choice nobody made. Nor does a project without scenarios.
+- **The range of its scenarios' net margins** when none is chosen and it has two or more: from
+  the lowest amount to the highest, with the status of the worst of them (a loss, then under
+  target, then on target, then one without status). Picking one of them would be a choice nobody
+  made, so the range shows what is at stake without choosing; it has no margin %, since each
+  percent is over its own revenue. While any of them is pending, the range is pending too and says
+  what the first of them, in name order, misses. Ends that are the same show one amount. The
+  project still says how many scenarios it has.
+- **None** for a project without scenarios.
 
 Margins of different projects are never added: each margin % is over its own revenue (rule f). A
-margin that is pending says what it misses, as on the scenario page. Margins and status are
+margin that is pending says what it misses, as on the scenario page. Margins, ranges and status are
 restricted (rule j): without rate access the project shows its scenario only.
 
 ### Pending corrections
