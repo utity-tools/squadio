@@ -1,6 +1,5 @@
 import { GitBranchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId } from "react";
 
 import type { AnonymousAuthor } from "@/components/revisions/revision-meta";
 import {
@@ -11,7 +10,7 @@ import {
   timelineLink,
 } from "@/components/revisions/timeline";
 import { Chip } from "@/components/ui/chip";
-import { Panel, PanelTitle } from "@/components/ui/panel";
+import { CardPanel } from "@/components/ui/panel";
 import type { ProjectActivity as Activity } from "@/db/load-project-activity";
 
 type ProjectActivityProps = {
@@ -23,13 +22,13 @@ type ProjectActivityProps = {
 
 /**
  * What happened on the project, newest on top, as a scenario's history but naming the scenario
- * (docs/domain.md, "The project page"). Built from what is stored; open data.
+ * (docs/domain.md, "The project page"), in a card with a head (I-07). Built from what is stored;
+ * open data.
  */
 export function ProjectActivity({ activity, anonymous, query = "" }: ProjectActivityProps) {
   const t = useTranslations("Project.activity");
   const history = useTranslations("History");
   const names = useTranslations("Revisions");
-  const titleId = useId();
   const who = (author: string | null) => author ?? names(`anonymous.${anonymous}`);
 
   const steps = activity.events.map((event): TimelineStep => {
@@ -65,18 +64,20 @@ export function ProjectActivity({ activity, anonymous, query = "" }: ProjectActi
     };
   });
 
+  // I-07: a card with a head, the timeline in its body.
   return (
-    <Panel aria-labelledby={titleId} className="wrap-anywhere shadow-none">
-      <PanelTitle id={titleId}>{t("title")}</PanelTitle>
-      {steps.length === 0 ? (
-        <div className="flex flex-col gap-0.5 text-body">
-          <p className="font-medium">{t("empty")}</p>
-          <p className="text-muted-foreground">{t("emptyHint")}</p>
-        </div>
-      ) : (
-        <Timeline steps={steps} label={t("title")} />
-      )}
-      {activity.more && <p className="text-small text-muted-foreground">{t("more")}</p>}
-    </Panel>
+    <CardPanel title={t("title")} className="wrap-anywhere">
+      <div className="flex flex-col gap-3 p-4">
+        {steps.length === 0 ? (
+          <div className="flex flex-col gap-0.5 text-body">
+            <p className="font-medium">{t("empty")}</p>
+            <p className="text-muted-foreground">{t("emptyHint")}</p>
+          </div>
+        ) : (
+          <Timeline steps={steps} label={t("title")} />
+        )}
+        {activity.more && <p className="text-small text-muted-foreground">{t("more")}</p>}
+      </div>
+    </CardPanel>
   );
 }
