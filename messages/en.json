@@ -255,11 +255,14 @@
       "decideDetail": "{client} · {count, plural, =0 {no scenarios yet} one {one scenario, {only}, not chosen} other {# scenarios to compare}}",
       "alternativeTitle": "{scenario}: alternative to review",
       "alternativeDetail": "{project} · proposed from the chosen scenario, {chosen}",
-      "openProject": "Open<hidden> {project}</hidden>",
-      "openScenario": "Open<hidden> {scenario} in {project}</hidden>",
+      "openProject": "Open <hidden>{project}</hidden>",
+      "openScenario": "Open <hidden>{scenario} in {project}</hidden>",
       "noDecide": "Nothing to decide.",
       "noFix": "Nothing to fix.",
-      "noWarn": "No warnings."
+      "noWarn": "No warnings.",
+      "compareProject": "Compare <hidden>{project}</hidden>",
+      "reviewScenario": "Review <hidden>{scenario} of {project}</hidden>",
+      "difference": "{amount} against the chosen one"
     },
     "corrections": {
       "missingCost": "Cost of {category}",
@@ -291,7 +294,6 @@
     "steps": {
       "title": "First steps",
       "progress": "{done} of {total}",
-      "intro": "Four steps to your first chosen scenario.",
       "done": "Done",
       "categories": {
         "title": "Categories and costs",

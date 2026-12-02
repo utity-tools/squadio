@@ -206,7 +206,7 @@ describe("Dashboard", () => {
     expect(screen.getByText(/ · 7 proyectos, /)).toBeInTheDocument();
   });
 
-  it("opens what needs the reader on what is left to decide, each with one link", () => {
+  it("opens what needs the reader on what is left to decide, each with its verb and what is at stake", () => {
     renderWithIntl(<Dashboard portfolio={withAlternative} {...props} />);
 
     expect(tabs()).toEqual(["Por decidir 4", "Por corregir 3", "Avisos 1"]);
@@ -215,14 +215,58 @@ describe("Dashboard", () => {
       "true",
     );
     const items = within(inbox()).getAllByRole("listitem");
-    expect(items.map(plain)).toEqual([
-      "Customer portal: sin escenario elegidoDemo Client · 2 escenarios para compararAbrir Customer portal",
-      "Internal tooling: sin escenario elegidoDemo Client · un escenario, First draft, sin elegirAbrir Internal tooling",
-      "Support retainer: sin escenario elegidoDemo Client · 2 escenarios para compararAbrir Support retainer",
-      "Delivery plan (alternativa): alternativa por revisarMobile app · propuesta a partir del escenario elegido, Delivery planAbrir Delivery plan (alternativa) de Mobile app",
-    ]);
-    expect(within(items[0]!).getByRole("link")).toHaveAttribute("href", "/projects/portal");
-    expect(within(items[3]!).getByRole("link")).toHaveAttribute("href", "/scenarios/alternative");
+    const [portal, tooling, retainer, alternative] = items as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    // Two scenarios to compare, with the range of their margins (here both the same).
+    expect(plain(portal)).toContain("Customer portal: sin escenario elegido");
+    expect(plain(portal)).toContain("63.356 €");
+    // A range carries the worst status of its scenarios.
+    expect(within(portal).getByText("En objetivo")).toHaveAttribute("data-tone", "ok");
+    expect(within(portal).getByRole("link", { name: "Comparar Customer portal" })).toHaveAttribute(
+      "href",
+      "/projects/portal",
+    );
+    // One scenario whose margin is pending: it is opened to be completed.
+    expect(within(tooling).getByText("Pendiente")).toBeInTheDocument();
+    expect(within(tooling).getByRole("link", { name: "Abrir Internal tooling" })).toBeVisible();
+    // A range is pending while any of its scenarios is.
+    expect(within(retainer).getByText("Pendiente")).toBeInTheDocument();
+    // An alternative: its margin, and how much more it is than the chosen one's when it differs.
+    expect(plain(alternative)).toContain("Delivery plan (alternativa): alternativa por revisar");
+    expect(plain(alternative)).toContain("63.356 € · 31,7 %");
+    expect(
+      within(alternative).getByRole("link", {
+        name: "Revisar Delivery plan (alternativa) de Mobile app",
+      }),
+    ).toHaveAttribute("href", "/scenarios/alternative");
+  });
+
+  it("says how much more or less an alternative is than the chosen scenario", () => {
+    const better = {
+      ...withAlternative,
+      projects: withAlternative.projects.map((p) => ({
+        ...p,
+        scenarios: p.scenarios.map((s) =>
+          s.id === "alternative"
+            ? { ...s, money: { ...onTarget, netMarginCents: 6_335_600 + 120_000 } }
+            : s,
+        ),
+      })),
+    };
+    renderWithIntl(<Dashboard portfolio={better} {...props} />);
+
+    const alternative = within(inbox()).getAllByRole("listitem")[3]!;
+    expect(plain(alternative)).toContain("+1200 € frente al elegido");
+  });
+
+  it("shows nothing at stake without rate access", () => {
+    renderWithIntl(<Dashboard portfolio={withoutRates} {...props} />);
+
+    expect(plain(screen.getByRole("region", { name: "Por decidir 3" }))).not.toContain("€");
   });
 
   it("asks to decide on a project without scenarios", () => {
@@ -345,7 +389,7 @@ describe("Dashboard", () => {
     expect(within(panel).queryByRole("tab")).toBeNull();
   });
 
-  it("shows today's occupancy by category, a full bar past 100%", () => {
+  it("shows today's occupancy by category, a full bar in the brand's solid past 100%", () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
 
     const panel = screen.getByRole("region", { name: "Ocupación hoy por categoría" });
@@ -357,7 +401,9 @@ describe("Dashboard", () => {
     const bars = panel.querySelectorAll<HTMLElement>("[data-slot='occupancy-bar']");
     expect(bars[0]).toHaveStyle({ width: "60%" });
     expect(bars[1]).toHaveStyle({ width: "100%" });
-    expect(bars[1]).toHaveClass("bg-status-warn");
+    // Occupancy is never red: past 100% the bar is the brand's solid, and so is its figure.
+    expect(bars[1]).toHaveClass("bg-brand-solid");
+    expect(within(items[1]!).getByText("115 %")).toHaveClass("text-brand-text");
   });
 
   it("without rate access shows projects, their scenario, people and occupancy, and no money", () => {
@@ -434,7 +480,7 @@ describe("Dashboard", () => {
       renderWithIntl(<Dashboard portfolio={shown} {...props} newProject={newProject} />);
     const steps = () => screen.getByRole("region", { name: "Primeros pasos" });
 
-    it("lists the four steps of an empty organization, the first one next", () => {
+    it("lists the four steps of an empty organization, the first one next, alone with its action", () => {
       render(fresh);
 
       expect(steps()).toHaveTextContent("0 de 4");
@@ -446,14 +492,13 @@ describe("Dashboard", () => {
         "href",
         "/import",
       );
-      expect(within(items[1]!).getByRole("link", { name: "Importar personas" })).toHaveAttribute(
-        "href",
-        "/import?file=people",
-      );
-      expect(
-        within(items[1]!).getByRole("link", { name: "Añadir personas a mano" }),
-      ).toHaveAttribute("href", "/people");
-      expect(within(items[2]!).getByRole("button", { name: "Más tarde" })).toBeInTheDocument();
+      // Only the step that is next carries its action, on the subtle surface (I-02).
+      expect(items[0]).toHaveClass("bg-subtle");
+      for (const later of items.slice(1)) {
+        expect(within(later).queryByRole("link")).toBeNull();
+        expect(within(later).queryByRole("button")).toBeNull();
+        expect(later).not.toHaveClass("bg-subtle");
+      }
       expect(screen.queryByRole("region", { name: "Qué verás aquí" })).toBeNull();
     });
 
@@ -466,6 +511,20 @@ describe("Dashboard", () => {
       expect(within(items[0]!).queryByRole("link")).toBeNull();
       expect(items[2]).toHaveAttribute("aria-current", "step");
       expect(within(items[2]!).getByRole("button", { name: "Nuevo proyecto" })).toBeInTheDocument();
+    });
+
+    it("offers both ways to add people when they are next", () => {
+      render({ ...fresh, anyCategoryCosted: true });
+
+      const next = within(steps()).getAllByRole("listitem")[1]!;
+      expect(within(next).getByRole("link", { name: "Importar personas" })).toHaveAttribute(
+        "href",
+        "/import?file=people",
+      );
+      expect(within(next).getByRole("link", { name: "Añadir personas a mano" })).toHaveAttribute(
+        "href",
+        "/people",
+      );
     });
 
     it("leads to choosing in the only project, or to those left to decide", () => {

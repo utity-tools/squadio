@@ -223,10 +223,8 @@ test("an owner without projects finds the first steps, the third one next", asyn
   await expect(steps).toContainText("2 de 4");
   await expect(steps.getByRole("listitem").nth(0)).toContainText("Hecho");
   await expect(steps.getByRole("listitem").nth(2)).toHaveAttribute("aria-current", "step");
-  await expect(steps.getByRole("link", { name: "Ver proyectos" })).toHaveAttribute(
-    "href",
-    "/projects?tab=decide",
-  );
+  // Only the next step carries its action (I-02): the last one waits without a link.
+  await expect(steps.getByRole("listitem").nth(3).getByRole("link")).toHaveCount(0);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
