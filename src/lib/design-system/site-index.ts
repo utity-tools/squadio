@@ -113,7 +113,7 @@ export const SITE_PAGES = [
       { id: "first-steps", code: "I-02", state: "available" },
       { id: "list-rows", code: "I-03", state: "available" },
       { id: "scenario-rows", code: "I-04", state: "available" },
-      { id: "compare", code: "I-05", state: "inDesign" },
+      { id: "compare", code: "I-05", state: "available" },
       { id: "categories", code: "I-06", state: "available" },
       { id: "activity", code: "I-07", state: "available" },
       { id: "origin", code: "I-08", state: "inDesign" },
