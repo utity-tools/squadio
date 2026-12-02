@@ -1908,5 +1908,16 @@
   },
   "Standalone": {
     "logo": "Squadio"
+  },
+  "Decisions": {
+    "leaving": "Deja de ser la elegida",
+    "entering": "Pasa a ser la elegida",
+    "revision": "{scenario} · revisión {number}",
+    "loading": "Leyendo su margen…",
+    "failed": "No se ha podido leer su margen.",
+    "unchanged": "{count} sin cambios",
+    "allUnchanged": "{count, plural, one {# comprobación, sin cambios} other {# comprobaciones, sin cambios}}",
+    "kept": "Se conserva",
+    "changes": "Cambia"
   }
 }

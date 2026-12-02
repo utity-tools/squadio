@@ -1908,5 +1908,16 @@
   },
   "Standalone": {
     "logo": "Squadio"
+  },
+  "Decisions": {
+    "leaving": "Stops being the chosen one",
+    "entering": "Becomes the chosen one",
+    "revision": "{scenario} · revision {number}",
+    "loading": "Reading its margin…",
+    "failed": "Its margin could not be read.",
+    "unchanged": "{count} unchanged",
+    "allUnchanged": "{count, plural, one {# check, unchanged} other {# checks, unchanged}}",
+    "kept": "Stays",
+    "changes": "Changes"
   }
 }

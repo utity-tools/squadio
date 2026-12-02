@@ -1,4 +1,10 @@
-import type { MarginStatus, ScenarioResult } from "@/lib/costing/calculate-scenario";
+import {
+  isDetermined,
+  type MarginStatus,
+  type ScenarioResult,
+  type Undetermined,
+} from "@/lib/costing/calculate-scenario";
+import type { Amount, Ledger } from "@/lib/summary/summary";
 
 import { revisionMarginStatus } from "./build-revision";
 import type { RestrictedPart } from "./snapshot";
@@ -32,5 +38,38 @@ export function revisionSide(
     netMarginCents,
     netMarginBasisPoints,
     status: revisionMarginStatus(revision, targetMarginBasisPoints),
+  };
+}
+
+/**
+ * A stored line as the rail reads it: what it misses, but not which categories, since a revision
+ * names them by id and the rail by name. The rail then says only that it has no figure.
+ */
+function storedAmount(line: number | Undetermined): Amount {
+  if (isDetermined(line)) return line;
+  return {
+    state: "undetermined",
+    missing: {
+      categories: [],
+      // Read only with categories named, which a stored line cannot do.
+      rates: "cost",
+      price: line.undetermined.some(({ code }) => code === "missingPrice"),
+      period: line.undetermined.some(({ code }) => code === "missingPeriod"),
+    },
+  };
+}
+
+/** A side's net margin in the shape the page's headline has, so both are drawn alike. */
+export function sideMargin(
+  side: ChoiceSide,
+): Pick<Ledger["headline"], "netMarginCents" | "netMarginBasisPoints" | "status"> {
+  return {
+    netMarginCents: storedAmount(side.netMarginCents),
+    // A margin % without revenue does not apply (rule f).
+    netMarginBasisPoints:
+      side.netMarginBasisPoints === null
+        ? { state: "notApplicable", reason: "noRevenue" }
+        : storedAmount(side.netMarginBasisPoints),
+    status: side.status,
   };
 }

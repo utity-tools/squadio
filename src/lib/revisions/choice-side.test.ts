@@ -2,9 +2,10 @@
 import { describe, expect, it } from "vitest";
 
 import { PLAN_A, PLAN_B, RATES } from "@/lib/comparison/comparison.fixtures";
+import type { Undetermined } from "@/lib/costing/calculate-scenario";
 
 import { buildRevision } from "./build-revision";
-import { revisionSide } from "./choice-side";
+import { revisionSide, sideMargin } from "./choice-side";
 import { planSource } from "./revision.fixtures";
 
 const scenario = { id: "plan-a", name: "Plan A (today's name)" };
@@ -41,5 +42,40 @@ describe("revisionSide: a side of a choice (docs/domain.md, «The two face to fa
       netMarginBasisPoints: missing,
       status: null,
     });
+  });
+});
+
+describe("sideMargin: a side's margin as the rail reads it", () => {
+  const side = {
+    scenario: { id: "s", name: "Plan A" },
+    number: 1,
+    status: null,
+  } as const;
+
+  it("keeps a determined margin and its %", () => {
+    expect(
+      sideMargin({ ...side, netMarginCents: 1200, netMarginBasisPoints: 2500, status: "green" }),
+    ).toEqual({ netMarginCents: 1200, netMarginBasisPoints: 2500, status: "green" });
+  });
+
+  it("says a margin % without revenue does not apply", () => {
+    expect(sideMargin({ ...side, netMarginCents: -300, netMarginBasisPoints: null })).toEqual({
+      netMarginCents: -300,
+      netMarginBasisPoints: { state: "notApplicable", reason: "noRevenue" },
+      status: null,
+    });
+  });
+
+  it("says what an undetermined margin misses, without naming categories by id", () => {
+    const undetermined: Undetermined = {
+      undetermined: [{ code: "missingPrice" }, { code: "missingRate", categoryIds: ["c"] }],
+    };
+    const missing = {
+      state: "undetermined",
+      missing: { categories: [], rates: "cost", price: true, period: false },
+    };
+    expect(
+      sideMargin({ ...side, netMarginCents: undetermined, netMarginBasisPoints: undetermined }),
+    ).toEqual({ netMarginCents: missing, netMarginBasisPoints: missing, status: null });
   });
 });

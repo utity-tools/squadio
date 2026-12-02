@@ -1,0 +1,23 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
+// The design system's D-04: undoing a decision is not a danger, so it says in rows what stays and
+// what changes, never in red.
+
+export type StayOrChange = readonly [kind: "kept" | "changes", text: string];
+
+export function StaysAndChanges({ rows }: { rows: readonly StayOrChange[] }) {
+  const t = useTranslations("Decisions");
+  return (
+    // role="list": Tailwind removes list-style, and Safari then drops the list's semantics.
+    <ul role="list" className="divide-y rounded-lg border text-small">
+      {rows.map(([kind, text], index) => (
+        <li key={`${index}-${kind}`} className="flex gap-3 px-4 py-3">
+          <span className="w-24 shrink-0 font-semibold">{t(kind)}</span>
+          <span className="text-muted-foreground">{text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
