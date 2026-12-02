@@ -536,6 +536,13 @@ revision's team, locked. To change it, unchoose it, edit it and choose it again,
 revision with the current values. Choosing an older revision, which lists what changed since first,
 is [Choosing a revision](#choosing-a-revision).
 
+**What the confirmations say.** Confirming a choice shows first the revision that leaves and the
+result that enters, face to face ([The two face to face](#choosing-a-revision)), then what choosing
+does. Confirming an unchoice is not a danger, so it says in rows what stays and what changes: the
+revision stays, with its team and its result; the team can be edited again, costed with today's
+values; and its people stop counting as busy on this project, so the weekly load of other projects
+no longer counts them here (rule c). A team of open roles only frees no one, and says so.
+
 ### Duplicating a scenario
 
 From v0.4 a scenario can be duplicated, to make a variant of a team without rebuilding it. The copy
