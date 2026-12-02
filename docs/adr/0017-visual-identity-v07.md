@@ -261,3 +261,20 @@ Slice 16, second part, builds the trail (N-02) and the bar and menu below lg (N-
   Theme and language stay segmented controls: it is a dialog, where they are valid, not a menu.
 - **Switching the organization closes it**: on the organization's own page the switch leads to the
   same one, and the panel would stay over it.
+
+### 2026-12-02: the standalone page
+
+Slice 16, third part, builds the standalone page (P-06) and moves the pages outside the app onto it.
+
+- **One frame for every page outside the app:** the logo, which leads home, one card and a quiet line
+  below, centred on the subtle surface. Sign-in, the invitation with its loading and its error, and
+  every page not found use it.
+- **The sign-in page** keeps what Squadio keeps in its card. Its line below offers the demo only while
+  sign-up is open, to someone signed out; while it is off, the card offers the demo itself.
+- **The invitation leaves the app's frame:** the line below says which account accepting adds
+  («Has entrado como {email}.»). Its error stands alone too; every other page's error keeps the
+  app's frame.
+- **A page not found keeps its drawing**, at the wide dialog's column (45 rem), so the drawing sits
+  beside the words. The header it kept alone is gone.
+- **The design system draws the real piece**, inline: a box in place of the page's `main`, with the
+  card's title at the level its place needs.
