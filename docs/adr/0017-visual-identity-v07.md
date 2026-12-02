@@ -295,3 +295,28 @@ Slice 17, first part, redraws Inicio (I-01, I-02, D-08).
 - **First steps** are a card whose head counts them; only the next step carries its action, on the
   subtle surface. The design system's drawing has a fifth step, «Crea tu organización», always done;
   the app keeps the domain's four.
+
+### 2026-12-02: the lists' rows, a project's scenarios, its categories and its activity
+
+Slice 17, second part, redraws the lists and the project page (I-03, I-04, I-06, I-07). I-05,
+comparing, is the third part; I-08, the decision box that says where an alternative or a revision
+stands, goes with the decision pieces (D-03, D-06, D-07), whose pages it lives on.
+
+- **One grid per list row:** its icon, its name and detail, its state, its figure at the end; narrow,
+  the last two go below. A project's state is the scenario that speaks for it with its chip:
+  «Elegido», «Borrador» or «Alternativa» for the only one, or how many there are with «Sin elegir».
+  Without rate access the figure's column does not exist.
+- **A person's occupancy is in blues,** as Inicio's load: past 100% its bar is full in the brand's
+  solid, and so is its figure. It is no longer amber: being over 100% is not a warning, and the tab
+  that lists those people already names it.
+- **A project's scenarios are rows, not a card with branches.** This reverses the project page's
+  card for the scenario that speaks for the project: every scenario is a row of one grid, with its
+  tick, state, team, hours, margin, «Duplicar» and «Abrir». The chosen one goes first with the
+  brand's edge and «Elegido · rev. N»; each alternative hangs, by an elbow, under the scenario whose
+  revision it came from, and says only that revision's number. One whose revision was deleted
+  stands alone and says so (docs/domain.md, amended today). With none chosen and two or more, a
+  line says how many wait to be compared.
+- **Categories fold under a card's head,** which counts what needs attention. A pending category
+  says what it misses in one cell, never a 0, and offers «Completar»; the others «Editar». Adding
+  and importing sit at the foot.
+- **The activity is a card with a head,** its timeline in the body.
