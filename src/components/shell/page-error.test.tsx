@@ -94,6 +94,17 @@ describe("PageError", () => {
     expect(screen.queryByRole("button", { name: /Copiar/ })).toBeNull();
   });
 
+  it("stands alone outside the app's frame where the page does, at the wide width", async () => {
+    renderWithIntl(
+      <PageError error={new Error("secret detail")} retry={() => {}} exit="start" standalone />,
+    );
+
+    expect(screen.getByRole("link", { name: "Squadio" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("main")).toHaveClass("max-w-dialog-wide");
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    await expectNoAxeViolations();
+  });
+
   it("has no accessibility violations", async () => {
     renderWithIntl(<PageError error={serverError("7f3a21c0")} retry={() => {}} exit="home" />);
 

@@ -14,8 +14,9 @@ import OrganizationError from "./[locale]/organization/error";
 import PeopleError from "./[locale]/people/error";
 import RevisionError from "./[locale]/revisions/[id]/error";
 
-// A page that cannot be read keeps the app's frame, with a retry and a way out (board «Errores»,
-// 3). A page without an `error.tsx` at or above it would show Next.js's own page instead.
+// A page that cannot be read keeps the app's frame, or stands alone where its page does, with a
+// retry and a way out (board «Errores», 3). A page without an `error.tsx` at or above it would
+// show Next.js's own page instead.
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
@@ -66,7 +67,6 @@ describe.each([
   { name: "ImportError", ErrorPage: ImportError, exit: "home", section: null },
   { name: "OrganizationError", ErrorPage: OrganizationError, exit: "home", section: null },
   { name: "RevisionError", ErrorPage: RevisionError, exit: "start", section: "inside-projects" },
-  { name: "InvitationError", ErrorPage: InvitationError, exit: "start", section: null },
 ])("$name", ({ ErrorPage, exit, section }) => {
   it("says the page could not be opened, without the error's details", () => {
     renderWithIntl(<ErrorPage error={new Error("secret detail")} retry={() => {}} />);
@@ -104,6 +104,37 @@ describe.each([
   it("tries again on request", async () => {
     const retry = vi.fn();
     renderWithIntl(<ErrorPage error={new Error("down")} retry={retry} />, { locale: "en" });
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(retry).toHaveBeenCalledOnce();
+  });
+});
+
+// The invitation stands alone outside the app's frame, as its page does (P-06).
+describe("InvitationError", () => {
+  it("says the page could not be opened, without the error's details", () => {
+    renderWithIntl(<InvitationError error={new Error("secret detail")} retry={() => {}} />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "No se ha podido abrir esta página" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument();
+  });
+
+  it("stands alone: its own banner with the logo, and a way to the start page", () => {
+    renderWithIntl(<InvitationError error={new Error("down")} retry={() => {}} />);
+
+    expect(screen.getAllByRole("banner")).toHaveLength(1);
+    expect(screen.getByRole("banner")).toContainElement(
+      screen.getByRole("link", { name: "Squadio" }),
+    );
+    expect(screen.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
+  });
+
+  it("tries again on request", async () => {
+    const retry = vi.fn();
+    renderWithIntl(<InvitationError error={new Error("down")} retry={retry} />, { locale: "en" });
 
     await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
 

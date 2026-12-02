@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Standalone } from "@/components/ui/standalone";
 import { StatePanel } from "@/components/ui/state-panel";
 import { Link } from "@/i18n/navigation";
 
@@ -14,6 +15,8 @@ type PageErrorProps = {
   of?: "page" | "scenario";
   /** A way out besides the retry: Inicio, or the start page. None where the way out is the page. */
   exit?: "home" | "start";
+  /** On a standalone page, outside the app's frame, as the page it stands for (P-06). */
+  standalone?: boolean;
 };
 
 const EXITS = {
@@ -26,33 +29,36 @@ const EXITS = {
  * `error.tsx` show it (board «Errores», 3): never a silent or partial page, never the error's
  * details, a retry, a way out, and the server's reference, which matches its logs, to quote it.
  */
-export function PageError({ error, retry, of = "page", exit }: PageErrorProps) {
+export function PageError({ error, retry, of = "page", exit, standalone }: PageErrorProps) {
   const t = useTranslations(of === "scenario" ? "ScenarioError" : "PageError");
   const tShared = useTranslations("ErrorPage");
   const reference = digestOf(error);
 
+  const panel = (
+    <StatePanel
+      size="large"
+      scene="broken"
+      level={1}
+      title={t("title")}
+      text={t("description")}
+      actions={
+        <>
+          <Button onClick={() => retry()}>{tShared("retry")}</Button>
+          {exit && (
+            <Button asChild variant="outline">
+              <Link href={EXITS[exit].href}>{tShared(EXITS[exit].label)}</Link>
+            </Button>
+          )}
+        </>
+      }
+      note={reference && <Reference value={reference} />}
+    />
+  );
+
+  if (standalone) return <Standalone width="wide">{panel}</Standalone>;
   return (
     <main className="flex flex-1 flex-col items-center justify-center p-8 max-sm:p-4">
-      <div className="w-full max-w-4xl">
-        <StatePanel
-          size="large"
-          scene="broken"
-          level={1}
-          title={t("title")}
-          text={t("description")}
-          actions={
-            <>
-              <Button onClick={() => retry()}>{tShared("retry")}</Button>
-              {exit && (
-                <Button asChild variant="outline">
-                  <Link href={EXITS[exit].href}>{tShared(EXITS[exit].label)}</Link>
-                </Button>
-              )}
-            </>
-          }
-          note={reference && <Reference value={reference} />}
-        />
-      </div>
+      <div className="w-full max-w-4xl">{panel}</div>
     </main>
   );
 }

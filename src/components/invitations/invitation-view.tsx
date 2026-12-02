@@ -4,6 +4,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { StandaloneCard } from "@/components/ui/standalone";
 import type { InvitationView as View } from "@/db/accept-invitation";
 import { Link } from "@/i18n/navigation";
 import { answered } from "@/lib/actions/answered";
@@ -34,8 +35,8 @@ const isRefusal = (error: string): error is Refusal => REFUSALS.includes(error);
 type InvitationViewProps = { invitationId: string; invitation: View; accept: AcceptAction };
 
 /**
- * An invitation's page for the invited account (ADR 0015): the organization, who invites, the
- * role and when it expires, and «Aceptar la invitación», or why it cannot be accepted.
+ * An invitation's card for the invited account (ADR 0015), on a standalone page: the organization,
+ * who invites, the role, «Aceptar la invitación» and when it expires, or why it cannot be accepted.
  */
 export function InvitationView({ invitationId, invitation, accept }: InvitationViewProps) {
   const t = useTranslations("Invitation");
@@ -48,50 +49,55 @@ export function InvitationView({ invitationId, invitation, accept }: InvitationV
   const { refusal } = invitation;
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-4 text-left">
-      <h1 className="text-page font-semibold text-balance">
-        {t("heading", { organization: invitation.organizationName })}
-      </h1>
-      <p>{t("intro", { inviter: invitation.inviterName, role: t(`roles.${invitation.role}`) })}</p>
-      <p className="text-body text-muted-foreground">{t(`roleHints.${invitation.role}`)}</p>
+    <StandaloneCard
+      title={t("heading", { organization: invitation.organizationName })}
+      description={t("intro", {
+        inviter: invitation.inviterName,
+        role: t(`roles.${invitation.role}`),
+      })}
+    >
+      <p className="text-center text-body text-balance text-muted-foreground">
+        {t(`roleHints.${invitation.role}`)}
+      </p>
       {refusal === null ? (
-        <>
-          <p className="text-body text-muted-foreground">
+        <form action={formAction} className="flex flex-col gap-4 pt-4">
+          <input type="hidden" name="invitationId" value={invitationId} />
+          <input type="hidden" name="locale" value={locale} />
+          {state.error && (
+            <p role="alert" className="text-center text-small text-status-bad-text">
+              {isRefusal(state.error) ? t(`refusals.${state.error}`) : t(`errors.${state.error}`)}
+            </p>
+          )}
+          {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
+          <Button
+            type="submit"
+            size="lg"
+            aria-disabled={pending}
+            className="aria-disabled:opacity-50"
+            onClick={(event) => {
+              if (pending) event.preventDefault();
+            }}
+          >
+            {t("accept")}
+          </Button>
+          <p className="text-center text-small text-muted-foreground">
             {t("expires", {
               date: format.dateTime(invitation.expiresAt, { dateStyle: "medium" }),
             })}
           </p>
-          <form action={formAction} className="flex flex-col gap-3">
-            <input type="hidden" name="invitationId" value={invitationId} />
-            <input type="hidden" name="locale" value={locale} />
-            {state.error && (
-              <p role="alert" className="text-small text-status-bad-text">
-                {isRefusal(state.error) ? t(`refusals.${state.error}`) : t(`errors.${state.error}`)}
-              </p>
-            )}
-            {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
-            <Button
-              type="submit"
-              aria-disabled={pending}
-              className="self-start aria-disabled:opacity-50"
-              onClick={(event) => {
-                if (pending) event.preventDefault();
-              }}
-            >
-              {t("accept")}
-            </Button>
-          </form>
-        </>
+        </form>
       ) : (
-        <>
-          <p className="rounded-lg border px-4 py-3 text-body">{t(`refusals.${refusal}`)}</p>
+        <div className="flex flex-col gap-4 pt-4">
+          <p className="rounded-lg border px-4 py-3 text-center text-body">
+            {t(`refusals.${refusal}`)}
+          </p>
           {refusal === "already-member" && (
-            <Button asChild variant="outline" className="self-start">
+            <Button asChild size="lg" variant="outline">
               <Link href="/organization">{t("toOrganization")}</Link>
             </Button>
           )}
-        </>
+        </div>
       )}
-    </div>
+    </StandaloneCard>
   );
 }

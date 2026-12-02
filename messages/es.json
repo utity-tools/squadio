@@ -1391,7 +1391,9 @@
       "signed-out": "Tu sesión ha terminado. Vuelve a entrar.",
       "not-found": "Esta invitación ya no está disponible.",
       "failed": "No se ha podido aceptar la invitación. Vuelve a intentarlo."
-    }
+    },
+    "signedInAs": "Has entrado como {email}.",
+    "loading": "Cargando la invitación…"
   },
   "Toast": {
     "close": "Cerrar aviso"
