@@ -1,10 +1,11 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { compareScenarios } from "@/lib/comparison/compare";
+import { type Comparison, compareScenarios } from "@/lib/comparison/compare";
 import {
   PLAN_A,
-  PLAN_B,
+  PLAN_C,
   compared,
   guidePlans,
   planView,
@@ -23,66 +24,118 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-// docs/domain.md, "Comparing scenarios": Plans A, B and C of the comparison examples.
+// docs/domain.md, "Comparing scenarios" and "What it shows first": Plans A, B and C of the
+// comparison examples. The design system's drawing is s-01.
 
-const plain = (element: Element | null) =>
-  element?.textContent?.replace(/[\u00a0\u202f]/g, " ") ?? "";
+const plain = (element: Element | null | undefined) =>
+  element?.textContent?.replace(/[  ]/g, " ") ?? "";
 
-/** The row named `name` in the section titled `section`. */
-const rowOf = (section: string, name: string, nth = 0) => {
-  const table = screen.getByRole("table", { name: section });
-  const rows = within(table)
+const table = () => screen.getByRole("table", { name: "Comparación" });
+
+/** The cells of the visible row named `name`, the `nth` one when several share it. */
+const rowOf = (name: string, nth = 0) => {
+  const row = within(table())
     .getAllByRole("rowheader")
-    .filter((header) => plain(header) === name);
-  const row = rows[nth]?.closest("tr");
-  if (!row) throw new Error(`no row ${name} in ${section}`);
+    .filter((header) => plain(header) === name)
+    [nth]?.closest("tr");
+  if (!row) throw new Error(`no row ${name}`);
   return [...row.querySelectorAll("td")].map(plain);
 };
 
-describe("ComparisonView", () => {
-  it("shows the result lines with their differences from the baseline", () => {
+const rowNames = () => within(table()).getAllByRole("rowheader").map(plain);
+
+/** A scenario's head, the baseline's first. */
+const head = (index: number) => within(table()).getAllByRole("columnheader")[index + 1];
+
+const showEveryLine = async () =>
+  userEvent.setup().click(screen.getByRole("radio", { name: "Todo" }));
+
+const timeAndMaterials = (comparison: Comparison): Comparison => ({
+  ...comparison,
+  project: { ...comparison.project, pricingModel: "time_and_materials" },
+});
+
+const withoutAccess = () =>
+  compareScenarios(
+    guidePlans().map(({ id, revision, view }) => compared(id, withoutRateAccess(view), revision)),
+  );
+
+describe("ComparisonView: the heads", () => {
+  it("leads each column with the effective rate at a fixed price and reads its difference", () => {
     renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
 
-    expect(rowOf("Resultado", "Coste total")).toEqual([
+    expect(plain(head(0))).toMatch(/^Referencia.*Plan A.*Elegido.*Revisión 1/);
+    expect(plain(head(0))).toMatch(/Tarifa efectiva82,05 €\/h/);
+    expect(plain(head(1))).toMatch(/^Frente a Plan A.*Plan B/);
+    expect(plain(head(1))).toMatch(/Sin cambio/);
+    expect(plain(head(2))).toMatch(/98,46 €\/h\+16,41 €\/h · mejor/);
+    expect(plain(head(2))).toMatch(/82\.920,29 € · 41,46 %En objetivo/);
+  });
+
+  it("leads with net margin and its % in T&M", () => {
+    renderWithIntl(
+      <ComparisonView comparison={timeAndMaterials(compareScenarios(guidePlans()))} />,
+    );
+
+    expect(plain(head(1))).toMatch(
+      /Margen neto73\.238,96 € · 36,62 %\+13\.030,01 € · \+6,52 pp · mejor/,
+    );
+    expect(plain(head(1))).toMatch(/82,05 €\/hEn objetivo/);
+  });
+
+  it("says which figure is missing and gives no difference", () => {
+    renderWithIntl(
+      <ComparisonView
+        comparison={timeAndMaterials(compareScenarios(guidePlans({ unrated: ["junior"] })))}
+      />,
+    );
+
+    expect(plain(head(1))).toMatch(/Sin diferencia: falta el margen neto de Plan B/);
+    expect(plain(head(1))).not.toMatch(/mejor|peor/);
+  });
+
+  it("opens each scenario, keeping the access", () => {
+    renderWithIntl(
+      <ComparisonView comparison={compareScenarios(guidePlans())} access="?access=none" />,
+    );
+
+    expect(within(head(1)!).getByRole("link", { name: "Abrir Plan B" })).toHaveAttribute(
+      "href",
+      "/scenarios/B?access=none",
+    );
+    expect(screen.getByText(/Plan A está elegido/)).toBeInTheDocument();
+  });
+});
+
+describe("ComparisonView: the lines", () => {
+  it("shows only what changes, says how many lines fold, and every line on demand", async () => {
+    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
+
+    expect(screen.getByText("12 líneas iguales, plegadas")).toBeInTheDocument();
+    expect(rowNames()).not.toContain("Ingresos");
+    expect(rowNames()).not.toContain("Project Manager");
+    expect(rowOf("Coste total")).toEqual([
       "139.791,05 €",
       "126.761,04 €-13.030,01 €",
       "117.079,71 €-22.711,34 €",
     ]);
-    expect(rowOf("Resultado", "Ingresos")[1]).toBe("200.000,00 €Sin cambio");
-    expect(rowOf("Resultado", "Margen neto")).toEqual([
+
+    await showEveryLine();
+
+    expect(screen.getByText("Todas las líneas")).toBeInTheDocument();
+    expect(rowOf("Ingresos")[1]).toBe("200.000,00 €Sin cambio");
+    expect(rowOf("Margen neto")).toEqual([
       "60.208,95 € · 30,1 %",
       "73.238,96 € · 36,62 %+13.030,01 € · +6,52 pp",
       "82.920,29 € · 41,46 %+22.711,34 € · +11,36 pp",
     ]);
-  });
-
-  it("reads the effective rate first with a fixed price", () => {
-    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
-    const table = screen.getByRole("table", { name: "Resultado" });
-
-    expect(plain(within(table).getAllByRole("rowheader")[0] ?? null)).toBe("Tarifa efectiva");
-    expect(rowOf("Resultado", "Tarifa efectiva")[2]).toBe("98,46 €/h+16,41 €/h");
-  });
-
-  it("marks the baseline, the chosen scenario and the revision it shows", () => {
-    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
-    const [head] = screen.getAllByRole("table");
-    const planA = within(head!).getAllByRole("columnheader")[1]!;
-
-    expect(within(planA).getByRole("link", { name: "Plan A" })).toHaveAttribute(
-      "href",
-      "/scenarios/A",
-    );
-    expect(plain(planA)).toMatch(/Referencia.*Elegido.*Revisión 1/);
-    expect(screen.getByText(/Plan A está elegido/)).toBeInTheDocument();
+    expect(rowNames()).toContain("Project Manager");
   });
 
   it("says a category is not on a team, never 0 €, and still gives its difference", () => {
     renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
 
-    expect(rowOf("Coste de personal por categoría", "Frontend Developer")[1]).toBe(
-      "No está en este equipo-30.413,71 €",
-    );
+    expect(rowOf("Frontend Developer")[1]).toBe("No está en este equipo-30.413,71 €");
   });
 
   it("warns that a small category's cost may reveal a salary (rule j)", () => {
@@ -91,16 +144,14 @@ describe("ComparisonView", () => {
       <ComparisonView
         comparison={compareScenarios([
           compared("A", planView("Plan A", PLAN_A, small)),
-          compared("B", planView("Plan B", PLAN_B, small)),
+          compared("C", planView("Plan C", PLAN_C, small)),
         ])}
       />,
     );
-    const table = screen.getByRole("table", { name: "Coste de personal por categoría" });
 
-    expect(within(table).getByRole("rowheader", { name: /DevOps Engineer/ })).toHaveTextContent(
-      "Categoría pequeña: su coste puede revelar un salario",
-    );
-    expect(within(table).getByRole("rowheader", { name: "Project Manager" })).toBeInTheDocument();
+    expect(
+      within(table()).getByRole("rowheader", { name: /^DevOps Engineer.*salario/ }),
+    ).toHaveTextContent("Categoría pequeña: su coste puede revelar un salario");
   });
 
   it("gives no difference for an undetermined figure and says which column lacks it", () => {
@@ -108,32 +159,46 @@ describe("ComparisonView", () => {
       <ComparisonView comparison={compareScenarios(guidePlans({ unrated: ["junior"] }))} />,
     );
 
-    expect(rowOf("Resultado", "Coste de personal")[1]).toBe(
+    expect(rowOf("Coste de personal")[1]).toBe(
       "PendienteFalta el coste de Junior DeveloperSin diferencia: falta la cifra de Plan B",
     );
-    expect(rowOf("Resultado", "Estado del margen")[1]).toBe("Sin estado");
+    expect(rowOf("Estado del margen")[1]).toBe("Sin estado");
   });
 
-  it("shows who enters and leaves for everyone, and no money without rate access", async () => {
-    const plans = guidePlans().map(({ id, revision, view }) =>
-      compared(id, withoutRateAccess(view), revision),
+  it("says so when no line changes", () => {
+    renderWithIntl(
+      <ComparisonView
+        comparison={compareScenarios([
+          compared("A", planView("Plan A", PLAN_A, { chosen: true })),
+          compared("A2", planView("Plan A2", PLAN_A)),
+        ])}
+      />,
     );
-    const { container } = renderWithIntl(<ComparisonView comparison={compareScenarios(plans)} />);
 
-    expect(screen.queryByRole("table", { name: "Resultado" })).not.toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/€/);
-    // The chosen revision's number is open: everyone reads which revision the column shows.
-    expect(screen.getAllByText("Revisión 1").length).toBeGreaterThan(0);
-    expect(rowOf("Personas", "Person junior-1")[1]).toMatch(/Entra$/);
-    expect(rowOf("Personas", "Person frontend-1")[1]).toBe("No está en este equipoSale");
-    expect(rowOf("Horas", "Horas efectivas")[2]).toBe("2031,25 h-406,25 h");
-    await expectNoAxeViolations();
+    expect(screen.getByText("Ninguna línea cambia entre estos escenarios.")).toBeInTheDocument();
+    expect(plain(head(1))).toMatch(/Sin cambio/);
   });
 
-  it("has no axe violations with rate access", async () => {
+  it("has no axe violations with rate access, folded and whole", async () => {
     renderWithIntl(
       <ComparisonView comparison={compareScenarios(guidePlans({ unrated: ["junior"] }))} />,
     );
+    await expectNoAxeViolations();
+    await showEveryLine();
+    await expectNoAxeViolations();
+  });
+});
+
+describe("ComparisonView: without rate access", () => {
+  it("keeps hours and people, with no figure in the heads and no money", async () => {
+    const { container } = renderWithIntl(<ComparisonView comparison={withoutAccess()} />);
+
+    expect(container.textContent).not.toMatch(/€|Tarifa efectiva|Margen/);
+    expect(screen.getAllByText("Revisión 1").length).toBeGreaterThan(0);
+    expect(rowOf("Person junior-1")[1]).toMatch(/^Entra/);
+    expect(rowOf("Person frontend-1")[1]).toBe("SaleNo está en este equipo");
+    expect(rowOf("Horas efectivas")[2]).toBe("2031,25 h-406,25 h");
+    expect(screen.getByText("6 líneas iguales, plegadas")).toBeInTheDocument();
     await expectNoAxeViolations();
   });
 });
