@@ -78,6 +78,10 @@ test("shows the organization's categories with their costs, read only", async ({
   await expect(devOps).toContainText("Completa");
   // The demo's two DevOps engineers: their category's cost may reveal a salary (rule j).
   await expect(devOps).toContainText("Su coste puede revelar un salario");
+  // The pending one says what it misses in one cell, never a 0 (I-06).
+  await expect(
+    costs.getByRole("cell", { name: "Falta el coste y la tarifa de venta" }),
+  ).toHaveCount(1);
   await expect(page.getByRole("main")).toContainText("solo hace falta para comparar");
 });
 

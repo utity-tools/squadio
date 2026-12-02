@@ -1188,10 +1188,11 @@ From v0.3 a signed-in member with rate access creates and edits categories on an
 («Categorías y costes»), since they belong to the organization, not to the project. A category is
 created with its whole rate: name, salary, social security %, other yearly costs, an optional manual
 cost per hour and its sell rate; a new one starts with the template's 31% and 3,000 €. Editing a
-rate costs every scenario that is not chosen with it at once; chosen ones keep what they froze
-(rule b). A category without a rate, which the editor never creates but an older organization or
-the import of a people file may hold, shows as pending (rule k), and editing it gives it one. Its cost and sell rate are written
-together, so "Pendiente" always means both are missing.
+rate costs every scenario that is not chosen with it at once; chosen ones keep what they froze (rule
+b). A category without a rate, which the editor never creates but an older organization or the
+import of a people file may hold, is pending (rule k): its row says what it misses in one cell,
+never a 0, and offers to complete it, and the card's head counts it. Completing it gives it one. Its
+cost and sell rate are written together, so "Pendiente" always means both are missing.
 
 Without rate access the card does not show: which categories lack a rate is itself restricted.
 Deleting a category is not offered yet. From v0.3 an
