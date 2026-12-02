@@ -569,7 +569,9 @@
         ],
         "build": [
           "Si falta una cifra, se dice cuál y no hay diferencia.",
-          "Sin acceso a costes quedan Horas y Personas."
+          "Sin acceso a costes quedan Horas y Personas.",
+          "La diferencia de la cifra que manda dice «mejor» o «peor», no solo el color.",
+          "«Elegir» llega con las piezas de decisión; hoy cada columna se abre con «Abrir»."
         ]
       },
       "categories": {

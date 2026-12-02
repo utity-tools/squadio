@@ -556,7 +556,9 @@
         ],
         "build": [
           "If a figure is missing, it says which and there is no difference.",
-          "Without rate access, Hours and People are left."
+          "Without rate access, Hours and People are left.",
+          "The leading figure's difference says «better» or «worse», not only the colour.",
+          "«Choose» comes with the decision pieces; for now each column opens with «Open»."
         ]
       },
       "categories": {
