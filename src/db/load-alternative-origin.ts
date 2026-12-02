@@ -12,8 +12,11 @@ import { type AccessContext, withOrganization } from "./tenant";
 
 /** Where an alternative came from. */
 export type AlternativeOrigin = {
-  /** The revision it was derived from, with its scenario's name then; null once it is deleted. */
-  revision: { id: string; number: number; scenarioName: string } | null;
+  /**
+   * The revision it was derived from, with its scenario, whose name is the one it had then; null
+   * once the revision is deleted.
+   */
+  revision: { id: string; number: number; scenarioId: string; scenarioName: string } | null;
   /** Who derived it, or null when nobody signed in did or their account is gone. */
   author: string | null;
   derivedAt: Date;
@@ -37,6 +40,7 @@ export async function loadAlternativeOrigin(
         author: user.name,
         revisionId: scenarioRevisions.id,
         number: scenarioRevisions.number,
+        sourceId: scenarioRevisions.scenarioId,
         scenarioName: sql<string | null>`${scenarioRevisions.openPart} ->> 'scenarioName'`,
       })
       .from(scenarios)
@@ -44,12 +48,12 @@ export async function loadAlternativeOrigin(
       .leftJoin(user, eq(user.id, scenarios.derivedBy))
       .where(eq(scenarios.id, scenarioId));
     if (!row?.derivedAt) return null;
-    const { revisionId, number, scenarioName } = row;
+    const { revisionId, number, sourceId, scenarioName } = row;
     return {
       revision:
-        revisionId === null || number === null || scenarioName === null
+        revisionId === null || number === null || sourceId === null || scenarioName === null
           ? null
-          : { id: revisionId, number, scenarioName },
+          : { id: revisionId, number, scenarioId: sourceId, scenarioName },
       author: row.author,
       derivedAt: row.derivedAt,
     };

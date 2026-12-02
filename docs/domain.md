@@ -706,12 +706,14 @@ every request and never stored, so a step undone is open again:
 
 ### The project page
 
-A project's page opens on the scenario that speaks for it: the chosen one, with the number and date
-of the revision it points at, or the only one when none is chosen. With none chosen and two or more,
-it says how many wait to be compared. The other scenarios follow, each with its one state: an
-alternative also says which scenario and revision it came from, or that the revision was deleted.
-A scenario is an alternative when it records when it was derived, so it stays one after its
-revision is deleted ([Derived alternative](#derived-alternative)).
+A project's page lists its scenarios, one row each with its one state. The chosen one goes first,
+with the number of the revision it points at. Each alternative hangs under the scenario whose
+revision it was derived from, however deep it was derived, and says that revision's number; one
+whose revision was deleted stands on its own and says so, and a chosen alternative goes first like
+any chosen scenario. The rest keep their order, each followed by what hangs from it. With none
+chosen and two or more, it says how many wait to be compared. A scenario is an alternative when it
+records when it was derived, so it stays one after its revision is deleted
+([Derived alternative](#derived-alternative)).
 
 Its **activity** is the eight newest of two things that are stored, newest first: each revision of
 the project's scenarios (who made it, why and when) and each alternative (who proposed it and when).

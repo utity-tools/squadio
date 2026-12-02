@@ -444,7 +444,8 @@ describe("loadAlternativeOrigin", () => {
 
   it("names the revision, its scenario's name then and the author, with or without rate access", async () => {
     const scenarioId = await derive();
-    const open = openPartSchema.parse((await revisionOf(ada.organizationId, adaRevision())).open);
+    const source = await revisionOf(ada.organizationId, adaRevision());
+    const open = openPartSchema.parse(source.open);
     for (const rateAccess of [true, false]) {
       const origin = await loadAlternativeOrigin(
         app,
@@ -452,7 +453,12 @@ describe("loadAlternativeOrigin", () => {
         scenarioId,
       );
       expect(origin).toEqual({
-        revision: { id: adaRevision(), number: 1, scenarioName: open.scenarioName },
+        revision: {
+          id: adaRevision(),
+          number: 1,
+          scenarioId: source.scenarioId,
+          scenarioName: open.scenarioName,
+        },
         author: "Ada Synthetic",
         derivedAt: expect.any(Date),
       });

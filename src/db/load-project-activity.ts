@@ -69,6 +69,7 @@ export async function loadProjectActivity(
         author: user.name,
         revisionId: scenarioRevisions.id,
         number: scenarioRevisions.number,
+        sourceId: scenarioRevisions.scenarioId,
         scenarioName: sql<string | null>`${scenarioRevisions.openPart} ->> 'scenarioName'`,
       })
       .from(scenarios)
@@ -79,11 +80,10 @@ export async function loadProjectActivity(
     // Every alternative, since each one's row says where it came from.
     const origins = rows.flatMap(({ scenario, derivedAt, author, ...from }) => {
       if (!derivedAt) return [];
-      const { revisionId: id, number, scenarioName } = from;
-      const known = id !== null && number !== null && scenarioName !== null;
-      return [
-        { scenario, author, derivedAt, revision: known ? { id, number, scenarioName } : null },
-      ];
+      const { revisionId: id, number, sourceId: scenarioId, scenarioName } = from;
+      const known = id !== null && number !== null && scenarioId !== null && scenarioName !== null;
+      const revision = known ? { id, number, scenarioId, scenarioName } : null;
+      return [{ scenario, author, derivedAt, revision }];
     });
 
     const running = revisions.find((revision) => revision.chosen);

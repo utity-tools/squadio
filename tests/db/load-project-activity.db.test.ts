@@ -84,6 +84,7 @@ describe("loadProjectActivity", () => {
             revision: {
               id: DEMO_IDS.deliveryRevision,
               number: 1,
+              scenarioId: DEMO_IDS.deliveryScenario,
               scenarioName: "Delivery plan",
             },
             author: null,

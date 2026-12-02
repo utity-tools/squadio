@@ -15,7 +15,7 @@ const MOBILE = demoId(103);
 const GUIDE_SCENARIO = demoId(200);
 
 const scenarios = (page: Page) => page.getByRole("region", { name: "Escenarios" });
-const branches = (page: Page) => scenarios(page).getByRole("list");
+const rows = (page: Page) => scenarios(page).getByRole("list").getByRole("listitem");
 const costsFold = (page: Page) =>
   page.locator("summary").filter({
     has: page.getByRole("heading", { name: /^(Categorías y costes|Categories and costs)$/ }),
@@ -84,39 +84,39 @@ test("shows the organization's categories with their costs, read only", async ({
 test("lists the project's scenarios, each leading to the editor", async ({ page }) => {
   await page.goto(`/projects/${PORTAL}`);
 
-  // None chosen and two drafts: both hang from what says so (docs/domain.md, "The project page").
-  await expect(
-    scenarios(page).getByRole("heading", { name: "Ningún escenario en marcha" }),
-  ).toBeVisible();
-  await expect(branches(page).getByRole("link")).toHaveText(["Plan A", "Plan B"]);
-  const planA = branches(page).getByRole("listitem").filter({ hasText: "Plan A" });
+  // None chosen and two drafts: one row each, and what to do (docs/domain.md, "The project page").
+  await expect(scenarios(page)).toContainText("Hay 2 escenarios: compáralos y elige uno.");
+  await expect(rows(page)).toHaveCount(2);
+  const planA = rows(page).filter({ hasText: "Plan A" });
   await expect(planA).toContainText("Borrador");
   await expect(planA).toContainText(/2379,92\sh efectivas/);
   await expect(planA.getByRole("checkbox", { name: "Comparar Plan A" })).toBeVisible();
   await expect(planA.getByRole("button", { name: "Duplicar Plan A" })).toBeVisible();
-  await scenarios(page).getByRole("link", { name: "Plan A" }).click();
+  await expect(planA.getByRole("link", { name: "Abrir Plan A" })).toBeVisible();
+  await scenarios(page).getByRole("link", { name: "Plan A", exact: true }).click();
 
   await expect(page).toHaveURL(`/scenarios/${GUIDE_SCENARIO}`);
   await expect(page.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
 });
 
-test("marks the chosen scenario, and says what each other project misses", async ({ page }) => {
+test("puts the chosen scenario first, its alternative under it, and says what each project misses", async ({
+  page,
+}) => {
   await page.goto(`/projects/${MOBILE}`);
-  const running = page.getByRole("region", { name: "Delivery plan" });
-  await expect(running).toContainText("En marcha");
-  await expect(running.getByText("Elegido", { exact: true })).toBeVisible();
-  await expect(running.getByRole("link", { name: /^Revisión 1 · / })).toBeVisible();
-  // The demo's alternative of it hangs from it and says where it came from.
-  const alternative = branches(page).getByRole("listitem");
-  await expect(alternative).toHaveCount(1);
+  await expect(rows(page)).toHaveCount(2);
+  const [chosen, alternative] = [rows(page).first(), rows(page).nth(1)];
+  await expect(chosen.getByRole("link", { name: "Delivery plan", exact: true })).toBeVisible();
+  await expect(chosen.getByText("Elegido · rev. 1", { exact: true })).toBeVisible();
+  // The demo's alternative of it hangs from it and says which revision it came from.
+  await expect(alternative).toHaveAttribute("data-hangs", "true");
   await expect(alternative.getByText("Alternativa", { exact: true })).toBeVisible();
-  await expect(alternative.getByRole("link", { name: "Delivery plan · revisión 1" })).toBeVisible();
+  await expect(alternative).toContainText("desde la revisión 1");
+  await expect(alternative.getByRole("link", { name: "revisión 1" })).toBeVisible();
 
-  // The only scenario, once, in the card.
+  // The only scenario, as a row of its own.
   await page.goto(`/projects/${TOOLING}`);
-  await expect(page.getByRole("region", { name: "First draft" })).toContainText(
-    "Único escenario, sin elegir",
-  );
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).getByText("Borrador", { exact: true })).toBeVisible();
   await expect(page.getByRole("main").getByText("Falta el precio").first()).toBeVisible();
 
   await page.goto(`/projects/${RETAINER}`);
@@ -129,10 +129,10 @@ test("marks the chosen scenario, and says what each other project misses", async
 test("without rate access shows the project and its scenarios, and no money", async ({ page }) => {
   const response = await page.goto(`/projects/${PORTAL}?access=none`);
 
-  await expect(branches(page).getByRole("listitem")).toHaveCount(2);
+  await expect(rows(page)).toHaveCount(2);
   await expect(page.getByRole("button", { name: /Duplicar/ })).toHaveCount(0);
   // What the query takes away stays away on the next page.
-  await expect(branches(page).getByRole("link", { name: "Plan A" })).toHaveAttribute(
+  await expect(scenarios(page).getByRole("link", { name: "Plan A", exact: true })).toHaveAttribute(
     "href",
     `/scenarios/${GUIDE_SCENARIO}?access=none`,
   );
@@ -198,7 +198,7 @@ test("on a phone the page never scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const project of [PORTAL, MOBILE]) {
     await page.goto(`/projects/${project}`);
-    await expect(branches(page)).toBeVisible();
+    await expect(rows(page).first()).toBeVisible();
     await costsFold(page).click();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
