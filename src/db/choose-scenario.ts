@@ -2,8 +2,11 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { ZodError, z } from "zod";
 
+import type { ChoiceSide } from "@/lib/revisions/choice-side";
+
 import { DEMO_ORGANIZATION_ID, type Member } from "./access";
 import { capabilitiesNow } from "./capabilities-now";
+import { chosenSideIn } from "./choice-sides";
 import { type RevisionMaker, type SavedRevision, snapshotOf, storeRevision } from "./save-revision";
 import { lockScenario } from "./lock-scenario";
 import { assignments, categoryRates, scenarios } from "./schema";
@@ -250,4 +253,64 @@ export function unchooseScenario(
   chooser: Pick<Member, "userId">,
 ) {
   return asMember(db, context, chooser, input, unchooseScenarioIn);
+}
+
+/** What the preview of choosing a scenario takes: the scenario. */
+export const scenarioPreviewInputSchema = z.strictObject({ scenarioId: z.uuid() });
+
+export type ScenarioPreviewInput = z.input<typeof scenarioPreviewInputSchema>;
+
+/**
+ * What confirming the choice of a scenario shows before it is made (docs/domain.md, «The two face
+ * to face»): the project's chosen revision, which leaves. The one that enters is the page's own
+ * result, which the revision choosing makes or reuses holds. A member's preview of the demo
+ * template is refused, as choosing it is; a visitor reads the template's, which their first choice
+ * copies.
+ */
+export type ScenarioChoicePreview =
+  | { ok: true; leaving: ChoiceSide | null }
+  | { ok: false; reason: "not-found" | "no-rate-access" | "template" };
+
+/**
+ * The preview of choosing a scenario of the transaction's organization. Writes nothing; needs rate
+ * access, as choosing does, and the database returns no money without it anyway.
+ */
+export async function previewScenarioChoiceIn(
+  tx: TenantTransaction,
+  input: ScenarioPreviewInput,
+): Promise<ScenarioChoicePreview> {
+  const { scenarioId } = scenarioPreviewInputSchema.parse(input);
+  const { rows } = await tx.execute<{ rates: boolean }>(sql`select app.has_rate_access() as rates`);
+  if (!rows[0]?.rates) return { ok: false, reason: "no-rate-access" };
+  const [scenario] = await tx
+    .select({ projectId: scenarios.projectId })
+    .from(scenarios)
+    .where(eq(scenarios.id, scenarioId));
+  if (!scenario) return { ok: false, reason: "not-found" };
+  return { ok: true, leaving: await chosenSideIn(tx, scenario.projectId) };
+}
+
+/**
+ * The preview of choosing a scenario for a member, in one transaction once their role, read again
+ * inside it, still chooses (ADR 0015).
+ */
+export function previewScenarioChoice(
+  db: NodePgDatabase,
+  context: AccessContext,
+  input: ScenarioPreviewInput,
+  chooser: Pick<Member, "userId">,
+): Promise<ScenarioChoicePreview> {
+  scenarioPreviewInputSchema.parse(input);
+  return asChooser(db, context, chooser, (tx) => previewScenarioChoiceIn(tx, input));
+}
+
+/** The preview in an organization nobody signs in to: a visitor's copy, or the demo template. */
+export function previewScenarioChoiceAsVisitor(
+  db: NodePgDatabase,
+  context: AccessContext,
+  input: ScenarioPreviewInput,
+): Promise<ScenarioChoicePreview> {
+  scenarioPreviewInputSchema.parse(input);
+  if (!context.rateAccess) return Promise.resolve({ ok: false, reason: "no-rate-access" });
+  return withOrganization(db, context, (tx) => previewScenarioChoiceIn(tx, input));
 }

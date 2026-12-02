@@ -4,7 +4,13 @@ import { asc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { chooseScenario, chooseScenarioIn, unchooseScenario } from "@/db/choose-scenario";
+import {
+  chooseScenario,
+  chooseScenarioIn,
+  previewScenarioChoice,
+  previewScenarioChoiceAsVisitor,
+  unchooseScenario,
+} from "@/db/choose-scenario";
 import { copyOrganization } from "@/db/copy-organization";
 import { DEMO_IDS, DEMO_ORGANIZATION_ID, seedDemo } from "@/db/demo-seed";
 import { assignments, scenarioRevisions, scenarios } from "@/db/schema";
@@ -302,5 +308,69 @@ describe("the chosen revision's key", () => {
           .where(eq(scenarios.id, guide)),
       ),
     ).rejects.toMatchObject({ cause: { constraint: "scenarios_chosen_revision_fkey" } });
+  });
+});
+
+describe("previewScenarioChoice", () => {
+  const previewOf = (scenarioId: string, context = withRates) =>
+    previewScenarioChoice(app, context, { scenarioId }, { userId });
+
+  it("has nothing leaving in a project without a chosen scenario, and writes nothing", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+
+    expect(await previewOf(guide)).toEqual({ ok: true, leaving: null });
+    expect(await state(guide)).toMatchObject({ chosen: false, version: 1, revisions: [] });
+  });
+
+  it("faces the project's chosen revision, which leaves (rule i)", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const lean = id(DEMO_IDS.leanScenario);
+    const chosen = await chooseScenario(
+      app,
+      withRates,
+      { scenarioId: lean, baseVersion: 1 },
+      maker(),
+    );
+    if (!chosen.ok || !chosen.revision) throw new Error("Plan B not chosen");
+
+    expect(await previewOf(guide)).toEqual({
+      ok: true,
+      leaving: {
+        scenario: { id: lean, name: "Plan B" },
+        number: 1,
+        netMarginCents: expect.any(Number),
+        netMarginBasisPoints: expect.any(Number),
+        status: expect.stringMatching(/^(green|amber|red)$/),
+      },
+    });
+  });
+
+  it("refuses without rate access, a viewer since, someone else and the demo template", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const none = { organizationId: copyOrg, rateAccess: false };
+
+    expect(await previewOf(guide, none)).toEqual({ ok: false, reason: "no-rate-access" });
+    expect(await previewOf(randomUUID())).toEqual({ ok: false, reason: "not-found" });
+    await setRole("viewer");
+    expect(await previewOf(guide)).toEqual({ ok: false, reason: "no-rate-access" });
+    const template = { organizationId: DEMO_ORGANIZATION_ID, rateAccess: true };
+    expect(await previewOf(DEMO_IDS.guideScenario, template)).toEqual({
+      ok: false,
+      reason: "template",
+    });
+  });
+
+  it("reads a visitor's page, the template's included, only with rate access", async () => {
+    const template = { organizationId: DEMO_ORGANIZATION_ID, rateAccess: true };
+    const alternative = { scenarioId: DEMO_IDS.deliveryAlternative };
+
+    // The alternative's project has the delivery plan chosen, which would leave.
+    expect(await previewScenarioChoiceAsVisitor(app, template, alternative)).toMatchObject({
+      ok: true,
+      leaving: { scenario: { id: DEMO_IDS.deliveryScenario, name: "Delivery plan" }, number: 1 },
+    });
+    expect(
+      await previewScenarioChoiceAsVisitor(app, { ...template, rateAccess: false }, alternative),
+    ).toEqual({ ok: false, reason: "no-rate-access" });
   });
 });

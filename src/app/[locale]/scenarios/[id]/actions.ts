@@ -5,14 +5,19 @@ import { createTranslator } from "next-intl";
 import { z } from "zod";
 
 import { keepsRateAccess } from "@/db/access";
-import { choiceInputSchema } from "@/db/choose-scenario";
+import {
+  type ScenarioChoicePreview,
+  choiceInputSchema,
+  scenarioPreviewInputSchema,
+} from "@/db/choose-scenario";
 import { db } from "@/db/client";
 import { duplicateInputSchema } from "@/db/duplicate-scenario";
-import { currentWriter } from "@/db/request-access";
+import { currentAccessContext, currentMember, currentWriter } from "@/db/request-access";
 import { revisionInputSchema } from "@/db/save-revision";
 import { saveInputSchema } from "@/db/save-scenario";
 import {
   duplicateScenarioFor,
+  previewScenarioChoiceFor,
   saveRevisionFor,
   saveScenarioFor,
   setChoiceFor,
@@ -91,6 +96,39 @@ export async function setScenarioChoice(input: unknown): Promise<ScenarioChoiceR
     return result;
   } catch (error) {
     console.error(`setScenarioChoice failed: ${describe(error)}`);
+    return { ok: false, reason: "failed" };
+  }
+}
+
+export type PreviewScenarioChoiceResult =
+  ScenarioChoicePreview | { ok: false; reason: "invalid" } | Failed;
+
+const previewActionSchema = z.strictObject({
+  ...scenarioPreviewInputSchema.shape,
+  /** The page's `?access=none`: it can only take rate access away, so trusting it grants none. */
+  access: z.literal("none").optional(),
+});
+
+/**
+ * What confirming «Elegir escenario» shows before the choice (docs/domain.md, «The two face to
+ * face»): the project's chosen revision, which leaves, with its net margin and status. Writes
+ * nothing; money only with rate access, a viewer's refused, their role read again in the
+ * transaction.
+ */
+export async function previewScenarioChoice(input: unknown): Promise<PreviewScenarioChoiceResult> {
+  const parsed = previewActionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { access, ...request } = parsed.data;
+  try {
+    return await previewScenarioChoiceFor(
+      db,
+      await currentMember(),
+      await currentAccessContext(),
+      request,
+      { rateAccess: keepsRateAccess({ access }) },
+    );
+  } catch (error) {
+    console.error(`previewScenarioChoice failed: ${describe(error)}`);
     return { ok: false, reason: "failed" };
   }
 }

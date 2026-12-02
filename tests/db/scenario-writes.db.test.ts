@@ -10,6 +10,7 @@ import {
   memberPageContext,
   saveRevisionFor,
   saveScenarioFor,
+  previewScenarioChoiceFor,
   setChoiceFor,
 } from "@/db/scenario-writes";
 import { withOrganization } from "@/db/tenant";
@@ -279,6 +280,83 @@ describe("setChoiceFor", () => {
     expect(await chosenRevisionIn(bob.organizationId, scenarioId)).toEqual([]);
     expect(sets).toEqual([]);
     expect(await claims()).toEqual([]);
+  });
+});
+
+describe("previewScenarioChoiceFor", () => {
+  const template = { organizationId: DEMO_ORGANIZATION_ID, rateAccess: true };
+
+  it("faces the chosen revision of a member's project, with the member's rate access", async () => {
+    const scenarioId = copyId(DEMO_IDS.deliveryAlternative, ada.organizationId);
+
+    expect(
+      await previewScenarioChoiceFor(
+        app,
+        adaMember,
+        template,
+        { scenarioId },
+        { rateAccess: true },
+      ),
+    ).toMatchObject({
+      ok: true,
+      leaving: {
+        scenario: { id: copyId(DEMO_IDS.deliveryScenario, ada.organizationId) },
+        number: 1,
+      },
+    });
+  });
+
+  it("refuses a page without rate access, and a member without the capability", async () => {
+    const scenarioId = copyId(DEMO_IDS.deliveryAlternative, ada.organizationId);
+    const withoutRates: Member = {
+      ...adaMember,
+      capabilities: { rateAccess: false, edit: true, choose: false, manage: false },
+    };
+
+    expect(
+      await previewScenarioChoiceFor(
+        app,
+        adaMember,
+        template,
+        { scenarioId },
+        { rateAccess: false },
+      ),
+    ).toEqual({ ok: false, reason: "no-rate-access" });
+    expect(
+      await previewScenarioChoiceFor(
+        app,
+        withoutRates,
+        template,
+        { scenarioId },
+        { rateAccess: true },
+      ),
+    ).toEqual({ ok: false, reason: "no-rate-access" });
+  });
+
+  it("never reads another organization's money: its scenario is not found", async () => {
+    const scenarioId = copyId(DEMO_IDS.deliveryAlternative, bob.organizationId);
+
+    expect(
+      await previewScenarioChoiceFor(
+        app,
+        adaMember,
+        template,
+        { scenarioId },
+        { rateAccess: true },
+      ),
+    ).toEqual({ ok: false, reason: "not-found" });
+  });
+
+  it("reads the template's page for a visitor", async () => {
+    expect(
+      await previewScenarioChoiceFor(
+        app,
+        null,
+        template,
+        { scenarioId: DEMO_IDS.deliveryAlternative },
+        { rateAccess: true },
+      ),
+    ).toMatchObject({ ok: true, leaving: { scenario: { id: DEMO_IDS.deliveryScenario } } });
   });
 });
 
