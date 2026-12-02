@@ -54,6 +54,15 @@ describe("Standalone", () => {
     expect(container.querySelector("[data-slot=standalone-footer]")).toBeNull();
   });
 
+  it("hides the line below when what it holds renders nothing, as a part read later may", () => {
+    const Nothing = () => null;
+    const { container } = renderWithIntl(<Standalone footer={<Nothing />}>content</Standalone>);
+
+    const footer = container.querySelector("[data-slot=standalone-footer]");
+    expect(footer).toBeEmptyDOMElement();
+    expect(footer).toHaveClass("empty:hidden");
+  });
+
   it("lets a card hold what it says when it is read later, without a description", () => {
     renderWithIntl(
       <StandaloneCard title="Sign in">
