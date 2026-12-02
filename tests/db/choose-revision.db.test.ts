@@ -4,13 +4,22 @@ import { asc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { chooseRevision, previewChoice } from "@/db/choose-revision";
+import { chosenSideIn, revisionSideIn } from "@/db/choice-sides";
+import { chooseRevision, previewChoice, previewChoiceIn } from "@/db/choose-revision";
 import { chooseScenario, unchooseScenario } from "@/db/choose-scenario";
 import { copyOrganization } from "@/db/copy-organization";
 import { DEMO_IDS, DEMO_ORGANIZATION_ID, seedDemo } from "@/db/demo-seed";
 import { saveRevision } from "@/db/save-revision";
-import { assignments, projectPricing, scenarioRevisions, scenarios } from "@/db/schema";
+import {
+  assignments,
+  costConfig,
+  projectPricing,
+  scenarioRevisionMoney,
+  scenarioRevisions,
+  scenarios,
+} from "@/db/schema";
 import { type AccessContext, withOrganization } from "@/db/tenant";
+import { restrictedPartSchema } from "@/lib/revisions/snapshot";
 import { copyId } from "@/lib/visitors/copy-id";
 
 import { SOME_DAY, appPool, newOrganization } from "./support";
@@ -98,6 +107,28 @@ const choose = (revisionId: string, baseVersion: number, context = withRates) =>
   chooseRevision(app, context, { revisionId, baseVersion }, { userId });
 const preview = (revisionId: string, context = withRates) =>
   previewChoice(app, context, { revisionId }, { userId }, SOME_DAY);
+
+/** A revision's stored net margin, read with rate access, as a side of a choice shows it. */
+const storedMargin = (revisionId: string) =>
+  withOrganization(app, withRates, async (tx) => {
+    const [row] = await tx
+      .select({ part: scenarioRevisionMoney.restrictedPart })
+      .from(scenarioRevisionMoney)
+      .where(eq(scenarioRevisionMoney.revisionId, revisionId));
+    const { result } = restrictedPartSchema.parse(row?.part);
+    return {
+      netMarginCents: result.netMarginCents,
+      netMarginBasisPoints: result.netMarginBasisPoints,
+    };
+  });
+
+const changePrice = (price: number) =>
+  withOrganization(app, withRates, (tx) =>
+    tx
+      .update(projectPricing)
+      .set({ price })
+      .where(eq(projectPricing.projectId, id(DEMO_IDS.project))),
+  );
 
 describe("chooseRevision", () => {
   it("chooses an older revision and keeps the team saved since (Old revision chosen)", async () => {
@@ -208,8 +239,134 @@ describe("previewChoice", () => {
     const guide = id(DEMO_IDS.guideScenario);
     const revision1 = await save(guide);
 
-    expect(await preview(revision1)).toEqual({ ok: true, changes: [], replaces: null });
+    expect(await preview(revision1)).toEqual({
+      ok: true,
+      changes: [],
+      replaces: null,
+      leaving: null,
+      entering: {
+        scenario: { id: guide, name: "Plan A" },
+        number: 1,
+        ...(await storedMargin(revision1)),
+        status: "green",
+      },
+    });
     expect(await state(guide)).toMatchObject({ chosen: false, version: 1, revisions: [1] });
+  });
+
+  it("faces the project's chosen revision, which leaves, with the one that enters (rule i)", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const lean = id(DEMO_IDS.leanScenario);
+    const revision1 = await save(guide);
+    const chosen = await chooseScenario(
+      app,
+      withRates,
+      { scenarioId: lean, baseVersion: 1 },
+      maker(),
+    );
+    if (!chosen.ok || !chosen.revision) throw new Error("Plan B not chosen");
+
+    expect(await preview(revision1)).toMatchObject({
+      ok: true,
+      leaving: {
+        scenario: { id: lean, name: "Plan B" },
+        number: 1,
+        ...(await storedMargin(chosen.revision.id)),
+      },
+      entering: { scenario: { id: guide, name: "Plan A" }, number: 1 },
+    });
+  });
+
+  it("has nothing leaving for the revision already chosen, which choosing would not change", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const revision1 = await save(guide);
+    expect(await choose(revision1, 1)).toMatchObject({ ok: true });
+
+    expect(await preview(revision1)).toMatchObject({
+      ok: true,
+      leaving: null,
+      entering: { number: 1 },
+    });
+  });
+
+  it("faces the scenario's own chosen revision when the choice moves within it", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const revision1 = await save(guide);
+    await changePrice(21_000_000);
+    const chosen = await chooseScenario(
+      app,
+      withRates,
+      { scenarioId: guide, baseVersion: 1 },
+      maker(),
+    );
+    if (!chosen.ok || !chosen.revision) throw new Error("Plan A not chosen");
+
+    const result = await preview(revision1);
+    expect(result).toMatchObject({
+      ok: true,
+      replaces: null,
+      leaving: { number: 2, ...(await storedMargin(chosen.revision.id)) },
+      entering: { number: 1, ...(await storedMargin(revision1)) },
+    });
+    // The price moved revision 2's margin, not revision 1's.
+    expect(result).not.toMatchObject({
+      leaving: { netMarginCents: (await storedMargin(revision1)).netMarginCents },
+    });
+  });
+
+  it("judges both sides against today's target, keeping their stored figures", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const revision1 = await save(guide);
+    const figures = await storedMargin(revision1);
+    await withOrganization(app, withRates, (tx) =>
+      tx.update(costConfig).set({ targetMargin: 9_000 }),
+    );
+
+    expect(await preview(revision1)).toMatchObject({
+      entering: { ...figures, status: "amber" },
+    });
+  });
+
+  it("names the scenario as it is today, not as the revision stored it", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const revision1 = await save(guide);
+    await withOrganization(app, withRates, (tx) =>
+      tx.update(scenarios).set({ name: "Plan A renamed" }).where(eq(scenarios.id, guide)),
+    );
+
+    expect(await preview(revision1)).toMatchObject({
+      entering: { scenario: { id: guide, name: "Plan A renamed" } },
+    });
+  });
+
+  it("gets no figure from the database without rate access, on a connection that had it", async () => {
+    const guide = id(DEMO_IDS.guideScenario);
+    const lean = id(DEMO_IDS.leanScenario);
+    const revision1 = await save(guide);
+    await chooseScenario(app, withRates, { scenarioId: lean, baseVersion: 1 }, maker());
+    // One connection, so the transaction without rate access reuses the one that had it.
+    const single = appPool(1);
+    const db = drizzle(single);
+    try {
+      const withAccess = await withOrganization(db, withRates, (tx) =>
+        previewChoiceIn(tx, { revisionId: revision1 }, SOME_DAY),
+      );
+      expect(withAccess).toMatchObject({ ok: true, leaving: { number: 1 } });
+
+      const none = { organizationId: copyOrg, rateAccess: false };
+      const without = await withOrganization(db, none, (tx) =>
+        previewChoiceIn(tx, { revisionId: revision1 }, SOME_DAY),
+      );
+      expect(without).toEqual({ ok: false, reason: "no-rate-access" });
+      // Read without the refusal in front, the sides are still nothing: the database hid them.
+      const sides = await withOrganization(db, none, async (tx) => ({
+        leaving: await chosenSideIn(tx, id(DEMO_IDS.project)),
+        entering: await revisionSideIn(tx, revision1),
+      }));
+      expect(sides).toEqual({ leaving: null, entering: null });
+    } finally {
+      await single.end();
+    }
   });
 
   it("lists the team saved since (Old revision chosen)", async () => {
