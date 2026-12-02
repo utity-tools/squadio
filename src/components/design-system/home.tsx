@@ -15,6 +15,7 @@ import {
 import { useTranslations } from "next-intl";
 import { type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { CardPanel } from "@/components/ui/panel";
 import { DecisionBox } from "@/components/ui/decision-box";
 import { Chip } from "@/components/ui/chip";
 import { Checkbox } from "@/components/ui/choice";
@@ -32,7 +33,7 @@ import { type Figures, useFigures } from "./figures";
 const useSay = () => useTranslations("DesignSystem.samples.home");
 type Say = ReturnType<typeof useSay>;
 
-/** A card's head: always as high, its title at the start and its action at the end. */
+/** The app's card with a head (I-01), at the level a section of this page needs. */
 function Card({
   title,
   action,
@@ -43,13 +44,9 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
-      <div className="flex min-h-14 items-center justify-between gap-4 border-b px-4">
-        <p className="font-heading text-heading font-semibold">{title}</p>
-        {action}
-      </div>
+    <CardPanel level={3} region={false} title={title} action={action}>
       {children}
-    </div>
+    </CardPanel>
   );
 }
 
