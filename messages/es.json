@@ -1894,5 +1894,8 @@
     "showPanel": "Mostrar el panel",
     "hidePanel": "Ocultar el panel",
     "dismiss": "Cerrar el aviso"
+  },
+  "Standalone": {
+    "logo": "Squadio"
   }
 }
