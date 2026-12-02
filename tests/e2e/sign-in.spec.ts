@@ -18,6 +18,22 @@ test("with sign-up off, the sign-in page offers the demo and no provider", async
   await expect(page.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
 });
 
+test("the sign-in page stands outside the app's frame, and its logo leads home", async ({
+  page,
+}) => {
+  await page.goto("/sign-in");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Entrar en Squadio" })).toBeVisible();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  // The card offers the demo while sign-up is off, so the line below has nothing to add.
+  await expect(page.getByText("¿Solo quieres mirar?")).toHaveCount(0);
+  await expect(page.locator("[data-slot=standalone-footer]")).toBeHidden();
+
+  await page.getByRole("link", { name: "Squadio" }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test("the sign-in page speaks English under /en", async ({ page }) => {
   await page.goto("/en/sign-in");
 

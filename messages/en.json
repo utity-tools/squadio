@@ -1205,7 +1205,8 @@
     "closed": "You can't sign in with an account yet. Meanwhile you can try the demo, no account needed.",
     "tryDemo": "Try the demo",
     "signedIn": "You're signed in as {name}.",
-    "organization": "Go to your organization"
+    "organization": "Go to your organization",
+    "note": "Just looking? <demo>Try the demo</demo>, no account needed."
   },
   "Organization": {
     "title": "Your organization",

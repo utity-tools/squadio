@@ -1205,7 +1205,8 @@
     "closed": "Todavía no se puede entrar con una cuenta. Mientras tanto puedes probar la demo, sin cuenta.",
     "tryDemo": "Probar la demo",
     "signedIn": "Ya has entrado como {name}.",
-    "organization": "Ir a tu organización"
+    "organization": "Ir a tu organización",
+    "note": "¿Solo quieres mirar? <demo>Prueba la demo</demo>, sin cuenta."
   },
   "Organization": {
     "title": "Tu organización",

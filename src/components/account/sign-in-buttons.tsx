@@ -44,7 +44,7 @@ export function SignInButtons({ callbackPath, errorPath }: SignInButtonsProps) {
   }
 
   return (
-    <div className="flex w-full max-w-xs flex-col gap-3">
+    <div className="flex w-full flex-col gap-2">
       <Button
         size="lg"
         aria-disabled={pending}

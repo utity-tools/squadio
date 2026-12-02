@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 // sits in a landmark: the logo in a banner, the line in the page's foot.
 
 type StandaloneProps = {
-  /** The quiet line under the card, such as who is signed in. */
+  /** The quiet line under the card, such as who is signed in. Hidden when what it holds is empty. */
   footer?: ReactNode;
   /** `wide` gives a state's drawing room to sit beside its words. */
   width?: "standalone" | "wide";
@@ -34,7 +34,10 @@ export function Standalone({ footer, width = "standalone", children }: Standalon
       {footer && (
         <footer
           data-slot="standalone-footer"
-          className={cn("text-center text-small text-balance text-muted-foreground", WIDTHS[width])}
+          className={cn(
+            "text-center text-small text-balance text-muted-foreground empty:hidden",
+            WIDTHS[width],
+          )}
         >
           {footer}
         </footer>
