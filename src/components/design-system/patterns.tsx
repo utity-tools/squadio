@@ -26,10 +26,10 @@ import { FilterList } from "@/components/ui/filter-list";
 import { Select } from "@/components/ui/select";
 import { SettingsRow, SettingsSection } from "@/components/ui/settings";
 import { Sheet, SheetClose, SheetTrigger } from "@/components/ui/sheet";
+import { Standalone, StandaloneCard } from "@/components/ui/standalone";
 
 import { Doc, Sample } from "./doc";
 import { Row } from "./components";
-import { Standalone } from "./upcoming-patterns";
 
 const useSample = () => useTranslations("DesignSystem.samples.patterns");
 
@@ -254,14 +254,18 @@ export function StandalonePattern() {
   return (
     <Doc id="standalone">
       <div className="grid gap-4 xl:grid-cols-2">
-        <Standalone title={t("signIn")} description={t("signInWhy")} footer={t("signInNote")}>
-          <Button size="lg">{t("github")}</Button>
-          <Button size="lg" variant="outline">
-            {t("google")}
-          </Button>
+        <Standalone inline footer={t("signInNote")}>
+          <StandaloneCard level={3} title={t("signIn")} description={t("signInWhy")}>
+            <Button size="lg">{t("github")}</Button>
+            <Button size="lg" variant="outline">
+              {t("google")}
+            </Button>
+          </StandaloneCard>
         </Standalone>
-        <Standalone title={t("invite")} description={t("inviteWhy")} footer={t("inviteNote")}>
-          <Button size="lg">{t("accept")}</Button>
+        <Standalone inline footer={t("inviteNote")}>
+          <StandaloneCard level={3} title={t("invite")} description={t("inviteWhy")}>
+            <Button size="lg">{t("accept")}</Button>
+          </StandaloneCard>
         </Standalone>
       </div>
     </Doc>

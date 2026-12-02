@@ -63,6 +63,23 @@ describe("Standalone", () => {
     expect(footer).toHaveClass("empty:hidden");
   });
 
+  it("draws itself inside another page, as the design system does, without the page's landmark", () => {
+    renderWithIntl(
+      <main>
+        <Standalone inline footer="Signed in as marc@example.test.">
+          <StandaloneCard title="Sign in" level={3} />
+        </Standalone>
+      </main>,
+    );
+
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 3, name: "Sign in" })).toBeVisible();
+    // The logo is drawn without a link, and no landmark: the page around it has its own.
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+    expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
+  });
+
   it("lets a card hold what it says when it is read later, without a description", () => {
     renderWithIntl(
       <StandaloneCard title="Sign in">
