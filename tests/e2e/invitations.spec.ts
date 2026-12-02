@@ -103,6 +103,9 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
       guest.getByRole("heading", { level: 1, name: `Te invitan a ${OWNERS_ORGANIZATION}` }),
     ).toBeVisible();
     await expect(guest.getByText("Synthetic owner te invita como lector.")).toBeVisible();
+    // A standalone page: no sidebar, and the line below says which account will join.
+    await expect(guest.getByRole("navigation")).toHaveCount(0);
+    await expect(guest.getByText(`Has entrado como ${invited.email}.`)).toBeVisible();
     await expectAccessible(guest);
     const accept = guest.getByRole("button", { name: "Aceptar la invitación" });
     await expectHydrated(accept);

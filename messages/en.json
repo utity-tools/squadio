@@ -1391,7 +1391,9 @@
       "signed-out": "Your session has ended. Sign in again.",
       "not-found": "This invitation is no longer available.",
       "failed": "The invitation could not be accepted. Try again."
-    }
+    },
+    "signedInAs": "You're signed in as {email}.",
+    "loading": "Loading the invitation…"
   },
   "Toast": {
     "close": "Close notice"
