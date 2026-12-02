@@ -19,8 +19,8 @@ vi.mock("@/components/account/sign-in-to-return-gate", () => ({
   SignInToReturn: () => <button type="button">Entrar</button>,
 }));
 
-// Board «Errores», 2: the page not found keeps a header to go on from, the tree with a place
-// missing, and two ways out.
+// Board «Errores», 2, on the standalone page (P-06): the logo to go on from, the tree with a place
+// missing, at the wide width, and two ways out.
 
 describe("NotFound", () => {
   it("says the page was not found, without saying whether anything exists there", () => {
@@ -40,6 +40,15 @@ describe("NotFound", () => {
       "/",
     );
     expect(screen.getByRole("banner")).toContainElement(
+      screen.getByRole("link", { name: "Squadio" }),
+    );
+  });
+
+  it("is a standalone page, wide enough for the drawing beside its words", () => {
+    renderWithIntl(<NotFound />);
+
+    expect(screen.getByRole("main")).toHaveClass("max-w-dialog-wide");
+    expect(screen.getByRole("main")).not.toContainElement(
       screen.getByRole("link", { name: "Squadio" }),
     );
   });
