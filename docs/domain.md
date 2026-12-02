@@ -814,10 +814,11 @@ With rate access, for each scenario, the summary's result lines and the differen
   [Small categories](#small-categories)): a difference between two columns can reveal a salary as
   well as the cost itself.
 - **Differences are exact:** every result line is already rounded to the cent, so a difference of two
-  of them is exact and never rounded again. A difference of 0 is shown as no change, not hidden.
-- **Effective rate** comes first with a fixed price: revenue is the same in every column, so it is
-  the figure that tells the teams apart (revenue ÷ effective hours). In T&M revenue moves with the
-  team, and net margin is the figure to read.
+  of them is exact and never rounded again. A difference of 0 is shown as no change wherever the
+  line shows; lines without a change fold away by default ([What it shows first](#what-it-shows-first)).
+- **Effective rate** leads with a fixed price: revenue is the same in every column, so it is the
+  figure that tells the teams apart (revenue ÷ effective hours). In T&M revenue moves with the team,
+  and net margin, with its %, is the figure to read.
 
 Everyone, with or without rate access, sees **the team differences**, which hold no money:
 
@@ -832,6 +833,34 @@ Everyone, with or without rate access, sees **the team differences**, which hold
 Without rate access the comparison shows only that: teams and hours, never a result line, a margin
 status, an effective rate or a difference in money (rule j,
 [ADR 0005](adr/0005-rate-access-in-the-database.md)).
+
+### What it shows first
+
+From v0.7 the comparison answers its question at the top and keeps the rest below
+([ADR 0017](adr/0017-visual-identity-v07.md), 2026-12-02).
+
+- **The leading figure heads each column,** with rate access: the effective rate with a fixed price,
+  net margin with its % in T&M (see above). Under it, in the other columns, its difference from the
+  baseline; then the other of the two figures and the margin status. Without rate access a column's
+  head has its name and team, and no figure.
+- **More is better for the leading figure:** a higher effective rate earns more for each hour of the
+  same price, and a higher net margin is more profit. A positive difference is better, a negative
+  one worse, 0 is no change. A net margin whose amount does not move is read by its %; with that %
+  missing, the amount decides, and 0 is no change. The sign and a word say so, never the colour alone.
+- **A missing leading figure** (undetermined or not applicable, in the column or the baseline) has
+  no difference: the head says which figure is missing and in which column, as a difference cell
+  does ([Partial results in a comparison](#partial-results-in-a-comparison)).
+- **Below, only what changes.** A line changes when its difference, in at least one column, is not
+  0 or is missing: a missing difference cannot say the line is the same. The margin status changes
+  when two columns differ; a margin line changes when its amount or its % does; a category, an open
+  role's category or a person changes when any of its lines does, and a person changes when they
+  enter, leave or change in a column. The list of extra costs, which has no difference, follows
+  their sum. The rest fold away, and the comparison says how many lines are the same; a switch
+  shows every line. Folding hides no figure from someone who may see it: it is a view, and every
+  line is one switch away.
+- **The count is of lines,** as their names say them: a category's nominal and effective hours are
+  two lines, and the row with its name, like a group's title, is not one.
+- **When no line changes,** the comparison says so, and the heads still show each column's figures.
 
 ### Partial results in a comparison
 
