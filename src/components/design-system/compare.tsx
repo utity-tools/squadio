@@ -25,7 +25,7 @@ const plansOf = (t: Say, f: Figures) =>
       status: <Chip tone="ok">{t("onTarget")}</Chip>,
       diff: null,
       better: null,
-      action: t("open"),
+      choose: false,
     },
     {
       name: "Plan B",
@@ -35,7 +35,7 @@ const plansOf = (t: Say, f: Figures) =>
       status: <Chip tone="warn">{t("tight")}</Chip>,
       diff: f.rateChange(-6.4),
       better: false,
-      action: t("choose"),
+      choose: true,
     },
     {
       name: "Plan C",
@@ -45,7 +45,7 @@ const plansOf = (t: Say, f: Figures) =>
       status: <Chip tone="ok">{t("onTarget")}</Chip>,
       diff: f.rateChange(0.8),
       better: true,
-      action: t("choose"),
+      choose: true,
     },
   ] as const;
 
@@ -179,7 +179,7 @@ export function CompareScreen() {
           <div className={cn(GRID, "border-b")}>
             <div className={LEAD} />
             {plansOf(t, f).map(
-              ({ name, chip, rate, margin, status, diff, better, action }, index) => (
+              ({ name, chip, rate, margin, status, diff, better, choose }, index) => (
                 <div
                   key={name}
                   className={cn("flex flex-col gap-2 border-s p-4", index === 0 && "bg-subtle")}
@@ -204,9 +204,13 @@ export function CompareScreen() {
                   >
                     {diff}
                   </p>
-                  <Button size="sm" variant="outline" className="self-start">
-                    {action}
-                  </Button>
+                  {/* A column that can be chosen still opens its scenario (ADR 0017, 2026-12-03). */}
+                  <div className="flex flex-wrap gap-2">
+                    {choose && <Button size="sm">{t("choose")}</Button>}
+                    <Button size="sm" variant="outline">
+                      {t("open")}
+                    </Button>
+                  </div>
                 </div>
               ),
             )}
