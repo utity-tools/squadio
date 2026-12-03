@@ -86,6 +86,48 @@ test("ticking two scenarios with the keyboard compares them, the first picked as
   }
 });
 
+test("choosing a column from the keyboard makes the copy and says the column is chosen", async ({
+  page,
+}) => {
+  await page.goto(compareUrl(PLAN_A, PLAN_B));
+  const table = page.getByRole("table", { name: "Comparación" });
+  const choose = table.getByRole("button", { name: "Elegir Plan B" });
+  await expectHydrated(choose);
+  // «Elegir» sits next to «Abrir»: the column still opens its scenario.
+  await expect(table.getByRole("link", { name: "Abrir Plan B" })).toBeVisible();
+  await choose.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleName("¿Elegir «Plan B» para Customer portal?");
+  // Nothing is chosen in the demo: only the column that enters, with its net margin.
+  await expect(dialog.getByText("Pasa a ser la elegida")).toBeVisible();
+  await expect(dialog.getByText("Deja de ser la elegida")).toHaveCount(0);
+  await expect(dialog).toContainText("€");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+    await expectNoAxeViolations(page);
+  }
+  await dialog.getByRole("button", { name: "Elegir escenario" }).press("Enter");
+
+  // The first choice makes the visitor's copy, whose comparison the page moves to.
+  await expect(page).not.toHaveURL(new RegExp(PORTAL));
+  await expect(dialog).toHaveCount(0);
+  const chosen = page.locator("main:visible").getByRole("columnheader", { name: "Plan B" });
+  await expect(chosen).toContainText(/^Referencia.*Plan B.*Elegido/);
+  await expect(chosen).toBeFocused();
+  await expect(
+    page.locator("main:visible").getByRole("status").filter({ hasText: "Se ha elegido «Plan B»." }),
+  ).toHaveCount(1);
+  // A chosen column only opens; the other one may be chosen instead.
+  await expect(chosen.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
+  await expect(
+    page.locator("main:visible").getByRole("button", { name: "Elegir Plan A" }),
+  ).toBeVisible();
+  await expectNoAxeViolations(page);
+});
+
 test("without rate access it compares teams and hours, never money", async ({ page }) => {
   await page.goto(`/projects/${PORTAL}?access=none`);
   const response = page.waitForResponse((r) => r.url().includes("/compare?"));
@@ -101,6 +143,8 @@ test("without rate access it compares teams and hours, never money", async ({ pa
     "href",
     `/scenarios/${PLAN_A}?access=none`,
   );
+  // Choosing freezes money: nothing is offered (ADR 0005).
+  await expect(table.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
   await expectNoAxeViolations(page);
 });
 
