@@ -53,6 +53,11 @@ export type ChooseRevisionProps = {
   /** The version of the revision's scenario the page shows. */
   baseVersion: number;
   access?: "none";
+  /**
+   * Where its button stands: the decision box's, which names the revision the page shows, or a
+   * row of the history's, which names its revision only to assistive technology.
+   */
+  variant?: "box" | "row";
   /** Called once the revision is chosen: the decision box moves the focus once the page shows it. */
   onChosen: () => void;
   /** The Server Actions; fakes in tests. */
@@ -74,6 +79,7 @@ export function ChooseRevision({
   number,
   baseVersion,
   access,
+  variant = "box",
   onChosen,
   preview,
   send,
@@ -132,10 +138,16 @@ export function ChooseRevision({
       }}
       busy={busy}
       trigger={
-        <Button type="button" size="sm">
-          <CircleCheckIcon aria-hidden="true" />
-          {t("button")}
-        </Button>
+        variant === "row" ? (
+          <Button type="button" size="sm" variant="outline" aria-label={t("confirm", { number })}>
+            {t("rowButton")}
+          </Button>
+        ) : (
+          <Button type="button" size="sm">
+            <CircleCheckIcon aria-hidden="true" />
+            {t("button")}
+          </Button>
+        )
       }
       title={t("title", { number })}
       description={t("description")}

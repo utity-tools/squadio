@@ -57,6 +57,8 @@ test("a visitor saves revision 1 of the demo in their copy, and saving again reu
   await openHistory(page);
   await expect(rail(page).getByText("Todavía no hay historial")).toBeVisible();
   await expect(historyTimeline(page)).toHaveCount(0);
+  // The empty history offers to save the first one, in its own box.
+  await expect(rail(page).getByRole("button", { name: "Guardar revisión" })).toBeVisible();
 
   await saveButton(page).focus();
   await page.keyboard.press("Enter");
@@ -110,6 +112,23 @@ test("saving right after an edit saves the edit first, and makes revision 2", as
   await expect(lines(page)).toHaveCount(2);
 });
 
+test("saving the first revision from the empty history moves the focus to the history", async ({
+  page,
+}) => {
+  await openScenario(page, GUIDE_SCENARIO);
+  await openHistory(page);
+  const start = rail(page).getByRole("button", { name: "Guardar revisión" });
+  await expectHydrated(start);
+  await start.click();
+
+  // The first write made the visitor's copy: the page moved there, with the revision listed.
+  await expectOnCopy(page, GUIDE_SCENARIO);
+  await expect(outcome(page)).toHaveText("Revisión 1 guardada");
+  await openHistory(page);
+  await expect(lines(page)).toHaveCount(1);
+  await expect(lines(page).first()).toContainText(/\d\s€ · [\d,]+\s%/);
+});
+
 test("without rate access nothing offers to save a revision, and the history is still there", async ({
   page,
 }) => {
@@ -117,6 +136,8 @@ test("without rate access nothing offers to save a revision, and the history is 
   await expect(saveButton(page)).toHaveCount(0);
   await openHistory(page);
   await expect(lines(page)).toHaveCount(1);
+  // Who, why and when only: no figures without rate access.
+  await expect(historyTimeline(page)).not.toContainText("€");
   await expectNoAxeViolations(page);
 });
 
