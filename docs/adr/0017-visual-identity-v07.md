@@ -409,3 +409,23 @@ compares.
   scenario whose revision it came from, as the baseline unless the alternative is chosen. Comparing
   reads hours and people without rate access, so the box offers it then too; it goes once the
   alternative is chosen or its revision is deleted.
+
+### 2026-12-03: the revision history
+
+Slice 19, second part, draws the revision history (D-07) on the scenario's card and on each
+revision's page.
+
+- **Figures under each revision, with rate access.** Each revision's stored net margin, amount and %
+  never apart, and its difference from the revision before, signed, in the good or bad colour, in a
+  bordered box under the line that says who made it and when; the chosen one's box has the brand's
+  border (docs/domain.md, «A scenario's revisions, side by side»). Unlike the drawing, the
+  revision's name and its chips stay in that line, where the timeline already had them, and there is
+  no status chip: the chosen one is marked, and a revision's page judges its margin.
+- **«Elegir» only on a revision's page.** Each other revision not chosen offers it, confirmed with
+  D-03; the page's own revision is offered it in its decision box. The scenario's card does not: the
+  editor's choice lives in its store, beside the team being edited, so each revision there leads to
+  its page, where it is chosen. Once chosen, the focus goes to that revision's figures, and a status
+  says so.
+- **No history yet** is a decision box in the editor with «Guardar revisión», where it can be saved;
+  elsewhere, and without rate access, the plain empty line stays.
+- **Without rate access** the history is open data only: no figures and no choice.

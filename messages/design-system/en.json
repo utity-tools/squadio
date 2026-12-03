@@ -381,7 +381,10 @@
         ],
         "build": [
           "The list needs each revision's result.",
-          "Without rate access, neither figures nor the action to choose arrive."
+          "Without rate access, neither figures nor the action to choose arrive.",
+          "«Choose» on each row, only on a revision's page and not on its own, which its decision box offers. On the scenario, each revision leads to its page.",
+          "Choosing from a row moves the focus to its figures.",
+          "No history yet, in the editor: a decision box with «Save revision»."
         ]
       },
       "inbox": {
