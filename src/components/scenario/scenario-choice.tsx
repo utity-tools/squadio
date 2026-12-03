@@ -1,41 +1,27 @@
 "use client";
 
-import { LockIcon, UsersIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useStore } from "zustand";
 
-import { type Side, Swap, useRevisionSide } from "@/components/decisions/choice-sides";
+import { type Side, Swap } from "@/components/decisions/choice-sides";
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
 import { focusFirst } from "@/components/decisions/focus";
 import { StaysAndChanges } from "@/components/decisions/stays-and-changes";
 import { Button } from "@/components/ui/button";
-import type { ChoiceSide } from "@/lib/revisions/choice-side";
 import type { ChoiceRequest, SaveStatus } from "@/lib/scenarios/store";
 import { ledger } from "@/lib/summary/summary";
 
+import {
+  type ChoiceRefusal,
+  ChoiceConsequences,
+  type ScenarioPreviewAnswer,
+  type ScenarioPreviewRequest,
+  choiceRefusalOf,
+  useLeavingSide,
+} from "./choice-parts";
 import { SCENARIO_DECISION_ID, useMissingRates } from "./scenario-decision";
 import { usePendingChoice, useScenarioStore, useScenarioView } from "./scenario-editor";
-
-/** The refusals the dialog names; anything else is a choice that failed. */
-const REFUSALS = [
-  "missing-rate",
-  "outside-calendar",
-  "limit",
-  "signed-out",
-  "signed-in",
-  "conflict",
-  "not-found",
-  "unsaved",
-] as const;
-
-type Refusal = (typeof REFUSALS)[number] | "failed";
-
-function refusalOf(reason: string): Refusal {
-  // Choosing what is chosen, or unchoosing what is not: the page is behind, as on a conflict.
-  if (reason === "no-change") return "conflict";
-  return REFUSALS.find((known) => known === reason) ?? "failed";
-}
 
 /** Why the choice waits, by save status: until the changes are saved, or until a reload. */
 const WAITING: Record<
@@ -54,10 +40,7 @@ const WAITING: Record<
   "signed-in": "signed-in",
 };
 
-/** What the page asks before choosing: the project's chosen revision, which would leave. */
-export type ScenarioPreviewRequest = { scenarioId: string };
-export type ScenarioPreviewAnswer =
-  { ok: true; leaving: ChoiceSide | null } | { ok: false; reason: string };
+export type { ScenarioPreviewAnswer, ScenarioPreviewRequest };
 
 export type ScenarioChoiceProps = {
   /** The page's scenario: the template's on a page the first choice moves to the copy's. */
@@ -97,7 +80,7 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
   const emptyId = useId();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [refusal, setRefusal] = useState<{ reason: Refusal; attempt: number } | null>(null);
+  const [refusal, setRefusal] = useState<{ reason: ChoiceRefusal; attempt: number } | null>(null);
   const [leaving, setLeaving] = useState<ScenarioPreviewAnswer | null>(null);
   const missingNames = useMissingRates();
   const { name, chosen, otherChosen } = view.scenario;
@@ -151,7 +134,10 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
       return;
     }
     pendingChoiceRef.current = null;
-    setRefusal((last) => ({ reason: refusalOf(answer.reason), attempt: (last?.attempt ?? 0) + 1 }));
+    setRefusal((last) => ({
+      reason: choiceRefusalOf(answer.reason),
+      attempt: (last?.attempt ?? 0) + 1,
+    }));
   };
 
   return (
@@ -257,22 +243,14 @@ function FaceToFace({
   leaving: ScenarioPreviewAnswer | null;
 }) {
   const view = useScenarioView();
-  const side = useRevisionSide();
+  const leavingSide = useLeavingSide();
   if (!view.rateAccess) return null;
   const { netMarginCents, netMarginBasisPoints, status } = ledger(view).headline;
   const entering: Side = {
     name: view.scenario.name,
     margin: { netMarginCents, netMarginBasisPoints, status },
   };
-  const left: Side | null =
-    otherChosen === null
-      ? null
-      : leaving === null
-        ? { name: otherChosen, margin: "loading" }
-        : !leaving.ok
-          ? { name: otherChosen, margin: "failed" }
-          : leaving.leaving && side(leaving.leaving);
-  return <Swap leaving={left} entering={entering} />;
+  return <Swap leaving={leavingSide(otherChosen, leaving)} entering={entering} />;
 }
 
 /** What unchoosing keeps and what it changes (docs/domain.md, "Choosing a scenario"). */
@@ -292,36 +270,10 @@ function Unchoosing() {
   );
 }
 
-/**
- * What choosing does (board "Elegir escenario"): it points at a revision that keeps the categories'
- * cost and sell rate, the cost settings, price, period and extra costs, locks the team, and makes
- * its people count as busy on the project.
- */
+/** What choosing does, for the page's team. */
 function Consequences({ name }: { name: string }) {
-  const t = useTranslations("ScenarioChoice.choose");
   const { team } = useScenarioView();
   const categories = new Set(team.map((member) => member.category.id)).size;
   const people = new Set(team.flatMap((member) => (member.person ? [member.person.id] : []))).size;
-  const item = "flex items-start gap-2 text-foreground";
-  const icon = "mt-0.5 size-4 shrink-0 text-muted-foreground";
-
-  return (
-    <div className="flex flex-col gap-2 text-body text-muted-foreground">
-      <p>{t("intro")}</p>
-      <ul role="list" className="flex flex-col gap-2">
-        <li className={item}>
-          <LockIcon aria-hidden className={icon} />
-          {t("freezes", { count: categories, name })}
-        </li>
-        <li className={item}>
-          <LockIcon aria-hidden className={icon} />
-          {t("locks")}
-        </li>
-        <li className={item}>
-          <UsersIcon aria-hidden className={icon} />
-          {t("occupies", { count: people })}
-        </li>
-      </ul>
-    </div>
-  );
+  return <ChoiceConsequences name={name} categories={categories} people={people} />;
 }
