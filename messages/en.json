@@ -1907,6 +1907,7 @@
     "loss": "At a loss"
   },
   "ScenarioDecision": {
+    "compare": "Compare <hidden>with {scenario}</hidden>",
     "chosen": {
       "title": "Chosen · revision {number}",
       "titleOnly": "Chosen",

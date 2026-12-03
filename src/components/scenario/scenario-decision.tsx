@@ -38,15 +38,17 @@ export type ScenarioDecisionProps = {
   origin?: ReactNode;
   /** «Elegir escenario» or «Quitar la elección», where the page offers choosing. */
   choice?: ReactNode;
+  /** «Comparar», with the scenario an alternative came from, while it is one to review. */
+  compare?: ReactNode;
 };
 
 /**
  * Where the scenario stands, why, and its choice (ADR 0017, 2026-12-03; the design system's D-02
  * and I-08), in its card: the state follows the editor, and is never stored. An alternative's box
- * says where it came from; any other state keeps that line at its foot. Without rate access it
- * reads no money: no margin, no missing rate.
+ * says where it came from and offers comparing it with that scenario; any other state keeps that
+ * line at its foot. Without rate access it reads no money: no margin, no missing rate.
  */
-export function ScenarioDecision({ origin, choice }: ScenarioDecisionProps) {
+export function ScenarioDecision({ origin, choice, compare }: ScenarioDecisionProps) {
   const t = useTranslations("ScenarioDecision");
   const format = useFormatter();
   const store = useScenarioStore();
@@ -92,14 +94,25 @@ export function ScenarioDecision({ origin, choice }: ScenarioDecisionProps) {
     }
   };
 
+  // Without rate access there is no choice to offer (ADR 0005); comparing reads hours and people
+  // then, so an alternative still offers it.
+  const compareAction = decision.kind === "alternative" ? compare : null;
+  const choiceAction = view.rateAccess ? choice : null;
+
   return (
     <DecisionBox
       id={SCENARIO_DECISION_ID}
       tone={decision.tone}
       title={titleOf(decision, chosenNumber, t)}
       detail={detail()}
-      // Without rate access there is no choice to offer (ADR 0005), and no foot to draw.
-      actions={view.rateAccess ? choice : undefined}
+      actions={
+        compareAction || choiceAction ? (
+          <>
+            {compareAction}
+            {choiceAction}
+          </>
+        ) : undefined
+      }
     >
       {origin != null && decision.kind !== "alternative" && (
         <div className="border-t px-4 py-3">{origin}</div>
