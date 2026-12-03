@@ -52,14 +52,9 @@ export type ChooseRevisionProps = {
   number: number;
   /** The version of the revision's scenario the page shows. */
   baseVersion: number;
-  /** Whether the revision is its scenario's chosen one: then only the status stays. */
-  chosen: boolean;
   access?: "none";
-  /**
-   * Where the focus moves once the page shows the revision chosen: the first of these elements
-   * that can take it, since the card's are not drawn while its panel is hidden.
-   */
-  focusTargetIds: readonly string[];
+  /** Called once the revision is chosen: the decision box moves the focus once the page shows it. */
+  onChosen: () => void;
   /** The Server Actions; fakes in tests. */
   preview: (request: PreviewRequest) => Promise<PreviewAnswer>;
   send: (request: ChooseRevisionRequest) => Promise<ChooseRevisionAnswer>;
@@ -70,17 +65,16 @@ export type ChooseRevisionProps = {
  * dialog that shows the revision that leaves and this one, face to face with their net margins,
  * then what changed since this one was made, the change check, with what did not folded, and
  * chooses it on confirmation. Nothing in the check blocks; a refusal is said in the dialog, which
- * stays open. Once the page shows the revision chosen, the focus goes to the card's chip, or to the
- * bar's name with the panel hidden, and a status says so. The page offers it with rate access and
+ * stays open. A choice made closes it without giving the focus back to the button, which goes with
+ * the choice: the decision box takes it (RevisionDecision). The page offers it with rate access and
  * to whoever may choose; the server checks both again.
  */
 export function ChooseRevision({
   revisionId,
   number,
   baseVersion,
-  chosen,
   access,
-  focusTargetIds,
+  onChosen,
   preview,
   send,
 }: ChooseRevisionProps) {
@@ -89,8 +83,8 @@ export function ChooseRevision({
   const [checked, setChecked] = useState<PreviewAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<{ reason: Refusal; attempt: number } | null>(null);
-  const pending = useRef(false);
-  const status = useRef<HTMLParagraphElement>(null);
+  // A choice made: the dialog closes without giving the focus back to the button.
+  const made = useRef(false);
 
   // The check is read when the dialog opens, so it is today's.
   useEffect(() => {
@@ -105,26 +99,9 @@ export function ChooseRevision({
     };
   }, [open, preview, revisionId, access]);
 
-  // The page shows the choice made, and the dialog has closed: the focus goes to the chip that says
-  // so. The page may show it before or after the action answers.
-  useEffect(() => {
-    if (!chosen || open || !pending.current) return;
-    pending.current = false;
-    // Next.js keeps the pages it leaves, hidden, with the same ids: every match is tried.
-    const targets = focusTargetIds.flatMap((id) => [
-      ...document.querySelectorAll<HTMLElement>(`[id="${CSS.escape(id)}"]`),
-    ]);
-    for (const target of targets) {
-      target.focus();
-      if (document.activeElement === target) break;
-    }
-    if (status.current) status.current.textContent = t("chosen", { number });
-  }, [chosen, open, focusTargetIds, number, t]);
-
   const confirm = async () => {
     if (busy || !checked?.ok) return;
     setBusy(true);
-    pending.current = true;
     let answer: ChooseRevisionAnswer;
     try {
       answer = await send({ ...requestFor(revisionId, access), baseVersion });
@@ -133,65 +110,63 @@ export function ChooseRevision({
     }
     setBusy(false);
     if (answer.ok) {
+      made.current = true;
+      onChosen();
       // The next opening checks again: what this one read has just changed.
       setChecked(null);
       setOpen(false);
       return;
     }
-    pending.current = false;
     setRefusal((last) => ({ reason: refusalOf(answer.reason), attempt: (last?.attempt ?? 0) + 1 }));
   };
 
   return (
-    <>
-      <p ref={status} role="status" className="sr-only" />
-      {!chosen && (
-        <DecisionDialog
-          open={open}
-          onOpenChange={(next) => {
-            // A choice sent before and never shown is over: only the next one moves the focus.
-            if (next) pending.current = false;
-            setOpen(next);
-            if (!next) {
-              setChecked(null);
-              setRefusal(null);
+    <DecisionDialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) {
+          setChecked(null);
+          setRefusal(null);
+        }
+      }}
+      busy={busy}
+      trigger={
+        <Button type="button" size="sm">
+          <CircleCheckIcon aria-hidden="true" />
+          {t("button")}
+        </Button>
+      }
+      title={t("title", { number })}
+      description={t("description")}
+      refusal={
+        refusal && {
+          title: t("refusedTitle"),
+          message: t(`refused.${refusal.reason}`),
+          attempt: refusal.attempt,
+        }
+      }
+      confirm={
+        checked?.ok === false
+          ? null
+          : {
+              label: t("confirm", { number }),
+              busyLabel: t("busy"),
+              ready: checked !== null,
+              onConfirm: () => void confirm(),
             }
-          }}
-          busy={busy}
-          trigger={
-            <Button type="button" size="sm">
-              <CircleCheckIcon aria-hidden="true" />
-              {t("button")}
-            </Button>
-          }
-          title={t("title", { number })}
-          description={t("description")}
-          refusal={
-            refusal && {
-              title: t("refusedTitle"),
-              message: t(`refused.${refusal.reason}`),
-              attempt: refusal.attempt,
-            }
-          }
-          confirm={
-            checked?.ok === false
-              ? null
-              : {
-                  label: t("confirm", { number }),
-                  busyLabel: t("busy"),
-                  ready: checked !== null,
-                  onConfirm: () => void confirm(),
-                }
-          }
-          cancelLabel={t("cancel")}
-          closeLabel={t("close")}
-          // The button it would return to goes once the revision is chosen: the chip takes it.
-          onCloseAutoFocus={(event) => pending.current && event.preventDefault()}
-        >
-          <ChangeList checked={checked} />
-        </DecisionDialog>
-      )}
-    </>
+      }
+      cancelLabel={t("cancel")}
+      closeLabel={t("close")}
+      // The button it would return to goes once the revision is chosen: the box takes it.
+      onCloseAutoFocus={(event) => {
+        if (!made.current) return;
+        made.current = false;
+        event.preventDefault();
+      }}
+    >
+      <ChangeList checked={checked} />
+    </DecisionDialog>
   );
 }
 

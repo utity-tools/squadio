@@ -1,6 +1,5 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Change } from "@/lib/revisions/change-check";
@@ -36,8 +35,7 @@ const props = (overrides: Partial<ChooseRevisionProps> = {}): ChooseRevisionProp
   revisionId: REVISION,
   number: 1,
   baseVersion: 3,
-  chosen: false,
-  focusTargetIds: ["chip", "name"],
+  onChosen: () => {},
   preview: async () => ({ ok: true, changes: [], leaving: null, entering: ENTERING }),
   send: async () => ({ ok: true }),
   ...overrides,
@@ -233,58 +231,26 @@ describe("ChooseRevision", () => {
     expect(dialog.queryByRole("region", { name: "Comprobaciones" })).toBeNull();
   });
 
-  it("moves the focus to the chip and says so once the page shows it chosen", async () => {
-    /** The page, which shows the revision chosen once the action answers. */
-    function Page() {
-      const [chosen, setChosen] = useState(false);
-      const send = async () => {
-        setChosen(true);
-        return { ok: true as const };
-      };
-      return (
-        <>
-          <span id="chip" tabIndex={-1}>
-            Revisión elegida
-          </span>
-          <ChooseRevision {...props({ chosen, send })} />
-        </>
-      );
-    }
-    renderWithIntl(<Page />);
+  it("says it chose, and leaves the focus off the button, which goes with the choice", async () => {
+    const onChosen = vi.fn();
+    renderWithIntl(<ChooseRevision {...props({ onChosen })} />);
     const user = userEvent.setup();
     const dialog = await open(user);
     await dialog.findByText("Nada ha cambiado desde que se hizo");
     await user.click(dialog.getByRole("button", { name: "Elegir la revisión 1" }));
 
-    expect(document.activeElement?.id).toBe("chip");
-    expect(screen.getByRole("status")).toHaveTextContent("Revisión 1 elegida.");
-    expect(screen.queryByRole("button", { name: "Elegir esta revisión" })).toBeNull();
+    expect(onChosen).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Elegir esta revisión" })).not.toHaveFocus();
   });
 
-  it("moves the focus to the next target when the first cannot take it, the panel hidden", async () => {
-    function Page() {
-      const [chosen, setChosen] = useState(false);
-      const send = async () => {
-        setChosen(true);
-        return { ok: true as const };
-      };
-      return (
-        <>
-          {/* There, but it cannot take the focus, as the card's with its panel hidden. */}
-          <span id="chip">Revisión elegida</span>
-          <h1 id="name" tabIndex={-1}>
-            Plan A · Revisión 1
-          </h1>
-          <ChooseRevision {...props({ chosen, send })} />
-        </>
-      );
-    }
-    renderWithIntl(<Page />);
+  it("gives the focus back to the button when cancelled", async () => {
+    const onChosen = vi.fn();
+    renderWithIntl(<ChooseRevision {...props({ onChosen })} />);
     const user = userEvent.setup();
     const dialog = await open(user);
-    await dialog.findByText("Nada ha cambiado desde que se hizo");
-    await user.click(dialog.getByRole("button", { name: "Elegir la revisión 1" }));
+    await user.click(dialog.getByRole("button", { name: "Cancelar" }));
 
-    expect(document.activeElement?.id).toBe("name");
+    expect(onChosen).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Elegir esta revisión" })).toHaveFocus();
   });
 });

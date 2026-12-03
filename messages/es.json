@@ -1577,14 +1577,26 @@
     "title": "Revisión",
     "heading": "{scenario} · Revisión {number}",
     "openScenario": "Abrir el escenario",
-    "readOnly": "Solo lectura: una revisión nunca cambia.",
     "newer": "Este escenario tiene una revisión más nueva.",
     "newerShort": "Más nueva: revisión {number}",
     "tabsLabel": "Ficha de la revisión",
     "latest": "Ver la revisión {number}",
     "emptyTeam": "Esta revisión se guardó sin equipo.",
-    "chosen": "Revisión elegida",
-    "chosenOther": "La revisión elegida de este escenario es la {number}."
+    "chosenOther": "La revisión elegida de este escenario es la {number}.",
+    "decision": {
+      "chosen": {
+        "title": "Revisión {number} · la elegida",
+        "detail": "Es el compromiso de {project}."
+      },
+      "empty": {
+        "title": "Revisión sin equipo",
+        "detail": "Se guardó vacía: no se puede elegir."
+      },
+      "readOnly": {
+        "title": "Revisión {number} · solo lectura",
+        "detail": "Una revisión nunca cambia."
+      }
+    }
   },
   "ChooseRevision": {
     "button": "Elegir esta revisión",
