@@ -17,6 +17,7 @@ import { StoreSpy } from "@/test/store-spy";
 
 import { ScenarioEditor, ScenarioStoreProvider } from "./scenario-editor";
 import { ScenarioRevision } from "./save-revision";
+import { HISTORY_ID } from "@/components/revisions/history-id";
 
 // docs/domain.md, "When one is made": «Guardar revisión» saves a revision of the scenario as the
 // page shows it, with rate access only, and says which one it was.
@@ -37,13 +38,21 @@ function renderInEditor(
   {
     locale = "es",
     save = () => new Promise<SaveOutcome>(() => {}),
-  }: { locale?: "es" | "en"; save?: (request: SaveRequest) => Promise<SaveOutcome> } = {},
+    variant,
+    after,
+  }: {
+    locale?: "es" | "en";
+    save?: (request: SaveRequest) => Promise<SaveOutcome>;
+    variant?: "bar" | "box";
+    after?: React.ReactNode;
+  } = {},
 ) {
   const stores: ScenarioStore[] = [];
   renderWithIntl(
     <ScenarioStoreProvider>
       <ScenarioEditor scenarioId={seatId(99)} editing={{ basis, team, version: 3 }} save={save}>
-        <ScenarioRevision send={send} />
+        <ScenarioRevision send={send} variant={variant} />
+        {after}
         <StoreSpy onStore={(store) => void stores.push(store)} />
       </ScenarioEditor>
     </ScenarioStoreProvider>,
@@ -189,6 +198,31 @@ describe("ScenarioRevision", () => {
     act(() => vi.advanceTimersByTime(5000));
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     vi.useRealTimers();
+  });
+
+  it("in a box, where the history starts, it is a named outline button that saves the same", async () => {
+    const { send } = renderInEditor(ratesBasis, undefined, { variant: "box" });
+    const button = screen.getByRole("button", { name: "Guardar revisión" });
+    expect(button).toHaveAttribute("data-variant", "outline");
+    expect(button).not.toHaveAttribute("title");
+    expect(button.querySelector("span")).not.toHaveClass("lg:sr-only");
+
+    await userEvent.setup().click(button);
+    expect(send).toHaveBeenCalledWith({ scenarioId: seatId(99), baseVersion: 3 });
+  });
+
+  it("in a box, leaves the answer to the bar's button and moves the focus to the history", async () => {
+    const { send } = renderInEditor(ratesBasis, undefined, {
+      variant: "box",
+      // The history the page shows once the revision is saved.
+      after: <ol id={HISTORY_ID} tabIndex={-1} aria-label="Historial" />,
+    });
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Guardar revisión" }));
+
+    expect(send).toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByRole("list", { name: "Historial" })).toHaveFocus());
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("keeps a refusal until it is dismissed, and gives the focus back to the button", async () => {

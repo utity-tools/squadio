@@ -1563,6 +1563,8 @@
     "title": "Historial",
     "latest": "Última",
     "chosenNow": "Elegida",
+    "figures": "Cifras de la revisión {number}",
+    "difference": "Diferencia con la revisión {number}:",
     "empty": "Todavía no hay historial",
     "emptyHint": "«Guardar revisión» hace una foto del escenario, que aparecerá aquí.",
     "reason": {
@@ -1601,6 +1603,7 @@
   },
   "ChooseRevision": {
     "button": "Elegir esta revisión",
+    "rowButton": "Elegir",
     "title": "¿Elegir la revisión {number}?",
     "description": "La elección apunta a esta revisión con los valores con los que se hizo: su equipo, sus tarifas, su precio y su resultado no cambian.",
     "loading": "Comprobando qué ha cambiado…",

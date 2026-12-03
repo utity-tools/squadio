@@ -25,10 +25,12 @@ import { db } from "@/db/client";
 import { copyRevisionLink } from "@/db/copy-link";
 import { loadAlternativeOrigin } from "@/db/load-alternative-origin";
 import { loadRevision } from "@/db/load-revision";
+import { loadRevisionResults } from "@/db/load-revision-results";
 import { loadRevisions } from "@/db/load-revisions";
 import { currentAccessContext, currentMember } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { Link, redirect } from "@/i18n/navigation";
+import { revisionMargins } from "@/lib/revisions/revision-margins";
 import { revisionView } from "@/lib/revisions/revision-view";
 
 import { chooseRevision, previewChoice, proposeAlternative } from "./actions";
@@ -82,11 +84,21 @@ export default async function RevisionPage({
 
   // Nobody signs in to the demo or a visitor's copy, so its revisions are visitors'.
   const anonymous = asMember ? "formerMember" : "visitor";
-  // Who made each revision, when and why is open data, with or without rate access.
-  const [history, origin] = await Promise.all([
+  // Who made each revision, when and why is open data, with or without rate access; each one's
+  // figures are read only with it (ADR 0005).
+  const [history, origin, results] = await Promise.all([
     loadRevisions(db, context, revision.scenarioId),
     loadAlternativeOrigin(db, context, revision.scenarioId),
+    loadRevisionResults(db, context, revision.scenarioId),
   ]);
+  const choose = canChoose
+    ? {
+        baseVersion: scenario.version,
+        access: access === "none" ? ("none" as const) : undefined,
+        preview: previewChoice,
+        send: chooseRevision,
+      }
+    : undefined;
 
   return (
     <AppShell
@@ -155,16 +167,7 @@ export default async function RevisionPage({
                 revision={revision}
                 empty={view.team.length === 0}
                 query={suffix}
-                choose={
-                  canChoose
-                    ? {
-                        baseVersion: scenario.version,
-                        access: access === "none" ? "none" : undefined,
-                        preview: previewChoice,
-                        send: chooseRevision,
-                      }
-                    : undefined
-                }
+                choose={choose}
               />
             }
             result={<RevisionSummary scenario={view.summary} />}
@@ -175,6 +178,8 @@ export default async function RevisionPage({
                 anonymous={anonymous}
                 query={suffix}
                 current={revision.id}
+                margins={context.rateAccess ? revisionMargins(results) : undefined}
+                choose={choose}
               />
             }
           />

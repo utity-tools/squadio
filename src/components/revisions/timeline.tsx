@@ -22,6 +22,8 @@ export type TimelineStep = {
   text: ReactNode;
   at: Date;
   tags?: ReactNode;
+  /** Under the date: a revision's figures, with rate access. */
+  detail?: ReactNode;
 };
 
 const DOT = {
@@ -64,12 +66,26 @@ export function timelineLink(href: string, here = false) {
   };
 }
 
-/** The steps, as given, on one thread. `label` names the list. */
-export function Timeline({ steps, label }: { steps: readonly TimelineStep[]; label: string }) {
+/** The steps, as given, on one thread. `label` names the list; with an `id`, it can take the focus. */
+export function Timeline({
+  steps,
+  label,
+  id,
+}: {
+  steps: readonly TimelineStep[];
+  label: string;
+  id?: string;
+}) {
   const format = useFormatter();
   return (
     // role="list": Tailwind removes list-style, and Safari then drops the list's semantics.
-    <ol role="list" aria-label={label} className="flex flex-col">
+    <ol
+      role="list"
+      aria-label={label}
+      id={id}
+      tabIndex={id ? -1 : undefined}
+      className="flex flex-col rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       {steps.map((step, index) => {
         const Icon = step.icon;
         const last = index === steps.length - 1;
@@ -88,7 +104,7 @@ export function Timeline({ steps, label }: { steps: readonly TimelineStep[]; lab
             >
               <Icon className="size-4" />
             </span>
-            <div className="flex min-w-0 flex-col gap-1 pt-1 text-body leading-snug text-muted-foreground">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1 text-body leading-snug text-muted-foreground">
               <p>
                 {step.text}
                 {step.tags && (
@@ -104,6 +120,7 @@ export function Timeline({ steps, label }: { steps: readonly TimelineStep[]; lab
                   })}
                 </time>
               </p>
+              {step.detail}
             </div>
           </li>
         );

@@ -34,6 +34,7 @@ import { OrganizationLink } from "@/components/shell/organization-link";
 import { db } from "@/db/client";
 import { copyLink } from "@/db/copy-link";
 import { loadAlternativeOrigin } from "@/db/load-alternative-origin";
+import { loadRevisionResults } from "@/db/load-revision-results";
 import { loadRevisions } from "@/db/load-revisions";
 import { loadScenario } from "@/db/load-scenario";
 import { currentAccessContext, currentMember } from "@/db/request-access";
@@ -41,6 +42,7 @@ import { memberPageContext } from "@/db/scenario-writes";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
 import { madridToday } from "@/lib/bench/occupancy";
+import { revisionMargins } from "@/lib/revisions/revision-margins";
 
 import {
   duplicateScenario,
@@ -80,7 +82,12 @@ export default async function ScenarioPage({
     if (href) redirect({ href, locale: await currentLocale() });
     notFound();
   }
-  const revisions = await loadRevisions(db, context, id);
+  // Who, why and when is open data; each one's figures are read only with rate access (ADR 0005).
+  const [revisions, results] = await Promise.all([
+    loadRevisions(db, context, id),
+    loadRevisionResults(db, context, id),
+  ]);
+  const margins = context.rateAccess ? revisionMargins(results) : undefined;
   // Where an alternative came from (docs/domain.md, "Derived alternative"); open data.
   const origin = await loadAlternativeOrigin(db, context, id);
   // Nobody signs in to the demo or a visitor's copy, so its revisions are visitors'.
@@ -184,6 +191,12 @@ export default async function ScenarioPage({
                   origin={origin}
                   anonymous={anonymous}
                   query={accessQuery}
+                  margins={margins}
+                  // An empty history starts with a revision, which copies money (ADR 0005).
+                  emptyAction={
+                    context.rateAccess &&
+                    !readOnly && <ScenarioRevision send={saveRevision} variant="box" />
+                  }
                 />
               }
             />

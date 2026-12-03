@@ -9,6 +9,7 @@ import { expect, test } from "./support/signed-in";
 import {
   decisionBox,
   historySteps,
+  historyTimeline,
   openHistory,
   openResult,
   revisionDecision,
@@ -130,6 +131,60 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   await expect(node(page, "DevOps engineer")).toHaveCount(0);
 });
 
+test("another revision is chosen from the history on a revision's page, which shows each one's figures", async ({
+  page,
+}) => {
+  // Revision 1 of Plan A, then revision 2 without the DevOps engineer.
+  await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
+  await expectHydrated(node(page, "Project manager"));
+  await banner(page).getByRole("button", { name: "Guardar revisión" }).click();
+  await expectOnCopy(page, GUIDE_SCENARIO);
+  await openHistory(page);
+  await expect(revisionLines(page)).toHaveCount(1);
+  await expectHydrated(node(page, "DevOps engineer"));
+  await remove(page, "DevOps engineer");
+  await banner(page).getByRole("button", { name: "Guardar revisión" }).click();
+  await expect(revisionLines(page)).toHaveCount(2);
+
+  // With rate access the card's history shows each one's net margin and the difference, and leads
+  // to each revision's page to choose it.
+  const [second, first] = [revisionLines(page).nth(0), revisionLines(page).nth(1)];
+  await expect(second).toContainText(/\d\s€ · [\d,]+\s%Diferencia con la revisión 1:\s[+-]/);
+  await expect(first).toContainText(/\d\s€ · [\d,]+\s%/);
+  await expect(first).not.toContainText("Diferencia");
+  // Every revision's figures take the width of the history, whatever their text.
+  const widths = await revisionLines(page)
+    .locator("[data-slot='revision-figures']")
+    .evaluateAll((boxes) => boxes.map((box) => box.getBoundingClientRect().width));
+  expect(widths).toHaveLength(2);
+  expect(widths[0]).toBe(widths[1]);
+  await expect(historyTimeline(page).getByRole("button")).toHaveCount(0);
+
+  await second.getByRole("link", { name: "revisión 2", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan A · Revisión 2");
+  await openHistory(page);
+  const rowChoice = revisionLines(page)
+    .nth(1)
+    .getByRole("button", { name: "Elegir la revisión 1" });
+  await expectHydrated(rowChoice);
+  // The page's own revision is offered it in its decision box, not in its row.
+  await expect(revisionLines(page).nth(0).getByRole("button")).toHaveCount(0);
+  await expectAccessible(page);
+
+  await rowChoice.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "¿Elegir la revisión 1?" });
+  await dialog.getByRole("button", { name: "Elegir la revisión 1" }).click();
+
+  await expect(dialog).toHaveCount(0);
+  const chosenFigures = revisionLines(page).nth(1).locator("[data-slot='revision-figures']");
+  await expect(chosenFigures).toBeFocused();
+  await expect(chosenFigures).toHaveClass(/border-brand-solid/);
+  await expect(revisionLines(page).nth(1).getByText("Elegida", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Elegir la revisión 1" })).toHaveCount(0);
+  await expectAccessible(page);
+});
+
 test("a member reads that the demo's delivery revision is the chosen one, with nothing to choose", async ({
   page,
   signInAs,
@@ -152,5 +207,10 @@ test("a viewer, or a page without rate access, is not offered to choose a revisi
   // Who chose is open data: the viewer reads that it is the chosen one.
   await expect(revisionDecision(page)).toHaveAccessibleName("Revisión 1 · la elegida");
   await expect(page.getByRole("button", { name: "Elegir esta revisión" })).toHaveCount(0);
+  // Its history is open data only: no figures, and no choice on any row.
+  await openHistory(page);
+  await expect(revisionLines(page)).toHaveCount(1);
+  await expect(historyTimeline(page)).not.toContainText("€");
+  await expect(historyTimeline(page).getByRole("button")).toHaveCount(0);
   await expectAccessible(page);
 });

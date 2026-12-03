@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 
+import { focusFirst } from "@/components/decisions/focus";
+import { HISTORY_ID } from "@/components/revisions/history-id";
 import { Button } from "@/components/ui/button";
 import type { RevisionRequest } from "@/lib/scenarios/store";
 
@@ -34,6 +36,11 @@ const ANNOUNCE_DELAY_MS = 100;
 export type ScenarioRevisionProps = {
   /** The Server Action that saves a revision; a fake in tests. */
   send: (request: RevisionRequest) => Promise<unknown>;
+  /**
+   * Where it stands: the bar, an icon from lg; or the box that starts an empty history (the design
+   * system's D-07), a named outline button.
+   */
+  variant?: "bar" | "box";
 };
 
 /** How long a success note floats under the button; a refusal stays until it is dismissed. */
@@ -48,7 +55,7 @@ const NOTE_MS = 5000;
  * lg (ADR 0017), and its answer floats under it, so the bar never moves: a success for a moment, a
  * refusal until the next action or until it is dismissed.
  */
-export function ScenarioRevision({ send }: ScenarioRevisionProps) {
+export function ScenarioRevision({ send, variant = "bar" }: ScenarioRevisionProps) {
   const t = useTranslations("SaveRevision");
   const store = useScenarioStore();
   const view = useScenarioView();
@@ -85,9 +92,35 @@ export function ScenarioRevision({ send }: ScenarioRevisionProps) {
   const save = async () => {
     if (busy) return;
     setBusy(true);
-    await store.getState().saveRevision(send);
+    const answer = await store.getState().saveRevision(send);
     setBusy(false);
+    // The box goes once the history shows the revision: the focus follows it there, frame by
+    // frame until the page draws it, for a second at most.
+    if (variant === "box" && answer.ok) {
+      let frames = 60;
+      const follow = () => {
+        if (!focusFirst([HISTORY_ID]) && --frames > 0) requestAnimationFrame(follow);
+      };
+      follow();
+    }
   };
+
+  if (variant === "box") {
+    // The bar's button, on the same page, says the answer: said here too, it would be heard twice.
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-disabled={busy || undefined}
+        onClick={() => void save()}
+        className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+      >
+        <BookmarkPlusIcon aria-hidden="true" />
+        <span>{t(busy ? "busy" : "button")}</span>
+      </Button>
+    );
+  }
 
   return (
     <span className="relative inline-flex">
