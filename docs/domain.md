@@ -1215,13 +1215,19 @@ The scenario's **revision history**, on its card's «Historial» tab and on each
 lists its revisions newest first (not the page's undo history, [History, undo and redo](#history-undo-and-redo)): who made each, why and when, and where an alternative came from. That much is open
 data, read the same with or without rate access.
 
-**With rate access** each revision also shows its stored net margin, in euros and as a %, with its
-status against today's target (rule b), and its **difference**: its net margin minus that of the
-revision numbered just before it, in cents, so a positive difference is a better margin. Revision 1
+**With rate access** each revision also shows its stored net margin, in euros and as a %, and its
+**difference**: its net margin minus that of the revision numbered just before it, in cents, so a
+positive difference is a better margin. Its status is not repeated there: the chosen one is marked,
+and a revision's own page judges it against today's target (rule b). Revision 1
 has no difference, and neither has a revision when its net margin or the previous one's is
 undetermined ([Partial results](#partial-results)): it would be a figure made from a missing one.
 Revisions are numbered without gaps ([Retention](#retention)), so the previous one is always
 there. The figures are the stored ones, never recalculated, whatever rules version made them.
+
+On a revision's page, whoever may choose (see [Choosing a revision](#choosing-a-revision)) is
+offered «Elegir» on each other revision that is not chosen; the page's own revision is offered it in
+its decision box. The scenario's card links each revision to its page, where it is chosen: choosing
+there never mixes with the team being edited.
 
 **Without rate access** the database returns no restricted part, so the list shows no figure and
 offers no choice.
