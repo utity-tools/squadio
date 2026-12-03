@@ -66,4 +66,20 @@ describe("DecisionBox", () => {
 
     await expectNoAxeViolations();
   });
+
+  it("takes the focus by its id, as a group named by its title and described by its detail", () => {
+    render(<DecisionBox id="decision" tone="chosen" title="Chosen" detail="Team locked." />);
+
+    const box = screen.getByRole("group", { name: "Chosen" });
+    expect(box).toHaveAttribute("id", "decision");
+    expect(box).toHaveAccessibleDescription("Team locked.");
+    box.focus();
+    expect(box).toHaveFocus();
+  });
+
+  it("is no group and takes no focus without an id", () => {
+    render(<DecisionBox tone="ready" title="Ready" detail="Why" />);
+
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+  });
 });
