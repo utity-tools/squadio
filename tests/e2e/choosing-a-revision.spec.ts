@@ -6,7 +6,13 @@ import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
 import { expect, test } from "./support/signed-in";
-import { historySteps, openHistory, openResult } from "./support/scenario-card";
+import {
+  decisionBox,
+  historySteps,
+  openHistory,
+  openResult,
+  revisionDecision,
+} from "./support/scenario-card";
 
 // docs/domain.md, "Choosing a revision", and ADR 0013: «Elegir esta revisión» on a revision's page
 // lists what changed since it was made, the change check, and moves the scenario's choice to it on
@@ -30,8 +36,7 @@ const banner = (page: Page) => page.getByRole("region", { name: "Datos del escen
 const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
 const revisionLines = historySteps;
 const chooseButton = (page: Page) =>
-  banner(page).getByRole("button", { name: "Elegir esta revisión" });
-const chosenChip = (page: Page) => rail(page).getByText("Revisión elegida", { exact: true });
+  revisionDecision(page).getByRole("button", { name: "Elegir esta revisión" });
 const tree = (page: Page) => page.getByRole("application", { name: "Árbol del equipo" });
 const node = (page: Page, name: string) =>
   tree(page).getByRole("button", { name: new RegExp(`^${name}\\s*,`) });
@@ -97,7 +102,8 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   await page.keyboard.press("Enter");
 
   await expect(dialog).toHaveCount(0);
-  await expect(chosenChip(page)).toBeFocused();
+  await expect(revisionDecision(page)).toHaveAccessibleName("Revisión 1 · la elegida");
+  await expect(revisionDecision(page)).toBeFocused();
   await expect(chooseButton(page)).toHaveCount(0);
   await expectAccessible(page);
 
@@ -116,33 +122,12 @@ test("an older revision is chosen after the check lists the team saved since (Ol
 
   // Unchosen, the team saved since comes back, without the DevOps engineer.
   await page.goto(`${new URL(page.url()).pathname}?view=tree`);
-  await expectHydrated(banner(page).getByRole("button", { name: "Quitar la elección" }));
+  await expectHydrated(decisionBox(page).getByRole("button", { name: "Quitar la elección" }));
   await expect(node(page, "DevOps engineer")).toBeVisible();
-  await banner(page).getByRole("button", { name: "Quitar la elección" }).click();
+  await decisionBox(page).getByRole("button", { name: "Quitar la elección" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Quitar la elección" }).click();
   await expect(node(page, "Project manager")).toBeVisible();
   await expect(node(page, "DevOps engineer")).toHaveCount(0);
-});
-
-test("chosen with the panel hidden, the focus goes to the revision's name", async ({ page }) => {
-  await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
-  await expectHydrated(node(page, "Project manager"));
-  await banner(page).getByRole("button", { name: "Guardar revisión" }).click();
-  await expectOnCopy(page, GUIDE_SCENARIO);
-  await openHistory(page);
-  await revisionLines(page).first().getByRole("link", { name: "revisión 1", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plan A · Revisión 1");
-  await expectHydrated(chooseButton(page));
-
-  await page.getByRole("button", { name: "Ocultar el panel" }).click();
-  await expect(rail(page)).toBeHidden();
-  await chooseButton(page).click();
-  const dialog = page.getByRole("dialog", { name: "¿Elegir la revisión 1?" });
-  await expect(dialog.getByRole("status")).toHaveText(/desde que se hizo$/);
-  await dialog.getByRole("button", { name: "Elegir la revisión 1" }).click();
-
-  await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
 test("a member reads that the demo's delivery revision is the chosen one, with nothing to choose", async ({
@@ -152,7 +137,7 @@ test("a member reads that the demo's delivery revision is the chosen one, with n
   const member = await signInAs("member");
   await page.goto(`/revisions/${copyId(DELIVERY_REVISION, member.organizationId)}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Delivery plan · Revisión 1");
-  await expect(chosenChip(page)).toBeVisible();
+  await expect(revisionDecision(page)).toHaveAccessibleName("Revisión 1 · la elegida");
   await expect(chooseButton(page)).toHaveCount(0);
 });
 
@@ -165,7 +150,7 @@ test("a viewer, or a page without rate access, is not offered to choose a revisi
   await page.goto(`/revisions/${revision}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Delivery plan · Revisión 1");
   // Who chose is open data: the viewer reads that it is the chosen one.
-  await expect(chosenChip(page)).toBeVisible();
+  await expect(revisionDecision(page)).toHaveAccessibleName("Revisión 1 · la elegida");
   await expect(page.getByRole("button", { name: "Elegir esta revisión" })).toHaveCount(0);
   await expectAccessible(page);
 });

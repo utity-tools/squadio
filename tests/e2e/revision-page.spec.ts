@@ -3,7 +3,12 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
-import { historySteps, historyTimeline, openHistory } from "./support/scenario-card";
+import {
+  historySteps,
+  historyTimeline,
+  openHistory,
+  revisionDecision,
+} from "./support/scenario-card";
 
 // docs/domain.md, "Sharing a revision", and ADR 0013 with its amendment of 2026-11-23: a revision's
 // page shows it read only, as stored; with rate access its result, without it no money; and when
@@ -25,8 +30,9 @@ const outcome = (page: Page) =>
   details(page)
     .getByRole("status")
     .filter({ hasText: /Revisión|revisión/ });
-/** The card's note, and the bar's link: both say a newer revision exists. */
-const newer = (page: Page) => rail(page).getByRole("note");
+/** The card's decision box, and the bar's link: both say a newer revision exists. */
+const newer = (page: Page) =>
+  revisionDecision(page).filter({ hasText: "Este escenario tiene una revisión más nueva." });
 const newerInBar = (page: Page) => details(page).getByRole("link", { name: /^Más nueva/ });
 /** The team's other view: the page opens on the tree. */
 const openTable = async (page: Page) => {
@@ -58,7 +64,7 @@ test("the demo's revision opens from the scenario's history, read only, with its
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Delivery plan · Revisión 1");
   await expect(rail(page).getByTestId("revision-meta")).toContainText("visitante");
   await expect(rail(page).getByTestId("revision-meta")).toContainText("elegida");
-  await expect(rail(page).getByText("Solo lectura: una revisión nunca cambia.")).toBeVisible();
+  await expect(revisionDecision(page)).toHaveAccessibleName("Revisión 1 · la elegida");
   await expect(newer(page)).toHaveCount(0);
   await expect(newerInBar(page)).toHaveCount(0);
   // Both views, with nothing to edit in either.
@@ -136,9 +142,8 @@ test("an older revision says a newer one exists and links to it", async ({ page 
   await expect(outcome(page)).toHaveText("Revisión 2 guardada");
 
   await page.goto(firstHref ?? "/");
-  await expect(newer(page)).toHaveText(
-    "Este escenario tiene una revisión más nueva. Ver la revisión 2",
-  );
+  await expect(revisionDecision(page)).toHaveAccessibleName("Revisión 1 · solo lectura");
+  await expect(newer(page)).toContainText("Ver la revisión 2");
   // Revision 1 keeps the team it stored.
   await expect(teamTree(page)).toContainText("Tech lead");
   // With the panel hidden, the bar still leads to it.

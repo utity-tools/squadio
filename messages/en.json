@@ -1577,14 +1577,26 @@
     "title": "Revision",
     "heading": "{scenario} · Revision {number}",
     "openScenario": "Open the scenario",
-    "readOnly": "Read only: a revision never changes.",
     "newer": "This scenario has a newer revision.",
     "newerShort": "Newer: revision {number}",
     "tabsLabel": "Revision card",
     "latest": "See revision {number}",
     "emptyTeam": "This revision was saved without a team.",
-    "chosen": "Chosen revision",
-    "chosenOther": "This scenario's chosen revision is revision {number}."
+    "chosenOther": "This scenario's chosen revision is revision {number}.",
+    "decision": {
+      "chosen": {
+        "title": "Revision {number} · the chosen one",
+        "detail": "It is {project}'s commitment."
+      },
+      "empty": {
+        "title": "Revision without a team",
+        "detail": "It was saved empty: it cannot be chosen."
+      },
+      "readOnly": {
+        "title": "Revision {number} · read only",
+        "detail": "A revision never changes."
+      }
+    }
   },
   "ChooseRevision": {
     "button": "Choose this revision",

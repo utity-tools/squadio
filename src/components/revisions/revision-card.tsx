@@ -1,16 +1,11 @@
-import { CircleCheckIcon, HistoryIcon, LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { Chip } from "@/components/ui/chip";
 import { LineTabs } from "@/components/ui/line-tabs";
 import type { LoadedRevision } from "@/db/load-revision";
 import { Link } from "@/i18n/navigation";
 
 import { type AnonymousAuthor, RevisionMeta } from "./revision-meta";
-
-/** The chip that says a revision is the chosen one, which choosing it moves the focus to. */
-export const CHOSEN_CHIP_ID = "revision-chosen";
 
 export type RevisionCardProps = {
   revision: Pick<
@@ -30,6 +25,8 @@ export type RevisionCardProps = {
   query: string;
   /** The organization, as the app's switcher or the demo's name: it reads the request. */
   organization?: ReactNode;
+  /** Where the revision stands and its choice: the decision box (ADR 0017, 2026-12-03). */
+  decision: ReactNode;
   /** The result, the tab it opens on. */
   result: ReactNode;
   /** The scenario's revisions. */
@@ -38,24 +35,24 @@ export type RevisionCardProps = {
 
 /**
  * A revision's card, at the top of the right panel, as the scenario's (ADR 0017; docs/domain.md,
- * "Sharing a revision"): its project and scenario, its number, whether it is the chosen one, who
- * made it, when and why, and, when the scenario has a newer or another chosen revision, a link to
- * it, never what changed. Then its result and the scenario's history, in tabs. Open data but the
- * result: it shows with or without rate access.
+ * "Sharing a revision"): its project and scenario, its number, who made it, when and why, then its
+ * decision box, which says whether it is the chosen one or links to a newer or another chosen
+ * revision, never what changed. Then its result and the scenario's history, in tabs. Open data
+ * but the result: it shows with or without rate access.
  */
 export function RevisionCard({
   revision,
   anonymous,
   query,
   organization,
+  decision,
   result,
   history,
 }: RevisionCardProps) {
   const t = useTranslations("RevisionPage");
   const card = useTranslations("ScenarioCard");
   const revisions = useTranslations("Revisions");
-  const { scenario, latest, chosen } = revision;
-  const isChosen = chosen?.id === revision.id;
+  const { scenario } = revision;
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,57 +68,17 @@ export function RevisionCard({
           <span aria-hidden>›</span>
           <PlaceLink href={`/scenarios/${revision.scenarioId}${query}`}>{scenario.name}</PlaceLink>
         </p>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
-          <p className="font-heading text-page/tight font-semibold">
-            {revisions("number", { number: revision.number })}
-          </p>
-          {isChosen && (
-            // The focus lands here once «Elegir esta revisión» has chosen it.
-            <Chip id={CHOSEN_CHIP_ID} tone="chosen" tabIndex={-1}>
-              <CircleCheckIcon aria-hidden />
-              {t("chosen")}
-            </Chip>
-          )}
-        </div>
+        {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
+        <p className="font-heading text-page/tight font-semibold">
+          {revisions("number", { number: revision.number })}
+        </p>
         <RevisionMeta
           data-testid="revision-meta"
           revision={revision}
           anonymous={anonymous}
           className="text-small text-muted-foreground"
         />
-        <p className="flex items-start gap-1.5 text-small text-muted-foreground">
-          <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-          <span>{t("readOnly")}</span>
-        </p>
-        {latest.id !== revision.id && (
-          <div role="note" className="flex items-start gap-1.5 text-small">
-            <HistoryIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-status-warn" />
-            <p>
-              {t("newer")}{" "}
-              <Link
-                href={`/revisions/${latest.id}${query}`}
-                className="font-medium underline underline-offset-4"
-              >
-                {t("latest", { number: latest.number })}
-              </Link>
-            </p>
-          </div>
-        )}
-        {chosen && !isChosen && (
-          <div className="flex items-start gap-1.5 text-small">
-            <CircleCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <p>
-              {t("chosenOther", { number: chosen.number })}{" "}
-              <Link
-                href={`/revisions/${chosen.id}${query}`}
-                className="font-medium underline underline-offset-4"
-              >
-                {t("latest", { number: chosen.number })}
-              </Link>
-            </p>
-          </div>
-        )}
+        <div className="mt-2">{decision}</div>
       </div>
       <LineTabs
         label={t("tabsLabel")}

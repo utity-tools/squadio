@@ -14,6 +14,9 @@ export const scenarioCard = (page: Page) => page.locator("#scenario-card");
  */
 export const decisionBox = (page: Page) => page.locator("#scenario-decision:visible");
 
+/** A revision's decision box: chosen, read only or without a team, and its choice (I-08). */
+export const revisionDecision = (page: Page) => page.locator("#revision-decision:visible");
+
 /** The «Historial» tab's timeline: the scenario's revisions, newest first, then its origin. */
 export const historyTimeline = (page: Page) => page.getByRole("list", { name: "Historial" });
 

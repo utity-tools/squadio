@@ -1,11 +1,11 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
-import { CHOSEN_CHIP_ID, RevisionCard, type RevisionCardProps } from "./revision-card";
+import { RevisionCard, type RevisionCardProps } from "./revision-card";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
@@ -16,8 +16,8 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 // docs/domain.md, "Sharing a revision", and ADR 0017: the revision's card says which revision it
-// is, who made it, when and why, whether it is the chosen one, and when the scenario has a newer
-// one, without saying what changed; then its result and the history in tabs. Synthetic data only.
+// is, who made it, when and why, then where it stands in its decision box; then its result and the
+// history in tabs. Synthetic data only.
 
 const SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
 const PROJECT = "6d656d6f-0000-4000-8000-000000000100";
@@ -39,6 +39,7 @@ const props = (overrides: Partial<RevisionCardProps["revision"]> = {}): Revision
   },
   anonymous: "formerMember",
   query: "",
+  decision: <p>La caja de decisión</p>,
   result: <p>El resultado</p>,
   history: <p>Las revisiones</p>,
 });
@@ -47,7 +48,7 @@ const plain = (element: Element) =>
   (element.textContent ?? "").replace(/[\u00a0\u202f\u2009]/g, " ");
 
 describe("RevisionCard", () => {
-  it("names the revision, with who made it, when in Madrid and why, and that it is read only", () => {
+  it("names the revision, with who made it, when in Madrid and why, then its decision box", () => {
     renderWithIntl(<RevisionCard {...props()} organization={<span>Consultora Norte</span>} />);
 
     // The bar's name is the page's h1: it stays when the panel is hidden.
@@ -56,7 +57,7 @@ describe("RevisionCard", () => {
     expect(plain(screen.getByTestId("revision-meta"))).toMatch(
       /^28 oct 2026, 13:00.*Ada Synthetic.*guardada$/,
     );
-    expect(screen.getByText("Solo lectura: una revisión nunca cambia.")).toBeTruthy();
+    expect(screen.getByText("La caja de decisión")).toBeTruthy();
     expect(screen.getByText("Consultora Norte").parentElement).toHaveClass("max-lg:hidden");
   });
 
@@ -71,40 +72,6 @@ describe("RevisionCard", () => {
       "href",
       `/scenarios/${SCENARIO}?access=none`,
     );
-  });
-
-  it("says it is the chosen revision, in a chip that can take the focus, still read only", () => {
-    renderWithIntl(<RevisionCard {...props({ chosen: { id: FIRST, number: 1 } })} />);
-
-    const chip = screen.getByText("Revisión elegida");
-    expect(chip).toHaveAttribute("id", CHOSEN_CHIP_ID);
-    expect(chip).toHaveAttribute("tabindex", "-1");
-    expect(chip).toHaveAttribute("data-tone", "chosen");
-    // Its focus is seen: a keyboard choice lands here.
-    expect(chip).not.toHaveClass("outline-none");
-    expect(screen.getByText("Solo lectura: una revisión nunca cambia.")).toBeTruthy();
-  });
-
-  it("names and links another chosen revision", () => {
-    renderWithIntl(<RevisionCard {...props({ chosen: { id: SECOND, number: 2 } })} />);
-
-    expect(screen.queryByText("Revisión elegida")).toBeNull();
-    expect(screen.getByText(/La revisión elegida de este escenario es la 2/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Ver la revisión 2" })).toHaveAttribute(
-      "href",
-      `/revisions/${SECOND}`,
-    );
-  });
-
-  it("says when the scenario has a newer revision and links to it, not what changed", () => {
-    const { unmount } = renderWithIntl(<RevisionCard {...props()} />);
-    expect(screen.queryByRole("note")).toBeNull();
-    unmount();
-
-    renderWithIntl(<RevisionCard {...props({ latest: { id: SECOND, number: 2 } })} />);
-    const note = screen.getByRole("note");
-    expect(plain(note)).toBe("Este escenario tiene una revisión más nueva. Ver la revisión 2");
-    expect(within(note).getByRole("link")).toHaveAttribute("href", `/revisions/${SECOND}`);
   });
 
   it("opens on the result, and the arrow keys reach the history", async () => {
@@ -125,7 +92,6 @@ describe("RevisionCard", () => {
 
     expect(screen.getByText("Revision 1")).toBeTruthy();
     expect(plain(screen.getByTestId("revision-meta"))).toContain("visitor");
-    expect(screen.getByText("Read only: a revision never changes.")).toBeTruthy();
   });
 
   it("has no accessibility violations", async () => {

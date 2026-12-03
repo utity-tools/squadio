@@ -6,11 +6,11 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { CurrentAccount } from "@/components/account/current-account";
-import { ChooseRevision } from "@/components/revisions/choose-revision";
 import { ProposeAlternative } from "@/components/revisions/propose-alternative";
 import { HistoryTimeline } from "@/components/revisions/history-timeline";
-import { CHOSEN_CHIP_ID, RevisionCard } from "@/components/revisions/revision-card";
-import { REVISION_NAME_ID, RevisionBarName } from "@/components/revisions/revision-header";
+import { RevisionCard } from "@/components/revisions/revision-card";
+import { RevisionDecision } from "@/components/revisions/revision-decision";
+import { RevisionBarName } from "@/components/revisions/revision-header";
 import { RevisionSummary } from "@/components/revisions/revision-summary";
 import { RevisionTeam } from "@/components/revisions/revision-team";
 import { RailToggle } from "@/components/scenario/rail-toggle";
@@ -32,9 +32,6 @@ import { Link, redirect } from "@/i18n/navigation";
 import { revisionView } from "@/lib/revisions/revision-view";
 
 import { chooseRevision, previewChoice, proposeAlternative } from "./actions";
-
-/** Where the focus goes once a revision is chosen: its chip, or the bar's name with no panel. */
-const FOCUS_TARGET_IDS = [CHOSEN_CHIP_ID, REVISION_NAME_ID];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("RevisionPage");
@@ -138,18 +135,6 @@ export default async function RevisionPage({
             {canPropose && (
               <ProposeAlternative revisionId={revision.id} send={proposeAlternative} />
             )}
-            {canChoose && (
-              <ChooseRevision
-                revisionId={revision.id}
-                number={revision.number}
-                baseVersion={scenario.version}
-                chosen={revision.chosen?.id === revision.id}
-                access={access === "none" ? "none" : undefined}
-                focusTargetIds={FOCUS_TARGET_IDS}
-                preview={previewChoice}
-                send={chooseRevision}
-              />
-            )}
             <RailToggle />
           </>
         }
@@ -164,6 +149,23 @@ export default async function RevisionPage({
               <Suspense>
                 <CurrentOrganization />
               </Suspense>
+            }
+            decision={
+              <RevisionDecision
+                revision={revision}
+                empty={view.team.length === 0}
+                query={suffix}
+                choose={
+                  canChoose
+                    ? {
+                        baseVersion: scenario.version,
+                        access: access === "none" ? "none" : undefined,
+                        preview: previewChoice,
+                        send: chooseRevision,
+                      }
+                    : undefined
+                }
+              />
             }
             result={<RevisionSummary scenario={view.summary} />}
             history={
