@@ -5,7 +5,7 @@ import { copyId } from "@/lib/visitors/copy-id";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
 import { expect, test } from "./support/signed-in";
-import { scenarioCard } from "./support/scenario-card";
+import { decisionBox, scenarioCard } from "./support/scenario-card";
 
 // docs/domain.md, "Derived alternative", and ADR 0013: «Proponer alternativa» on a revision makes a
 // new draft of its project from the revision's team and extra costs and opens it in the editor,
@@ -59,7 +59,8 @@ test("a member proposes an alternative from a revision and lands in its editor",
     /^Synthetic member propuso esta alternativa a partir de Delivery plan · revisión 1\W/,
   );
   // A draft, which the member edits and can choose.
-  await expect(details(page).getByRole("button", { name: "Elegir escenario" })).toBeVisible();
+  await expect(decisionBox(page)).toHaveAccessibleName("Alternativa por revisar");
+  await expect(decisionBox(page).getByRole("button", { name: "Elegir escenario" })).toBeVisible();
   await expectAccessible(page);
 
   // The revision stays as it was, and the alternative links back to it.

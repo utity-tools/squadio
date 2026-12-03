@@ -26,10 +26,11 @@ export function AlternativeOrigin({ origin, anonymous, query = "" }: Alternative
 
   const author = origin.author ?? revisions(`anonymous.${anonymous}`);
 
-  // One line in the scenario's card, as a pull request's «wants to merge … from …» (ADR 0017):
-  // who proposed it, from which revision, as a reference to it, and when.
+  // One line in the scenario's decision box, as a pull request's «wants to merge … from …» (ADR
+  // 0017): who proposed it, from which revision, as a reference to it, and when. A span, since the
+  // box's detail is a paragraph.
   return (
-    <p role="note" className="text-small leading-relaxed text-muted-foreground">
+    <span role="note" className="text-small leading-relaxed text-muted-foreground">
       <GitBranchIcon aria-hidden className="me-1 inline size-4 align-[-0.125rem] text-alt" />
       {revision ? (
         t.rich("proposed", {
@@ -64,6 +65,6 @@ export function AlternativeOrigin({ origin, anonymous, query = "" }: Alternative
           timeZone: "Europe/Madrid",
         })}
       </time>
-    </p>
+    </span>
   );
 }

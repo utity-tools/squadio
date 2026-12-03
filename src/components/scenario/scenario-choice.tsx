@@ -7,12 +7,14 @@ import { useStore } from "zustand";
 
 import { type Side, Swap, useRevisionSide } from "@/components/decisions/choice-sides";
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { focusFirst } from "@/components/decisions/focus";
 import { StaysAndChanges } from "@/components/decisions/stays-and-changes";
 import { Button } from "@/components/ui/button";
 import type { ChoiceSide } from "@/lib/revisions/choice-side";
 import type { ChoiceRequest, SaveStatus } from "@/lib/scenarios/store";
 import { ledger } from "@/lib/summary/summary";
 
+import { SCENARIO_DECISION_ID, useMissingRates } from "./scenario-decision";
 import { usePendingChoice, useScenarioStore, useScenarioView } from "./scenario-editor";
 
 /** The refusals the dialog names; anything else is a choice that failed. */
@@ -67,14 +69,15 @@ export type ScenarioChoiceProps = {
 };
 
 /**
- * "Choose scenario" in the header, or "Unchoose" on a chosen one (docs/domain.md, "Choosing a
+ * "Choose scenario" in the decision box, or "Unchoose" on a chosen one (docs/domain.md, "Choosing a
  * scenario", and the design system's D-03 and D-04): with rate access only. Choosing is confirmed
  * in a dialog that faces the project's chosen revision, which leaves (rule i), with the result the
  * page shows, which enters, and says what its revision keeps; unchoosing, in one that says in rows
  * what stays and what changes. A team with a category without a rate cannot be chosen (rule k), so
  * its dialog says why and offers no confirmation. The choice waits for the changes to be saved, and
  * a refusal is said in the dialog, which stays open. Once the page shows the choice made, also on
- * the copy's page after a first choice, the focus goes back to the button and a status says so.
+ * the copy's page after a first choice, the focus goes to the decision box, or back to the button
+ * without one, and a status says so.
  */
 export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProps) {
   const t = useTranslations("ScenarioChoice");
@@ -82,12 +85,13 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
   const store = useScenarioStore();
   const view = useScenarioView();
   const pendingChoiceRef = usePendingChoice();
-  const categories = useStore(store, (state) => state.basis.categories);
   const saveStatus = useStore(store, (state) => state.saveStatus);
   // After a first choice the store holds the copy's id while the template's page is still shown.
   const moving = useStore(store, (state) => state.scenarioId !== scenarioId);
   const unsaved = useStore(store, (state) => state.history.pending.length > 0);
   const trigger = useRef<HTMLButtonElement>(null);
+  // A choice made closes the dialog without giving the focus back: the page moves it to the box.
+  const made = useRef(false);
   const status = useRef<HTMLParagraphElement>(null);
   const noteId = useId();
   const emptyId = useId();
@@ -95,6 +99,7 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<{ reason: Refusal; attempt: number } | null>(null);
   const [leaving, setLeaving] = useState<ScenarioPreviewAnswer | null>(null);
+  const missingNames = useMissingRates();
   const { name, chosen, otherChosen } = view.scenario;
   // The revision that would leave is read when the dialog opens, so it is today's; with no other
   // scenario chosen there is none to read.
@@ -117,21 +122,13 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
   useEffect(() => {
     if (open || moving || pendingChoiceRef.current !== chosen) return;
     pendingChoiceRef.current = null;
-    trigger.current?.focus();
+    if (!focusFirst([SCENARIO_DECISION_ID])) trigger.current?.focus();
     // Written once the region is on the page, so a region the move just mounted is heard too.
     if (status.current) status.current.textContent = t(chosen ? "chosen" : "unchosen", { name });
   }, [open, moving, chosen, name, pendingChoiceRef, t]);
 
   // Without rate access there is nothing to freeze, and the server refuses it too (ADR 0005).
   if (!view.rateAccess) return null;
-  const missing = chosen
-    ? []
-    : view.result.warnings.flatMap((warning) =>
-        warning.code === "missingRate" ? warning.categoryIds : [],
-      );
-  const missingNames = categories
-    .filter((category) => missing.includes(category.id))
-    .map((category) => category.name);
   // A team of no one commits to nothing: the button says when it can be chosen.
   const empty = !chosen && view.team.length === 0;
   const action = chosen ? "unchoose" : "choose";
@@ -146,6 +143,7 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
     const answer = await store.getState().setChoice(!chosen, send);
     setBusy(false);
     if (answer.ok) {
+      made.current = true;
       setRefusal(null);
       // The next opening reads the revision that leaves again: this one has just changed.
       setLeaving(null);
@@ -215,6 +213,11 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
         }
         cancelLabel={t("cancel")}
         closeLabel={t("close")}
+        onCloseAutoFocus={(event) => {
+          if (!made.current) return;
+          made.current = false;
+          event.preventDefault();
+        }}
       >
         {!blocked &&
           (chosen ? (
@@ -233,9 +236,10 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
         )}
       </DecisionDialog>
       {empty && (
-        <p id={emptyId} className="max-w-40 text-caption/tight text-muted-foreground">
+        // The box says the team is empty: the button's reason is only heard.
+        <span id={emptyId} className="sr-only">
           {t("choose.emptyTeam")}
-        </p>
+        </span>
       )}
     </>
   );

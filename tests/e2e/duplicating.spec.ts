@@ -2,6 +2,7 @@ import { type Page, expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { decisionBox } from "./support/scenario-card";
 
 // docs/domain.md, "Duplicating a scenario": «Duplicar» makes a draft copy of a scenario, with its
 // team and extra costs, and opens it in the editor; with rate access only. The demo template is
@@ -49,7 +50,7 @@ test("duplicating the guide scenario from its header opens a draft with the same
   await expect(page).not.toHaveURL(new RegExp(GUIDE_SCENARIO));
   expect(await context.cookies()).toContainEqual(expect.objectContaining({ httpOnly: true }));
   // A draft, whatever the original was, with the same team and extra costs.
-  await expect(banner(page).getByRole("button", { name: "Elegir escenario" })).toBeVisible();
+  await expect(decisionBox(page).getByRole("button", { name: "Elegir escenario" })).toBeVisible();
   expect(await figuresOf(page)).toBe(original);
   await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia)" })).toBeVisible();
 

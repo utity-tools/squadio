@@ -1893,6 +1893,38 @@
     "below": "Bajo objetivo",
     "loss": "En pérdidas"
   },
+  "ScenarioDecision": {
+    "chosen": {
+      "title": "Elegido · revisión {number}",
+      "titleOnly": "Elegido",
+      "detail": "Equipo bloqueado: es el compromiso de {project}."
+    },
+    "noTeam": {
+      "title": "Borrador",
+      "detail": "El equipo está vacío: se podrá elegir cuando haya alguien en él."
+    },
+    "missingRate": {
+      "title": "No se puede elegir todavía",
+      "detail": "{count, plural, one {Falta el coste de {categories}.} other {Faltan los costes de {categories}.}}"
+    },
+    "alternative": {
+      "title": "Alternativa por revisar"
+    },
+    "warnings": {
+      "title": "Se puede elegir con avisos",
+      "below": "El margen está por debajo del objetivo.",
+      "loss": "El escenario da pérdidas.",
+      "missing": "Faltan cifras: el resultado tiene {determined} de {total}."
+    },
+    "ready": {
+      "title": "Listo para elegir",
+      "detail": "Equipo y costes completos, con el margen en objetivo."
+    },
+    "noRateAccess": {
+      "title": "Borrador",
+      "detail": "Elegirlo necesita acceso a tarifas."
+    }
+  },
   "ScenarioCard": {
     "tabsLabel": "Ficha del escenario",
     "result": "Resultado",
