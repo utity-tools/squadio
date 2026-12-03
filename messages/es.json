@@ -1447,7 +1447,7 @@
   "Comparison": {
     "title": "Comparar escenarios",
     "heading": "Comparar escenarios de {project}",
-    "intro": "Las diferencias son respecto a la referencia, {baseline}. Esta vista solo lee: para cambiar un equipo, abre su escenario.",
+    "intro": "Las diferencias son respecto a la referencia, {baseline}. Para cambiar un equipo, abre su escenario.",
     "baseline": "Referencia",
     "chosenRevision": "Revisión {number}",
     "chosenRevisionNote": "{name} está elegido: muestra su revisión {number} tal como se guardó. Parte de una diferencia puede venir de valores cambiados después.",
@@ -1514,6 +1514,7 @@
     "amountWithPoints": "{amount} · {points}",
     "table": "Comparación",
     "against": "Frente a {name}",
+    "choose": "Elegir <hidden>{name}</hidden>",
     "open": "Abrir <hidden>{name}</hidden>",
     "verdict": {
       "better": "{change} · mejor",

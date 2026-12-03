@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import type {
   Cell,
   Change,
+  ColumnChoice as Choice,
   Comparison,
   ComparisonColumn,
   Figure,
@@ -27,6 +28,8 @@ import {
 } from "@/lib/comparison/reading";
 import { cn } from "@/lib/utils";
 
+import { ChoiceAnnouncer, ColumnChoice, type ColumnChoiceActions } from "./column-choice";
+import { columnHeadId } from "./column-head";
 import { FoldRow, LineFold } from "./line-fold";
 
 // docs/domain.md, "Comparing scenarios" and "What it shows first"; the design system's s-01. One
@@ -295,6 +298,7 @@ function ColumnHead({
   index,
   reading,
   access,
+  choose,
 }: {
   column: ComparisonColumn;
   /** The baseline's name. */
@@ -303,6 +307,8 @@ function ColumnHead({
   /** The column's leading figure, with rate access. */
   reading: { head: HeadColumn; lead: LeadKey; other: LeadKey } | null;
   access: string;
+  /** «Elegir», on a column that is not chosen, where the page offers choosing. */
+  choose: (ColumnChoiceActions & { choice: Choice; projectName: string }) | null;
 }) {
   const t = useTranslations("Comparison");
   const nameId = useId();
@@ -312,6 +318,9 @@ function ColumnHead({
       : t.rich("team", { people: column.people, openRoles: column.openRoles, nowrap });
   return (
     <th
+      id={columnHeadId(column.id)}
+      // A choice made from the comparison moves the focus here.
+      tabIndex={-1}
       scope="col"
       aria-labelledby={nameId}
       className={cn(
@@ -334,12 +343,23 @@ function ColumnHead({
         </p>
         <p className="text-caption">{team}</p>
         {reading && <LeadFigures {...reading} column={column.name} />}
-        <Link
-          href={`/scenarios/${column.id}${access}`}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "self-start")}
-        >
-          {t.rich("open", { name: column.name, hidden })}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {choose && !column.chosen && (
+            <ColumnChoice
+              column={column}
+              choice={choose.choice}
+              projectName={choose.projectName}
+              preview={choose.preview}
+              send={choose.send}
+            />
+          )}
+          <Link
+            href={`/scenarios/${column.id}${access}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            {t.rich("open", { name: column.name, hidden })}
+          </Link>
+        </div>
       </div>
     </th>
   );
@@ -373,10 +393,18 @@ type ComparisonViewProps = {
   comparison: Comparison;
   /** `?access=none` when the page was opened without rate access, kept on the scenario links. */
   access?: string;
+  /**
+   * The Server Actions that choose a column, where the page offers choosing: with rate access, to
+   * whoever may choose (docs/domain.md, "Choosing a scenario").
+   */
+  choice?: ColumnChoiceActions;
 };
 
-/** Two or three scenarios of one project side by side, read-only. */
-export function ComparisonView({ comparison, access = "" }: ComparisonViewProps) {
+/**
+ * Two or three scenarios of one project side by side. It reads only, except choosing: a column
+ * that is not chosen offers «Elegir» where the page passes the actions.
+ */
+export function ComparisonView({ comparison, access = "", choice }: ComparisonViewProps) {
   const t = useTranslations("Comparison");
   const summary = useTranslations("Summary");
   const format = useFormatter();
@@ -449,6 +477,7 @@ export function ComparisonView({ comparison, access = "" }: ComparisonViewProps)
 
   return (
     <div className="flex flex-col gap-4">
+      {choice && <ChoiceAnnouncer columns={columns} />}
       {fromRevision && (
         <p className="text-small text-muted-foreground">
           {t("chosenRevisionNote", { name: fromRevision.name, number: fromRevision.revision })}
@@ -486,6 +515,15 @@ export function ComparisonView({ comparison, access = "" }: ComparisonViewProps)
                         : null
                     }
                     access={access}
+                    choose={
+                      choice && comparison.rateAccess && comparison.money.choices[index]
+                        ? {
+                            ...choice,
+                            choice: comparison.money.choices[index],
+                            projectName: comparison.project.name,
+                          }
+                        : null
+                    }
                   />
                 ))}
               </tr>

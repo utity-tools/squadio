@@ -1,0 +1,225 @@
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+
+import { Swap } from "@/components/decisions/choice-sides";
+import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { focusFirst } from "@/components/decisions/focus";
+import {
+  type ChoiceRefusal,
+  ChoiceConsequences,
+  type ScenarioPreviewAnswer,
+  type ScenarioPreviewRequest,
+  choiceRefusalOf,
+  useLeavingSide,
+} from "@/components/scenario/choice-parts";
+import { Button } from "@/components/ui/button";
+import type { ColumnChoice as Choice, ComparisonColumn } from "@/lib/comparison/compare";
+
+import { columnHeadId } from "./column-head";
+
+// ADR 0017 (2026-12-03, choosing from the comparison) and the design system's s-01 and D-03:
+// «Elegir» on a column, confirmed with the scenario page's dialog. The comparison has no editor
+// store: the column carries the version and the result its page shows, and the Server Actions are
+// the scenario page's own, which check rate access and the role again.
+
+/** What a choice from a column sends: the scenario page's Server Action takes it as it is. */
+export type ColumnChoiceRequest = { scenarioId: string; baseVersion: number; chosen: true };
+
+/** The Server Action's answer, as far as the column reads it. */
+export type ColumnChoiceAnswer =
+  | {
+      ok: true;
+      /** After a visitor's first write: the copy's id for each template id. */
+      renamed?: Record<string, string>;
+    }
+  | { ok: false; reason: string };
+
+/** The Server Actions; fakes in tests. */
+export type ColumnChoiceActions = {
+  preview: (request: ScenarioPreviewRequest) => Promise<ScenarioPreviewAnswer>;
+  send: (request: ColumnChoiceRequest) => Promise<ColumnChoiceAnswer>;
+};
+
+/**
+ * The scenario a choice was just made for, until the page shows it chosen. Kept outside any
+ * component: the page loads again once the choice is made, and a visitor's first choice moves it to
+ * their copy's comparison, a page of its own, so the column that asked is gone by then.
+ */
+let pendingChoice: { id: string; at: number } | null = null;
+
+/** How long a choice waits for the page to show it: after that, a later visit is not told of it. */
+const PENDING_MS = 10_000;
+
+const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
+
+export type ColumnChoiceProps = ColumnChoiceActions & {
+  column: ComparisonColumn;
+  /** What choosing it shows: its net margin and its categories without a rate. */
+  choice: Choice;
+  projectName: string;
+};
+
+/**
+ * «Elegir» on a column that is not chosen (docs/domain.md, "Choosing a scenario"): a dialog that
+ * faces the project's chosen revision, which leaves, with the column's result, which enters, and
+ * says what choosing does. A team with a category without a rate says why and offers no verb; a
+ * team of no one cannot be chosen. A refusal is said in the dialog, which stays open.
+ */
+export function ColumnChoice({ column, choice, projectName, preview, send }: ColumnChoiceProps) {
+  const t = useTranslations("ScenarioChoice");
+  const comparison = useTranslations("Comparison");
+  const format = useFormatter();
+  const leavingSide = useLeavingSide();
+  const emptyId = useId();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState<ScenarioPreviewAnswer | null>(null);
+  const [refusal, setRefusal] = useState<{ reason: ChoiceRefusal; attempt: number } | null>(null);
+  // A choice made closes the dialog without giving the focus back: it goes to the column's head.
+  const made = useRef(false);
+  const { name, otherChosen } = column;
+  const empty = column.people + column.openRoles === 0;
+  const blocked = choice.missingRates.length > 0;
+  // The revision that would leave is read when the dialog opens, so it is today's.
+  const readsLeaving = open && !blocked && otherChosen !== null;
+
+  useEffect(() => {
+    if (!readsLeaving) return;
+    let current = true;
+    preview({ scenarioId: column.id }).then(
+      (answer) => current && setLeaving(answer),
+      () => current && setLeaving({ ok: false, reason: "failed" }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [readsLeaving, preview, column.id]);
+
+  const confirm = async () => {
+    if (busy) return;
+    setBusy(true);
+    // Set before sending: the action refreshes the page, which may show the choice before the
+    // answer arrives here.
+    pendingChoice = { id: column.id, at: Date.now() };
+    let answer: ColumnChoiceAnswer;
+    try {
+      answer = await send({ scenarioId: column.id, baseVersion: column.version, chosen: true });
+    } catch {
+      answer = { ok: false, reason: "failed" };
+    }
+    setBusy(false);
+    if (answer.ok) {
+      // A visitor's first choice moves the comparison to their copy, with the copy's ids.
+      pendingChoice = { id: answer.renamed?.[column.id] ?? column.id, at: Date.now() };
+      made.current = true;
+      setOpen(false);
+      return;
+    }
+    pendingChoice = null;
+    setRefusal((last) => ({
+      reason: choiceRefusalOf(answer.reason),
+      attempt: (last?.attempt ?? 0) + 1,
+    }));
+  };
+
+  return (
+    <>
+      <DecisionDialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) {
+            setRefusal(null);
+            setLeaving(null);
+          }
+        }}
+        busy={busy}
+        trigger={
+          <Button
+            type="button"
+            size="sm"
+            aria-disabled={empty || undefined}
+            aria-describedby={empty ? emptyId : undefined}
+            // Focusable while it cannot act, so its reason is heard.
+            onClick={(event) => empty && event.preventDefault()}
+            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          >
+            {comparison.rich("choose", { name, hidden })}
+          </Button>
+        }
+        title={t(blocked ? "choose.blockedTitle" : "choose.title", { name, project: projectName })}
+        description={
+          blocked
+            ? t("choose.missingRate", {
+                categories: format.list(choice.missingRates, { type: "conjunction" }),
+                count: choice.missingRates.length,
+              })
+            : t("choose.description", { project: projectName })
+        }
+        refusal={
+          refusal && {
+            title: t("choose.refusedTitle"),
+            message: t(`refused.${refusal.reason}`),
+            attempt: refusal.attempt,
+          }
+        }
+        confirm={
+          blocked
+            ? null
+            : {
+                label: t("choose.button"),
+                busyLabel: t("choose.busy"),
+                ready: !busy,
+                onConfirm: () => void confirm(),
+              }
+        }
+        cancelLabel={t("cancel")}
+        closeLabel={t("close")}
+        onCloseAutoFocus={(event) => {
+          if (!made.current) return;
+          made.current = false;
+          event.preventDefault();
+        }}
+      >
+        {!blocked && (
+          <>
+            <Swap
+              leaving={leavingSide(otherChosen, leaving)}
+              entering={{ name, margin: choice.margin }}
+            />
+            <ChoiceConsequences name={name} categories={choice.categories} people={column.people} />
+          </>
+        )}
+      </DecisionDialog>
+      {empty && (
+        <span id={emptyId} className="sr-only">
+          {t("choose.emptyTeam")}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * Once the page shows the choice just made, moves the focus to the chosen column's head and says
+ * so. Rendered once per comparison, so it outlives the column's «Elegir», which a chosen column no
+ * longer offers.
+ */
+export function ChoiceAnnouncer({ columns }: { columns: readonly ComparisonColumn[] }) {
+  const t = useTranslations("ScenarioChoice");
+  const status = useRef<HTMLParagraphElement>(null);
+  const chosen = columns.find((column) => column.chosen);
+
+  useEffect(() => {
+    if (!chosen || !pendingChoice || pendingChoice.id !== chosen.id) return;
+    const fresh = Date.now() - pendingChoice.at < PENDING_MS;
+    pendingChoice = null;
+    if (!fresh) return;
+    focusFirst([columnHeadId(chosen.id)]);
+    if (status.current) status.current.textContent = t("chosen", { name: chosen.name });
+  }, [chosen, t]);
+
+  return <p ref={status} role="status" className="sr-only" />;
+}
