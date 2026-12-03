@@ -154,9 +154,51 @@ describe("compareScenarios: the comparison examples", () => {
   });
 });
 
+describe("compareScenarios: what choosing a column needs", () => {
+  it("gives each column its version and the project's chosen scenario it would replace", () => {
+    const { columns } = compareScenarios(guidePlans());
+    expect(columns.map(({ version, otherChosen }) => ({ version, otherChosen }))).toEqual([
+      { version: 1, otherChosen: null },
+      { version: 4, otherChosen: "Plan A" },
+      { version: 1, otherChosen: "Plan A" },
+    ]);
+  });
+
+  it("gives each column the net margin that would enter, as its page's headline", () => {
+    const plans = guidePlans();
+    const { choices } = moneyOf(compareScenarios(plans));
+    choices.forEach((choice, index) => {
+      const { netMarginCents, netMarginBasisPoints, status } = ledger(
+        plans[index]?.view as Parameters<typeof ledger>[0],
+      ).headline;
+      expect(choice.margin).toEqual({ netMarginCents, netMarginBasisPoints, status });
+    });
+  });
+
+  it("names the team's categories without a rate, which keep a column from being chosen", () => {
+    const { choices } = moneyOf(compareScenarios(guidePlans({ unrated: ["junior"] })));
+    // Plan A is chosen: it is not chosen again. Plan C has no Junior Developer.
+    expect(choices.map(({ missingRates }) => missingRates)).toEqual([[], ["Junior Developer"], []]);
+  });
+
+  it("counts the categories each team uses, whose rates choosing it keeps", () => {
+    const comparison = compareScenarios(guidePlans());
+    const used = (index: number) =>
+      new Set(guidePlans()[index]?.view.team.map(({ category }) => category.id)).size;
+    expect(moneyOf(comparison).choices.map(({ categories }) => categories)).toEqual([
+      used(0),
+      used(1),
+      used(2),
+    ]);
+    expect(used(0)).toBeGreaterThan(used(2));
+  });
+});
+
 describe("compareScenarios: without rate access", () => {
   const comparison = compareScenarios(
-    guidePlans().map(({ id, revision, view }) => compared(id, withoutRateAccess(view), revision)),
+    guidePlans().map(({ id, revision, version, view }) =>
+      compared(id, withoutRateAccess(view), revision, version),
+    ),
   );
 
   it("shows teams and hours only, and the chosen revision's number, which holds no money", () => {

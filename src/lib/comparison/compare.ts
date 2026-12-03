@@ -6,8 +6,16 @@ import { type Amount, type Ledger, type LedgerLine, ledger } from "@/lib/summary
 // view, not data: it reads the results the scenario page already gets and adds only differences
 // from the baseline, never a figure of its own. Money only with rate access (ADR 0005).
 
-/** A scenario as the comparison takes it: its id, and its chosen revision's number if it shows one. */
-export type ComparedScenario = { id: string; revision: number | null; view: LoadedScenario };
+/**
+ * A scenario as the comparison takes it: its id, its chosen revision's number if it shows one, and
+ * the version its page would hold, which a choice made from the comparison is checked against.
+ */
+export type ComparedScenario = {
+  id: string;
+  revision: number | null;
+  version: number;
+  view: LoadedScenario;
+};
 
 /** A figure in a column: an amount, why it has none, or a category absent from the team. */
 export type Figure = Amount | { state: "absent" };
@@ -31,8 +39,24 @@ export type ComparisonColumn = {
    * null for one costed with the current values.
    */
   revision: number | null;
+  /** The version a choice from its column is made on (docs/domain.md, "Choosing a scenario"). */
+  version: number;
+  /** The project's chosen scenario's name when it is another one, which choosing replaces. */
+  otherChosen: string | null;
   people: number;
   openRoles: number;
+};
+
+/**
+ * What choosing a column shows (docs/domain.md, «The two face to face»): the net margin that
+ * enters, its page's headline, and the names of its team's categories without a rate, which keep it
+ * from being chosen (rule k); none on a chosen one.
+ */
+export type ColumnChoice = {
+  margin: Pick<Ledger["headline"], "netMarginCents" | "netMarginBasisPoints" | "status">;
+  missingRates: string[];
+  /** How many categories the team uses, whose rates its revision would keep. */
+  categories: number;
 };
 
 /** What a seat holds, as the team differences compare it: no money. */
@@ -104,6 +128,8 @@ export type ComparisonMoney = {
   }[][];
   status: (MarginStatus | null)[];
   targetMarginBasisPoints: number;
+  /** Per column. */
+  choices: ColumnChoice[];
 };
 
 export type Comparison = {
@@ -256,6 +282,18 @@ export function orderColumns(scenarios: readonly ComparedScenario[]): ComparedSc
   return [head, ...scenarios.filter((_, i) => i !== baseline)];
 }
 
+/** The names of a team's categories without a rate, in the team's order. */
+function missingRates(view: Extract<LoadedScenario, { rateAccess: true }>): string[] {
+  const missing = new Set(
+    view.result.warnings.flatMap((warning) =>
+      warning.code === "missingRate" ? warning.categoryIds : [],
+    ),
+  );
+  return union([view.team.map(({ category }) => category)], ({ id }) => id)
+    .filter(({ id }) => missing.has(id))
+    .map(({ name }) => name);
+}
+
 /** Two or three scenarios of one project, side by side (docs/domain.md, "Comparing scenarios"). */
 export function compareScenarios(scenarios: readonly ComparedScenario[]): Comparison {
   const ordered = orderColumns(scenarios);
@@ -263,13 +301,15 @@ export function compareScenarios(scenarios: readonly ComparedScenario[]): Compar
   const [first] = views;
   if (!first) throw new Error("A comparison takes two or three scenarios");
 
-  const columns = ordered.map(({ id, revision, view }): ComparisonColumn => {
+  const columns = ordered.map(({ id, revision, version, view }): ComparisonColumn => {
     const people = new Set(view.team.flatMap(({ person }) => (person ? [person.id] : [])));
     return {
       id,
       name: view.scenario.name,
       chosen: view.scenario.chosen,
       revision,
+      version,
+      otherChosen: view.scenario.otherChosen,
       people: people.size,
       openRoles: view.team.filter(({ person }) => person === null).length,
     };
@@ -405,6 +445,14 @@ export function compareScenarios(scenarios: readonly ComparedScenario[]): Compar
     status: summaries.map(({ summary }) => summary.headline.status),
     // Target margin is the organization's current one for every column (rule b).
     targetMarginBasisPoints: summaries[0]?.summary.headline.targetMarginBasisPoints ?? 0,
+    choices: summaries.map(({ view, summary }) => {
+      const { netMarginCents, netMarginBasisPoints, status } = summary.headline;
+      return {
+        margin: { netMarginCents, netMarginBasisPoints, status },
+        missingRates: view.scenario.chosen ? [] : missingRates(view),
+        categories: new Set(view.team.map(({ category }) => category.id)).size,
+      };
+    }),
   };
   return { ...open, rateAccess: true, money };
 }

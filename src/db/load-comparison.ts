@@ -39,7 +39,7 @@ export async function loadComparison(
       if (!loaded || loaded.project.id !== projectId) return null;
       // The comparison reads the view only, never the editing basis, and returns none of it.
       const revision = loaded.editing.basis.chosenRevision?.number ?? null;
-      compared.push({ id, revision, view: loaded });
+      compared.push({ id, revision, version: loaded.editing.version, view: loaded });
     }
     return compareScenarios(compared);
   });

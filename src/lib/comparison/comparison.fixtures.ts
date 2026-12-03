@@ -93,6 +93,8 @@ const member = (seat: Seat): TeamAssignment & { categoryId: string } => {
 
 type PlanOptions = {
   chosen?: boolean;
+  /** The project's chosen scenario's name, when it is another one. */
+  otherChosen?: string | null;
   /** The categories without a rate in this organization. */
   unrated?: readonly string[];
   extraCosts?: ExtraCost[];
@@ -114,6 +116,7 @@ export function planView(
   seats: readonly Seat[],
   {
     chosen = false,
+    otherChosen = null,
     unrated = [],
     extraCosts = [CLOUD],
     priceCents = 20000000,
@@ -142,7 +145,7 @@ export function planView(
   );
   return {
     project: PROJECT,
-    scenario: { name, chosen, otherChosen: null },
+    scenario: { name, chosen, otherChosen },
     team: team.map(
       ({
         id,
@@ -223,13 +226,15 @@ export const compared = (
   view: LoadedScenario,
   /** The chosen revision's number it shows, if any. */
   revision: number | null = null,
-): ComparedScenario => ({ id, revision, view });
+  /** The version the scenario's page would hold. */
+  version = 1,
+): ComparedScenario => ({ id, revision, version, view });
 
 /** Plans A (chosen), B and C, picked in that order. */
 export function guidePlans(options: { unrated?: readonly string[] } = {}): ComparedScenario[] {
   return [
     compared("A", planView("Plan A", PLAN_A, { chosen: true, ...options }), 1),
-    compared("B", planView("Plan B", PLAN_B, options)),
-    compared("C", planView("Plan C", PLAN_C, options)),
+    compared("B", planView("Plan B", PLAN_B, { otherChosen: "Plan A", ...options }), null, 4),
+    compared("C", planView("Plan C", PLAN_C, { otherChosen: "Plan A", ...options })),
   ];
 }

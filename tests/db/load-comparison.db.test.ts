@@ -92,9 +92,17 @@ describe("loadComparison", () => {
     );
     const comparison = await loadComparison(app, copy, copyProject, [copyB, copyA], SOME_DAY);
 
-    expect(comparison?.columns.map(({ id, revision }) => ({ id, revision }))).toEqual([
-      { id: copyA, revision: 1 },
-      { id: copyB, revision: null },
+    // Choosing moved Plan A's version on; a choice from its column is made on the new one.
+    expect(
+      comparison?.columns.map(({ id, revision, version, otherChosen }) => ({
+        id,
+        revision,
+        version,
+        otherChosen,
+      })),
+    ).toEqual([
+      { id: copyA, revision: 1, version: 2, otherChosen: null },
+      { id: copyB, revision: null, version: 1, otherChosen: "Plan A" },
     ]);
     // The chosen column keeps its cost; the draft moves with the new rates.
     const after = netMargin(comparison);
