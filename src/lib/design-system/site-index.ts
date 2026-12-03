@@ -116,7 +116,7 @@ export const SITE_PAGES = [
       { id: "compare", code: "I-05", state: "available" },
       { id: "categories", code: "I-06", state: "available" },
       { id: "activity", code: "I-07", state: "available" },
-      { id: "origin", code: "I-08", state: "inDesign" },
+      { id: "origin", code: "I-08", state: "available" },
     ],
   },
   {
