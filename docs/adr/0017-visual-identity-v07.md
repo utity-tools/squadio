@@ -364,3 +364,24 @@ with pieces both share in `src/components/decisions`.
   team can be edited again with today's costs, and its people stop counting as busy here.
 - **The focus, for now,** goes back to the button or to the chosen label, as before: the decision
   box (D-02) reaches the screens in the next part, and the focus will go to it then.
+
+### 2026-12-03: the decision box on the cards
+
+Slice 18, third part, puts the decision box (D-02) on the scenario's and the revision's cards, and
+draws I-08, the box that says where an alternative or a revision stands.
+
+- **The box says the state, not a chip.** On both cards it sits between the name and the tabs, and
+  replaces the state chip and the lines that said where a revision or an alternative stands. The
+  state is derived from the page's data, never stored.
+- **A scenario's state,** the first that holds: chosen; a team of no one, a draft; a category of
+  the team without a rate, which cannot be chosen yet; an alternative, which says who proposed it
+  and from which revision; a margin under target, a loss or a figure still missing, which can be
+  chosen with warnings; otherwise ready to choose. Without rate access the states that read money
+  do not exist: any other scenario is a draft, whose box says that choosing needs rate access.
+- **The choice lives in the box.** «Elegir escenario», «Quitar la elección» and «Elegir esta
+  revisión» move from the bar to the box, which also links to the revision a read-only one is
+  behind. The bar's status opens the panel and takes the focus to the box. «Proponer alternativa»
+  stays in the bar for now, with its refusal, and comparing an alternative waits for the next
+  part, which chooses from the comparison.
+- **The focus goes to the box** once the page shows a choice made or undone, or to the bar's name
+  while the panel is hidden. This ends the interim rule of the second part.
