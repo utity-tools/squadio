@@ -1,14 +1,9 @@
-import {
-  isDetermined,
-  type MarginStatus,
-  marginStatusOf,
-  type ScenarioResult,
-} from "@/lib/costing/calculate-scenario";
+import { isDetermined, type ScenarioResult } from "@/lib/costing/calculate-scenario";
 
 import type { RevisionResultLines } from "./snapshot";
 
 // docs/domain.md, "A scenario's revisions, side by side": with rate access, the history shows each
-// revision's stored net margin, judged today, and its difference from the revision numbered just
+// revision's stored net margin and its difference from the revision numbered just
 // before it. Every figure is money: built only from restricted parts, which the database returns
 // only with rate access (ADR 0005). Never recalculated.
 
@@ -16,8 +11,6 @@ import type { RevisionResultLines } from "./snapshot";
 export type RevisionMargin = {
   netMarginCents: ScenarioResult["netMarginCents"];
   netMarginBasisPoints: ScenarioResult["netMarginBasisPoints"];
-  /** Against the organization's current target (rule b); null when the margin is undetermined. */
-  status: MarginStatus | null;
   /**
    * Its net margin minus the previous revision's, in cents: positive is a better margin. Null for
    * revision 1, or when either net margin is undetermined.
@@ -29,10 +22,7 @@ export type RevisionMargin = {
 export type StoredResult = { id: string; number: number; result: RevisionResultLines };
 
 /** Each revision's figures, by revision id, in any order. */
-export function revisionMargins(
-  revisions: readonly StoredResult[],
-  targetMarginBasisPoints: number,
-): Map<string, RevisionMargin> {
+export function revisionMargins(revisions: readonly StoredResult[]): Map<string, RevisionMargin> {
   const byNumber = new Map(revisions.map(({ number, result }) => [number, result]));
   return new Map(
     revisions.map(({ id, number, result }) => {
@@ -47,7 +37,6 @@ export function revisionMargins(
         {
           netMarginCents,
           netMarginBasisPoints,
-          status: marginStatusOf(netMarginCents, netMarginBasisPoints, targetMarginBasisPoints),
           differenceCents,
         },
       ];

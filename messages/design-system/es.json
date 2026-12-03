@@ -391,7 +391,10 @@
         ],
         "build": [
           "La lista necesita el resultado de cada revisión.",
-          "Sin acceso a costes no llegan cifras ni la acción de elegir."
+          "Sin acceso a costes no llegan cifras ni la acción de elegir.",
+          "«Elegir» en cada fila, solo en la página de una revisión y no en la suya, que lo ofrece su caja de decisión. En el escenario, cada revisión lleva a su página.",
+          "Al elegir desde una fila, el foco va a sus cifras.",
+          "Sin historial, en el editor: una caja de decisión con «Guardar revisión»."
         ]
       },
       "inbox": {

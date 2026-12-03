@@ -1563,6 +1563,8 @@
     "title": "History",
     "latest": "Latest",
     "chosenNow": "Chosen",
+    "figures": "Revision {number} figures",
+    "difference": "Difference from revision {number}:",
     "empty": "No history yet",
     "emptyHint": "«Save revision» takes a snapshot of the scenario, which shows up here.",
     "reason": {
@@ -1601,6 +1603,7 @@
   },
   "ChooseRevision": {
     "button": "Choose this revision",
+    "rowButton": "Choose",
     "title": "Choose revision {number}?",
     "description": "The choice points at this revision with the values it was made with: its team, rates, price and result stay as they are.",
     "loading": "Checking what changed…",

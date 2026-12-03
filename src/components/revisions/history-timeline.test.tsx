@@ -1,8 +1,11 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { AlternativeOrigin } from "@/db/load-alternative-origin";
 import type { RevisionLine } from "@/db/load-revisions";
+import type { RevisionMargin } from "@/lib/revisions/revision-margins";
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
@@ -203,6 +206,218 @@ describe("HistoryTimeline", () => {
 
   it("has no accessibility violations", async () => {
     renderWithIntl(<HistoryTimeline revisions={lines} origin={origin} anonymous="visitor" />);
+    await expectNoAxeViolations();
+  });
+});
+
+// docs/domain.md, "A scenario's revisions, side by side", and the design system's D-07: with rate
+// access, each revision's stored net margin and its difference from the one before; on a
+// revision's page, «Elegir» on each other revision not chosen.
+
+const margins = new Map<string, RevisionMargin>([
+  [SECOND, { netMarginCents: 3_920_000, netMarginBasisPoints: 3270, differenceCents: 120_000 }],
+  [FIRST, { netMarginCents: 3_800_000, netMarginBasisPoints: 3170, differenceCents: null }],
+]);
+
+const box = (step: Element) => step.querySelector("[data-slot='revision-figures']");
+
+const chooseFakes = () => ({
+  baseVersion: 7,
+  preview: vi.fn().mockResolvedValue({
+    ok: true,
+    changes: [],
+    leaving: null,
+    entering: {
+      scenario: { id: "plan-a", name: "Plan A" },
+      number: 2,
+      netMarginCents: 3_920_000,
+      netMarginBasisPoints: 3270,
+      status: "green",
+    },
+  }),
+  send: vi.fn().mockResolvedValue({ ok: true }),
+});
+
+describe("HistoryTimeline with rate access", () => {
+  it("shows each revision's net margin and its difference from the one before", () => {
+    renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" margins={margins} />);
+
+    const [second, first] = steps();
+    expect(plain(box(second!)!)).toBe("39.200 € · 32,7 %Diferencia con la revisión 1: +1200 €");
+    // A figure and its % never wrap apart, nor a difference.
+    expect(within(second!).getByText("39.200 € · 32,7 %")).toHaveClass("whitespace-nowrap");
+    expect(within(second!).getByText("+1200 €")).toHaveClass(
+      "text-status-ok-text",
+      "whitespace-nowrap",
+    );
+    expect(plain(box(first!)!)).toBe("38.000 € · 31,7 %");
+  });
+
+  it("shows a worse margin's difference in the bad colour", () => {
+    renderWithIntl(
+      <HistoryTimeline
+        revisions={lines}
+        anonymous="visitor"
+        margins={
+          new Map([
+            [SECOND, { ...margins.get(SECOND)!, differenceCents: -80_000 }],
+            [FIRST, margins.get(FIRST)!],
+          ])
+        }
+      />,
+    );
+    expect(within(steps()[0]!).getByText(/^\S800 €$/)).toHaveClass("text-status-bad-text");
+  });
+
+  it("colours a difference as it is written: one that rounds to 0 € is neither good nor bad", () => {
+    renderWithIntl(
+      <HistoryTimeline
+        revisions={lines}
+        anonymous="visitor"
+        margins={
+          new Map([
+            [SECOND, { ...margins.get(SECOND)!, differenceCents: -40 }],
+            [FIRST, margins.get(FIRST)!],
+          ])
+        }
+      />,
+    );
+    const zero = within(steps()[0]!).getByText(/^0\s€$/);
+    expect(zero).toHaveClass("text-muted-foreground");
+    expect(zero).not.toHaveClass("text-status-bad-text");
+  });
+
+  it("names each revision's figures as a group", () => {
+    renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" margins={margins} />);
+    expect(screen.getByRole("group", { name: "Cifras de la revisión 2" })).toBe(box(steps()[0]!));
+  });
+
+  it("says when a revision's net margin is undetermined, and gives no figure", () => {
+    renderWithIntl(
+      <HistoryTimeline
+        revisions={[lines[0]!]}
+        anonymous="visitor"
+        margins={
+          new Map([
+            [
+              SECOND,
+              {
+                netMarginCents: { undetermined: [{ code: "missingPrice" }] },
+                netMarginBasisPoints: { undetermined: [{ code: "missingPrice" }] },
+                differenceCents: null,
+              },
+            ],
+          ])
+        }
+      />,
+    );
+    expect(plain(box(steps()[0]!)!)).toBe("Pendiente");
+  });
+
+  it("borders the chosen revision's figures in the brand's colour, and only it", () => {
+    renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" margins={margins} />);
+
+    const [second, first] = steps();
+    expect(box(first!)).toHaveClass("border-brand-solid");
+    expect(box(second!)).not.toHaveClass("border-brand-solid");
+  });
+
+  it("shows no figures without rate access", () => {
+    renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" />);
+    expect(timeline().querySelector("[data-slot='revision-figures']")).toBeNull();
+    expect(screen.queryByText(/€/)).toBeNull();
+  });
+
+  it("offers «Elegir» on each other revision not chosen, never on the chosen or the page's own", () => {
+    const third: RevisionLine = { ...lines[0]!, id: SOURCE, number: 3 };
+    renderWithIntl(
+      <HistoryTimeline
+        revisions={[third, ...lines]}
+        anonymous="visitor"
+        margins={margins}
+        current={SOURCE}
+        choose={chooseFakes()}
+      />,
+    );
+
+    const [own, second, chosen] = steps();
+    expect(within(own!).queryByRole("button")).toBeNull();
+    expect(within(second!).getByRole("button", { name: "Elegir la revisión 2" })).toHaveTextContent(
+      /^Elegir$/,
+    );
+    expect(within(chosen!).queryByRole("button")).toBeNull();
+  });
+
+  it("offers no choice where the page does not", () => {
+    renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" margins={margins} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("chooses a revision from its row, then moves the focus to its figures and says so", async () => {
+    const user = userEvent.setup();
+    const fakes = chooseFakes();
+    // The page loads again with the revision chosen, as the action's refresh does.
+    function Page() {
+      const [chosenId, setChosenId] = useState(FIRST);
+      return (
+        <HistoryTimeline
+          revisions={lines.map((line) => ({ ...line, chosen: line.id === chosenId }))}
+          anonymous="visitor"
+          margins={margins}
+          choose={{
+            ...fakes,
+            send: async (request) => {
+              await fakes.send(request);
+              setChosenId(request.revisionId);
+              return { ok: true };
+            },
+          }}
+        />
+      );
+    }
+    renderWithIntl(<Page />);
+
+    await user.click(screen.getByRole("button", { name: "Elegir la revisión 2" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.click(await dialog.findByRole("button", { name: "Elegir la revisión 2" }));
+
+    expect(fakes.send).toHaveBeenCalledWith({ revisionId: SECOND, baseVersion: 7 });
+    await waitFor(() => expect(box(steps()[0]!)).toHaveFocus());
+    expect(box(steps()[0]!)).toHaveClass("border-brand-solid");
+    expect(screen.getByText("Revisión 2 elegida.")).toHaveAttribute("role", "status");
+  });
+
+  it("offers an action where there is no history yet, when the page gives one", () => {
+    renderWithIntl(
+      <HistoryTimeline
+        revisions={[]}
+        anonymous="visitor"
+        emptyAction={<button type="button">Guardar revisión</button>}
+      />,
+    );
+    expect(screen.getByText("Todavía no hay historial")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Guardar revisión" })).toBeInTheDocument();
+  });
+
+  it("reads in English", () => {
+    renderWithIntl(<HistoryTimeline revisions={lines} anonymous="visitor" margins={margins} />, {
+      locale: "en",
+    });
+    expect(plain(box(screen.getAllByRole("listitem")[0]!)!)).toBe(
+      "€39,200 · 32.7%Difference from revision 1: +€1,200",
+    );
+  });
+
+  it("has no accessibility violations", async () => {
+    renderWithIntl(
+      <HistoryTimeline
+        revisions={lines}
+        anonymous="visitor"
+        margins={margins}
+        current={FIRST}
+        choose={chooseFakes()}
+      />,
+    );
     await expectNoAxeViolations();
   });
 });

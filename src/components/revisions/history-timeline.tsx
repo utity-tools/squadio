@@ -1,11 +1,16 @@
 import { GitBranchIcon, HistoryIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { Chip } from "@/components/ui/chip";
+import { DecisionBox } from "@/components/ui/decision-box";
 import type { AlternativeOrigin } from "@/db/load-alternative-origin";
 import type { RevisionLine } from "@/db/load-revisions";
+import type { RevisionMargin } from "@/lib/revisions/revision-margins";
 
+import { HISTORY_ID } from "./history-id";
 import type { AnonymousAuthor } from "./revision-meta";
+import { RevisionFigures, type RowChoice } from "./revision-figures";
 import { Timeline, type TimelineStep, revisionDot, strong, timelineLink } from "./timeline";
 
 export type HistoryTimelineProps = {
@@ -18,6 +23,12 @@ export type HistoryTimelineProps = {
   query?: string;
   /** The revision whose page shows the timeline, marked as this one. */
   current?: string;
+  /** Each revision's figures, by id: given only with rate access (ADR 0005). */
+  margins?: ReadonlyMap<string, RevisionMargin>;
+  /** «Elegir» on each other revision not chosen, where the page offers it (a revision's page). */
+  choose?: RowChoice;
+  /** What starts the history, where the page offers it: «Guardar revisión» in the editor. */
+  emptyAction?: ReactNode;
 };
 
 /**
@@ -25,7 +36,9 @@ export type HistoryTimelineProps = {
  * revision with who made it, why and when, the one chosen in the brand's colour, and, at the
  * start, where an alternative came from. Built from what is stored: who chose an older revision,
  * and when, is not (docs/domain.md, "Choosing a revision"). Open data. The card above also
- * names an alternative's origin: there it says what the scenario is, here when it began.
+ * names an alternative's origin: there it says what the scenario is, here when it began. With
+ * rate access each revision shows its stored net margin and its difference from the one before
+ * (docs/domain.md, "A scenario's revisions, side by side", and the design system's D-07).
  */
 export function HistoryTimeline({
   revisions,
@@ -33,28 +46,44 @@ export function HistoryTimeline({
   anonymous,
   query = "",
   current,
+  margins,
+  choose,
+  emptyAction,
 }: HistoryTimelineProps) {
   const t = useTranslations("History");
   const names = useTranslations("Revisions");
   const who = (author: string | null) => author ?? names(`anonymous.${anonymous}`);
-  const steps: TimelineStep[] = revisions.map((revision, index) => ({
-    key: revision.id,
-    ...revisionDot(revision),
-    at: revision.madeAt,
-    text: t.rich(`reason.${revision.reason}`, {
-      author: who(revision.author),
-      number: revision.number,
-      who: strong,
-      link: timelineLink(`/revisions/${revision.id}${query}`, revision.id === current),
-    }),
-    tags: (
-      <>
-        {revision.id === current && <Chip tone="draft">{t("current")}</Chip>}
-        {index === 0 && <Chip tone="muted">{t("latest")}</Chip>}
-        {revision.chosen && <Chip tone="chosen">{t("chosenNow")}</Chip>}
-      </>
-    ),
-  }));
+  const steps: TimelineStep[] = revisions.map((revision, index) => {
+    const margin = margins?.get(revision.id);
+    return {
+      key: revision.id,
+      ...revisionDot(revision),
+      at: revision.madeAt,
+      text: t.rich(`reason.${revision.reason}`, {
+        author: who(revision.author),
+        number: revision.number,
+        who: strong,
+        link: timelineLink(`/revisions/${revision.id}${query}`, revision.id === current),
+      }),
+      tags: (
+        <>
+          {revision.id === current && <Chip tone="draft">{t("current")}</Chip>}
+          {index === 0 && <Chip tone="muted">{t("latest")}</Chip>}
+          {revision.chosen && <Chip tone="chosen">{t("chosenNow")}</Chip>}
+        </>
+      ),
+      detail: margin && (
+        <RevisionFigures
+          revisionId={revision.id}
+          number={revision.number}
+          chosen={revision.chosen}
+          margin={margin}
+          // The page's own revision is offered it in its decision box.
+          choose={revision.id === current ? undefined : choose}
+        />
+      ),
+    };
+  });
   if (origin) {
     steps.push({
       key: "origin",
@@ -73,6 +102,12 @@ export function HistoryTimeline({
     });
   }
 
+  if (steps.length === 0 && emptyAction) {
+    return (
+      <DecisionBox tone="draft" title={t("empty")} detail={t("emptyHint")} actions={emptyAction} />
+    );
+  }
+
   if (steps.length === 0) {
     return (
       <div className="flex gap-3 text-body">
@@ -87,5 +122,5 @@ export function HistoryTimeline({
     );
   }
 
-  return <Timeline steps={steps} label={t("title")} />;
+  return <Timeline steps={steps} label={t("title")} id={HISTORY_ID} />;
 }
