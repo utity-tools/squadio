@@ -1907,6 +1907,7 @@
     "loss": "En pérdidas"
   },
   "ScenarioDecision": {
+    "compare": "Comparar <hidden>con {scenario}</hidden>",
     "chosen": {
       "title": "Elegido · revisión {number}",
       "titleOnly": "Elegido",

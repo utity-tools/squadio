@@ -64,6 +64,7 @@ const chosen = (basis: ScenarioBasis, number?: number): ScenarioBasis => ({
 });
 
 const origin = <span role="note">Marc la propuso desde Plan B · revisión 1</span>;
+const compare = <a href="#compare">Comparar</a>;
 
 describe("ScenarioDecision", () => {
   it("is ready to choose with the team and costs complete and the margin on target", async () => {
@@ -146,6 +147,30 @@ describe("ScenarioDecision", () => {
 
   it("says an alternative is one, and a chosen one is chosen, without rate access too", () => {
     expect(renderBox(hoursBasis, { origin })).toHaveAccessibleName("Alternativa por revisar");
+  });
+
+  it("offers comparing an alternative with where it came from, before its choice", () => {
+    const box = renderBox(ratesBasis, { origin, compare, choice });
+
+    expect(
+      within(box)
+        .getAllByRole("link")
+        .concat(within(box).getAllByRole("button"))
+        .map((element) => element.textContent),
+    ).toEqual(["Comparar", "Elegir escenario"]);
+  });
+
+  it("offers comparing an alternative without rate access, which compares no money", () => {
+    const box = renderBox(hoursBasis, { origin, compare, choice });
+
+    expect(within(box).getByRole("link", { name: "Comparar" })).toBeInTheDocument();
+    expect(within(box).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("offers comparing only while the scenario is an alternative to review", () => {
+    const box = renderBox(chosen(ratesBasis, 2), { origin, compare, choice });
+
+    expect(within(box).queryByRole("link", { name: "Comparar" })).not.toBeInTheDocument();
   });
 
   it("takes the focus once the choice it offers is made, and says the new state", async () => {

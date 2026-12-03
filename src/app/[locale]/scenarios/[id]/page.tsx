@@ -15,6 +15,7 @@ import { SaveStatus } from "@/components/scenario/save-status";
 import { ScenarioAnnouncer } from "@/components/scenario/scenario-announcer";
 import { ScenarioDuplicate } from "@/components/scenario/duplicate-scenario";
 import { ScenarioChoice } from "@/components/scenario/scenario-choice";
+import { CompareWithOrigin } from "@/components/scenario/compare-with-origin";
 import { ScenarioDecision } from "@/components/scenario/scenario-decision";
 import { ScenarioEditor } from "@/components/scenario/scenario-editor";
 import { ScenarioRevision } from "@/components/scenario/save-revision";
@@ -151,6 +152,16 @@ export default async function ScenarioPage({
                       <AlternativeOrigin
                         origin={origin}
                         anonymous={anonymous}
+                        query={accessQuery}
+                      />
+                    )
+                  }
+                  compare={
+                    origin?.revision && (
+                      <CompareWithOrigin
+                        projectId={scenario.project.id}
+                        scenarioId={id}
+                        origin={origin.revision}
                         query={accessQuery}
                       />
                     )

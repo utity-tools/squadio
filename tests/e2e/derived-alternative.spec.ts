@@ -17,6 +17,7 @@ import { decisionBox, scenarioCard } from "./support/scenario-card";
 const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const DELIVERY_REVISION = demoId(500);
 const DELIVERY_ALTERNATIVE = demoId(207);
+const DELIVERY_SCENARIO = demoId(205);
 
 const details = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
 const propose = (page: Page) =>
@@ -123,4 +124,18 @@ test("the demo's own alternative says where it came from", async ({ page }) => {
     new RegExp(`/revisions/${DELIVERY_REVISION}$`),
   );
   await expectAccessible(page);
+
+  // «Comparar» opens the comparison with the scenario it came from, that one as the baseline.
+  const compare = decisionBox(page).getByRole("link", { name: "Comparar con Delivery plan" });
+  await expect(compare).toHaveAttribute(
+    "href",
+    new RegExp(`/compare\\?s=${DELIVERY_SCENARIO}&s=${DELIVERY_ALTERNATIVE}$`),
+  );
+  await compare.click();
+  await expect(
+    page
+      .locator("main:visible")
+      .getByRole("table", { name: "Comparación" })
+      .getByRole("columnheader"),
+  ).toHaveText(["Línea", /^Referencia.*Delivery plan/, /^Frente a.*Delivery plan \(alternative\)/]);
 });
