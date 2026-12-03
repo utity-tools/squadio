@@ -9,15 +9,12 @@ import { Link } from "@/i18n/navigation";
 import type { OpenScenario } from "@/lib/scenarios/scenario-view";
 
 import { useScenarioView } from "./scenario-editor";
-import { ScenarioStateChip } from "./scenario-state-chip";
 
 type Slots = {
   /** The organization, as the app's switcher or the demo's name: it reads the request. */
   organization?: ReactNode;
-  /** Derived from a revision (docs/domain.md, "Derived alternative"). */
-  alternative: boolean;
-  /** Where an alternative came from. */
-  origin?: ReactNode;
+  /** Where the scenario stands and its choice: the decision box (ADR 0017, 2026-12-03). */
+  decision: ReactNode;
   /** The result, the tab it opens on. */
   result: ReactNode;
   /** The scenario's revisions. */
@@ -28,16 +25,15 @@ export type ScenarioCardViewProps = Slots & Pick<OpenScenario, "project" | "scen
 
 /**
  * The scenario's card, at the top of the right panel (ADR 0017), as a pull request's header: what
- * the scenario is — its name, one state, its project and terms, where it came from — and, in
- * tabs, its result, its history and its details. The bar above keeps only what to do.
+ * the scenario is — its name, its project and terms — then its decision box, which says where it
+ * stands, why, and its choice, and, in tabs, its result, its history and its details.
  */
 export function ScenarioCardView({
   project,
   scenario,
   span,
   organization,
-  alternative,
-  origin,
+  decision,
   result,
   history,
 }: ScenarioCardViewProps) {
@@ -70,14 +66,8 @@ export function ScenarioCardView({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* A group named after the scenario: the bar's status moves the focus here. */}
-      <div
-        id="scenario-card"
-        role="group"
-        aria-labelledby={nameId}
-        tabIndex={-1}
-        className="flex flex-col gap-2 rounded-md"
-      >
+      {/* A group named after the scenario. */}
+      <div id="scenario-card" role="group" aria-labelledby={nameId} className="flex flex-col gap-2">
         {/* Below lg the top bar names the organization. */}
         {organization && (
           <div className="flex min-w-0 items-center text-small max-lg:hidden">{organization}</div>
@@ -88,15 +78,12 @@ export function ScenarioCardView({
         >
           {project.name}
         </Link>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
-          <p id={nameId} className="font-heading text-page/tight font-semibold wrap-anywhere">
-            {scenario.name}
-          </p>
-          <ScenarioStateChip chosen={scenario.chosen} alternative={alternative} />
-        </div>
+        {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
+        <p id={nameId} className="font-heading text-page/tight font-semibold wrap-anywhere">
+          {scenario.name}
+        </p>
         <p className="text-small text-muted-foreground">{terms}</p>
-        {origin}
+        <div className="mt-2">{decision}</div>
       </div>
 
       <LineTabs

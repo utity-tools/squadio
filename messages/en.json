@@ -1893,6 +1893,38 @@
     "below": "Below target",
     "loss": "At a loss"
   },
+  "ScenarioDecision": {
+    "chosen": {
+      "title": "Chosen · revision {number}",
+      "titleOnly": "Chosen",
+      "detail": "Team locked: it is {project}'s commitment."
+    },
+    "noTeam": {
+      "title": "Draft",
+      "detail": "The team is empty: it can be chosen once someone is on it."
+    },
+    "missingRate": {
+      "title": "It cannot be chosen yet",
+      "detail": "{count, plural, one {{categories} has no cost.} other {{categories} have no cost.}}"
+    },
+    "alternative": {
+      "title": "Alternative to review"
+    },
+    "warnings": {
+      "title": "It can be chosen, with warnings",
+      "below": "The margin is below target.",
+      "loss": "The scenario makes a loss.",
+      "missing": "Figures missing: the result has {determined} of {total}."
+    },
+    "ready": {
+      "title": "Ready to choose",
+      "detail": "Team and costs complete, with the margin on target."
+    },
+    "noRateAccess": {
+      "title": "Draft",
+      "detail": "Choosing it needs rate access."
+    }
+  },
   "ScenarioCard": {
     "tabsLabel": "Scenario card",
     "result": "Result",

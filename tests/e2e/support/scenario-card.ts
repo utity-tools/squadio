@@ -5,8 +5,14 @@ import { expectHydrated } from "./hydration";
 // ADR 0017: the scenario's card on the right holds its result, its history and its details in
 // tabs, and opens on the result. A page that moves to the visitor's copy opens on it again.
 
-/** The card: organization, project, name, state, terms and origin, then the tabs. */
+/** The card: organization, project, name, terms and its decision box, then the tabs. */
 export const scenarioCard = (page: Page) => page.locator("#scenario-card");
+
+/**
+ * The card's decision box: where the scenario stands, why, and its choice (ADR 0017). Only the
+ * shown one: Next.js keeps the pages it leaves, hidden, with the same ids.
+ */
+export const decisionBox = (page: Page) => page.locator("#scenario-decision:visible");
 
 /** The «Historial» tab's timeline: the scenario's revisions, newest first, then its origin. */
 export const historyTimeline = (page: Page) => page.getByRole("list", { name: "Historial" });

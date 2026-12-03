@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
-import { scenarioCard } from "./support/scenario-card";
+import { decisionBox, scenarioCard } from "./support/scenario-card";
 
 // Needs the demo organization: `pnpm db:migrate` and `pnpm db:seed` (CI does both).
 const GUIDE_SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
@@ -17,16 +17,18 @@ test("a demo scenario opens with its bar, card, team and summary", async ({ page
   const bar = page.getByRole("region", { name: "Datos del escenario" });
   await expect(bar.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Plan A" })).toBeVisible();
-  await expect(card.getByText("Borrador", { exact: true })).toBeVisible();
+  // Where it stands, why, and its choice, in the card's decision box.
+  await expect(decisionBox(page)).toBeVisible();
+  await expect(decisionBox(page).getByRole("button", { name: "Elegir escenario" })).toBeVisible();
   await expect(card.getByRole("link", { name: "Customer portal" })).toHaveAttribute(
     "href",
     "/projects/6d656d6f-0000-4000-8000-000000000100",
   );
   await expect(card).toContainText(/Precio cerrado · 1 abr\s–\s29 sept 2027/);
   await expect(page.getByRole("navigation", { name: "Ruta de navegación" })).toBeHidden();
-  // The bar says what to do: the status for choosing, and choosing.
+  // The bar says the status for choosing, which leads to the box.
   await expect(bar.getByRole("button", { name: /^Estado para elegir: / })).toBeVisible();
-  await expect(bar.getByRole("button", { name: "Elegir escenario" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Elegir escenario" })).toHaveCount(0);
   await page.getByRole("tab", { name: "Detalles" }).click();
   await expect(page.getByText("130 días laborables")).toBeVisible();
   await expect(page.getByRole("main", { name: "Equipo" })).toBeVisible();
@@ -113,5 +115,5 @@ test("hiding the panel keeps the page's heading, and the status brings the card 
 
   await bar.getByRole("button", { name: /^Estado para elegir: / }).click();
   await expect(page.getByRole("complementary", { name: "Resumen" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Plan A" })).toBeFocused();
+  await expect(decisionBox(page)).toBeFocused();
 });

@@ -15,6 +15,7 @@ import { StoreSpy } from "@/test/store-spy";
 
 import { ScenarioEditor, ScenarioStoreProvider } from "./scenario-editor";
 import { ScenarioBarName, ScenarioCard } from "./scenario-card";
+import { ScenarioDecision } from "./scenario-decision";
 import { LiveScenarioSummary, LiveScenarioTeam } from "./scenario-live";
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
@@ -39,7 +40,11 @@ function renderPage(basis: ScenarioBasis, { readOnly = false, bench = false } = 
         readOnly={readOnly}
       >
         <ScenarioBarName />
-        <ScenarioCard alternative={false} result={<LiveScenarioSummary />} history={null} />
+        <ScenarioCard
+          decision={<ScenarioDecision />}
+          result={<LiveScenarioSummary />}
+          history={null}
+        />
         <LiveScenarioTeam />
         {bench && <Bench day="2026-10-29" />}
         <StoreSpy

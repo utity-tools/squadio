@@ -2,10 +2,10 @@ import { type Page, expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
-import { scenarioCard } from "./support/scenario-card";
+import { decisionBox } from "./support/scenario-card";
 
-// docs/domain.md, "Choosing a scenario": with rate access, the header chooses a scenario after a
-// dialog, which freezes its rates and locks its team, and unchooses it again. The demo template is
+// docs/domain.md, "Choosing a scenario": with rate access, the card's decision box chooses a
+// scenario after a dialog, which freezes its rates and locks its team, and unchooses it again. The demo template is
 // never chosen, so the first choice makes the visitor's copy, as a first save does (ADR 0011).
 // Needs the demo organization (`pnpm db:migrate` and `pnpm db:seed`). Each test has its own browser
 // context, so its own copy.
@@ -15,12 +15,13 @@ const DELIVERY_SCENARIO = "6d656d6f-0000-4000-8000-000000000205";
 /** The data platform: its Data Engineer category has no rate. */
 const MISSING_RATE_SCENARIO = "6d656d6f-0000-4000-8000-000000000203";
 
-// The scenario's header: name, save state, undo and choosing (the app's top bar is the banner).
+// The scenario's header: name, save state and undo (the app's top bar is the banner).
 const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
 const dialog = (page: Page) => page.getByRole("dialog");
-const chooseButton = (page: Page) => banner(page).getByRole("button", { name: "Elegir escenario" });
+const chooseButton = (page: Page) =>
+  decisionBox(page).getByRole("button", { name: "Elegir escenario" });
 const unchooseButton = (page: Page) =>
-  banner(page).getByRole("button", { name: "Quitar la elección" });
+  decisionBox(page).getByRole("button", { name: "Quitar la elección" });
 const addButton = (page: Page) => page.getByRole("button", { name: "Añadir al equipo…" });
 
 /** Opens a scenario's table, hydrated. */
@@ -50,11 +51,12 @@ test("choosing the guide scenario makes the copy and locks its team", async ({ p
   await expect(page).not.toHaveURL(new RegExp(GUIDE_SCENARIO));
   await expect(dialog(page)).toHaveCount(0);
   expect(await context.cookies()).toContainEqual(expect.objectContaining({ httpOnly: true }));
-  await expect(scenarioCard(page).getByText("Elegido", { exact: true })).toBeVisible();
-  // The focus comes back to the button on the copy's page, and a status says the choice was made.
-  await expect(unchooseButton(page)).toBeFocused();
+  // The focus goes to the box on the copy's page, and a status says the choice was made.
+  await expect(decisionBox(page)).toHaveAccessibleName(/^Elegido · revisión \d+$/);
+  await expect(decisionBox(page)).toBeFocused();
+  await expect(unchooseButton(page)).toBeVisible();
   await expect(
-    banner(page).getByRole("status").filter({ hasText: "Se ha elegido «Plan A»." }),
+    decisionBox(page).getByRole("status").filter({ hasText: "Se ha elegido «Plan A»." }),
   ).toHaveCount(1);
   await expect(addButton(page)).toHaveCount(0);
   await expect(banner(page).getByRole("button", { name: "Deshacer" })).toHaveAttribute(
@@ -72,7 +74,7 @@ test("choosing the guide scenario makes the copy and locks its team", async ({ p
   const copy = page.url();
   await page.reload();
   expect(page.url()).toBe(copy);
-  await expect(scenarioCard(page).getByText("Elegido", { exact: true })).toBeVisible();
+  await expect(decisionBox(page)).toHaveAccessibleName(/^Elegido · revisión \d+$/);
 });
 
 test("unchoosing a chosen scenario of the demo, from the keyboard, unlocks its team", async ({
@@ -100,13 +102,16 @@ test("unchoosing a chosen scenario of the demo, from the keyboard, unlocks its t
   await page.keyboard.press("Enter");
 
   await expect(page).not.toHaveURL(new RegExp(DELIVERY_SCENARIO));
-  await expect(chooseButton(page)).toBeFocused();
-  await expect(scenarioCard(page).getByText("Elegido", { exact: true })).toHaveCount(0);
+  await expect(decisionBox(page)).toBeFocused();
+  await expect(decisionBox(page)).not.toHaveAccessibleName(/^Elegido/);
+  await expect(chooseButton(page)).toBeVisible();
   await expect(addButton(page)).toBeVisible();
 });
 
 test("a team with a category without a rate cannot be chosen, and says why", async ({ page }) => {
   await open(page, MISSING_RATE_SCENARIO);
+  await expect(decisionBox(page)).toHaveAccessibleName("No se puede elegir todavía");
+  await expect(decisionBox(page)).toContainText("Falta el coste de Data Engineer.");
   await chooseButton(page).click();
   await expect(dialog(page)).toHaveAccessibleName(/^No se puede elegir «.+»$/);
   await expect(dialog(page)).toContainText("Falta el coste de Data Engineer");
@@ -123,6 +128,7 @@ test("a team with a category without a rate cannot be chosen, and says why", asy
 test("without rate access, nothing is offered", async ({ page }) => {
   await open(page, GUIDE_SCENARIO, "&access=none");
   await expect(addButton(page)).toBeVisible();
+  await expect(decisionBox(page)).toHaveAccessibleName("Borrador");
   await expect(chooseButton(page)).toHaveCount(0);
   await expect(unchooseButton(page)).toHaveCount(0);
 });

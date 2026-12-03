@@ -9,12 +9,13 @@ import { ledger } from "@/lib/summary/summary";
 import { cn } from "@/lib/utils";
 
 import { setRail } from "./rail-toggle";
+import { SCENARIO_DECISION_ID } from "./scenario-decision";
 import { useScenarioView } from "./scenario-editor";
 
 const icons = { ok: CircleCheckIcon, warn: TriangleAlertIcon, bad: CircleAlertIcon };
 const tones = { ok: "text-status-ok", warn: "text-status-warn", bad: "text-status-bad" };
 
-/** The status in words, with an icon of its tone; it shows the card and moves the focus there. */
+/** The status in words, with an icon of its tone; it shows the card and moves the focus to its box. */
 export function DecisionStatusButton({ status }: { status: Status }) {
   const t = useTranslations("DecisionStatus");
   const text =
@@ -30,7 +31,7 @@ export function DecisionStatusButton({ status }: { status: Status }) {
       aria-label={t("label", { status: text })}
       onClick={() => {
         setRail(true);
-        document.getElementById("scenario-card")?.focus();
+        document.getElementById(SCENARIO_DECISION_ID)?.focus();
       }}
     >
       <Icon aria-hidden className={cn(tones[status.tone])} />

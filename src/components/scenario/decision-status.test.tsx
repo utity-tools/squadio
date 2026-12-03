@@ -34,18 +34,18 @@ describe("DecisionStatusButton", () => {
     expect(button.querySelector("svg")).toHaveClass(tone);
   });
 
-  it("shows the card and moves the focus to it", async () => {
+  it("shows the card and moves the focus to its decision box", async () => {
     document.documentElement.dataset.rail = "hidden";
     renderWithIntl(
       <>
         <DecisionStatusButton status={{ kind: "ready", tone: "ok" }} />
-        <div id="scenario-card" tabIndex={-1} />
+        <div id="scenario-decision" tabIndex={-1} />
       </>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: /Estado para elegir/ }));
     expect(document.documentElement.dataset.rail).toBe("shown");
-    expect(document.getElementById("scenario-card")).toHaveFocus();
+    expect(document.getElementById("scenario-decision")).toHaveFocus();
   });
 });
 
