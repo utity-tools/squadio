@@ -1209,12 +1209,30 @@ undetermined (rule k), since the alternative is costed with the current values.
   linking to it, then who proposed it and when. Who and when are open data, read the same with or
   without rate access.
 
+### A scenario's revisions, side by side
+
+The scenario's **revision history**, on its card's «Historial» tab and on each revision's page,
+lists its revisions newest first (not the page's undo history, [History, undo and redo](#history-undo-and-redo)): who made each, why and when, and where an alternative came from. That much is open
+data, read the same with or without rate access.
+
+**With rate access** each revision also shows its stored net margin, in euros and as a %, with its
+status against today's target (rule b), and its **difference**: its net margin minus that of the
+revision numbered just before it, in cents, so a positive difference is a better margin. Revision 1
+has no difference, and neither has a revision when its net margin or the previous one's is
+undetermined ([Partial results](#partial-results)): it would be a figure made from a missing one.
+Revisions are numbered without gaps ([Retention](#retention)), so the previous one is always
+there. The figures are the stored ones, never recalculated, whatever rules version made them.
+
+**Without rate access** the database returns no restricted part, so the list shows no figure and
+offers no choice.
+
 ### Retention
 
 A revision lives as long as its scenario: deleting the scenario, its project or the organization
 deletes its revisions, and a derived alternative then keeps that it came from a deleted revision.
 Deleting an account leaves its revisions and alternatives without an author, shown as «antiguo
-miembro». No revision is deleted on its own, and none is ever updated.
+miembro». No revision is deleted on its own, and none is ever updated, so a scenario's revisions
+are always numbered 1, 2, 3… without gaps.
 
 ### Revision examples
 
