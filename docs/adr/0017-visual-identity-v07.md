@@ -385,3 +385,27 @@ draws I-08, the box that says where an alternative or a revision stands.
   part, which chooses from the comparison.
 - **The focus goes to the box** once the page shows a choice made or undone, or to the bar's name
   while the panel is hidden. This ends the interim rule of the second part.
+
+### 2026-12-03: choosing from the comparison
+
+Slice 18, fourth part, closes the slice: comparing (I-05) chooses, and an alternative's box (I-08)
+compares.
+
+- **«Elegir» on each column, beside «Abrir».** This reverses «Abrir, not Elegir» of 2026-12-02: the
+  decision pieces exist now. A column that is not chosen offers «Elegir», with rate access and to
+  whoever may choose; the chosen one only opens. Unlike the drawing, «Abrir» stays next to it, so
+  a column that can be chosen still opens its scenario.
+- **The same confirmation.** «Elegir» is confirmed with D-03 as on the scenario's page: the
+  project's chosen revision, which leaves, face to face with the column's result, which enters,
+  and what choosing does (docs/domain.md, «Choosing from the comparison»). A column with a category
+  without a rate says why, with no verb; a team of no one cannot be chosen. A refusal is said
+  inside, and the dialog stays open.
+- **No store, the same Server Actions.** The comparison has no editor: each column carries the
+  version and the result its page would show, and the scenario page's actions preview and choose,
+  checking rate access and the role again.
+- **The focus goes to the column's head** once the page shows it chosen, now as the baseline, and a
+  status says so; also on a visitor's copy, which their first choice moves the comparison to.
+- **«Comparar» in an alternative's box,** before «Elegir escenario», opens the comparison with the
+  scenario whose revision it came from, as the baseline unless the alternative is chosen. Comparing
+  reads hours and people without rate access, so the box offers it then too; it goes once the
+  alternative is chosen or its revision is deleted.

@@ -773,7 +773,7 @@ project sees it.
 
 From v0.4 a project's scenarios can be compared side by side, to answer «which team suits this
 project better?» before choosing one. A comparison is a view, not data: nothing is stored, and it is
-read again on every request. It is one pure function in `src/lib/comparison`, over the results the
+read again on every request. A column can be chosen from it ([Choosing from the comparison](#choosing-from-the-comparison)). It is one pure function in `src/lib/comparison`, over the results the
 scenario page already gets.
 
 ### What can be compared
@@ -880,6 +880,16 @@ undetermined in its column, with what is missing, and a line not applicable as n
 - **A category absent from a team is not undetermined:** it counts as 0 (see above). A category
   present without a rate is undetermined, and so is its difference.
 - **Hours are always determined**, so their differences always exist.
+
+### Choosing from the comparison
+
+From v0.7 a column that is not chosen can be chosen from the comparison. It is the same choice as
+from its page ([Choosing a scenario](#choosing-a-scenario)), with the same rules, rate access and
+role, made on the version the comparison read: a scenario changed since is a conflict. Its
+confirmation says the same: the project's chosen revision, which leaves, face to face with the
+column's result, which enters, then what choosing does. A column with a category without a rate
+says why it cannot be chosen; a team of no one is not offered. The comparison still stores
+nothing itself: once chosen, it is read again, with the chosen column as the baseline.
 
 ### Comparison examples
 
