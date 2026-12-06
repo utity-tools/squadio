@@ -1670,8 +1670,9 @@
   "SaveRevision": {
     "button": "Save revision",
     "busy": "Saving revision…",
+    "checking": "Checking for changes…",
     "saved": "Revision {number} saved",
-    "reused": "No changes: revision {number} is used",
+    "reused": "No changes since revision {number}",
     "refused": {
       "unsaved": "The changes could not be saved, so neither could the revision.",
       "no-rate-access": "Saving a revision copies costs, so it needs rate access.",
@@ -1681,7 +1682,18 @@
       "signed-out": "Your session has ended. Sign in again.",
       "signed-in": "The demo cannot be changed while you are signed in. Sign out to try it.",
       "busy": "Wait for what is under way to finish.",
-      "failed": "The revision could not be saved. Try again."
+      "failed": "The revision could not be saved. Try again.",
+      "check-failed": "Could not check for changes. Try again."
+    },
+    "confirm": {
+      "title": "Save revision {number}",
+      "description": "A picture of the team, the costs and the result as they are now. It never changes.",
+      "latest": "Latest",
+      "now": "Now",
+      "revision": "Revision {number}",
+      "refusedTitle": "The revision was not saved",
+      "cancel": "Cancel",
+      "close": "Close"
     }
   },
   "AlternativeOrigin": {

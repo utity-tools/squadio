@@ -29,7 +29,8 @@ const INTERRUPTING = {
 
 type Interrupting = keyof typeof INTERRUPTING;
 
-function interrupts(status: SaveStatus): status is Interrupting {
+/** Whether the page's window stops the editor for this status, and says why itself. */
+export function interrupts(status: SaveStatus): status is Interrupting {
   return Object.hasOwn(INTERRUPTING, status);
 }
 

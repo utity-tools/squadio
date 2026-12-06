@@ -1670,8 +1670,9 @@
   "SaveRevision": {
     "button": "Guardar revisión",
     "busy": "Guardando revisión…",
+    "checking": "Comprobando cambios…",
     "saved": "Revisión {number} guardada",
-    "reused": "Sin cambios: se usa la revisión {number}",
+    "reused": "Sin cambios desde la revisión {number}",
     "refused": {
       "unsaved": "No se han podido guardar los cambios, así que la revisión tampoco.",
       "no-rate-access": "Guardar una revisión copia costes, y necesita acceso a tarifas.",
@@ -1681,7 +1682,18 @@
       "signed-out": "Tu sesión ha terminado. Entra de nuevo.",
       "signed-in": "Con la sesión iniciada la demo no se puede cambiar. Cierra la sesión para probarla.",
       "busy": "Espera a que termine lo que está en curso.",
-      "failed": "No se ha podido guardar la revisión. Vuelve a intentarlo."
+      "failed": "No se ha podido guardar la revisión. Vuelve a intentarlo.",
+      "check-failed": "No se ha podido comprobar si hay cambios. Vuelve a intentarlo."
+    },
+    "confirm": {
+      "title": "Guardar la revisión {number}",
+      "description": "Una foto del equipo, los costes y el resultado de ahora. No cambia nunca.",
+      "latest": "Última",
+      "now": "Ahora",
+      "revision": "Revisión {number}",
+      "refusedTitle": "No se ha guardado la revisión",
+      "cancel": "Cancelar",
+      "close": "Cerrar"
     }
   },
   "AlternativeOrigin": {
