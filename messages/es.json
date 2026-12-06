@@ -1986,6 +1986,9 @@
     "unchanged": "{count} sin cambios",
     "allUnchanged": "{count, plural, one {# comprobación, sin cambios} other {# comprobaciones, sin cambios}}",
     "kept": "Se conserva",
-    "changes": "Cambia"
+    "changes": "Cambia",
+    "gains": "Gana",
+    "loses": "Pierde",
+    "keeps": "Conserva"
   }
 }

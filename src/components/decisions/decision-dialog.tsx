@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useRef } from "react";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,10 @@ export type DecisionDialogProps = {
   cancelLabel: string;
   closeLabel: string;
   onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
+  /**
+   * It takes something away (D-10): an alert dialog that starts on Cancel, and the verb in red.
+   */
+  danger?: boolean;
 };
 
 export function DecisionDialog({
@@ -59,11 +63,25 @@ export function DecisionDialog({
   cancelLabel,
   closeLabel,
   onCloseAutoFocus,
+  danger = false,
 }: DecisionDialogProps) {
+  const cancel = useRef<HTMLButtonElement>(null);
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent aria-busy={busy} onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent
+        aria-busy={busy}
+        onCloseAutoFocus={onCloseAutoFocus}
+        {...(danger && {
+          role: "alertdialog",
+          // An alert dialog leaves by its buttons or Escape, never by a stray click outside.
+          onInteractOutside: (event: Event) => event.preventDefault(),
+          onOpenAutoFocus: (event: Event) => {
+            event.preventDefault();
+            cancel.current?.focus();
+          },
+        })}
+      >
         <DialogHeader>
           <DialogTitle className="text-start">{title}</DialogTitle>
           <DialogDescription className="text-start">{description}</DialogDescription>
@@ -77,6 +95,7 @@ export function DecisionDialog({
         )}
         <DialogFooter>
           <Button
+            ref={cancel}
             type="button"
             variant="outline"
             aria-disabled={busy}
@@ -89,6 +108,7 @@ export function DecisionDialog({
             // Focusable while it waits, so the focus stays on it rather than leaving the dialog.
             <Button
               type="button"
+              variant={danger ? "destructive" : "default"}
               aria-disabled={busy || !confirm.ready}
               aria-describedby={confirm.describedBy}
               onClick={() => !busy && confirm.ready && confirm.onConfirm()}

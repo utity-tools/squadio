@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -138,6 +138,24 @@ describe("StaysAndChanges", () => {
       "CambiaEl equipo vuelve a poder editarse.",
     ]);
   });
+
+  it("says what a person gains, loses and keeps", () => {
+    renderWithIntl(
+      <StaysAndChanges
+        rows={[
+          ["gains", "Tarifas."],
+          ["loses", "El acceso."],
+          ["keeps", "Su cuenta."],
+        ]}
+      />,
+      { locale: "en" },
+    );
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "GainsTarifas.",
+      "LosesEl acceso.",
+      "KeepsSu cuenta.",
+    ]);
+  });
 });
 
 function Harness(overrides: Partial<DecisionDialogProps> & { onConfirm?: () => void }) {
@@ -199,6 +217,30 @@ describe("DecisionDialog", () => {
     await user.keyboard("{Escape}");
     expect(onConfirm).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("starts on Cancel and confirms in red when the decision is a danger", async () => {
+    renderWithIntl(<Harness danger />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Elegir" }));
+    const dialog = within(screen.getByRole("alertdialog", { name: "¿Elegir Plan A?" }));
+    expect(dialog.getByRole("button", { name: "Cancelar" })).toHaveFocus();
+    expect(dialog.getByRole("button", { name: "Elegir escenario" })).toHaveAttribute(
+      "data-variant",
+      "destructive",
+    );
+  });
+
+  it("is not closed by a click outside when the decision is a danger", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<Harness danger />);
+    await user.click(screen.getByRole("button", { name: "Elegir" }));
+    // Radix closes a dialog on a pointer down outside it, once it has started listening.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fireEvent.pointerDown(document.body);
+    fireEvent.click(document.body);
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("says a refusal inside, and only closes when there is nothing to confirm", async () => {

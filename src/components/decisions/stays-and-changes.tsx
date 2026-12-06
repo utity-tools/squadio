@@ -3,9 +3,13 @@
 import { useTranslations } from "next-intl";
 
 // The design system's D-04: undoing a decision is not a danger, so it says in rows what stays and
-// what changes, never in red.
+// what changes, never in red. D-09 and D-10 use the same rows for a person: what they gain, lose
+// and keep.
 
-export type StayOrChange = readonly [kind: "kept" | "changes", text: string];
+export type StayOrChange = readonly [
+  kind: "kept" | "changes" | "gains" | "loses" | "keeps",
+  text: string,
+];
 
 export function StaysAndChanges({ rows }: { rows: readonly StayOrChange[] }) {
   const t = useTranslations("Decisions");
