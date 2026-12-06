@@ -1410,24 +1410,47 @@
       "member": "como miembro",
       "viewer": "como lector"
     },
-    "roleHints": {
-      "member": "Verás las tarifas, los costes y los márgenes, y podrás editar.",
-      "viewer": "Verás los proyectos, los escenarios y los equipos sin dinero, y no podrás editar."
+    "rows": {
+      "member": {
+        "sees": "Tarifas, costes y márgenes.",
+        "can": "Editar equipos, proyectos y personas."
+      },
+      "viewer": {
+        "sees": "Proyectos, escenarios y equipos, sin tarifas ni costes.",
+        "cannot": "Editarlos."
+      }
     },
     "expires": "La invitación caduca el {date}.",
     "accept": "Aceptar la invitación",
-    "toOrganization": "Ir a tu organización",
+    "open": "Abrir {organization}",
+    "toStart": "Ir al inicio",
     "refusals": {
-      "used": "Ya se aceptó esta invitación.",
-      "revoked": "Esta invitación se revocó.",
-      "expired": "Esta invitación caducó. Pide una nueva a quien te invitó.",
-      "unverified": "GitHub o Google no han verificado tu email, así que no puedes aceptarla. Verifícalo allí y vuelve a entrar.",
-      "already-member": "Ya eres miembro de esta organización."
+      "used": {
+        "title": "Ya se aceptó esta invitación",
+        "detail": "Pide una nueva a {inviter}."
+      },
+      "revoked": {
+        "title": "Esta invitación se revocó",
+        "detail": "Pide una nueva a {inviter}."
+      },
+      "expired": {
+        "title": "Esta invitación caducó",
+        "detail": "Pide una nueva a {inviter}."
+      },
+      "unverified": {
+        "title": "Tu email está sin verificar",
+        "detail": "GitHub o Google no han verificado tu email, así que no puedes aceptar esta invitación. Verifícalo allí y vuelve a entrar."
+      },
+      "already-member": {
+        "title": "Ya eres miembro",
+        "detail": "Ya estás en {organization}: ábrela para trabajar en ella."
+      }
     },
     "errors": {
       "signed-out": "Tu sesión ha terminado. Vuelve a entrar.",
       "not-found": "Esta invitación ya no está disponible.",
-      "failed": "No se ha podido aceptar la invitación. Vuelve a intentarlo."
+      "failed": "No se ha podido aceptar la invitación. Vuelve a intentarlo.",
+      "open": "No se ha podido abrir {organization}. Vuelve a intentarlo."
     },
     "signedInAs": "Has entrado como {email}.",
     "loading": "Cargando la invitación…"

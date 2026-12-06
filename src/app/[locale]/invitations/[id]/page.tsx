@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { currentSession } from "@/auth/session";
 import { InvitationView } from "@/components/invitations/invitation-view";
+import { chooseOrganization } from "@/components/shell/actions";
 import { Standalone } from "@/components/ui/standalone";
 import { invitationFor } from "@/db/accept-invitation";
 import { db } from "@/db/client";
@@ -33,7 +34,12 @@ export default async function InvitationPage({ params }: PageProps<"/[locale]/in
   const t = await getTranslations("Invitation");
   return (
     <Standalone footer={t("signedInAs", { email: session.email })}>
-      <InvitationView invitationId={id} invitation={invitation} accept={acceptMemberInvitation} />
+      <InvitationView
+        invitationId={id}
+        invitation={invitation}
+        accept={acceptMemberInvitation}
+        open={chooseOrganization}
+      />
     </Standalone>
   );
 }

@@ -89,6 +89,7 @@ const cases: Case[] = [
       <InvitationView
         invitationId={id}
         accept={rejects}
+        open={rejects}
         invitation={{
           ...invitation,
           organizationId: "0b5e0c1e-0000-4000-8000-000000000400",

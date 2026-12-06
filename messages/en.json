@@ -1410,24 +1410,47 @@
       "member": "as a member",
       "viewer": "as a viewer"
     },
-    "roleHints": {
-      "member": "You'll see rates, costs and margins, and you'll be able to edit.",
-      "viewer": "You'll see projects, scenarios and teams without money, and you won't be able to edit."
+    "rows": {
+      "member": {
+        "sees": "Rates, costs and margins.",
+        "can": "Edit teams, projects and people."
+      },
+      "viewer": {
+        "sees": "Projects, scenarios and teams, without rates or costs.",
+        "cannot": "Edit them."
+      }
     },
     "expires": "The invitation expires on {date}.",
     "accept": "Accept the invitation",
-    "toOrganization": "Go to your organization",
+    "open": "Open {organization}",
+    "toStart": "Go to the home page",
     "refusals": {
-      "used": "This invitation has already been accepted.",
-      "revoked": "This invitation was revoked.",
-      "expired": "This invitation has expired. Ask whoever invited you for a new one.",
-      "unverified": "GitHub or Google hasn't verified your email, so you can't accept it. Verify it there and sign in again.",
-      "already-member": "You're already a member of this organization."
+      "used": {
+        "title": "This invitation has already been accepted",
+        "detail": "Ask {inviter} for a new one."
+      },
+      "revoked": {
+        "title": "This invitation was revoked",
+        "detail": "Ask {inviter} for a new one."
+      },
+      "expired": {
+        "title": "This invitation has expired",
+        "detail": "Ask {inviter} for a new one."
+      },
+      "unverified": {
+        "title": "Your email isn't verified",
+        "detail": "GitHub or Google hasn't verified your email, so you can't accept this invitation. Verify it there and sign in again."
+      },
+      "already-member": {
+        "title": "You're already a member",
+        "detail": "You're already in {organization}: open it to work there."
+      }
     },
     "errors": {
       "signed-out": "Your session has ended. Sign in again.",
       "not-found": "This invitation is no longer available.",
-      "failed": "The invitation could not be accepted. Try again."
+      "failed": "The invitation could not be accepted. Try again.",
+      "open": "{organization} could not be opened. Try again."
     },
     "signedInAs": "You're signed in as {email}.",
     "loading": "Loading the invitation…"
