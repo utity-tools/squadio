@@ -429,3 +429,23 @@ revision's page.
 - **No history yet** is a decision box in the editor with «Guardar revisión», where it can be saved;
   elsewhere, and without rate access, the plain empty line stays.
 - **Without rate access** the history is open data only: no figures and no choice.
+
+### 2026-12-06: saving a revision asks first
+
+Slice 19, third part, draws «Guardar revisión» (D-05) in the editor's bar and in the empty
+history's box.
+
+- **It reads before it asks.** The button first reads, on the server and writing nothing, the
+  latest revision and whether the scenario as saved holds the same, by the comparison the save
+  makes (docs/domain.md, "When one is made"). The page alone could not tell: a rate may change
+  elsewhere. While it reads, the button says «Comprobando cambios…».
+- **Nothing changed** and no edit waiting: «Sin cambios desde la revisión N» floats under the
+  button, as a saved revision's note does, and no dialog opens. A save that finds nothing changed
+  after all says the same.
+- **Otherwise a D-03 dialog** shows «Última», the latest revision with its stored net margin,
+  beside «Ahora», the one it would make with the page's; the first revision has only «Ahora». The
+  sides are the choice's, with these labels instead of who leaves and who enters.
+- **Refusals:** one to save is said in the dialog, which stays open, as a choice's is; one to read
+  floats under the button until it is dismissed, as before.
+- **Differences use the typographic minus** «−», in the history, the inbox and the comparison, as
+  the design system writes them; Intl writes a hyphen.

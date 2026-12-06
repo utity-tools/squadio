@@ -66,7 +66,7 @@ export const SITE_PAGES = [
       { id: "decision-box", code: "D-02", state: "available" },
       { id: "choose", code: "D-03", state: "available" },
       { id: "unchoose", code: "D-04", state: "available" },
-      { id: "save-revision", code: "D-05", state: "inDesign" },
+      { id: "save-revision", code: "D-05", state: "available" },
       { id: "propose", code: "D-06", state: "inDesign" },
       { id: "history", code: "D-07", state: "available" },
       { id: "inbox", code: "D-08", state: "available" },
