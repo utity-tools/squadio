@@ -481,3 +481,21 @@ and inviting (A-06) on the members page.
 - **Inviting** is a dialog opened from the pending invitations: the email and the role as two
   option cards. Once the invitation exists the same dialog gives its link to copy; an invitation
   already pending for the email is shown, and focused, in the list.
+
+### 2026-12-07: deleting the organization says what it takes
+
+Slice 20, second part, draws deleting the organization (D-11) on its page.
+
+- **The window names the organization** («¿Borrar Consultora Norte?») and says it cannot be undone.
+  It is D-10's alert dialog: the verb in red, no close on a click outside.
+- **It counts what goes** in D-04's rows, «Se borra»: the projects and scenarios with their
+  revisions, the people and categories with their costs, and the access of the other members. A
+  row the organization has nothing for is left out; an empty one says so. «Conserva» says the
+  account and its other organizations stay. The counts are structure, read in the member's context
+  when the page loads, with no money (ADR 0005).
+- **Without counts** the window says that everything goes, without figures, and the page does not
+  fail for it: the name to type is what guards the delete, not the figures.
+- **The name is typed to confirm**, and the window starts on it rather than on Cancel, since typing
+  there cannot delete. Enter deletes once the name is right; a refusal is said inside, which stays
+  open.
+- Deleting the account keeps its own window for now.
