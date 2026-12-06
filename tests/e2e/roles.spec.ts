@@ -105,7 +105,7 @@ for (const role of ["member", "viewer"] as const) {
 
 for (const [path, name] of [
   ["/organization", "Borrar la organización…"],
-  ["/organization/members", "Crear la invitación"],
+  ["/organization/members", "Invitar"],
 ] as const) {
   test(`${path} fits a phone, with 1 rem at each side`, async ({ page, signInAs }) => {
     await page.setViewportSize({ width: 390, height: 844 });

@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+
+import { NextIntlClientProvider } from "next-intl";
 
 import { renderWithIntl } from "@/test/render";
 
@@ -40,107 +41,195 @@ function renderPanel(props: Partial<Parameters<typeof InvitationsPanel>[0]> = {}
   );
 }
 
+// Radix's radio group measures its hidden input; jsdom has no ResizeObserver.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
+async function openInvite(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Invitar" }));
+  return screen.getByRole("dialog", { name: "Invitar a alguien" });
+}
+
 describe("InvitationsPanel, inviting", () => {
-  it("sends the typed email and the chosen role", async () => {
+  it("invites from a dialog that starts on the email", async () => {
     const user = userEvent.setup();
-    const invite = vi.fn<InviteAction>(invited);
-    renderPanel({ invite });
-
-    await user.type(screen.getByRole("textbox", { name: "Email" }), "ada@squadio.example");
-    await user.selectOptions(screen.getByRole("combobox", { name: "Rol" }), "Lector");
-    await user.click(screen.getByRole("button", { name: "Crear la invitación" }));
-
-    const sent = invite.mock.calls[0]?.[1];
-    expect(sent?.get("email")).toBe("ada@squadio.example");
-    expect(sent?.get("role")).toBe("viewer");
-    expect(await screen.findByText(/Invitación creada/)).toHaveAttribute("role", "status");
-  });
-
-  it("offers a member or a viewer, a member by default, and never the owner", () => {
     renderPanel();
 
-    const role = screen.getByRole("combobox", { name: "Rol" });
-    expect(
-      within(role)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual(["Miembro", "Lector"]);
-    expect(role).toHaveValue("member");
+    const dialog = await openInvite(user);
+
+    expect(dialog).toHaveAccessibleDescription(
+      "Creamos un enlace que solo sirve a la cuenta con ese email, durante 7 días.",
+    );
+    expect(within(dialog).getByRole("textbox", { name: "Email" })).toHaveFocus();
   });
 
-  it("says why the email was refused, tied to the field", async () => {
+  it("offers a member or a viewer, a member by default, and never the owner", async () => {
     const user = userEvent.setup();
-    renderPanel({
-      invite: async () => ({
-        error: "invalid",
-        invitationId: null,
-        values: { email: "ada@", role: "viewer" },
-      }),
-    });
+    renderPanel();
 
-    await user.click(screen.getByRole("button", { name: "Crear la invitación" }));
+    const dialog = within(await openInvite(user));
 
-    const email = screen.getByRole("textbox", { name: "Email" });
-    expect(await screen.findByRole("alert")).toHaveTextContent("Escribe un email válido.");
-    expect(email).toHaveAttribute("aria-invalid", "true");
-    expect(email).toHaveAccessibleDescription("Escribe un email válido.");
+    const roles = dialog.getAllByRole("radio");
+    expect(roles.map((radio) => radio.getAttribute("value"))).toEqual(["member", "viewer"]);
+    expect(dialog.getByRole("radio", { name: "Miembro" })).toBeChecked();
+    expect(dialog.getByRole("radio", { name: "Lector" })).toHaveAccessibleDescription(
+      "Solo lee, sin dinero.",
+    );
   });
 
-  it("keeps what was typed when it is refused, so nothing is typed twice", async () => {
+  it("sends the typed email and the chosen role, then gives the link to copy", async () => {
     const user = userEvent.setup();
-    renderPanel({
-      invite: async () => ({
-        error: "invalid",
-        invitationId: null,
-        values: { email: "ada@", role: "viewer" },
-      }),
-    });
+    const invite = vi.fn<InviteAction>(invited);
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    renderPanel({ invite });
 
-    await user.click(screen.getByRole("button", { name: "Crear la invitación" }));
+    const dialog = await openInvite(user);
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Email" }),
+      "grace@squadio.example",
+    );
+    await user.click(within(dialog).getByRole("radio", { name: "Lector" }));
+    await user.click(within(dialog).getByRole("button", { name: "Crear la invitación" }));
 
-    await screen.findByRole("alert");
-    expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("ada@");
-    expect(screen.getByRole("combobox", { name: "Rol" })).toHaveValue("viewer");
+    const sent = invite.mock.calls[0]?.[1];
+    expect(sent?.get("email")).toBe("grace@squadio.example");
+    expect(sent?.get("role")).toBe("viewer");
+
+    const made = await screen.findByRole("dialog", { name: "Manda este enlace" });
+    expect(made).toHaveAccessibleDescription(
+      "Squadio no envía emails: cópialo y mándalo tú a grace@squadio.example.",
+    );
+    expect(within(made).getByText(`https://squadio.example/invitations/${id}`)).toBeVisible();
+    await user.click(within(made).getByRole("button", { name: "Copiar el enlace" }));
+    expect(writeText).toHaveBeenCalledWith(`https://squadio.example/invitations/${id}`);
+    expect(await within(made).findByRole("button", { name: "Enlace copiado" })).toBeVisible();
+
+    await user.click(within(made).getByRole("button", { name: "Hecho" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // Opened again, it starts afresh, on an empty email.
+    const again = within(await openInvite(user));
+    expect(again.getByRole("textbox", { name: "Email" })).toHaveValue("");
   });
 
-  it("says the invitation was made only while it is still pending", async () => {
+  it("cannot be closed while the invitation is being created", async () => {
     const user = userEvent.setup();
-    const { rerender } = renderPanel();
+    renderPanel({ invite: () => new Promise<never>(() => {}) });
 
-    await user.click(screen.getByRole("button", { name: "Crear la invitación" }));
-    expect(await screen.findByText(/Invitación creada/)).toBeInTheDocument();
+    const dialog = await openInvite(user);
+    await user.type(within(dialog).getByRole("textbox", { name: "Email" }), "ada@squadio.example");
+    await user.click(within(dialog).getByRole("button", { name: "Crear la invitación" }));
+    await user.keyboard("{Escape}");
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.getByRole("dialog", { name: "Invitar a alguien" })).toBeVisible();
+    expect(within(dialog).getByRole("button", { name: "Creando…" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  it("stays busy until the page lists the new invitation, then focuses its copy", async () => {
+    const user = userEvent.setup();
+    const invite = vi.fn<InviteAction>(invited);
+    const { rerender } = renderPanel({ invitations: [], invite });
+
+    const dialog = await openInvite(user);
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Email" }),
+      "grace@squadio.example",
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Crear la invitación" }));
+    const busy = await within(dialog).findByRole("button", { name: "Creando…" });
+    await user.click(busy);
+    expect(invite).toHaveBeenCalledTimes(1);
 
     rerender(
+      // The same provider renderWithIntl gives, so the panel keeps its state.
       <NextIntlClientProvider locale="es" messages={es} timeZone="Europe/Madrid">
-        <InvitationsPanel invitations={[]} signUpOpen invite={invited} revoke={revoked} />
+        <InvitationsPanel invitations={invitations} signUpOpen invite={invite} revoke={revoked} />
       </NextIntlClientProvider>,
     );
-    expect(screen.queryByText(/Invitación creada/)).not.toBeInTheDocument();
+    const made = await screen.findByRole("dialog", { name: "Manda este enlace" });
+    await waitFor(() =>
+      expect(within(made).getByRole("button", { name: "Copiar el enlace" })).toHaveFocus(),
+    );
   });
 
-  it("points at the invitation already pending for the email", async () => {
+  it("says the link was copied to a screen reader too", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+
+    const dialog = await openInvite(user);
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Email" }),
+      "grace@squadio.example",
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Crear la invitación" }));
+    const made = await screen.findByRole("dialog", { name: "Manda este enlace" });
+    await user.click(within(made).getByRole("button", { name: "Copiar el enlace" }));
+
+    await waitFor(() =>
+      expect(within(made).getByRole("status")).toHaveTextContent("Enlace copiado"),
+    );
+  });
+
+  it("says why the email was refused, tied to the field, and keeps what was typed", async () => {
+    const user = userEvent.setup();
+    renderPanel({
+      invite: async () => ({
+        error: "invalid",
+        invitationId: null,
+        values: { email: "ada@", role: "viewer" },
+      }),
+    });
+
+    const dialog = within(await openInvite(user));
+    await user.type(dialog.getByRole("textbox", { name: "Email" }), "ada@");
+    await user.click(dialog.getByRole("radio", { name: "Lector" }));
+    await user.click(dialog.getByRole("button", { name: "Crear la invitación" }));
+
+    const email = dialog.getByRole("textbox", { name: "Email" });
+    await waitFor(() => expect(email).toHaveAttribute("aria-invalid", "true"));
+    expect(email).toHaveAccessibleDescription("Escribe un email válido.");
+    expect(email).toHaveValue("ada@");
+    expect(dialog.getByRole("radio", { name: "Lector" })).toBeChecked();
+  });
+
+  it("leads to the invitation already pending for the email", async () => {
     const user = userEvent.setup();
     renderPanel({ invite: async () => ({ error: "pending", invitationId: id, values: null }) });
 
-    await user.click(screen.getByRole("button", { name: "Crear la invitación" }));
+    const dialog = within(await openInvite(user));
+    await user.type(dialog.getByRole("textbox", { name: "Email" }), "grace@squadio.example");
+    await user.click(dialog.getByRole("button", { name: "Crear la invitación" }));
 
-    const alert = await screen.findByRole("alert");
+    const alert = await dialog.findByRole("alert");
     expect(alert).toHaveTextContent("Ya hay una invitación pendiente para ese email.");
-    expect(within(alert).getByRole("link", { name: "Ver la invitación" })).toHaveAttribute(
-      "href",
-      `#invitation-${id}`,
-    );
-    expect(document.getElementById(`invitation-${id}`)).toHaveAttribute("data-highlighted");
+    await user.click(within(alert).getByRole("button", { name: "Ver la invitación" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const row = document.getElementById(`invitation-${id}`);
+    expect(row).toHaveAttribute("data-highlighted");
+    await waitFor(() => expect(row).toHaveFocus());
   });
 
   it("says when the organization holds the most pending invitations", async () => {
     const user = userEvent.setup();
     renderPanel({ invite: async () => ({ error: "limit", invitationId: null, values: null }) });
 
-    await user.click(screen.getByRole("button", { name: "Crear la invitación" }));
+    const dialog = within(await openInvite(user));
+    await user.type(dialog.getByRole("textbox", { name: "Email" }), "ada@squadio.example");
+    await user.click(dialog.getByRole("button", { name: "Crear la invitación" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Hay 20 invitaciones pendientes");
-    expect(screen.getByRole("textbox", { name: "Email" })).not.toHaveAttribute("aria-invalid");
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Hay 20 invitaciones pendientes");
+    expect(dialog.getByRole("textbox", { name: "Email" })).not.toHaveAttribute("aria-invalid");
   });
 });
 
@@ -186,31 +275,49 @@ describe("InvitationsPanel, the pending invitations", () => {
     expect(screen.getByText(/No publiques el enlace/)).toBeInTheDocument();
   });
 
-  it("revokes an invitation by its id, and says why it could not", async () => {
+  it("revokes only after a confirmation that starts on Cancel and confirms in red", async () => {
     const user = userEvent.setup();
-    const revoke = vi.fn<RevokeAction>(async () => ({ error: "not-found" }));
+    const revoke = vi.fn<RevokeAction>(revoked);
     renderPanel({ revoke });
 
-    await user.click(
-      screen.getByRole("button", { name: "Revocar la invitación a grace@squadio.example" }),
+    const trigger = screen.getByRole("button", {
+      name: "Revocar la invitación a grace@squadio.example",
+    });
+    expect(trigger).toHaveAttribute("data-variant", "outline");
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("alertdialog", {
+      name: "¿Revocar la invitación a grace@squadio.example?",
+    });
+    expect(dialog).toHaveAccessibleDescription(
+      "Su enlace dejará de funcionar. Podrás invitar otra vez con uno nuevo.",
     );
+    expect(within(dialog).getByRole("button", { name: "Cancelar" })).toHaveFocus();
+    expect(revoke).not.toHaveBeenCalled();
+
+    const confirm = within(dialog).getByRole("button", { name: "Revocar" });
+    expect(confirm).toHaveAttribute("data-variant", "destructive");
+    await user.click(confirm);
 
     expect(revoke.mock.calls[0]?.[1].get("invitationId")).toBe(id);
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Esa invitación ya no está pendiente.",
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "Invitaciones pendientes" })).toHaveFocus(),
     );
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
-  it("moves the focus to the list's heading once an invitation is revoked", async () => {
+  it("keeps the confirmation open with the reason when revoking is refused", async () => {
     const user = userEvent.setup();
-    renderPanel();
+    renderPanel({ revoke: async () => ({ error: "not-found" }) });
 
     await user.click(
       screen.getByRole("button", { name: "Revocar la invitación a grace@squadio.example" }),
     );
+    const dialog = screen.getByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Revocar" }));
 
-    await waitFor(() =>
-      expect(screen.getByRole("heading", { name: "Invitaciones pendientes" })).toHaveFocus(),
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Esa invitación ya no está pendiente.",
     );
   });
 
