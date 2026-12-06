@@ -14,6 +14,12 @@ import { Fix } from "./import";
 import { Errors } from "./states";
 import { Member } from "./team-member";
 
+// The invitation's sample draws the real page, which reads the router; jsdom has no app router.
+vi.mock("@/i18n/navigation", async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 // Radix's radio group measures its hidden input; jsdom has no ResizeObserver.
 vi.stubGlobal(
   "ResizeObserver",
@@ -102,14 +108,27 @@ describe("the decisions", () => {
     expect(dialog().getAllByRole("combobox")).toHaveLength(5);
   });
 
-  it("tell an invitation that cannot be accepted", async () => {
+  it("draw the real invitation page, and tell one that cannot be accepted", async () => {
     const user = userEvent.setup();
     await renderSite(<Invitation />);
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Te invitan a Consultora Norte" }),
+    ).toBeVisible();
+    // The last list is the page's; the ones before it are the piece's rules.
+    const rows = within(screen.getAllByRole("list").at(-1)!).getAllByRole("listitem");
+    expect(rows.map((item) => item.textContent)).toEqual([
+      "VerásTarifas, costes y márgenes.",
+      "PodrásEditar equipos, proyectos y personas.",
+    ]);
+    expect(screen.getByText("Has entrado como pau@ejemplo.test.")).toBeVisible();
+
     await user.click(screen.getByRole("radio", { name: "Caducada" }));
     expect(screen.getByText("Esta invitación caducó")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Ir al inicio" })).toBeVisible();
 
-    await user.click(screen.getByRole("radio", { name: "Ya aceptada" }));
+    await user.click(screen.getByRole("radio", { name: "Ya es miembro" }));
     expect(screen.getByText("Ya eres miembro")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Abrir Consultora Norte" })).toBeVisible();
   });
 });
 
