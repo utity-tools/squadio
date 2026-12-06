@@ -13,10 +13,15 @@ import {
 import { db } from "@/db/client";
 import { duplicateInputSchema } from "@/db/duplicate-scenario";
 import { currentAccessContext, currentMember, currentWriter } from "@/db/request-access";
-import { revisionInputSchema } from "@/db/save-revision";
+import {
+  type RevisionPreview,
+  revisionInputSchema,
+  revisionPreviewInputSchema,
+} from "@/db/save-revision";
 import { saveInputSchema } from "@/db/save-scenario";
 import {
   duplicateScenarioFor,
+  previewRevisionFor,
   previewScenarioChoiceFor,
   saveRevisionFor,
   saveScenarioFor,
@@ -196,6 +201,38 @@ export async function saveRevision(input: unknown): Promise<RevisionActionResult
     return result;
   } catch (error) {
     console.error(`saveRevision failed: ${describe(error)}`);
+    return { ok: false, reason: "failed" };
+  }
+}
+
+export type PreviewRevisionResult = RevisionPreview | { ok: false; reason: "invalid" } | Failed;
+
+const revisionPreviewActionSchema = z.strictObject({
+  ...revisionPreviewInputSchema.shape,
+  /** The page's `?access=none`: it can only take rate access away, so trusting it grants none. */
+  access: z.literal("none").optional(),
+});
+
+/**
+ * What «Guardar revisión» asks before it saves (docs/domain.md, "When one is made"): the latest
+ * revision with its net margin, and whether the scenario as saved holds the same. Writes nothing;
+ * money only with rate access, refused to whom saving refuses.
+ */
+export async function previewRevision(input: unknown): Promise<PreviewRevisionResult> {
+  const parsed = revisionPreviewActionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "invalid" };
+  const { access, ...request } = parsed.data;
+  try {
+    const writer = await currentWriter();
+    return await previewRevisionFor(db, writer.member, await currentAccessContext(), request, {
+      rateAccess: keepsRateAccess({ access }),
+      // The scenario is compared as a save would make it: its load observed on Madrid's day.
+      today: madridToday(new Date()),
+      // Saving refuses a signed-in account the demo, so the preview does too.
+      signedIn: writer.jar.firstWrite === "signed-in",
+    });
+  } catch (error) {
+    console.error(`previewRevision failed: ${describe(error)}`);
     return { ok: false, reason: "failed" };
   }
 }
