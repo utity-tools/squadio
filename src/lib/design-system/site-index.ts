@@ -74,7 +74,7 @@ export const SITE_PAGES = [
       { id: "remove", code: "D-10", state: "available" },
       { id: "delete", code: "D-11", state: "available" },
       { id: "example-team", code: "D-12", state: "inDesign" },
-      { id: "invitation", code: "D-13", state: "inDesign" },
+      { id: "invitation", code: "D-13", state: "available" },
       { id: "save-stopped", code: "D-14", state: "inDesign" },
     ],
   },

@@ -499,3 +499,26 @@ Slice 20, second part, draws deleting the organization (D-11) on its page.
   there cannot delete. Enter deletes once the name is right; a refusal is said inside, which stays
   open.
 - Deleting the account keeps its own window for now.
+
+### 2026-12-07: the invitation says what the role allows
+
+Slice 20, third part, draws the invitation's page (D-13) on the standalone page.
+
+- **Before accepting, D-04's rows say what the role allows:** «Verás» and «Podrás» for a member
+  (rates, costs and margins; editing teams, projects and people), «Verás» and «No podrás» for a
+  viewer (projects, scenarios and teams without rates or costs; editing them). They replace the
+  line that said it in a sentence. The expiry stays under «Aceptar la invitación», which takes the
+  card's width on a phone as on a computer.
+- **Once it cannot be accepted, a decision box says why** and replaces the rows and the button:
+  used, revoked or expired in the attention tone, with «Pide una nueva a {quien invita}.» and «Ir al
+  inicio», since the invited account may have no organization yet; an email the provider has not
+  verified, with how to verify it and the same way out. A refusal heard on accepting takes the same box,
+  and the focus moves to it. A request that never answers keeps the form, its button and the focus,
+  and says so above the button.
+- **A member is told so in the chosen tone,** «Ya eres miembro» and «Ya estás en {organización}.»,
+  whatever the invitation's state (ADR 0015, 2026-12-07). «Abrir {organización}» makes it the
+  session's active organization, as the switcher does, and goes to its page; a failure is said in
+  the box.
+- **Signed out, or as another account,** the page is still the page not found (ADR 0015).
+- **The design system draws the real page,** inline, open, expired and for a member; there accepting is
+  refused as a member's would be, and opening fails, so it never leaves the site.
