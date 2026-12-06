@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
+import { deny } from "./support/deny";
 import { expectHydrated } from "./support/hydration";
 import { expect, test } from "./support/signed-in";
 
@@ -129,9 +130,23 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
     // A standalone page: no sidebar, and the line below says which account will join.
     await expect(guest.getByRole("navigation")).toHaveCount(0);
     await expect(guest.getByText(`Has entrado como ${invited.email}.`)).toBeVisible();
+    // D-13: before accepting, what a viewer will see and cannot do.
+    await expect(guest.getByRole("listitem")).toHaveText([
+      "VerásProyectos, escenarios y equipos, sin tarifas ni costes.",
+      "No podrásEditarlos.",
+    ]);
     await expectAccessible(guest);
     const accept = guest.getByRole("button", { name: "Aceptar la invitación" });
     await expectHydrated(accept);
+
+    // A request that never answers is told on the page, which keeps the button and its focus.
+    await deny(guest);
+    await accept.click();
+    await expect(guest.getByRole("main").getByRole("alert")).toHaveText(
+      "No se ha podido aceptar la invitación. Vuelve a intentarlo.",
+    );
+    await expect(accept).toBeFocused();
+    await guest.unrouteAll();
     await accept.click();
 
     // It now works in the owner's organization, beside its own.
@@ -151,11 +166,6 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
     await expect(guest.getByRole("button", { name: "Invitar", exact: true })).toHaveCount(0);
     await expectAccessible(guest);
 
-    // The link works once: from now on it says the account is a member.
-    await guest.goto(path);
-    await expect(guest.getByText("Ya eres miembro de esta organización.")).toBeVisible();
-    await expect(guest.getByRole("button", { name: "Aceptar la invitación" })).toHaveCount(0);
-
     // And the account goes back to working in its own organization.
     await guest.goto("/organization");
     const own = guest
@@ -168,6 +178,21 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
     ).toBeVisible();
     // The button went away with the switch; the keyboard keeps its place on the list.
     await expect(guest.getByRole("heading", { name: "Tus organizaciones" })).toBeFocused();
+
+    // The link works once: from now on it says the account is a member, and opens the
+    // organization, switching to it.
+    await guest.goto(path);
+    const box = guest.getByRole("group", { name: "Ya eres miembro" });
+    await expect(box).toHaveAccessibleDescription(
+      `Ya estás en ${OWNERS_ORGANIZATION}: ábrela para trabajar en ella.`,
+    );
+    await expect(guest.getByRole("button", { name: "Aceptar la invitación" })).toHaveCount(0);
+    await expectAccessible(guest);
+    const openIt = box.getByRole("button", { name: `Abrir ${OWNERS_ORGANIZATION}` });
+    await expectHydrated(openIt);
+    await openIt.click();
+    await expect(guest).toHaveURL(/\/organization$/);
+    await expect(guest.getByRole("heading", { level: 1, name: OWNERS_ORGANIZATION })).toBeVisible();
   } finally {
     await Promise.all([invitedContext, otherContext, signedOutContext].map((c) => c.close()));
   }
