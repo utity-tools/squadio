@@ -161,6 +161,28 @@ describe("StaysAndChanges", () => {
     renderWithIntl(<StaysAndChanges rows={[["deletes", "4 proyectos."]]} />);
     expect(screen.getByRole("listitem")).toHaveTextContent("Se borra4 proyectos.");
   });
+
+  it("says what a role will see and can or cannot do, before it is accepted", () => {
+    const rows = [
+      ["sees", "Los proyectos."],
+      ["can", "Editar."],
+      ["cannot", "Editar."],
+    ] as const;
+    const { unmount } = renderWithIntl(<StaysAndChanges rows={rows} />);
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "VerásLos proyectos.",
+      "PodrásEditar.",
+      "No podrásEditar.",
+    ]);
+    unmount();
+
+    renderWithIntl(<StaysAndChanges rows={rows} />, { locale: "en" });
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "You'll seeLos proyectos.",
+      "You canEditar.",
+      "You can'tEditar.",
+    ]);
+  });
 });
 
 function Harness(overrides: Partial<DecisionDialogProps> & { onConfirm?: () => void }) {
