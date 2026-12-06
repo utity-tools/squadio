@@ -45,6 +45,8 @@ type InvitationViewProps = {
   invitation: View;
   accept: AcceptAction;
   open: OpenAction;
+  /** The title's level: 1 on its own page, lower where the design system draws it. */
+  level?: 1 | 2 | 3;
 };
 
 /**
@@ -53,7 +55,13 @@ type InvitationViewProps = {
  * «Aceptar la invitación» and when it expires. Once it cannot be accepted, a decision box says why
  * and leads out: a member to the organization, anyone else to the start.
  */
-export function InvitationView({ invitationId, invitation, accept, open }: InvitationViewProps) {
+export function InvitationView({
+  invitationId,
+  invitation,
+  accept,
+  open,
+  level,
+}: InvitationViewProps) {
   const t = useTranslations("Invitation");
   const format = useFormatter();
   const locale = useLocale();
@@ -98,6 +106,7 @@ export function InvitationView({ invitationId, invitation, accept, open }: Invit
 
   return (
     <StandaloneCard
+      level={level}
       title={t("heading", { organization })}
       description={t("intro", {
         inviter: invitation.inviterName,

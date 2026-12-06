@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DecisionBox } from "@/components/ui/decision-box";
 import { Radio } from "@/components/ui/choice";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { controlClassName, Field } from "@/components/ui/field";
@@ -12,6 +11,8 @@ import { FormDialog } from "@/components/ui/form-layout";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { SettingsSection } from "@/components/ui/settings";
+import { Standalone } from "@/components/ui/standalone";
+import { InvitationView } from "@/components/invitations/invitation-view";
 import { Confirm, Effects, Who } from "./decision-pieces";
 import { Doc } from "./doc";
 import { useFigures } from "./figures";
@@ -257,45 +258,35 @@ export function Example() {
 
 export function Invitation() {
   const t = useSay();
+  const app = useTranslations("Invitation");
   const [state, setState] = useState("open");
+  const refusal = state === "expired" ? "expired" : state === "member" ? "already-member" : null;
   return (
     <Doc id="invitation">
       <Segmented aria-label={t("state")} value={state} onValueChange={setState}>
         <SegmentedItem value="open">{t("open")}</SegmentedItem>
         <SegmentedItem value="expired">{t("expired")}</SegmentedItem>
-        <SegmentedItem value="used">{t("alreadyAccepted")}</SegmentedItem>
+        <SegmentedItem value="member">{t("alreadyAMember")}</SegmentedItem>
       </Segmented>
-      <div className="flex max-w-standalone flex-col gap-6 rounded-xl border bg-card p-6">
-        <div className="flex flex-col gap-1 text-center">
-          <p className="font-heading text-page font-semibold">{t("youAreInvitedToNorth")}</p>
-          <p className="text-body text-muted-foreground">{t("lucAFerrerInvitesYou")}</p>
-        </div>
-        {state === "open" ? (
-          <>
-            <Effects
-              rows={[
-                [t("youWillSee"), t("ratesCostsAndMargins")],
-                [t("youCanDo"), t("editingTeamsProjectsAndPeople")],
-              ]}
-            />
-            <div className="flex flex-col gap-2 text-center">
-              <Button size="lg">{t("acceptTheInvitation")}</Button>
-              <p className="text-small text-muted-foreground">{t("itExpiresOn7December")}</p>
-            </div>
-          </>
-        ) : (
-          <DecisionBox
-            tone={state === "expired" ? "attention" : "chosen"}
-            title={state === "expired" ? t("thisInvitationHasExpired") : t("youAreAlreadyAMember")}
-            detail={state === "expired" ? t("askLuciaFerrerFor") : t("youAcceptedThisInvitation")}
-            actions={
-              <Button size="sm" variant="outline">
-                {state === "expired" ? t("goToYourOrganization") : t("openNorthConsulting")}
-              </Button>
-            }
-          />
-        )}
-      </div>
+      {/* The page itself, inline. Accepting here is refused as a member's would be, and opening the
+          organization fails, so the sample never leaves the design system. */}
+      <Standalone inline footer={app("signedInAs", { email: "pau@ejemplo.test" })}>
+        <InvitationView
+          key={state}
+          level={3}
+          invitationId="00000000-0000-4000-8000-000000000013"
+          invitation={{
+            organizationId: "00000000-0000-4000-8000-000000000001",
+            organizationName: t("northConsulting"),
+            role: "member",
+            inviterName: "Lucía Ferrer",
+            expiresAt: new Date("2026-12-07T12:00:00.000Z"),
+            refusal,
+          }}
+          accept={async () => ({ error: "already-member" })}
+          open={async () => ({ ok: false })}
+        />
+      </Standalone>
     </Doc>
   );
 }
