@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { memberAccessContext } from "@/db/access";
 import { db } from "@/db/client";
 import { copyRevisionLink } from "@/db/copy-link";
+import { loadAlternativeName } from "@/db/load-alternative-name";
 import { loadAlternativeOrigin } from "@/db/load-alternative-origin";
 import { loadRevision } from "@/db/load-revision";
 import { loadRevisionResults } from "@/db/load-revision-results";
@@ -73,6 +74,7 @@ export default async function RevisionPage({
   const projects = await getTranslations("Projects");
   const revisions = await getTranslations("Revisions");
   const t = await getTranslations("RevisionPage");
+  const proposals = await getTranslations("ProposeAlternative");
   const suffix = access === undefined ? "" : `?access=${encodeURIComponent(access)}`;
   const { scenario } = revision;
   // «Proponer alternativa» copies the revision's money, so it needs rate access, and it writes a
@@ -86,10 +88,15 @@ export default async function RevisionPage({
   const anonymous = asMember ? "formerMember" : "visitor";
   // Who made each revision, when and why is open data, with or without rate access; each one's
   // figures are read only with it (ADR 0005).
-  const [history, origin, results] = await Promise.all([
+  // The name «Proponer alternativa» would give its draft, which its confirmation says; the write
+  // names it again under the project's lock.
+  const suffixOf = (n: number) =>
+    n === 1 ? proposals("suffix") : proposals("numberedSuffix", { n });
+  const [history, origin, results, alternativeName] = await Promise.all([
     loadRevisions(db, context, revision.scenarioId),
     loadAlternativeOrigin(db, context, revision.scenarioId),
     loadRevisionResults(db, context, revision.scenarioId),
+    canPropose ? loadAlternativeName(db, context, revision.id, suffixOf) : null,
   ]);
   const choose = canChoose
     ? {
@@ -145,7 +152,15 @@ export default async function RevisionPage({
               </Link>
             </Button>
             {canPropose && (
-              <ProposeAlternative revisionId={revision.id} send={proposeAlternative} />
+              <ProposeAlternative
+                revisionId={revision.id}
+                send={proposeAlternative}
+                source={{ scenarioName: view.scenarioName, number: revision.number }}
+                name={alternativeName ?? `${view.scenarioName}${suffixOf(1)}`}
+                // Only the revision its project's chosen scenario points at has alternatives
+                // waiting under «Por decidir» (docs/domain.md, "Waiting alternative").
+                waits={revision.chosen?.id === revision.id}
+              />
             )}
             <RailToggle />
           </>

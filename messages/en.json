@@ -1706,7 +1706,17 @@
     "numberedSuffix": " (alternative {n})",
     "button": "Propose an alternative",
     "proposing": "Proposing…",
-    "hint": "Makes a new draft of the project with this revision's team and costs, which stays as it is.",
+    "confirm": {
+      "title": "Propose an alternative",
+      "description": "Creates a draft with this revision's team and costs. The revision does not change.",
+      "source": "{scenario} · revision {number}",
+      "chip": "Alternative",
+      "waits": "It will be in “To decide” while revision {number} is the chosen one.",
+      "notChosen": "It will not be in “To decide”: only alternatives of the chosen revision wait there.",
+      "refusedTitle": "The alternative was not proposed",
+      "cancel": "Cancel",
+      "close": "Close"
+    },
     "errors": {
       "not-found": "This revision no longer exists. Reload the page.",
       "too-many": "This project already has 20 scenarios, the most it can hold.",

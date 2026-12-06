@@ -1706,7 +1706,17 @@
     "numberedSuffix": " (alternativa {n})",
     "button": "Proponer alternativa",
     "proposing": "Proponiendo…",
-    "hint": "Crea un borrador nuevo del proyecto con el equipo y los costes de esta revisión, que no cambia.",
+    "confirm": {
+      "title": "Proponer una alternativa",
+      "description": "Crea un borrador con el equipo y los costes de esta revisión, que no cambia.",
+      "source": "{scenario} · revisión {number}",
+      "chip": "Alternativa",
+      "waits": "Aparecerá en «Por decidir» mientras la revisión {number} sea la elegida.",
+      "notChosen": "No aparecerá en «Por decidir»: solo esperan ahí las alternativas de la revisión elegida.",
+      "refusedTitle": "No se ha propuesto la alternativa",
+      "cancel": "Cancelar",
+      "close": "Cerrar"
+    },
     "errors": {
       "not-found": "Esta revisión ya no existe. Recarga la página.",
       "too-many": "Este proyecto ya tiene 20 escenarios, el máximo.",
