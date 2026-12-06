@@ -74,7 +74,9 @@ export type AcceptingAccount = {
 
 /**
  * Why `account` cannot accept `invitation` at `now`, or null when it can. Another account's comes
- * first: for it the invitation does not exist, so nothing else about it is told.
+ * first: for it the invitation does not exist, so nothing else about it is told. Being a member
+ * comes next, before the invitation's state: once in, that is what the invited account needs to
+ * know, and «used» is left for an account removed after accepting.
  */
 export function acceptanceRefusal(
   invitation: { status: InvitationStatus; expiresAt: Date; email: string },
@@ -82,12 +84,12 @@ export function acceptanceRefusal(
   now: Date,
 ): AcceptanceRefusal | null {
   if (!sameEmail(invitation.email, account.email)) return "other-account";
+  if (account.isMember) return "already-member";
   const state = invitationState(invitation, now);
   if (state === "accepted") return "used";
   if (state === "canceled") return "revoked";
   if (state === "expired") return "expired";
   if (!account.emailVerified) return "unverified";
-  if (account.isMember) return "already-member";
   return null;
 }
 

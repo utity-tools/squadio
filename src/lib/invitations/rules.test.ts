@@ -162,6 +162,17 @@ describe("acceptanceRefusal", () => {
     const account = { ...invited, isMember: true };
     expect(acceptanceRefusal(pending, account, created)).toBe("already-member");
   });
+
+  it("says a member is one before the invitation's state, used, revoked or expired", () => {
+    const member = { ...invited, emailVerified: false, isMember: true };
+    expect(acceptanceRefusal({ ...pending, status: "accepted" }, member, created)).toBe(
+      "already-member",
+    );
+    expect(acceptanceRefusal({ ...pending, status: "canceled" }, member, created)).toBe(
+      "already-member",
+    );
+    expect(acceptanceRefusal(pending, member, expiresAt)).toBe("already-member");
+  });
 });
 
 describe("inviteRefusal", () => {

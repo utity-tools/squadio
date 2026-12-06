@@ -129,6 +129,22 @@ describe("an invitation, as its page reads it", () => {
 
     expect(await invitationFor(app, grace, id)).toMatchObject({ refusal: "unverified" });
   });
+
+  it("tells a member they are one, and an account removed since that it was used", async () => {
+    const email = `grace-${unique()}@squadio.example`;
+    const grace = await account(email);
+    const id = await invite(email);
+    await acceptInvitation(app, grace, id);
+
+    expect(await invitationFor(app, grace, id)).toMatchObject({ refusal: "already-member" });
+
+    await pool.query(`delete from auth.member where organization_id = $1 and user_id = $2`, [
+      ada.organizationId,
+      grace.userId,
+    ]);
+
+    expect(await invitationFor(app, grace, id)).toMatchObject({ refusal: "used" });
+  });
 });
 
 describe("accepting an invitation", () => {
@@ -151,7 +167,10 @@ describe("accepting an invitation", () => {
     });
     expect(found?.capabilities).toMatchObject({ rateAccess: false, edit: false });
 
-    expect(await acceptInvitation(app, grace, id)).toEqual({ ok: false, reason: "used" });
+    expect(await acceptInvitation(app, grace, id)).toEqual({
+      ok: false,
+      reason: "already-member",
+    });
     expect(await membershipsOf(grace.userId)).toHaveLength(1);
   });
 
@@ -166,7 +185,9 @@ describe("accepting an invitation", () => {
     ]);
 
     expect(results.filter((result) => result.ok)).toHaveLength(1);
-    expect(results.filter((result) => !result.ok)).toEqual([{ ok: false, reason: "used" }]);
+    expect(results.filter((result) => !result.ok)).toEqual([
+      { ok: false, reason: "already-member" },
+    ]);
     expect(await membershipsOf(grace.userId)).toHaveLength(1);
   });
 

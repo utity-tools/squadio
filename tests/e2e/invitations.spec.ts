@@ -151,9 +151,9 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
     await expect(guest.getByRole("button", { name: "Invitar", exact: true })).toHaveCount(0);
     await expectAccessible(guest);
 
-    // The link works once.
+    // The link works once: from now on it says the account is a member.
     await guest.goto(path);
-    await expect(guest.getByText("Ya se aceptó esta invitación.")).toBeVisible();
+    await expect(guest.getByText("Ya eres miembro de esta organización.")).toBeVisible();
     await expect(guest.getByRole("button", { name: "Aceptar la invitación" })).toHaveCount(0);
 
     // And the account goes back to working in its own organization.
