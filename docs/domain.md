@@ -1088,6 +1088,15 @@ revision keeps the load known when it was made (rule c). A revision of an empty 
 since nobody else can open their copy; they open the revisions of the demo and of their copy
 ([Sharing a revision](#sharing-a-revision)).
 
+**«Guardar revisión» asks first.** It reads from the server, writing nothing, the scenario's latest
+revision with its stored net margin and whether the scenario as saved holds what that one holds, by
+the comparison above (a rate may have changed elsewhere since the page loaded). When it does and no
+edit waits to be saved, it says «Sin cambios desde la revisión N» and asks nothing. Otherwise it
+asks to confirm, showing the latest revision next to the one it would make: the next number with the
+net margin the page shows (the first revision has no latest to show). Confirmed, it saves what is
+left first, as above; the save compares again, so a change made meanwhile is never lost and a
+revision is never made twice, and its answer names the revision it made or used again.
+
 **On a chosen scenario,** sharing gives its chosen revision. «Guardar revisión» makes a revision of
 the team as saved, with the current values, and leaves the choice where it was; choosing that new
 revision then moves it, as below.
