@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { InfoTip } from "@/components/ui/info-tip";
+import { typographicMinus } from "@/lib/format/typographic-minus";
 import type { Amount } from "@/lib/summary/summary";
 
 // Shared by both summaries, with and without rate access: formats only, never data.
@@ -19,15 +20,17 @@ export function useSummaryFormat() {
     });
   return {
     euros: (cents: number) => currency(cents, 0),
-    /** A difference in whole euros, signed: «+1.200 €», «−300 €». */
+    /** A difference in whole euros, signed: «+1.200 €», «−300 €», with the typographic minus. */
     change: (cents: number) =>
-      format.number(cents / 100, {
-        style: "currency",
-        currency: "EUR",
-        signDisplay: "exceptZero",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }),
+      typographicMinus(
+        format.number(cents / 100, {
+          style: "currency",
+          currency: "EUR",
+          signDisplay: "exceptZero",
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0,
+        }),
+      ),
     /** Cost per hour and the effective rate, which the engine rounds to cents. */
     cents: (cents: number) => currency(cents, 2),
     rate: (cents: number) => t("rate", { amount: currency(cents, 2) }),

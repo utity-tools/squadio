@@ -116,8 +116,8 @@ describe("ComparisonView: the lines", () => {
     expect(rowNames()).not.toContain("Project Manager");
     expect(rowOf("Coste total")).toEqual([
       "139.791,05 €",
-      "126.761,04 €-13.030,01 €",
-      "117.079,71 €-22.711,34 €",
+      "126.761,04 €−13.030,01 €",
+      "117.079,71 €−22.711,34 €",
     ]);
 
     await showEveryLine();
@@ -135,7 +135,7 @@ describe("ComparisonView: the lines", () => {
   it("says a category is not on a team, never 0 €, and still gives its difference", () => {
     renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
 
-    expect(rowOf("Frontend Developer")[1]).toBe("No está en este equipo-30.413,71 €");
+    expect(rowOf("Frontend Developer")[1]).toBe("No está en este equipo−30.413,71 €");
   });
 
   it("warns that a small category's cost may reveal a salary (rule j)", () => {
@@ -197,7 +197,7 @@ describe("ComparisonView: without rate access", () => {
     expect(screen.getAllByText("Revisión 1").length).toBeGreaterThan(0);
     expect(rowOf("Person junior-1")[1]).toMatch(/^Entra/);
     expect(rowOf("Person frontend-1")[1]).toBe("SaleNo está en este equipo");
-    expect(rowOf("Horas efectivas")[2]).toBe("2031,25 h-406,25 h");
+    expect(rowOf("Horas efectivas")[2]).toBe("2031,25 h−406,25 h");
     expect(screen.getByText("6 líneas iguales, plegadas")).toBeInTheDocument();
     await expectNoAxeViolations();
   });

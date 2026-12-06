@@ -266,7 +266,7 @@ describe("HistoryTimeline with rate access", () => {
         }
       />,
     );
-    expect(within(steps()[0]!).getByText(/^\S800 €$/)).toHaveClass("text-status-bad-text");
+    expect(within(steps()[0]!).getByText(/^−800\s€$/)).toHaveClass("text-status-bad-text");
   });
 
   it("colours a difference as it is written: one that rounds to 0 € is neither good nor bad", () => {
