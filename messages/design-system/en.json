@@ -367,7 +367,12 @@
           "The revision about to be created, beside the last one.",
           "If nothing has changed, it says so and does not open."
         ],
-        "build": ["It needs the next number and the last revision's result."]
+        "build": [
+          "It needs the next number and the last revision's result.",
+          "Before opening it reads the latest revision on the server, writing nothing: so it knows whether anything changed even when a rate changes elsewhere.",
+          "With edits not yet saved it always asks; confirmed, it saves them first.",
+          "When it cannot save, it says so in the dialog, which stays open."
+        ]
       },
       "propose": {
         "name": "Propose an alternative",

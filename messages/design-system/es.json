@@ -377,7 +377,12 @@
           "La revisión que se va a crear, al lado de la última.",
           "Si nada ha cambiado, lo dice y no se abre."
         ],
-        "build": ["Necesita el número siguiente y el resultado de la última revisión."]
+        "build": [
+          "Necesita el número siguiente y el resultado de la última revisión.",
+          "Antes de abrir lee la última revisión en el servidor, sin escribir nada: así sabe si algo ha cambiado aunque una tarifa cambie en otra parte.",
+          "Con ediciones sin guardar siempre pregunta; al confirmar las guarda primero.",
+          "Si no se puede guardar, lo dice dentro del diálogo, que sigue abierto."
+        ]
       },
       "propose": {
         "name": "Proponer alternativa",
