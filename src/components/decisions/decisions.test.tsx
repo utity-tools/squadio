@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Button } from "@/components/ui/button";
@@ -156,6 +156,11 @@ describe("StaysAndChanges", () => {
       "KeepsSu cuenta.",
     ]);
   });
+
+  it("says what a delete takes", () => {
+    renderWithIntl(<StaysAndChanges rows={[["deletes", "4 proyectos."]]} />);
+    expect(screen.getByRole("listitem")).toHaveTextContent("Se borra4 proyectos.");
+  });
 });
 
 function Harness(overrides: Partial<DecisionDialogProps> & { onConfirm?: () => void }) {
@@ -228,6 +233,20 @@ describe("DecisionDialog", () => {
       "data-variant",
       "destructive",
     );
+  });
+
+  it("starts on the field it is given, rather than on Cancel", async () => {
+    function WithField() {
+      const field = useRef<HTMLInputElement>(null);
+      return (
+        <Harness danger initialFocus={field}>
+          <input ref={field} aria-label="Nombre" />
+        </Harness>
+      );
+    }
+    renderWithIntl(<WithField />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Elegir" }));
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toHaveFocus();
   });
 
   it("is not closed by a click outside when the decision is a danger", async () => {

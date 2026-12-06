@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, type ReactNode, useRef } from "react";
+import { type ComponentProps, type ReactNode, type RefObject, useRef } from "react";
 
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,11 @@ export type DecisionDialogProps = {
    * It takes something away (D-10): an alert dialog that starts on Cancel, and the verb in red.
    */
   danger?: boolean;
+  /**
+   * Where a danger starts instead of Cancel: a field to fill first, which cannot act alone. Only a
+   * danger takes it; any other dialog starts where Radix puts it.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
 };
 
 export function DecisionDialog({
@@ -64,6 +69,7 @@ export function DecisionDialog({
   closeLabel,
   onCloseAutoFocus,
   danger = false,
+  initialFocus,
 }: DecisionDialogProps) {
   const cancel = useRef<HTMLButtonElement>(null);
   return (
@@ -78,12 +84,12 @@ export function DecisionDialog({
           onInteractOutside: (event: Event) => event.preventDefault(),
           onOpenAutoFocus: (event: Event) => {
             event.preventDefault();
-            cancel.current?.focus();
+            (initialFocus?.current ?? cancel.current)?.focus();
           },
         })}
       >
         <DialogHeader>
-          <DialogTitle className="text-start">{title}</DialogTitle>
+          <DialogTitle className="text-start wrap-anywhere">{title}</DialogTitle>
           <DialogDescription className="text-start">{description}</DialogDescription>
         </DialogHeader>
         {children}

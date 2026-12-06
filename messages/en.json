@@ -2019,6 +2019,7 @@
     "changes": "Changes",
     "gains": "Gains",
     "loses": "Loses",
-    "keeps": "Keeps"
+    "keeps": "Keeps",
+    "deletes": "Deletes"
   }
 }

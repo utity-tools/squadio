@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 
 // The design system's D-04: undoing a decision is not a danger, so it says in rows what stays and
 // what changes, never in red. D-09 and D-10 use the same rows for a person: what they gain, lose
-// and keep.
+// and keep. D-11 says what a delete takes and what it keeps.
 
 export type StayOrChange = readonly [
-  kind: "kept" | "changes" | "gains" | "loses" | "keeps",
+  kind: "kept" | "changes" | "gains" | "loses" | "keeps" | "deletes",
   text: string,
 ];
 
