@@ -7,12 +7,13 @@ import { expectHydrated } from "./support/hydration";
 import { expect, test } from "./support/signed-in";
 import { decisionBox, scenarioCard } from "./support/scenario-card";
 
-// docs/domain.md, "Derived alternative", and ADR 0013: «Proponer alternativa» on a revision makes a
-// new draft of its project from the revision's team and extra costs and opens it in the editor,
-// which says where it came from and who proposed it. It needs rate access and a role that edits:
-// a viewer and `?access=none` read the revision only. Visitors propose in their copy. Needs the
-// demo organization (`pnpm db:migrate` and `pnpm db:seed`); each test has its own browser context,
-// and each signed-in test an organization of its own.
+// docs/domain.md, "Derived alternative", and ADR 0013: «Proponer alternativa» on a revision asks
+// first (the design system's D-06), then makes a new draft of its project from the revision's team
+// and extra costs and opens it in the editor, which says where it came from and who proposed it.
+// It needs rate access and a role that edits: a viewer and `?access=none` read the revision only.
+// Visitors propose in their copy. Needs the demo organization (`pnpm db:migrate` and
+// `pnpm db:seed`); each test has its own browser context, and each signed-in test an organization
+// of its own.
 
 const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const DELIVERY_REVISION = demoId(500);
@@ -22,6 +23,9 @@ const DELIVERY_SCENARIO = demoId(205);
 const details = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
 const propose = (page: Page) =>
   details(page).getByRole("button", { name: /^Proponer alternativa$|^Proponiendo…$/ });
+const proposal = (page: Page) => page.getByRole("dialog", { name: "Proponer una alternativa" });
+const confirmProposal = (page: Page) =>
+  proposal(page).getByRole("button", { name: /^Proponer alternativa$|^Proponiendo…$/ });
 // Where an alternative came from: one line of the scenario's card (ADR 0017).
 const origin = (page: Page) => scenarioCard(page).getByRole("note");
 
@@ -49,7 +53,24 @@ test("a member proposes an alternative from a revision and lands in its editor",
   await expectHydrated(propose(page));
   await expectAccessible(page);
 
+  // It asks first: what it makes, from which revision, and where it will wait.
   await propose(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(proposal(page)).toBeVisible();
+  await expect(proposal(page)).toContainText("Delivery plan · revisión 1");
+  await expect(proposal(page)).toContainText("Delivery plan (alternativa)Alternativa");
+  await expect(proposal(page)).toContainText(
+    "Aparecerá en «Por decidir» mientras la revisión 1 sea la elegida.",
+  );
+  await expectAccessible(page);
+
+  // Escape leaves it, nothing made, and the focus goes back to the button.
+  await page.keyboard.press("Escape");
+  await expect(proposal(page)).toHaveCount(0);
+  await expect(propose(page)).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await confirmProposal(page).focus();
   await page.keyboard.press("Enter");
 
   await expect(
@@ -96,6 +117,7 @@ test("a visitor proposes an alternative of the demo's revision in their copy", a
   await openRevision(page, DELIVERY_REVISION);
   await expectHydrated(propose(page));
   await propose(page).click();
+  await confirmProposal(page).click();
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Delivery plan (alternativa)" }),
