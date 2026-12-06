@@ -3,6 +3,7 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 
 import { buildRevision } from "@/lib/revisions/build-revision";
+import type { ChoiceSide } from "@/lib/revisions/choice-side";
 import { revisionSourceOf } from "@/lib/revisions/revision-source";
 import { sameAsRevision } from "@/lib/revisions/same-revision";
 import {
@@ -11,6 +12,7 @@ import {
   restrictedPartSchema,
 } from "@/lib/revisions/snapshot";
 
+import { revisionSideIn } from "./choice-sides";
 import { lockScenario } from "./lock-scenario";
 import { scenarioIn } from "./load-scenario";
 import { revisionReason, scenarioRevisionMoney, scenarioRevisions } from "./schema";
@@ -214,4 +216,61 @@ export async function saveRevision(
   // Checked before a transaction opens; saveRevisionIn checks again for its other callers.
   revisionInputSchema.parse(input);
   return withOrganization(db, context, (tx) => saveRevisionIn(tx, input, maker));
+}
+
+/** What asking for a revision's preview takes: the scenario alone, since it writes nothing. */
+export const revisionPreviewInputSchema = z.strictObject({ scenarioId: z.uuid() });
+
+export type RevisionPreviewInput = z.input<typeof revisionPreviewInputSchema>;
+
+/**
+ * What «Guardar revisión» asks before it saves (docs/domain.md, "When one is made"): the number the
+ * next revision would take; the scenario's latest revision with its stored net margin, null before
+ * the first or when it cannot be read (another schema version, or no target to judge it by); and
+ * whether the scenario as saved holds what it holds, so saving would use it again.
+ */
+export type RevisionPreview =
+  | { ok: true; next: number; latest: ChoiceSide | null; same: boolean }
+  | { ok: false; reason: "not-found" | "no-rate-access" | "signed-in" };
+
+/**
+ * The preview of a revision of a scenario of the transaction's organization, by the comparison the
+ * save makes. Writes nothing; needs rate access, as saving does, and the database returns no money
+ * without it anyway.
+ */
+export async function previewRevisionIn(
+  tx: TenantTransaction,
+  input: RevisionPreviewInput,
+  today: string,
+): Promise<RevisionPreview> {
+  const { scenarioId } = revisionPreviewInputSchema.parse(input);
+  const { rows } = await tx.execute<{ rates: boolean }>(sql`select app.has_rate_access() as rates`);
+  if (!rows[0]?.rates) return { ok: false, reason: "no-rate-access" };
+  const snapshot = await snapshotOf(tx, scenarioId, today);
+  if (!snapshot) return { ok: false, reason: "not-found" };
+  const next = await nextNumber(tx, scenarioId);
+  const latest = await latestRevision(tx, scenarioId);
+  // One of another schema version is neither shown nor matched: saving makes a new one, as here.
+  const stored = latest ? storedSnapshot(latest) : null;
+  if (!latest || !stored) return { ok: true, next, latest: null, same: false };
+  return {
+    ok: true,
+    next,
+    latest: await revisionSideIn(tx, latest.id),
+    same: sameAsRevision(snapshot, stored),
+  };
+}
+
+/**
+ * The preview of a revision of a scenario of the context's organization, in one transaction. Throws
+ * a ZodError on input that is not a valid request.
+ */
+export async function previewRevision(
+  db: NodePgDatabase,
+  context: AccessContext,
+  input: RevisionPreviewInput,
+  today: string,
+): Promise<RevisionPreview> {
+  revisionPreviewInputSchema.parse(input);
+  return withOrganization(db, context, (tx) => previewRevisionIn(tx, input, today));
 }

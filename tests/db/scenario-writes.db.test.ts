@@ -10,6 +10,7 @@ import {
   memberPageContext,
   saveRevisionFor,
   saveScenarioFor,
+  previewRevisionFor,
   previewScenarioChoiceFor,
   setChoiceFor,
 } from "@/db/scenario-writes";
@@ -422,6 +423,68 @@ describe("duplicateScenarioFor", () => {
     expect(await scenariosIn(bob.organizationId)).toHaveLength(before);
     expect(sets).toEqual([]);
     expect(await claims()).toEqual([]);
+  });
+});
+
+describe("previewRevisionFor", () => {
+  const template = { organizationId: DEMO_ORGANIZATION_ID, rateAccess: true };
+  const options = { rateAccess: true, today: SOME_DAY, signedIn: false };
+
+  it("reads a member's latest revision in their organization, with the member's rate access", async () => {
+    const scenarioId = copyId(DEMO_IDS.deliveryScenario, ada.organizationId);
+
+    expect(
+      await previewRevisionFor(app, adaMember, template, { scenarioId }, options),
+    ).toMatchObject({ ok: true, latest: { scenario: { id: scenarioId }, number: 1 } });
+  });
+
+  it("refuses a page without rate access, and a member who cannot edit or see rates", async () => {
+    const scenarioId = copyId(DEMO_IDS.deliveryScenario, ada.organizationId);
+    const withoutRates: Member = {
+      ...adaMember,
+      capabilities: { rateAccess: false, edit: true, choose: false, manage: false },
+    };
+    const viewer: Member = {
+      ...adaMember,
+      capabilities: { rateAccess: true, edit: false, choose: false, manage: false },
+    };
+    const preview = (member: Member, rateAccess: boolean) =>
+      previewRevisionFor(app, member, template, { scenarioId }, { ...options, rateAccess });
+
+    expect(await preview(adaMember, false)).toEqual({ ok: false, reason: "no-rate-access" });
+    expect(await preview(withoutRates, true)).toEqual({ ok: false, reason: "no-rate-access" });
+    expect(await preview(viewer, true)).toEqual({ ok: false, reason: "not-found" });
+  });
+
+  it("never reads another organization's scenario", async () => {
+    const scenarioId = copyId(DEMO_IDS.deliveryScenario, bob.organizationId);
+
+    expect(await previewRevisionFor(app, adaMember, template, { scenarioId }, options)).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+  });
+
+  it("refuses a signed-in account the demo, which saving refuses it", async () => {
+    expect(
+      await previewRevisionFor(
+        app,
+        null,
+        template,
+        { scenarioId: DEMO_IDS.deliveryScenario },
+        { ...options, signedIn: true },
+      ),
+    ).toEqual({ ok: false, reason: "signed-in" });
+  });
+
+  it("reads the demo's latest revision for a visitor, which their first revision copies", async () => {
+    const scenarioId = DEMO_IDS.deliveryScenario;
+
+    expect(await previewRevisionFor(app, null, template, { scenarioId }, options)).toMatchObject({
+      ok: true,
+      latest: { scenario: { id: scenarioId }, number: 1 },
+      next: 2,
+    });
   });
 });
 

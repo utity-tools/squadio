@@ -35,7 +35,11 @@ import {
 import {
   type RevisionInput,
   type RevisionMaker,
+  type RevisionPreview,
+  type RevisionPreviewInput,
+  previewRevision,
   revisionInputSchema,
+  revisionPreviewInputSchema,
   saveRevision,
 } from "./save-revision";
 import { type SaveInput, saveInputSchema, saveScenarioChanges } from "./save-scenario";
@@ -193,6 +197,42 @@ export async function saveRevisionFor(
   return result.ok
     ? { ...result, version: request.baseVersion, scenarioId: request.scenarioId }
     : result;
+}
+
+/**
+ * What «Guardar revisión» asks before it saves: in the member's organization when it holds the
+ * scenario, with their rate access unless the page took it away, or else in the visitor's copy or
+ * the demo template, whose revisions a visitor's first one copies. Writes nothing, and refuses whom
+ * saving refuses. Throws a ZodError on input that is not a valid request.
+ */
+export async function previewRevisionFor(
+  db: NodePgDatabase,
+  member: Member | null,
+  visitor: AccessContext,
+  input: RevisionPreviewInput,
+  {
+    rateAccess,
+    today,
+    signedIn,
+  }: {
+    rateAccess: boolean;
+    today: string;
+    /** Whether a signed-in account acts, who makes no copy of the demo (visitor-write.ts). */
+    signedIn: boolean;
+  },
+): Promise<RevisionPreview> {
+  const request = revisionPreviewInputSchema.parse(input);
+  const context = await memberWriteContext(db, member, request.scenarioId);
+  if (!context || !member) {
+    if (signedIn) return { ok: false, reason: "signed-in" };
+    const withRates = { ...visitor, rateAccess: visitor.rateAccess && rateAccess };
+    if (!withRates.rateAccess) return { ok: false, reason: "no-rate-access" };
+    return previewRevision(db, withRates, request, today);
+  }
+  const withRates = { ...context, rateAccess: context.rateAccess && rateAccess };
+  if (!member.capabilities.edit) return { ok: false, reason: "not-found" };
+  if (!withRates.rateAccess) return { ok: false, reason: "no-rate-access" };
+  return previewRevision(db, withRates, request, today);
 }
 
 /** Whether the context's organization holds the revision. */
