@@ -2029,6 +2029,9 @@
     "gains": "Gains",
     "loses": "Loses",
     "keeps": "Keeps",
-    "deletes": "Deletes"
+    "deletes": "Deletes",
+    "sees": "You'll see",
+    "can": "You can",
+    "cannot": "You can't"
   }
 }
