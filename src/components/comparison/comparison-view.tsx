@@ -7,6 +7,7 @@ import { STATUS_TONE, useWhyNoAmount } from "@/components/summary/summary-format
 import { buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Link } from "@/i18n/navigation";
+import { typographicMinus } from "@/lib/format/typographic-minus";
 import type {
   Cell,
   Change,
@@ -50,27 +51,33 @@ function useComparisonFormat() {
   const summary = useTranslations("Summary");
   const number = (value: number, kind: Kind, sign: boolean) => {
     const signDisplay = sign ? ("exceptZero" as const) : ("auto" as const);
-    if (kind === "count") return format.number(value, { signDisplay });
+    // A difference writes its minus as the typographic one; a figure keeps Intl's.
+    const signed = (text: string) => (sign ? typographicMinus(text) : text);
+    if (kind === "count") return signed(format.number(value, { signDisplay }));
     if (kind === "hours") {
       return summary("hours", {
-        hours: format.number(value, { maximumFractionDigits: 2, signDisplay }),
+        hours: signed(format.number(value, { maximumFractionDigits: 2, signDisplay })),
       });
     }
-    const euros = format.number(value / 100, {
-      style: "currency",
-      currency: "EUR",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-      signDisplay,
-    });
+    const euros = signed(
+      format.number(value / 100, {
+        style: "currency",
+        currency: "EUR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        signDisplay,
+      }),
+    );
     return kind === "rate" ? summary("rate", { amount: euros }) : euros;
   };
   const points = (basisPoints: number) =>
     t("points", {
-      value: format.number(basisPoints / 100, {
-        maximumFractionDigits: 2,
-        signDisplay: "exceptZero",
-      }),
+      value: typographicMinus(
+        format.number(basisPoints / 100, {
+          maximumFractionDigits: 2,
+          signDisplay: "exceptZero",
+        }),
+      ),
     });
   return {
     number,
