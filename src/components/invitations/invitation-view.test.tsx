@@ -17,6 +17,7 @@ vi.mock("@/i18n/navigation", () => ({
 
 const id = "0b5e0c1e-0000-4000-8000-000000000300";
 const invitation: View = {
+  organizationId: "0b5e0c1e-0000-4000-8000-000000000400",
   organizationName: "Synthetic Consulting",
   role: "viewer",
   inviterName: "Ada Synthetic",

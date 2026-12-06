@@ -80,6 +80,7 @@ describe("an invitation, as its page reads it", () => {
     const found = await invitationFor(app, grace, id);
 
     expect(found).toEqual({
+      organizationId: ada.organizationId,
       organizationName: expect.any(String),
       role: "member",
       inviterName: expect.any(String),
