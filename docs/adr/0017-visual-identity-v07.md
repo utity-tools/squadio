@@ -465,3 +465,19 @@ Slice 19, fourth part, draws «Proponer alternativa» (D-06) on a revision's pag
   be there while that revision is the chosen one, or that it will not be there.
 - **Refusals** are said in the dialog, which stays open, as a choice's are; nothing closes it while
   the proposal is on its way, and it stays busy until the alternative's editor opens.
+
+### 2026-12-06: the owner's decisions on members ask first
+
+Slice 20, first part, draws changing a role and removing a member or an invitation (D-09, D-10)
+and inviting (A-06) on the members page.
+
+- **A role change is confirmed** in a D-03 dialog that says what the person gains, loses and keeps
+  («Gana», «Pierde», «Conserva»), in the rows of D-04: a member made a viewer loses the money and
+  editing and keeps reading; a viewer made a member gains both. It no longer acts on one click.
+- **Removing and revoking** start from a neutral, outlined button; the red comes only with the
+  confirmation, an alert dialog that starts on Cancel. Removing says what the person loses and
+  keeps; revoking says the link stops working.
+- **Refusals** are said in the dialog, which stays open, as a choice's are.
+- **Inviting** is a dialog opened from the pending invitations: the email and the role as two
+  option cards. Once the invitation exists the same dialog gives its link to copy; an invitation
+  already pending for the email is shown, and focused, in the list.
