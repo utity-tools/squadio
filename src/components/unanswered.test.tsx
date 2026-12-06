@@ -91,6 +91,7 @@ const cases: Case[] = [
         accept={rejects}
         invitation={{
           ...invitation,
+          organizationId: "0b5e0c1e-0000-4000-8000-000000000400",
           organizationName: "Synthetic Consulting",
           inviterName: "Ada",
           refusal: null,

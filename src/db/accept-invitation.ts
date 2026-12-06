@@ -26,6 +26,8 @@ export type InvitedRefusal = Exclude<AcceptanceRefusal, "other-account">;
 
 /** What the invitation's page shows the invited account. */
 export type InvitationView = {
+  /** Where «Abrir» leads a member: the page switches to it. */
+  organizationId: string;
   organizationName: string;
   role: InvitableRole;
   inviterName: string;
@@ -96,6 +98,7 @@ export async function invitationFor(
   const refusal = await refusalFor(db, signedIn.userId, row, now);
   if (refusal === "other-account") return null;
   return {
+    organizationId: row.organizationId,
     organizationName: row.organizationName,
     role: invitableRoleSchema.parse(row.role),
     inviterName: row.inviterName,
