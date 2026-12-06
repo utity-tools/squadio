@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -9,18 +9,29 @@ import { DangerZone, type DeleteAction } from "./danger-zone";
 
 const ok: DeleteAction = async () => ({ error: null });
 const NAME = "Synthetic Consulting";
+const COUNTS = { projects: 4, scenarios: 9, people: 14, categories: 3, otherMembers: 2 };
 
 describe("DangerZone", () => {
   it("offers deleting the organization only to an account that has one", () => {
     const { unmount } = renderWithIntl(
-      <DangerZone organizationName={NAME} deleteOrganization={ok} deleteAccount={ok} />,
+      <DangerZone
+        organizationName={NAME}
+        counts={COUNTS}
+        deleteOrganization={ok}
+        deleteAccount={ok}
+      />,
     );
     expect(screen.getByRole("button", { name: "Borrar la organización…" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Borrar tu cuenta…" })).toBeVisible();
 
     unmount();
     renderWithIntl(
-      <DangerZone organizationName={null} deleteOrganization={ok} deleteAccount={ok} />,
+      <DangerZone
+        organizationName={null}
+        counts={null}
+        deleteOrganization={ok}
+        deleteAccount={ok}
+      />,
     );
     expect(screen.queryByRole("button", { name: "Borrar la organización…" })).toBeNull();
     expect(screen.getByRole("button", { name: "Borrar tu cuenta…" })).toBeVisible();
@@ -28,7 +39,12 @@ describe("DangerZone", () => {
 
   it("outlines in red the box, its title and the buttons that open each window", () => {
     renderWithIntl(
-      <DangerZone organizationName={NAME} deleteOrganization={ok} deleteAccount={ok} />,
+      <DangerZone
+        organizationName={NAME}
+        counts={COUNTS}
+        deleteOrganization={ok}
+        deleteAccount={ok}
+      />,
     );
 
     expect(screen.getByRole("heading", { level: 2, name: "Borrar" })).toHaveClass(
@@ -49,6 +65,7 @@ describe("DangerZone", () => {
     renderWithIntl(
       <DangerZone
         organizationName={NAME}
+        counts={COUNTS}
         deleteOrganization={deleteOrganization}
         deleteAccount={ok}
       />,
@@ -60,6 +77,7 @@ describe("DangerZone", () => {
 
     const confirm = screen.getByRole("button", { name: "Borrar la organización" });
     expect(confirm).toHaveAttribute("aria-disabled", "true");
+    expect(confirm).toHaveAccessibleDescription(`Escribe «${NAME}» para confirmar`);
     await user.click(confirm);
     expect(deleteOrganization).not.toHaveBeenCalled();
 
@@ -73,11 +91,102 @@ describe("DangerZone", () => {
     expect(deleteOrganization).toHaveBeenCalledOnce();
   });
 
+  it("says what deleting the organization takes, with its counts", async () => {
+    renderWithIntl(
+      <DangerZone
+        organizationName={NAME}
+        counts={COUNTS}
+        deleteOrganization={ok}
+        deleteAccount={ok}
+      />,
+    );
+    await userEvent.setup().click(screen.getByRole("button", { name: "Borrar la organización…" }));
+
+    const dialog = screen.getByRole("alertdialog", { name: `¿Borrar ${NAME}?` });
+    expect(dialog).toHaveAccessibleDescription("No se puede deshacer.");
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "Se borra4 proyectos, 9 escenarios y sus revisiones.",
+      "Se borra14 personas, 3 categorías y sus costes.",
+      "Se borraEl acceso de 2 miembros más.",
+      "ConservaTu cuenta y tus otras organizaciones.",
+    ]);
+  });
+
+  it("says everything goes, without figures, when the counts could not be read", async () => {
+    renderWithIntl(
+      <DangerZone
+        organizationName={NAME}
+        counts={null}
+        deleteOrganization={ok}
+        deleteAccount={ok}
+      />,
+      { locale: "en" },
+    );
+    await userEvent.setup().click(screen.getByRole("button", { name: "Delete the organization…" }));
+
+    const dialog = screen.getByRole("alertdialog", { name: `Delete ${NAME}?` });
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "DeletesAll its projects, scenarios, people, categories and costs.",
+      "KeepsYour account and your other organizations.",
+    ]);
+  });
+
+  it("says inside the window why the organization was not deleted, and stays open", async () => {
+    const user = userEvent.setup();
+    const deleteOrganization = vi.fn<DeleteAction>(async () => ({ error: "failed" }));
+    renderWithIntl(
+      <DangerZone
+        organizationName={NAME}
+        counts={COUNTS}
+        deleteOrganization={deleteOrganization}
+        deleteAccount={ok}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Borrar la organización…" }));
+    await user.type(screen.getByRole("textbox"), `${NAME}{Enter}`);
+    expect(deleteOrganization).toHaveBeenCalledOnce();
+    const dialog = screen.getByRole("alertdialog", { name: `¿Borrar ${NAME}?` });
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "No se ha borrado la organizaciónNo se ha podido borrar. Vuelve a intentarlo.",
+    );
+  });
+
+  it("takes the name with its accents composed apart, as another keyboard may type them", async () => {
+    const user = userEvent.setup();
+    const deleteOrganization = vi.fn<DeleteAction>(ok);
+    const name = "Consultoría Pérez";
+    renderWithIntl(
+      <DangerZone
+        organizationName={name}
+        counts={COUNTS}
+        deleteOrganization={deleteOrganization}
+        deleteAccount={ok}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Borrar la organización…" }));
+    await user.type(screen.getByRole("textbox"), `${name.normalize("NFD")}{Enter}`);
+    expect(deleteOrganization).toHaveBeenCalledOnce();
+  });
+
   it("starts the account's window on Cancel, and says why a delete failed", async () => {
     const user = userEvent.setup();
     const deleteAccount = vi.fn<DeleteAction>(async () => ({ error: "failed" }));
     renderWithIntl(
-      <DangerZone organizationName={null} deleteOrganization={ok} deleteAccount={deleteAccount} />,
+      <DangerZone
+        organizationName={null}
+        counts={null}
+        deleteOrganization={ok}
+        deleteAccount={deleteAccount}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: "Borrar tu cuenta…" }));
@@ -95,7 +204,12 @@ describe("DangerZone", () => {
     const user = userEvent.setup();
     const deleteAccount = vi.fn<DeleteAction>(ok);
     renderWithIntl(
-      <DangerZone organizationName={null} deleteOrganization={ok} deleteAccount={deleteAccount} />,
+      <DangerZone
+        organizationName={null}
+        counts={null}
+        deleteOrganization={ok}
+        deleteAccount={deleteAccount}
+      />,
       { locale: "en" },
     );
 
@@ -108,7 +222,12 @@ describe("DangerZone", () => {
   it("closes with Cancel and forgets the typed name", async () => {
     const user = userEvent.setup();
     renderWithIntl(
-      <DangerZone organizationName={NAME} deleteOrganization={ok} deleteAccount={ok} />,
+      <DangerZone
+        organizationName={NAME}
+        counts={COUNTS}
+        deleteOrganization={ok}
+        deleteAccount={ok}
+      />,
     );
 
     await user.click(screen.getByRole("button", { name: "Borrar la organización…" }));
@@ -123,7 +242,12 @@ describe("DangerZone", () => {
   it("has no detectable accessibility violations, closed or with a window open", async () => {
     const user = userEvent.setup();
     renderWithIntl(
-      <DangerZone organizationName={NAME} deleteOrganization={ok} deleteAccount={ok} />,
+      <DangerZone
+        organizationName={NAME}
+        counts={COUNTS}
+        deleteOrganization={ok}
+        deleteAccount={ok}
+      />,
     );
     await expectNoAxeViolations();
 

@@ -353,9 +353,9 @@ test("a deletion of the organization", async ({ page, signInAs }) => {
   await deny(page);
   await dialog.getByRole("button", { name: "Borrar la organización" }).click();
 
-  await expect(dialog.getByRole("alert")).toHaveText(
-    "No se ha podido borrar. Vuelve a intentarlo.",
-  );
+  const refusal = dialog.getByRole("alert");
+  await expect(refusal.getByText("No se ha borrado la organización")).toBeVisible();
+  await expect(refusal).toContainText("No se ha podido borrar. Vuelve a intentarlo.");
   await expect(name).toHaveValue("Synthetic organization");
   await dialog.getByRole("button", { name: "Cancelar" }).click();
   await expect(button(page, "Borrar la organización…")).toBeFocused();

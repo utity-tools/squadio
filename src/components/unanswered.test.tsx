@@ -63,7 +63,14 @@ const cases: Case[] = [
   },
   {
     what: "deleting the account",
-    ui: <DangerZone organizationName={null} deleteOrganization={rejects} deleteAccount={rejects} />,
+    ui: (
+      <DangerZone
+        organizationName={null}
+        counts={null}
+        deleteOrganization={rejects}
+        deleteAccount={rejects}
+      />
+    ),
     press: ["Borrar tu cuenta…", "Borrar mi cuenta"],
   },
   {
@@ -139,6 +146,22 @@ describe("a request that never answers", () => {
     await user.click(screen.getByRole("menuitemradio", { name: /Other Synthetic/ }));
 
     expect(await screen.findByRole("alert")).toBeVisible();
+  });
+
+  it("is told when deleting the organization", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(
+      <DangerZone
+        organizationName="Synthetic Consulting"
+        counts={null}
+        deleteOrganization={rejects}
+        deleteAccount={rejects}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Borrar la organización…" }));
+    await user.type(screen.getByRole("textbox"), "Synthetic Consulting{Enter}");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Vuelve a intentarlo/);
   });
 
   it("keeps the email that was typed to invite", async () => {
