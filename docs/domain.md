@@ -1214,6 +1214,9 @@ undetermined (rule k), since the alternative is costed with the current values.
   before is refused.
 - **Visitors** propose in their copy, as they duplicate: a visitor without a copy gets one in the
   same transaction, and the alternative is of their copy's revision, by nobody.
+- **It asks first:** what it makes, the revision it starts from, the name the draft would have
+  now, and whether it will wait under «Por decidir», which only the chosen revision's alternatives
+  do. Only the confirmation writes.
 - **The alternative's page says where it came from:** «Alternativa de la revisión 2 de Plan A»,
   linking to it, then who proposed it and when. Who and when are open data, read the same with or
   without rate access.

@@ -449,3 +449,19 @@ history's box.
   floats under the button until it is dismissed, as before.
 - **Differences use the typographic minus** «−», in the history, the inbox and the comparison, as
   the design system writes them; Intl writes a hyphen.
+
+### 2026-12-06: proposing an alternative asks first
+
+Slice 19, fourth part, draws «Proponer alternativa» (D-06) on a revision's page.
+
+- **It asks first.** The bar's button opens a D-03 dialog: «Proponer una alternativa», what it
+  makes («Crea un borrador con el equipo y los costes de esta revisión, que no cambia.»), and the
+  revision it starts from beside the draft it makes, with the «Alternativa» chip.
+- **The draft's name is read on the server**, as the write gives it: the revision's scenario name,
+  numbered past the names its project has. The write names it again under the project's lock, so a
+  scenario made in between moves the number on.
+- **Where it will be:** only the alternatives of the revision its project's chosen scenario points
+  at wait under «Por decidir» (docs/domain.md, "Waiting alternative"), so the dialog says it will
+  be there while that revision is the chosen one, or that it will not be there.
+- **Refusals** are said in the dialog, which stays open, as a choice's are; nothing closes it while
+  the proposal is on its way, and it stays busy until the alternative's editor opens.
