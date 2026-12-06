@@ -92,13 +92,51 @@ describe("MembersList, for the owner", () => {
     ).toBeVisible();
   });
 
-  it("changes the role, says so, and keeps the focus on the button", async () => {
+  it("asks before changing a role, and says what the person loses and keeps", async () => {
+    const changeRole = vi.fn<ChangeRoleAction>(async () => ({ error: null }));
+    const user = userEvent.setup();
+    renderForOwner({ changeRole });
+
+    await user.click(screen.getByRole("button", { name: "Hacer lector a Grace Synthetic" }));
+
+    const dialog = screen.getByRole("dialog", { name: "¿Hacer lector a Grace Synthetic?" });
+    expect(dialog).toHaveAccessibleDescription("El cambio vale desde su próxima página.");
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "PierdeTarifas, costes y márgenes.",
+      "PierdeEditar equipos, proyectos y personas.",
+      "ConservaVer proyectos, escenarios y equipos.",
+    ]);
+    expect(changeRole).not.toHaveBeenCalled();
+  });
+
+  it("says what a viewer gains as a member", async () => {
+    const user = userEvent.setup();
+    renderForOwner();
+
+    await user.click(screen.getByRole("button", { name: "Hacer miembro a Hedy Synthetic" }));
+
+    const dialog = screen.getByRole("dialog", { name: "¿Hacer miembro a Hedy Synthetic?" });
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual(["GanaTarifas, costes y márgenes.", "GanaEditar equipos, proyectos y personas."]);
+  });
+
+  it("changes the role on confirmation, says so, and gives the focus back to the row", async () => {
     const changeRole = vi.fn<ChangeRoleAction>(async () => ({ error: null }));
     const user = userEvent.setup();
     renderForOwner({ changeRole });
 
     const button = screen.getByRole("button", { name: "Hacer lector a Grace Synthetic" });
     await user.click(button);
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Hacer lector" }),
+    );
 
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent(
@@ -108,22 +146,51 @@ describe("MembersList, for the owner", () => {
     const form = changeRole.mock.calls[0]?.[1];
     expect(form?.get("memberId")).toBe("m2");
     expect(form?.get("role")).toBe("viewer");
-    expect(button).toHaveFocus();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(button).toHaveFocus());
   });
 
-  it("says why a change was refused, in its row", async () => {
+  it("keeps the dialog open with the reason when a change is refused", async () => {
     const user = userEvent.setup();
     renderForOwner({ changeRole: async () => ({ error: "not-found" }) });
 
     await user.click(screen.getByRole("button", { name: "Hacer miembro a Hedy Synthetic" }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Hacer miembro" }));
 
-    const hedy = screen.getAllByRole("listitem")[2]!;
-    expect(await within(hedy).findByRole("alert")).toHaveTextContent(
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       "Esa persona ya no está en la organización, o su rol no se puede cambiar.",
     );
   });
 
-  it("removes only after the confirmation window, which starts on Cancel", async () => {
+  it("opens removal from a neutral button, and says what goes and what stays", async () => {
+    const user = userEvent.setup();
+    renderForOwner();
+
+    const trigger = screen.getByRole("button", {
+      name: "Quitar a Grace Synthetic de la organización",
+    });
+    expect(trigger).toHaveAttribute("data-variant", "outline");
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("alertdialog", { name: "¿Quitar a Grace Synthetic?" });
+    expect(dialog).toHaveAccessibleDescription("Dejará de ver la organización.");
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "PierdeEl acceso, en cuanto vuelva a usar Squadio.",
+      "ConservaSu cuenta y sus otras organizaciones.",
+      "ConservaLo que hizo aquí, como «antiguo miembro».",
+    ]);
+    expect(within(dialog).getByRole("button", { name: "Quitar" })).toHaveAttribute(
+      "data-variant",
+      "destructive",
+    );
+  });
+
+  it("removes only after the confirmation, which starts on Cancel", async () => {
     const remove = vi.fn<RemoveMemberAction>(async () => ({ error: null }));
     const user = userEvent.setup();
     renderForOwner({ remove });

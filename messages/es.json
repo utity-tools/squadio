@@ -1350,11 +1350,27 @@
       "remove": "Quitar…",
       "removeLabel": "Quitar a {name} de la organización",
       "removeTitle": "¿Quitar a {name}?",
-      "removeDescription": "Dejará de ver la organización en cuanto vuelva a usar Squadio. Su cuenta, sus otras organizaciones y la autoría de sus revisiones se quedan, y puedes volver a invitar a esa persona.",
+      "removeDescription": "Dejará de ver la organización.",
       "cancel": "Cancelar",
       "confirmRemove": "Quitar",
       "removing": "Quitando…",
-      "removed": "{name} ya no está en la organización."
+      "removed": "{name} ya no está en la organización.",
+      "makeViewerTitle": "¿Hacer lector a {name}?",
+      "makeMemberTitle": "¿Hacer miembro a {name}?",
+      "changeDescription": "El cambio vale desde su próxima página.",
+      "changeRefused": "No se ha podido cambiar el rol",
+      "removeRefused": "No se ha podido quitar",
+      "close": "Cerrar",
+      "effects": {
+        "money": "Tarifas, costes y márgenes.",
+        "editing": "Editar equipos, proyectos y personas.",
+        "reading": "Ver proyectos, escenarios y equipos."
+      },
+      "removeEffects": {
+        "access": "El acceso, en cuanto vuelva a usar Squadio.",
+        "account": "Su cuenta y sus otras organizaciones.",
+        "history": "Lo que hizo aquí, como «antiguo miembro»."
+      }
     },
     "manageErrors": {
       "signed-out": "Tu sesión ha terminado. Vuelve a iniciar sesión.",

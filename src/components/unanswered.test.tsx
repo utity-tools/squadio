@@ -112,7 +112,7 @@ const cases: Case[] = [
   {
     what: "changing a role",
     ui: <MembersList members={[member]} manage={{ changeRole: rejects, remove: rejects }} />,
-    press: [/lector/i],
+    press: [/lector/i, "Hacer lector"],
   },
   {
     what: "removing a member",

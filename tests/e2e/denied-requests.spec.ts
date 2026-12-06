@@ -234,21 +234,27 @@ test("a change of role", async ({ page, browser, signInAs }) => {
     const row = list.getByRole("listitem").filter({ hasText: "Synthetic member" });
     const change = button(page, "Hacer lector a Synthetic member");
     await expectHydrated(change);
-    await deny(page);
     await change.click();
+    const dialog = page.getByRole("dialog", { name: "¿Hacer lector a Synthetic member?" });
+    const confirm = dialog.getByRole("button", { name: "Hacer lector" });
+    await deny(page);
+    await confirm.click();
 
-    await expect(row.getByRole("alert")).toHaveText(
+    // The refusal is read in the dialog, which stays open; behind it, the role has not changed.
+    await expect(dialog.getByRole("alert")).toContainText(
       "No se ha podido guardar el cambio. Vuelve a intentarlo.",
     );
-    await expect(change).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancelar" }).click();
     await expect(row).toContainText("Miembro");
 
     await allow(page);
     await change.click();
+    await confirm.click();
+    await expect(dialog).toBeHidden();
+    await expect(row).toContainText("Lector");
     await expect(list.getByRole("status")).toHaveText(
       "Synthetic member ahora tiene el rol Lector.",
     );
-    await expect(row.getByRole("alert")).toHaveCount(0);
   } finally {
     await memberContext.close();
   }
