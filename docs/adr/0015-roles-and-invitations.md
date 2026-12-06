@@ -180,3 +180,8 @@ Three roles, invitations by a link the owner copies, and sharing by an authentic
   - **No CHECK on a membership's role yet:** nothing writes a role but `owner`, `member` and
     `viewer`, and `capabilitiesFor` gives an unknown one no context; it can come with the next
     migration that touches `auth.member`.
+- **2026-12-07, slice 20 (the invitation page):** being a member comes before the invitation's
+  state. Once the invited account is in the organization, its page says so, whether the invitation
+  was used, revoked or has expired, and accepting answers "already-member". «Used» is left for an
+  account removed after accepting, which can be invited again. Another account's invitation still
+  comes first and does not exist for it.
