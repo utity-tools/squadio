@@ -121,6 +121,34 @@ for (const [path, name] of [
   });
 }
 
+test("the owner deletes the organization, told what it takes, once its name is typed", async ({
+  page,
+  signInAs,
+}) => {
+  await signInAs("owner");
+  await page.goto("/organization");
+  await expectHydrated(deleteOrganization(page));
+  await deleteOrganization(page).click();
+
+  const dialog = page.getByRole("alertdialog", { name: "¿Borrar Synthetic organization?" });
+  const name = dialog.getByRole("textbox", {
+    name: "Escribe «Synthetic organization» para confirmar",
+  });
+  await expect(name).toBeFocused();
+  await expect(dialog.getByRole("listitem")).toHaveText([
+    /^Se borra\s*\d+ proyectos?, \d+ escenarios? y sus revisiones\.$/,
+    /^Se borra\s*\d+ personas?, \d+ categorías? y sus costes\.$/,
+    /^Conserva\s*Tu cuenta y tus otras organizaciones\.$/,
+  ]);
+  await expectAccessible(page);
+
+  await page.keyboard.type("Synthetic organization");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Empieza tu organización" }),
+  ).toBeVisible();
+});
+
 test("on a phone a setting's button takes the row, and on a laptop it stays at its end", async ({
   page,
   signInAs,

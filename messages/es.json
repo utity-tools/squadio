@@ -1234,9 +1234,18 @@
         "heading": "Borrar la organización",
         "intro": "Borra la organización con todos sus proyectos, escenarios, categorías, costes y personas. Tu cuenta sigue abierta.",
         "open": "Borrar la organización…",
-        "title": "¿Borrar la organización?",
-        "description": "Se borran todos sus proyectos, escenarios, categorías, costes y personas. No se puede deshacer.",
-        "confirm": "Borrar la organización"
+        "title": "¿Borrar {name}?",
+        "description": "No se puede deshacer.",
+        "confirm": "Borrar la organización",
+        "refused": "No se ha borrado la organización",
+        "rows": {
+          "work": "{projects, plural, one {1 proyecto} other {# proyectos}}, {scenarios, plural, one {1 escenario} other {# escenarios}} y sus revisiones.",
+          "staff": "{people, plural, one {1 persona} other {# personas}}, {categories, plural, one {1 categoría} other {# categorías}} y sus costes.",
+          "members": "El acceso de {count, plural, one {1 miembro más} other {# miembros más}}.",
+          "empty": "La organización, que está vacía.",
+          "everything": "Todos sus proyectos, escenarios, personas, categorías y costes.",
+          "keeps": "Tu cuenta y tus otras organizaciones."
+        }
       },
       "account": {
         "heading": "Borrar tu cuenta",

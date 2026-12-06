@@ -1234,9 +1234,18 @@
         "heading": "Delete the organization",
         "intro": "Deletes the organization with all its projects, scenarios, categories, costs and people. Your account stays open.",
         "open": "Delete the organization…",
-        "title": "Delete the organization?",
-        "description": "All its projects, scenarios, categories, costs and people are deleted. This cannot be undone.",
-        "confirm": "Delete the organization"
+        "title": "Delete {name}?",
+        "description": "It cannot be undone.",
+        "confirm": "Delete the organization",
+        "refused": "The organization was not deleted",
+        "rows": {
+          "work": "{projects, plural, one {1 project} other {# projects}}, {scenarios, plural, one {1 scenario} other {# scenarios}} and their revisions.",
+          "staff": "{people, plural, one {1 person} other {# people}}, {categories, plural, one {1 category} other {# categories}} and their costs.",
+          "members": "Access for {count, plural, one {1 other member} other {# other members}}.",
+          "empty": "The organization, which is empty.",
+          "everything": "All its projects, scenarios, people, categories and costs.",
+          "keeps": "Your account and your other organizations."
+        }
       },
       "account": {
         "heading": "Delete your account",
