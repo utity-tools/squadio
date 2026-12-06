@@ -124,11 +124,17 @@ export function FormSheet({ closeLabel, ...form }: FormProps) {
 }
 
 /** A dialog and its form, when the form has no state of its own to forget. */
-export function FormDialog({ closeLabel, size, ...form }: FormProps & Pick<ContentProps, "size">) {
+export function FormDialog({
+  closeLabel,
+  size,
+  onCloseAutoFocus,
+  ...form
+}: FormProps & Pick<ContentProps, "size" | "onCloseAutoFocus">) {
   return (
     <FormDialogContent
       closeLabel={closeLabel}
       size={size}
+      onCloseAutoFocus={onCloseAutoFocus}
       {...(!form.description && { "aria-describedby": undefined })}
     >
       <FormPanel {...form} />

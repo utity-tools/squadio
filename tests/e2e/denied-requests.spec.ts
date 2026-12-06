@@ -196,32 +196,74 @@ test("a duplicate", async ({ page, signInAs }) => {
 test("an invitation", async ({ page, signInAs }) => {
   await signInAs("owner");
   await page.goto("/organization/members");
-  const form = page.getByRole("region", { name: "Invitar a alguien" });
-  const email = form.getByRole("textbox", { name: "Email" });
-  const role = form.getByRole("combobox", { name: "Rol" });
-  const send = form.getByRole("button", { name: "Crear la invitación" });
-  await expectHydrated(send);
+  const open = button(page, "Invitar");
+  await expectHydrated(open);
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Invitar a alguien" });
+  const email = dialog.getByRole("textbox", { name: "Email" });
+  const viewer = dialog.getByRole("radio", { name: "Lector" });
+  const send = dialog.getByRole("button", { name: "Crear la invitación" });
   await deny(page);
   await email.fill("someone@squadio.example");
-  await role.selectOption({ label: "Lector" });
+  await viewer.check();
   await send.click();
 
-  await expect(form.getByRole("alert")).toHaveText(
+  await expect(dialog.getByRole("alert")).toHaveText(
     "No se ha podido crear la invitación. Vuelve a intentarlo.",
   );
   await expect(email).toHaveValue("someone@squadio.example");
-  await expect(role.locator("option:checked")).toHaveText("Lector");
+  await expect(viewer).toBeChecked();
   await expectPage(page, "Miembros");
 
   await allow(page);
   await send.click();
-  await expect(form.getByRole("status")).toHaveText(/Invitación creada/);
+  const made = page.getByRole("dialog", { name: "Manda este enlace" });
+  await made.getByRole("button", { name: "Hecho" }).click();
+  await expect(made).toBeHidden();
   await expect(
     page
       .getByRole("region", { name: "Invitaciones pendientes" })
       .getByRole("listitem")
       .filter({ hasText: "someone@squadio.example" }),
   ).toBeVisible();
+});
+
+test("a revocation", async ({ page, signInAs }) => {
+  await signInAs("owner");
+  await page.goto("/organization/members");
+  const open = button(page, "Invitar");
+  await expectHydrated(open);
+  await open.click();
+  const invite = page.getByRole("dialog", { name: "Invitar a alguien" });
+  await invite.getByRole("textbox", { name: "Email" }).fill("revoked@squadio.example");
+  await invite.getByRole("button", { name: "Crear la invitación" }).click();
+  await page
+    .getByRole("dialog", { name: "Manda este enlace" })
+    .getByRole("button", { name: "Hecho" })
+    .click();
+  const pending = page.getByRole("region", { name: "Invitaciones pendientes" });
+  await pending
+    .getByRole("button", { name: "Revocar la invitación a revoked@squadio.example" })
+    .click();
+  const dialog = page.getByRole("alertdialog", {
+    name: "¿Revocar la invitación a revoked@squadio.example?",
+  });
+  await deny(page);
+  await dialog.getByRole("button", { name: "Revocar" }).click();
+
+  await expect(dialog.getByRole("alert")).toContainText(
+    "No se ha podido revocar la invitación. Vuelve a intentarlo.",
+  );
+  // The dialog stays open; behind it, the invitation is still pending.
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(pending.getByRole("listitem")).toHaveCount(1);
+
+  await allow(page);
+  await pending
+    .getByRole("button", { name: "Revocar la invitación a revoked@squadio.example" })
+    .click();
+  await dialog.getByRole("button", { name: "Revocar" }).click();
+  await expect(pending.getByText("No hay invitaciones pendientes.")).toBeVisible();
 });
 
 test("a change of role", async ({ page, browser, signInAs }) => {
@@ -267,12 +309,15 @@ test("a switch of organization", async ({ page, browser, signInAs }) => {
     const member = await signInAs("member");
     await ownerContext.newPage().then(async (ownerPage) => {
       await ownerPage.goto("/organization/members");
-      const form = ownerPage.getByRole("region", { name: "Invitar a alguien" });
-      const send = form.getByRole("button", { name: "Crear la invitación" });
-      await expectHydrated(send);
+      const open = button(ownerPage, "Invitar");
+      await expectHydrated(open);
+      await open.click();
+      const form = ownerPage.getByRole("dialog", { name: "Invitar a alguien" });
       await form.getByRole("textbox", { name: "Email" }).fill(member.email);
-      await send.click();
-      const link = ownerPage.getByText(/\/invitations\//);
+      await form.getByRole("button", { name: "Crear la invitación" }).click();
+      const link = ownerPage
+        .getByRole("dialog", { name: "Manda este enlace" })
+        .getByText(/\/invitations\//);
       await page.goto(new URL((await link.textContent())!).pathname);
     });
     await press(button(page, "Aceptar la invitación"));

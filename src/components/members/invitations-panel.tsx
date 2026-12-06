@@ -1,11 +1,16 @@
 "use client";
 
+import { CheckIcon, CopyIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState, useTransition } from "react";
 
+import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { controlClassName } from "@/components/ui/field";
-import { Select } from "@/components/ui/select";
+import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
+import { Field, controlClassName } from "@/components/ui/field";
+import { FormDialog } from "@/components/ui/form-layout";
+import { OptionCard } from "@/components/ui/option-card";
 import type { PendingInvitation } from "@/db/members";
 import { answered } from "@/lib/actions/answered";
 import { INVITABLE_ROLES, MAX_INVITED_EMAIL } from "@/lib/invitations/rules";
@@ -47,9 +52,8 @@ type InvitationsPanelProps = {
   revoke: RevokeAction;
 };
 
-const FIELD = controlClassName();
 const INVITE_INITIAL: InviteFormState = { error: null, invitationId: null, values: null };
-const REVOKE_INITIAL: RevokeFormState = { error: null };
+const REVOKE_FAILED: RevokeFormState = { error: "failed" };
 /** The invitation that could not be sent, with what was typed. */
 const unsentInvitation = (_previous: InviteFormState, form: FormData): InviteFormState => ({
   error: "failed",
@@ -59,8 +63,16 @@ const unsentInvitation = (_previous: InviteFormState, form: FormData): InviteFor
 const EMAIL_ERRORS = new Set(["blank", "invalid", "too-long"]);
 
 /**
- * The owner's side of the members page (ADR 0015): inviting an email as a member or a viewer, and
- * the pending invitations, each with its link to copy and a way to revoke it.
+ * Copies a link, then runs `done`. Without the clipboard (an insecure origin, a refusal) the link
+ * stays shown, to select.
+ */
+const copyLink = (link: string, done: () => void) =>
+  navigator.clipboard?.writeText(link).then(done, () => {});
+
+/**
+ * The owner's side of the members page (ADR 0015): the pending invitations, each with its link to
+ * copy and a way to revoke it, and «Invitar», which creates one and gives its link in the same
+ * dialog (A-06).
  */
 export function InvitationsPanel({
   invitations,
@@ -69,143 +81,20 @@ export function InvitationsPanel({
   revoke,
 }: InvitationsPanelProps) {
   const t = useTranslations("Members");
-  const [state, inviteAction, inviting] = useActionState(
-    answered(invite, unsentInvitation),
-    INVITE_INITIAL,
-  );
-  const id = useId();
-  const ids = {
-    heading: `${id}-invite`,
-    email: `${id}-email`,
-    role: `${id}-role`,
-    roleHint: `${id}-role-hint`,
-    error: `${id}-error`,
-  };
-  const emailInvalid = state.error !== null && EMAIL_ERRORS.has(state.error);
-  // The invitation just made, or the one already pending for the email typed, while it is listed:
-  // once revoked, nothing points at it any more.
-  const listed = invitations.some((invitation) => invitation.id === state.invitationId);
-  const highlighted =
-    listed && (state.error === null || state.error === "pending") ? state.invitationId : null;
-  const created = listed && state.error === null;
-
-  return (
-    <div className="flex w-full max-w-xl flex-col gap-6 text-left">
-      <section aria-labelledby={ids.heading} className="flex flex-col gap-3 rounded-lg border p-4">
-        <h2 id={ids.heading} className="text-title font-semibold">
-          {t("invite.heading")}
-        </h2>
-        <p className="text-body text-muted-foreground">{t("invite.intro")}</p>
-        <form action={inviteAction} noValidate className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.email} className="text-body font-medium">
-              {t("invite.email")}
-            </label>
-            <input
-              id={ids.email}
-              name="email"
-              type="email"
-              required
-              maxLength={MAX_INVITED_EMAIL}
-              autoComplete="off"
-              // React resets a form after its action: a refused one comes back as it was sent.
-              defaultValue={state.values?.email ?? ""}
-              aria-invalid={emailInvalid || undefined}
-              aria-describedby={emailInvalid ? ids.error : undefined}
-              className={FIELD}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.role} className="text-body font-medium">
-              {t("invite.role")}
-            </label>
-            <Select
-              // A select's reset goes back to the option chosen when it mounted, not to its
-              // defaultValue: a refused role mounts it again with that one chosen.
-              key={state.values?.role ?? INVITABLE_ROLES[0]}
-              id={ids.role}
-              name="role"
-              defaultValue={state.values?.role ?? INVITABLE_ROLES[0]}
-              aria-describedby={ids.roleHint}
-            >
-              {INVITABLE_ROLES.map((role) => (
-                <option key={role} value={role}>
-                  {t(`roles.${role}`)}
-                </option>
-              ))}
-            </Select>
-            <p id={ids.roleHint} className="text-small text-muted-foreground">
-              {t("invite.roleHint")}
-            </p>
-          </div>
-          {state.error && (
-            <p id={ids.error} role="alert" className="text-small text-status-bad-text">
-              {t(`errors.${state.error}`)}
-              {state.error === "pending" && state.invitationId && (
-                <>
-                  {" "}
-                  <a href={`#invitation-${state.invitationId}`} className="underline">
-                    {t("errors.pendingLink")}
-                  </a>
-                </>
-              )}
-            </p>
-          )}
-          <p role="status" className="text-small text-muted-foreground empty:hidden">
-            {created ? t("invite.created") : ""}
-          </p>
-          {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
-          <Button
-            type="submit"
-            aria-disabled={inviting}
-            className="self-start aria-disabled:opacity-50"
-            onClick={(event) => {
-              if (inviting) event.preventDefault();
-            }}
-          >
-            {t("invite.submit")}
-          </Button>
-        </form>
-      </section>
-      <PendingInvitations
-        invitations={invitations}
-        signUpOpen={signUpOpen}
-        highlighted={highlighted}
-        revoke={revoke}
-      />
-    </div>
-  );
-}
-
-type PendingInvitationsProps = {
-  invitations: InvitationWithLink[];
-  signUpOpen: boolean;
-  highlighted: string | null;
-  revoke: RevokeAction;
-};
-
-function PendingInvitations({
-  invitations,
-  signUpOpen,
-  highlighted,
-  revoke,
-}: PendingInvitationsProps) {
-  const t = useTranslations("Members");
   const format = useFormatter();
-  const [state, revokeAction, revoking] = useActionState(
-    answered(revoke, () => ({ error: "failed" })),
-    REVOKE_INITIAL,
-  );
-  // The invitation whose link was just copied.
-  const [copied, setCopied] = useState<string | null>(null);
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
+  // The invitation the invite dialog pointed at: already pending for the email typed.
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+  // The invitation whose link was just copied.
+  const [copied, setCopied] = useState<string | null>(null);
+  const [revoked, setRevoked] = useState(0);
 
   // A revoked invitation leaves the list with the button that had the focus: the list's heading
-  // takes it, so the keyboard keeps its place. A refused one keeps its button, and the focus.
+  // takes it, so the keyboard keeps its place.
   useEffect(() => {
-    if (state !== REVOKE_INITIAL && state.error === null) heading.current?.focus();
-  }, [state]);
+    if (revoked > 0) heading.current?.focus();
+  }, [revoked]);
 
   // The status clears after a moment, so a second copy is announced too.
   useEffect(() => {
@@ -214,28 +103,21 @@ function PendingInvitations({
     return () => clearTimeout(timer);
   }, [copied]);
 
-  const copy = (invitation: InvitationWithLink) => {
-    // Without the clipboard (an insecure origin, a refusal) the link stays there to select.
-    navigator.clipboard?.writeText(invitation.link).then(
-      () => setCopied(invitation.id),
-      () => {},
-    );
-  };
+  const copy = (invitation: InvitationWithLink) =>
+    copyLink(invitation.link, () => setCopied(invitation.id));
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} ref={heading} tabIndex={-1} className="text-title font-semibold">
-        {t("invitations.heading")}
-      </h2>
+    <section aria-labelledby={headingId} className="flex w-full flex-col gap-3 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id={headingId} ref={heading} tabIndex={-1} className="text-title font-semibold">
+          {t("invitations.heading")}
+        </h2>
+        <InviteDialog invite={invite} invitations={invitations} onShowPending={setHighlighted} />
+      </div>
       <p className="text-body text-muted-foreground">
         {t("invitations.private")}
         {!signUpOpen && <> {t("invitations.signUpOff")}</>}
       </p>
-      {state.error && (
-        <p role="alert" className="text-small text-status-bad-text">
-          {t(`revokeErrors.${state.error}`)}
-        </p>
-      )}
       <span role="status" className="sr-only">
         {copied === null ? "" : t("invitations.copied")}
       </span>
@@ -249,6 +131,10 @@ function PendingInvitations({
               id={`invitation-${invitation.id}`}
               tabIndex={-1}
               data-highlighted={invitation.id === highlighted || undefined}
+              onBlur={(event) => {
+                // Shown until the focus leaves the row it was led to.
+                if (!event.currentTarget.contains(event.relatedTarget)) setHighlighted(null);
+              }}
               className={cn(
                 "flex flex-col gap-2 px-4 py-3",
                 "data-highlighted:bg-muted data-highlighted:ring-2 data-highlighted:ring-ring",
@@ -282,27 +168,306 @@ function PendingInvitations({
                     {t("invitations.copied")}
                   </span>
                 )}
-                <form action={revokeAction}>
-                  <input type="hidden" name="invitationId" value={invitation.id} />
-                  <Button
-                    type="submit"
-                    variant="ghost"
-                    size="sm"
-                    aria-label={t("invitations.revokeLabel", { email: invitation.email })}
-                    aria-disabled={revoking}
-                    className="aria-disabled:opacity-50"
-                    onClick={(event) => {
-                      if (revoking) event.preventDefault();
-                    }}
-                  >
-                    {t("invitations.revoke")}
-                  </Button>
-                </form>
+                <RevokeDialog
+                  invitation={invitation}
+                  revoke={revoke}
+                  onRevoked={() => setRevoked((count) => count + 1)}
+                />
               </div>
             </li>
           ))}
         </ul>
       )}
     </section>
+  );
+}
+
+type InviteDialogProps = {
+  invite: InviteAction;
+  invitations: InvitationWithLink[];
+  /** Leads to the invitation already pending for the email typed, which takes the focus. */
+  onShowPending: (invitationId: string) => void;
+};
+
+type InviteDialogBodyProps = InviteDialogProps & {
+  onCloseAutoFocus: (event: Event) => void;
+  /** Told whether the invitation is on its way, so the dialog does not close meanwhile. */
+  onBusyChange: (busy: boolean) => void;
+};
+
+/** A-06: «Invitar» opens the form; once the invitation exists, the same dialog gives its link. */
+function InviteDialog({ invite, invitations, onShowPending }: InviteDialogProps) {
+  const t = useTranslations("Members");
+  const [open, setOpen] = useState(false);
+  // Counts the openings: each one starts the form afresh, whatever the last one typed or made.
+  const [opening, setOpening] = useState(0);
+  // The pending invitation to show once the dialog has closed: it takes the focus, not «Invitar».
+  const shown = useRef<string | null>(null);
+  // While the invitation is being created nothing closes the dialog, so its answer is never lost.
+  const busy = useRef(false);
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && busy.current) return;
+        if (next) setOpening((count) => count + 1);
+        setOpen(next);
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          {t("invite.open")}
+        </Button>
+      </DialogTrigger>
+      <InviteDialogBody
+        key={opening}
+        invite={invite}
+        invitations={invitations}
+        onShowPending={(invitationId) => {
+          shown.current = invitationId;
+          setOpen(false);
+          onShowPending(invitationId);
+        }}
+        onBusyChange={(next) => {
+          busy.current = next;
+        }}
+        onCloseAutoFocus={(event) => {
+          const invitationId = shown.current;
+          shown.current = null;
+          const row = invitationId && document.getElementById(`invitation-${invitationId}`);
+          // Revoked meanwhile, it is gone: the focus goes back to «Invitar».
+          if (!row) return;
+          event.preventDefault();
+          row.focus();
+        }}
+      />
+    </Dialog>
+  );
+}
+
+function InviteDialogBody({
+  invite,
+  invitations,
+  onShowPending,
+  onCloseAutoFocus,
+  onBusyChange,
+}: InviteDialogBodyProps) {
+  const t = useTranslations("Members");
+  const [state, setState] = useState(INVITE_INITIAL);
+  const [pending, startTransition] = useTransition();
+  const [role, setRole] = useState<string>(INVITABLE_ROLES[0]);
+  const [copied, setCopied] = useState(false);
+  const roleGroup = useId();
+
+  const copyButton = useRef<HTMLButtonElement>(null);
+
+  const created = state.error === null && state.invitationId !== null;
+  // The invitation just made, once the page lists it with its link.
+  const made = created
+    ? invitations.find((invitation) => invitation.id === state.invitationId)
+    : undefined;
+  // Made, and waiting for the refreshed page to list it: still busy, so it is not sent twice.
+  const busy = pending || (created && !made);
+  const madeId = made?.id;
+
+  useEffect(() => onBusyChange(busy), [busy, onBusyChange]);
+  // The form's button leaves with the form: the link's copy takes the focus.
+  useEffect(() => {
+    if (madeId) copyButton.current?.focus();
+  }, [madeId]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    if (busy) return;
+    // Not the form's `action`: React would reset the fields after it, losing what was typed.
+    const data = new FormData(event.currentTarget);
+    startTransition(async () => {
+      setState(await answered(invite, unsentInvitation)(state, data));
+    });
+  }
+
+  if (made) {
+    return (
+      <FormDialog
+        title={t("invite.madeTitle")}
+        description={t("invite.madeDescription", { email: made.email })}
+        closeLabel={t("invite.close")}
+        onCloseAutoFocus={onCloseAutoFocus}
+        footer={
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              {t("invite.done")}
+            </Button>
+          </DialogClose>
+        }
+      >
+        <p className="rounded-lg bg-subtle px-4 py-3 font-mono text-caption break-all select-all">
+          {made.link}
+        </p>
+        <Button
+          ref={copyButton}
+          type="button"
+          className="self-start"
+          onClick={() => copyLink(made.link, () => setCopied(true))}
+        >
+          {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+          {copied ? t("invitations.copied") : t("invitations.copy")}
+        </Button>
+        <span role="status" className="sr-only">
+          {copied ? t("invitations.copied") : ""}
+        </span>
+      </FormDialog>
+    );
+  }
+
+  const emailError = state.error !== null && EMAIL_ERRORS.has(state.error) ? state.error : null;
+  const otherError = state.error !== null && emailError === null ? state.error : null;
+
+  return (
+    <FormDialog
+      title={t("invite.heading")}
+      description={t("invite.intro")}
+      closeLabel={t("invite.close")}
+      onCloseAutoFocus={onCloseAutoFocus}
+      onSubmit={submit}
+      footer={
+        <>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              {t("invite.cancel")}
+            </Button>
+          </DialogClose>
+          {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
+          <Button type="submit" aria-disabled={busy} className="aria-disabled:opacity-50">
+            {busy ? t("invite.submitting") : t("invite.submit")}
+          </Button>
+        </>
+      }
+    >
+      <Field label={t("invite.email")} error={emailError && t(`errors.${emailError}`)}>
+        {(control) => (
+          <input
+            {...control}
+            name="email"
+            type="email"
+            required
+            maxLength={MAX_INVITED_EMAIL}
+            autoComplete="off"
+            className={controlClassName()}
+          />
+        )}
+      </Field>
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-body font-medium">{t("invite.role")}</legend>
+        <div className="grid gap-2 @sm:grid-cols-2">
+          {INVITABLE_ROLES.map((value) => (
+            <OptionCard
+              key={value}
+              name="role"
+              value={value}
+              id={`${roleGroup}-${value}`}
+              label={t(`roles.${value}`)}
+              hint={t(`invite.roleHints.${value}`)}
+              checked={role === value}
+              onChange={() => setRole(value)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      {otherError && (
+        <Alert tone="bad" role="alert">
+          <p>
+            {t(`errors.${otherError}`)}
+            {otherError === "pending" && state.invitationId && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => state.invitationId && onShowPending(state.invitationId)}
+                >
+                  {t("errors.pendingLink")}
+                </button>
+              </>
+            )}
+          </p>
+        </Alert>
+      )}
+    </FormDialog>
+  );
+}
+
+type RevokeDialogProps = {
+  invitation: InvitationWithLink;
+  revoke: RevokeAction;
+  onRevoked: () => void;
+};
+
+type Refused = { error: NonNullable<RevokeFormState["error"]>; attempt: number };
+
+/** D-10: revoking from a neutral button; the red comes with the confirmation. */
+function RevokeDialog({ invitation, revoke, onRevoked }: RevokeDialogProps) {
+  const t = useTranslations("Members");
+  const [open, setOpen] = useState(false);
+  const [refused, setRefused] = useState<Refused | null>(null);
+  const [busy, startTransition] = useTransition();
+  // Once revoked, the dialog closes without taking the focus back to a button that is leaving.
+  const revokedRef = useRef(false);
+
+  const confirm = () => {
+    const form = new FormData();
+    form.set("invitationId", invitation.id);
+    startTransition(async () => {
+      const next = await answered(revoke, () => REVOKE_FAILED)({ error: null }, form);
+      if (next.error === null) {
+        revokedRef.current = true;
+        setOpen(false);
+        onRevoked();
+      } else {
+        const error = next.error;
+        setRefused((last) => ({ error, attempt: (last?.attempt ?? 0) + 1 }));
+      }
+    });
+  };
+
+  return (
+    <DecisionDialog
+      danger
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setRefused(null);
+      }}
+      busy={busy}
+      trigger={
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-label={t("invitations.revokeLabel", { email: invitation.email })}
+        >
+          {t("invitations.revoke")}
+        </Button>
+      }
+      title={t("invitations.revokeTitle", { email: invitation.email })}
+      description={t("invitations.revokeDescription")}
+      refusal={
+        refused && {
+          title: t("invitations.revokeRefused"),
+          message: t(`revokeErrors.${refused.error}`),
+          attempt: refused.attempt,
+        }
+      }
+      confirm={{
+        label: t("invitations.confirmRevoke"),
+        busyLabel: t("invitations.revoking"),
+        ready: true,
+        onConfirm: confirm,
+      }}
+      cancelLabel={t("invite.cancel")}
+      closeLabel={t("invite.close")}
+      onCloseAutoFocus={(event) => {
+        if (revokedRef.current) event.preventDefault();
+      }}
+    />
   );
 }

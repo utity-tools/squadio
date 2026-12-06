@@ -21,16 +21,26 @@ async function expectAccessible(page: Page) {
   }
 }
 
-const inviteForm = (page: Page) => page.getByRole("region", { name: "Invitar a alguien" });
+const inviteDialog = (page: Page) => page.getByRole("dialog", { name: "Invitar a alguien" });
+const madeDialog = (page: Page) => page.getByRole("dialog", { name: "Manda este enlace" });
 const pending = (page: Page) => page.getByRole("region", { name: "Invitaciones pendientes" });
 
-/** Invites `email` with `role` from the members page, which must be open. */
+/** Opens «Invitar» on the members page, which must be open, unless its dialog already is. */
+async function openInvite(page: Page) {
+  if (await inviteDialog(page).isVisible()) return inviteDialog(page);
+  const open = pending(page).getByRole("button", { name: "Invitar", exact: true });
+  await expectHydrated(open);
+  await open.click();
+  await expect(inviteDialog(page)).toBeVisible();
+  return inviteDialog(page);
+}
+
+/** Invites `email` with `role` from the members page (A-06). */
 async function invite(page: Page, email: string, role: "Miembro" | "Lector") {
-  const form = inviteForm(page);
-  await expectHydrated(form.getByRole("button", { name: "Crear la invitación" }));
-  await form.getByRole("textbox", { name: "Email" }).fill(email);
-  await form.getByRole("combobox", { name: "Rol" }).selectOption({ label: role });
-  await form.getByRole("button", { name: "Crear la invitación" }).click();
+  const dialog = await openInvite(page);
+  await dialog.getByRole("textbox", { name: "Email" }).fill(email);
+  await dialog.getByRole("radio", { name: role }).check();
+  await dialog.getByRole("button", { name: "Crear la invitación" }).click();
 }
 
 test("the owner invites a viewer, who alone can accept the link, once", async ({
@@ -62,26 +72,39 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
     await expect(members).toContainText("Propietario");
 
     await invite(page, invited.email, "Lector");
-    await expect(inviteForm(page).getByRole("status")).toHaveText(/Invitación creada/);
+    // The same dialog gives the link to copy.
+    const made = madeDialog(page);
+    await expect(made).toContainText(`mándalo tú a ${invited.email}`);
+    const link = (await made.getByText(/\/invitations\//).textContent()) ?? "";
+    const path = new URL(link).pathname;
+    expect(path).toMatch(/^\/invitations\/[0-9a-f-]{36}$/);
+    // Headless Chromium lets a page write to the clipboard only when granted.
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await made.getByRole("button", { name: "Copiar el enlace" }).click();
+    await expect(made.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
+    await expectAccessible(page);
+    await made.getByRole("button", { name: "Hecho" }).click();
+    await expect(made).toBeHidden();
     const invitation = pending(page).getByRole("listitem");
     await expect(invitation).toContainText(invited.email);
     await expect(invitation).toContainText("Lector");
-    const link = (await invitation.getByText(/\/invitations\//).textContent()) ?? "";
-    const path = new URL(link).pathname;
-    expect(path).toMatch(/^\/invitations\/[0-9a-f-]{36}$/);
-    await expectAccessible(page);
+    await expect(invitation).toContainText(link);
 
-    // A refused email stays typed, and a second invitation for the same email points at the first.
+    // A refused email stays typed, and a second invitation for the same email leads to the first.
     await invite(page, "not-an-email", "Lector");
-    await expect(inviteForm(page).getByRole("alert")).toContainText("Escribe un email válido.");
-    await expect(inviteForm(page).getByRole("textbox", { name: "Email" })).toHaveValue(
-      "not-an-email",
+    const dialog = inviteDialog(page);
+    await expect(dialog.getByRole("textbox", { name: "Email" })).toHaveAccessibleDescription(
+      "Escribe un email válido.",
     );
-    await expect(inviteForm(page).getByRole("combobox", { name: "Rol" })).toHaveValue("viewer");
+    await expect(dialog.getByRole("textbox", { name: "Email" })).toHaveValue("not-an-email");
+    await expect(dialog.getByRole("radio", { name: "Lector" })).toBeChecked();
+    await expectAccessible(page);
     await invite(page, invited.email, "Miembro");
-    const alert = inviteForm(page).getByRole("alert");
+    const alert = dialog.getByRole("alert");
     await expect(alert).toContainText("Ya hay una invitación pendiente para ese email.");
-    await expect(alert.getByRole("link", { name: "Ver la invitación" })).toBeVisible();
+    await alert.getByRole("button", { name: "Ver la invitación" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(invitation).toBeFocused();
     await expect(pending(page).getByRole("listitem")).toHaveCount(1);
 
     // Signed out, and as another account, the link leads nowhere and names nothing.
@@ -125,7 +148,7 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
     await expect(seen).toContainText("Synthetic member (tú)");
     await expect(seen).toContainText("Lector");
     await expect(guest.locator("main")).not.toContainText("@squadio.example");
-    await expect(inviteForm(guest)).toHaveCount(0);
+    await expect(guest.getByRole("button", { name: "Invitar", exact: true })).toHaveCount(0);
     await expectAccessible(guest);
 
     // The link works once.
@@ -155,15 +178,25 @@ test("the owner revokes a pending invitation", async ({ page, signInAs }) => {
   await page.goto("/organization/members");
 
   await invite(page, `revoked-${crypto.randomUUID()}@squadio.example`, "Miembro");
+  await madeDialog(page).getByRole("button", { name: "Hecho" }).click();
   await expect(pending(page).getByRole("listitem")).toHaveCount(1);
-  await expect(inviteForm(page).getByRole("status")).toHaveText(/Invitación creada/);
   const revoke = pending(page).getByRole("button", { name: /^Revocar la invitación a / });
   await revoke.click();
 
+  // D-10: it asks first, starts on Cancel, and Escape keeps the invitation.
+  const dialog = page.getByRole("alertdialog", { name: /^¿Revocar la invitación a / });
+  await expect(dialog.getByRole("button", { name: "Cancelar" })).toBeFocused();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(revoke).toBeFocused();
+
+  await revoke.click();
+  await dialog.getByRole("button", { name: "Revocar" }).click();
+
   await expect(pending(page).getByText("No hay invitaciones pendientes.")).toBeVisible();
-  // Its button went away with it: the list's heading has the focus, and nothing says it was made.
+  // Its button went away with it: the list's heading has the focus.
   await expect(page.getByRole("heading", { name: "Invitaciones pendientes" })).toBeFocused();
-  await expect(inviteForm(page)).not.toContainText("Invitación creada");
   await expectAccessible(page);
 });
 
@@ -178,6 +211,6 @@ test("a member sees the members without emails, and nothing to invite", async ({
     "Synthetic member (tú)",
   );
   await expect(page.locator("main")).not.toContainText("@squadio.example");
-  await expect(inviteForm(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Invitar", exact: true })).toHaveCount(0);
   await expect(pending(page)).toHaveCount(0);
 });

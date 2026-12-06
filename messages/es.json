@@ -1302,12 +1302,21 @@
     },
     "invite": {
       "heading": "Invitar a alguien",
-      "intro": "Squadio no envía emails: crea un enlace que copias y mandas tú. Solo puede aceptarlo una cuenta con ese email, durante 7 días.",
+      "intro": "Creamos un enlace que solo sirve a la cuenta con ese email, durante 7 días.",
       "email": "Email",
       "role": "Rol",
-      "roleHint": "Un miembro ve las tarifas, los costes y los márgenes, y edita. Un lector solo lee, sin dinero.",
       "submit": "Crear la invitación",
-      "created": "Invitación creada. Copia su enlace en la lista de abajo."
+      "open": "Invitar",
+      "submitting": "Creando…",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "done": "Hecho",
+      "madeTitle": "Manda este enlace",
+      "madeDescription": "Squadio no envía emails: cópialo y mándalo tú a {email}.",
+      "roleHints": {
+        "member": "Ve el dinero y edita.",
+        "viewer": "Solo lee, sin dinero."
+      }
     },
     "invitations": {
       "heading": "Invitaciones pendientes",
@@ -1316,10 +1325,15 @@
       "copy": "Copiar el enlace",
       "copyLabel": "Copiar el enlace de la invitación a {email}",
       "copied": "Enlace copiado",
-      "revoke": "Revocar",
+      "revoke": "Revocar…",
       "revokeLabel": "Revocar la invitación a {email}",
       "private": "No publiques el enlace: mándalo solo a quien invitas.",
-      "signUpOff": "El registro está cerrado: solo puede aceptar alguien que ya tenga cuenta en Squadio."
+      "signUpOff": "El registro está cerrado: solo puede aceptar alguien que ya tenga cuenta en Squadio.",
+      "revokeTitle": "¿Revocar la invitación a {email}?",
+      "revokeDescription": "Su enlace dejará de funcionar. Podrás invitar otra vez con uno nuevo.",
+      "revokeRefused": "No se ha podido revocar",
+      "confirmRevoke": "Revocar",
+      "revoking": "Revocando…"
     },
     "errors": {
       "blank": "Escribe un email.",

@@ -95,7 +95,7 @@ const cases: Case[] = [
   {
     what: "inviting",
     ui: <InvitationsPanel invitations={[]} signUpOpen invite={rejects} revoke={rejects} />,
-    press: [/^(Crear|Invitar)/],
+    press: ["Invitar", "Crear la invitación"],
   },
   {
     what: "revoking an invitation",
@@ -107,7 +107,7 @@ const cases: Case[] = [
         revoke={rejects}
       />
     ),
-    press: [/^Revocar/],
+    press: [/^Revocar/, "Revocar"],
   },
   {
     what: "changing a role",
@@ -146,8 +146,9 @@ describe("a request that never answers", () => {
     renderWithIntl(
       <InvitationsPanel invitations={[]} signUpOpen invite={rejects} revoke={rejects} />,
     );
+    await user.click(screen.getByRole("button", { name: "Invitar" }));
     await user.type(screen.getByRole("textbox", { name: "Email" }), "ada@squadio.example");
-    await user.click(screen.getByRole("button", { name: /^(Crear|Invitar)/ }));
+    await user.click(screen.getByRole("button", { name: "Crear la invitación" }));
 
     await screen.findByRole("alert");
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("ada@squadio.example");

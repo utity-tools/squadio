@@ -1302,12 +1302,21 @@
     },
     "invite": {
       "heading": "Invite someone",
-      "intro": "Squadio sends no email: it makes a link that you copy and send yourself. Only an account with that email can accept it, for 7 days.",
+      "intro": "We create a link that only works for the account with that email, for 7 days.",
       "email": "Email",
       "role": "Role",
-      "roleHint": "A member sees rates, costs and margins, and edits. A viewer only reads, without money.",
       "submit": "Create the invitation",
-      "created": "Invitation created. Copy its link in the list below."
+      "open": "Invite",
+      "submitting": "Creating…",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Done",
+      "madeTitle": "Send this link",
+      "madeDescription": "Squadio sends no emails: copy it and send it to {email} yourself.",
+      "roleHints": {
+        "member": "Sees the money and edits.",
+        "viewer": "Only reads, no money."
+      }
     },
     "invitations": {
       "heading": "Pending invitations",
@@ -1316,10 +1325,15 @@
       "copy": "Copy the link",
       "copyLabel": "Copy the link of the invitation to {email}",
       "copied": "Link copied",
-      "revoke": "Revoke",
+      "revoke": "Revoke…",
       "revokeLabel": "Revoke the invitation to {email}",
       "private": "Don't post the link: send it only to the person you invite.",
-      "signUpOff": "Sign-up is closed: only someone who already has a Squadio account can accept."
+      "signUpOff": "Sign-up is closed: only someone who already has a Squadio account can accept.",
+      "revokeTitle": "Revoke the invitation to {email}?",
+      "revokeDescription": "Their link will stop working. You can invite again with a new one.",
+      "revokeRefused": "It could not be revoked",
+      "confirmRevoke": "Revoke",
+      "revoking": "Revoking…"
     },
     "errors": {
       "blank": "Write an email.",
