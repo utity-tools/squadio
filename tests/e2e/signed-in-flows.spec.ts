@@ -4,6 +4,7 @@ import { copyId } from "@/lib/visitors/copy-id";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { confirmRevision } from "./support/revision";
 import { historySteps, openHistory } from "./support/scenario-card";
 import { expect, test } from "./support/signed-in";
 
@@ -265,7 +266,7 @@ test("a member duplicates their scenario and saves a revision of the copy", asyn
   await expect(heading).toBeVisible();
   const save = banner(page).getByRole("button", { name: "Guardar revisión" });
   await expectHydrated(save);
-  await save.click();
+  await confirmRevision(page, save, 1);
 
   await expect(banner(page).getByRole("status").filter({ hasText: "Revisión" })).toHaveText(
     "Revisión 1 guardada",

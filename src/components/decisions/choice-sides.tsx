@@ -22,7 +22,7 @@ export type SideMargin = Pick<
 /** One side of the swap: its name, and its margin, or why it is not there yet. */
 export type Side = { name: string; margin: SideMargin | "loading" | "failed" };
 
-function SideCard({ side, entering }: { side: Side; entering: boolean }) {
+function SideCard({ side, entering, label }: { side: Side; entering: boolean; label?: string }) {
   const t = useTranslations("Decisions");
   return (
     <div
@@ -32,7 +32,7 @@ function SideCard({ side, entering }: { side: Side; entering: boolean }) {
       )}
     >
       <p className={cn("text-caption", entering ? "text-brand-text" : "text-muted-foreground")}>
-        {t(entering ? "entering" : "leaving")}
+        {label ?? t(entering ? "entering" : "leaving")}
       </p>
       <p className="text-body font-semibold wrap-anywhere">{side.name}</p>
       {/* Heard when the margin arrives, after the side was drawn without it. */}
@@ -86,21 +86,30 @@ function Margin({ margin }: { margin: SideMargin }) {
 
 /**
  * The swap: the side that leaves, an arrow, and the side that enters, which is stronger. With no
- * side leaving, the first choice of the project, only the one that enters.
+ * side leaving, the first choice of the project, only the one that enters. `labels` say what each
+ * side is when it is not a choice: a revision to save says «Última» and «Ahora» (D-05).
  */
-export function Swap({ leaving, entering }: { leaving: Side | null; entering: Side }) {
+export function Swap({
+  leaving,
+  entering,
+  labels,
+}: {
+  leaving: Side | null;
+  entering: Side;
+  labels?: { leaving: string; entering: string };
+}) {
   return (
     <div className="flex items-center gap-2 max-sm:flex-col max-sm:items-stretch">
       {leaving && (
         <>
-          <SideCard side={leaving} entering={false} />
+          <SideCard side={leaving} entering={false} label={labels?.leaving} />
           <ArrowRightIcon
             aria-hidden="true"
             className="size-4 shrink-0 self-center text-muted-foreground max-sm:rotate-90"
           />
         </>
       )}
-      <SideCard side={entering} entering />
+      <SideCard side={entering} entering label={labels?.entering} />
     </div>
   );
 }

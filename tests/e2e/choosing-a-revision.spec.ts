@@ -5,6 +5,7 @@ import { copyId } from "@/lib/visitors/copy-id";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
+import { confirmRevision } from "./support/revision";
 import { expect, test } from "./support/signed-in";
 import {
   decisionBox,
@@ -69,7 +70,7 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   // Revision 1 of Plan A, then Plan A saved without the DevOps engineer.
   await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
   await expectHydrated(node(page, "Project manager"));
-  await banner(page).getByRole("button", { name: "Guardar revisión" }).click();
+  await confirmRevision(page, banner(page).getByRole("button", { name: "Guardar revisión" }), 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
   await openHistory(page);
   await expect(revisionLines(page)).toHaveCount(1);
@@ -137,13 +138,13 @@ test("another revision is chosen from the history on a revision's page, which sh
   // Revision 1 of Plan A, then revision 2 without the DevOps engineer.
   await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
   await expectHydrated(node(page, "Project manager"));
-  await banner(page).getByRole("button", { name: "Guardar revisión" }).click();
+  await confirmRevision(page, banner(page).getByRole("button", { name: "Guardar revisión" }), 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
   await openHistory(page);
   await expect(revisionLines(page)).toHaveCount(1);
   await expectHydrated(node(page, "DevOps engineer"));
   await remove(page, "DevOps engineer");
-  await banner(page).getByRole("button", { name: "Guardar revisión" }).click();
+  await confirmRevision(page, banner(page).getByRole("button", { name: "Guardar revisión" }), 2);
   await expect(revisionLines(page)).toHaveCount(2);
 
   // With rate access the card's history shows each one's net margin and the difference, and leads

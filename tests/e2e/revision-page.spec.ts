@@ -3,6 +3,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
+import { confirmRevision } from "./support/revision";
 import {
   historySteps,
   historyTimeline,
@@ -110,7 +111,7 @@ test("without rate access the revision shows its team and hours, and no money", 
 test("an older revision says a newer one exists and links to it", async ({ page }) => {
   await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
   await expectHydrated(saveButton(page));
-  await saveButton(page).click();
+  await confirmRevision(page, saveButton(page), 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
   await expect(outcome(page)).toHaveText("Revisión 1 guardada");
   const copy = new URL(page.url()).pathname;
@@ -138,7 +139,7 @@ test("an older revision says a newer one exists and links to it", async ({ page 
   await expect(removeItem).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tree.getByRole("button", { name: /^Tech lead\s*,/ })).toHaveCount(0);
-  await saveButton(page).click();
+  await confirmRevision(page, saveButton(page), 2);
   await expect(outcome(page)).toHaveText("Revisión 2 guardada");
 
   await page.goto(firstHref ?? "/");
@@ -185,7 +186,7 @@ test("a visitor with a copy who opens the demo's revision is led to their copy o
 }) => {
   await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
   await expectHydrated(saveButton(page));
-  await saveButton(page).click();
+  await confirmRevision(page, saveButton(page), 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
 
   await page.goto(`/revisions/${DELIVERY_REVISION}`);

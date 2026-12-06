@@ -46,6 +46,7 @@ import { revisionMargins } from "@/lib/revisions/revision-margins";
 
 import {
   duplicateScenario,
+  previewRevision,
   previewScenarioChoice,
   saveRevision,
   saveScenario,
@@ -137,7 +138,7 @@ export default async function ScenarioPage({
                 <HistoryControls />
                 <DecisionStatus />
                 <ScenarioDuplicate send={duplicateScenario} />
-                <ScenarioRevision send={saveRevision} />
+                <ScenarioRevision send={saveRevision} preview={previewRevision} />
                 <RailToggle />
               </>
             )
@@ -195,7 +196,13 @@ export default async function ScenarioPage({
                   // An empty history starts with a revision, which copies money (ADR 0005).
                   emptyAction={
                     context.rateAccess &&
-                    !readOnly && <ScenarioRevision send={saveRevision} variant="box" />
+                    !readOnly && (
+                      <ScenarioRevision
+                        send={saveRevision}
+                        preview={previewRevision}
+                        variant="box"
+                      />
+                    )
                   }
                 />
               }

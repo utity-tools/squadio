@@ -3,10 +3,11 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
+import { confirmRevision, revisionDialog } from "./support/revision";
 import { historySteps, historyTimeline, openHistory } from "./support/scenario-card";
 
 // docs/domain.md, "Revisions", and ADR 0013: «Guardar revisión» saves a revision of the scenario
-// as the page shows it, with rate access only, and the card's «Historial» tab shows every revision
+// as the page shows it, once confirmed (the design system's D-05), with rate access only, and the card's «Historial» tab shows every revision
 // to everyone, as a timeline (ADR 0017). The demo template is never written, so a visitor's first
 // revision makes their copy, as a first save does (ADR 0011). Needs the demo organization
 // (`pnpm db:migrate` and `pnpm db:seed`). Each test has its own browser context, so its own copy.
@@ -62,6 +63,15 @@ test("a visitor saves revision 1 of the demo in their copy, and saving again reu
 
   await saveButton(page).focus();
   await page.keyboard.press("Enter");
+  // It asks first: the first revision, with the result the page shows and no latest beside it.
+  const dialog = revisionDialog(page, 1);
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Ahora", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Última", { exact: true })).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  const confirm = dialog.getByRole("button", { name: "Guardar la revisión 1" });
+  await confirm.focus();
+  await page.keyboard.press("Enter");
 
   // The first write made the visitor's copy, and the page moved to it with the revision listed.
   await expectOnCopy(page, GUIDE_SCENARIO);
@@ -75,9 +85,11 @@ test("a visitor saves revision 1 of the demo in their copy, and saving again reu
   ).toBeVisible();
   await expect(lines(page).first()).toContainText("Última");
 
+  // Nothing changed since: it says so, and asks nothing.
   await expectHydrated(saveButton(page));
   await saveButton(page).click();
-  await expect(outcome(page)).toHaveText("Sin cambios: se usa la revisión 1");
+  await expect(outcome(page)).toHaveText("Sin cambios desde la revisión 1");
+  await expect(revisionDialog(page)).toHaveCount(0);
   await expect(lines(page)).toHaveCount(1);
 
   for (const colorScheme of ["light", "dark"] as const) {
@@ -90,7 +102,7 @@ test("a visitor saves revision 1 of the demo in their copy, and saving again reu
 test("saving right after an edit saves the edit first, and makes revision 2", async ({ page }) => {
   await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
   await expectHydrated(node(page, "Project manager"));
-  await saveButton(page).click();
+  await confirmRevision(page, saveButton(page), 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
   await openHistory(page);
   await expect(lines(page)).toHaveCount(1);
@@ -99,6 +111,16 @@ test("saving right after an edit saves the edit first, and makes revision 2", as
   // No waiting for the autosave: the revision saves the edit first.
   await remove(page, "Tech lead");
   await saveButton(page).click();
+  // The latest revision, with its stored margin, next to the one it would make.
+  const dialog = revisionDialog(page, 2);
+  await expect(dialog.getByText("Última", { exact: true }).locator("..")).toContainText(
+    /Revisión 1\d.*€ · [\d,]+\s%/,
+  );
+  await expect(dialog.getByText("Ahora", { exact: true }).locator("..")).toContainText(
+    "Revisión 2",
+  );
+  await expectNoAxeViolations(page);
+  await dialog.getByRole("button", { name: "Guardar la revisión 2" }).click();
   await expect(outcome(page)).toHaveText("Revisión 2 guardada");
   await expect(banner(page).getByText("Guardado")).toBeVisible();
   await expect(lines(page)).toHaveCount(2);
@@ -119,7 +141,7 @@ test("saving the first revision from the empty history moves the focus to the hi
   await openHistory(page);
   const start = rail(page).getByRole("button", { name: "Guardar revisión" });
   await expectHydrated(start);
-  await start.click();
+  await confirmRevision(page, start, 1);
 
   // The first write made the visitor's copy: the page moved there, with the revision listed.
   await expectOnCopy(page, GUIDE_SCENARIO);
