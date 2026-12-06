@@ -6,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const mocks = vi.hoisted(() => ({
-  cookies: { get: vi.fn(), set: vi.fn() },
+  cookies: { get: vi.fn(), set: vi.fn() } as Record<string, unknown>,
   member: { organizationId: "0b5e0c1e-0000-4000-8000-000000000001" } as unknown,
   saveScenarioFor: vi.fn(),
   setChoiceFor: vi.fn(),
   duplicateScenarioFor: vi.fn(),
   saveRevisionFor: vi.fn(),
   previewScenarioChoiceFor: vi.fn(),
+  previewRevisionFor: vi.fn(),
   visitor: { organizationId: "0b5e0c1e-0000-4000-8000-000000000002", rateAccess: true },
   env: { VERCEL_GIT_COMMIT_SHA: "0123456789abcdef0123456789abcdef01234567" as string | undefined },
   refresh: vi.fn(),
@@ -32,12 +33,19 @@ vi.mock("@/db/scenario-writes", () => ({
   duplicateScenarioFor: mocks.duplicateScenarioFor,
   saveRevisionFor: mocks.saveRevisionFor,
   previewScenarioChoiceFor: mocks.previewScenarioChoiceFor,
+  previewRevisionFor: mocks.previewRevisionFor,
 }));
 
 const writer = { member: mocks.member, jar: mocks.cookies };
 
-const { duplicateScenario, previewScenarioChoice, saveRevision, saveScenario, setScenarioChoice } =
-  await import("./actions");
+const {
+  duplicateScenario,
+  previewRevision,
+  previewScenarioChoice,
+  saveRevision,
+  saveScenario,
+  setScenarioChoice,
+} = await import("./actions");
 
 const valid = {
   scenarioId: "6d656d6f-0000-4000-8000-000000000200",
@@ -52,6 +60,7 @@ beforeEach(() => {
     mocks.duplicateScenarioFor,
     mocks.saveRevisionFor,
     mocks.previewScenarioChoiceFor,
+    mocks.previewRevisionFor,
     mocks.refresh,
     mocks.revalidatePath,
   ]) {
@@ -324,5 +333,61 @@ describe("saveRevision", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await saveRevision(request)).toEqual({ ok: false, reason: "failed" });
     expect(log).toHaveBeenCalledWith("saveRevision failed: Error 40001");
+  });
+});
+
+describe("previewRevision", () => {
+  const scenarioId = valid.scenarioId;
+
+  it("reads the latest revision for the member or the visitor on Madrid's day, writing nothing", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // 23:30 in UTC is already the next day in Madrid.
+    vi.setSystemTime(new Date("2026-11-23T23:30:00Z"));
+    const preview = { ok: true, latest: null, same: false };
+    mocks.previewRevisionFor.mockResolvedValue(preview);
+    try {
+      expect(await previewRevision({ scenarioId })).toEqual(preview);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(mocks.previewRevisionFor).toHaveBeenCalledWith(
+      { client: "app" },
+      mocks.member,
+      mocks.visitor,
+      { scenarioId },
+      { rateAccess: true, today: "2026-11-24", signedIn: false },
+    );
+    expect(mocks.refresh).not.toHaveBeenCalled();
+
+    await previewRevision({ scenarioId, access: "none" });
+    expect(mocks.previewRevisionFor.mock.calls[1]?.[4]).toMatchObject({ rateAccess: false });
+  });
+
+  it("tells the database a signed-in account acts, which saving refuses the demo", async () => {
+    mocks.previewRevisionFor.mockResolvedValue({ ok: false, reason: "signed-in" });
+    mocks.cookies.firstWrite = "signed-in";
+    try {
+      expect(await previewRevision({ scenarioId })).toEqual({ ok: false, reason: "signed-in" });
+    } finally {
+      delete mocks.cookies.firstWrite;
+    }
+    expect(mocks.previewRevisionFor.mock.calls[0]?.[4]).toMatchObject({ signedIn: true });
+  });
+
+  it("refuses input that is not a valid request, and answers failed on an error", async () => {
+    for (const input of [
+      undefined,
+      { scenarioId: "nope" },
+      { scenarioId, access: "all" },
+      { scenarioId, baseVersion: 1 },
+    ]) {
+      expect(await previewRevision(input)).toEqual({ ok: false, reason: "invalid" });
+    }
+    expect(mocks.previewRevisionFor).not.toHaveBeenCalled();
+    mocks.previewRevisionFor.mockRejectedValue(new Error("boom"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await previewRevision({ scenarioId })).toEqual({ ok: false, reason: "failed" });
+    expect(log).toHaveBeenCalledWith("previewRevision failed: Error");
+    log.mockRestore();
   });
 });
