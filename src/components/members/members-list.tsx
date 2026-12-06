@@ -1,19 +1,10 @@
 "use client";
 
-import { UserMinusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { StaysAndChanges } from "@/components/decisions/stays-and-changes";
 import { Button } from "@/components/ui/button";
 import { SettingsList, SettingsRow, SettingsSection } from "@/components/ui/settings";
 import type { MemberRole, MemberRow } from "@/db/members";
@@ -51,7 +42,7 @@ type MembersListProps = {
 /**
  * The organization's members with their roles (ADR 0015). Emails show only where the page was
  * given them, which it is for the owner alone; so are the owner's controls, on every row but the
- * owner's: the other role, and removal behind a confirmation window.
+ * owner's: the other role and removal, each behind a confirmation (D-09, D-10).
  */
 export function MembersList({ members, manage }: MembersListProps) {
   const t = useTranslations("Members");
@@ -107,11 +98,10 @@ export function MembersList({ members, manage }: MembersListProps) {
 type MemberSettingsRowProps = {
   member: MemberRow;
   controls?: ReactNode;
-  below?: ReactNode;
 };
 
 /** Who they are at the start; their role, and the owner's controls, at the end. */
-function MemberSettingsRow({ member, controls, below }: MemberSettingsRowProps) {
+function MemberSettingsRow({ member, controls }: MemberSettingsRowProps) {
   const t = useTranslations("Members");
   return (
     <SettingsRow
@@ -123,7 +113,6 @@ function MemberSettingsRow({ member, controls, below }: MemberSettingsRowProps) 
         </>
       }
       description={member.email}
-      below={below}
     >
       <span className="text-body">{t(`roles.${member.role}`)}</span>
       {controls}
@@ -140,52 +129,115 @@ type ManagedRowProps = {
 
 /** A member's or a viewer's row, for the owner: the other role, and removing them. */
 function ManagedRow({ member, manage, onChanged, onRemoved }: ManagedRowProps) {
-  const t = useTranslations("Members");
-  const target = OTHER_ROLE[member.role];
-  const [state, changeAction, changing] = useActionState(
-    async (previous: ManageFormState, form: FormData) => {
-      const next = await answered(manage.changeRole, () => FAILED)(previous, form);
-      if (next.error === null) onChanged(target);
-      return next;
-    },
-    INITIAL,
-  );
-  const label = target === "viewer" ? "makeViewer" : "makeMember";
-
   return (
     <MemberSettingsRow
       member={member}
       controls={
         <>
-          <form action={changeAction} className="flex flex-col">
-            <input type="hidden" name="memberId" value={member.id} />
-            <input type="hidden" name="role" value={target} />
-            {/* Marked unavailable rather than disabled while it works, so it keeps the focus. */}
-            <Button
-              type="submit"
-              variant="outline"
-              size="sm"
-              aria-label={t(`manage.${label}Label`, { name: member.name })}
-              aria-disabled={changing}
-              className="aria-disabled:opacity-50"
-              onClick={(event) => {
-                if (changing) event.preventDefault();
-              }}
-            >
-              {changing ? t("manage.changing") : t(`manage.${label}`)}
-            </Button>
-          </form>
+          <RoleDialog member={member} changeRole={manage.changeRole} onChanged={onChanged} />
           <RemoveDialog member={member} remove={manage.remove} onRemoved={onRemoved} />
         </>
       }
-      below={
-        state.error && (
-          <p role="alert" className="text-small text-status-bad-text">
-            {t(`manageErrors.${state.error}`)}
-          </p>
-        )
-      }
     />
+  );
+}
+
+type Refused = { error: NonNullable<ManageFormState["error"]>; attempt: number };
+
+/**
+ * One of the owner's decisions on a member, sent on confirmation (D-09, D-10). A refusal is read
+ * in the dialog, which stays open; `onDone` runs once the action answers without an error.
+ */
+function useManageDecision(action: ChangeRoleAction | RemoveMemberAction, onDone: () => void) {
+  const [open, setOpen] = useState(false);
+  const [refused, setRefused] = useState<Refused | null>(null);
+  const [busy, startTransition] = useTransition();
+  const send = (fields: Record<string, string>) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries(fields)) form.set(name, value);
+    startTransition(async () => {
+      const next = await answered(action, () => FAILED)(INITIAL, form);
+      if (next.error === null) {
+        setOpen(false);
+        onDone();
+      } else {
+        const error = next.error;
+        setRefused((last) => ({ error, attempt: (last?.attempt ?? 0) + 1 }));
+      }
+    });
+  };
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) setRefused(null);
+  };
+  return { open, onOpenChange, busy, refused, send };
+}
+
+/** What the role a member is given lets them do: the money and editing go together. */
+const ROLE_EFFECTS = {
+  viewer: [
+    ["loses", "money"],
+    ["loses", "editing"],
+    ["keeps", "reading"],
+  ],
+  member: [
+    ["gains", "money"],
+    ["gains", "editing"],
+  ],
+} as const;
+
+type RoleDialogProps = {
+  member: MemberRow & { role: Exclude<MemberRole, "owner"> };
+  changeRole: ChangeRoleAction;
+  onChanged: (role: MemberRole) => void;
+};
+
+/**
+ * D-09: the role decides who sees costs and margins, so it is confirmed, and the dialog says what
+ * the person gains, loses and keeps.
+ */
+function RoleDialog({ member, changeRole, onChanged }: RoleDialogProps) {
+  const t = useTranslations("Members");
+  const target = OTHER_ROLE[member.role];
+  const label = target === "viewer" ? "makeViewer" : "makeMember";
+  const decision = useManageDecision(changeRole, () => onChanged(target));
+
+  return (
+    <DecisionDialog
+      open={decision.open}
+      onOpenChange={decision.onOpenChange}
+      busy={decision.busy}
+      trigger={
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t(`manage.${label}Label`, { name: member.name })}
+        >
+          {t(`manage.${label}`)}
+        </Button>
+      }
+      title={t(`manage.${label}Title`, { name: member.name })}
+      description={t("manage.changeDescription")}
+      refusal={
+        decision.refused && {
+          title: t("manage.changeRefused"),
+          message: t(`manageErrors.${decision.refused.error}`),
+          attempt: decision.refused.attempt,
+        }
+      }
+      confirm={{
+        label: t(`manage.${label}`),
+        busyLabel: t("manage.changing"),
+        ready: true,
+        onConfirm: () => decision.send({ memberId: member.id, role: target }),
+      }}
+      cancelLabel={t("manage.cancel")}
+      closeLabel={t("manage.close")}
+    >
+      <StaysAndChanges
+        rows={ROLE_EFFECTS[target].map(([kind, what]) => [kind, t(`manage.effects.${what}`)])}
+      />
+    </DecisionDialog>
   );
 }
 
@@ -196,74 +248,61 @@ type RemoveDialogProps = {
 };
 
 /**
- * Removing a member behind a confirmation window, as deleting is (ADR 0012): it says what goes and
- * what stays, starts on Cancel, and stays open while it works, so a failure is read in it.
+ * D-10: removing a member from a neutral button; the red comes with the confirmation, which says
+ * what goes and what stays and starts on Cancel (ADR 0012).
  */
 function RemoveDialog({ member, remove, onRemoved }: RemoveDialogProps) {
   const t = useTranslations("Members");
-  const [open, setOpen] = useState(false);
-  // Once removed, the window closes without taking the focus back to a button that is leaving.
+  // Once removed, the dialog closes without taking the focus back to a button that is leaving.
   const removed = useRef(false);
-  const errorId = useId();
-  const [state, removeAction, removing] = useActionState(
-    async (previous: ManageFormState, form: FormData) => {
-      const next = await answered(remove, () => FAILED)(previous, form);
-      if (next.error === null) {
-        removed.current = true;
-        setOpen(false);
-        onRemoved();
-      }
-      return next;
-    },
-    INITIAL,
-  );
+  const decision = useManageDecision(remove, () => {
+    removed.current = true;
+    onRemoved();
+  });
 
   return (
-    <AlertDialog open={open} onOpenChange={(next) => !removing && setOpen(next)}>
-      <AlertDialogTrigger asChild>
+    <DecisionDialog
+      danger
+      open={decision.open}
+      onOpenChange={decision.onOpenChange}
+      busy={decision.busy}
+      trigger={
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           aria-label={t("manage.removeLabel", { name: member.name })}
         >
           {t("manage.remove")}
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent
-        onCloseAutoFocus={(event) => {
-          if (removed.current) event.preventDefault();
-        }}
-      >
-        <AlertDialogHeader icon={<UserMinusIcon />}>
-          <AlertDialogTitle>{t("manage.removeTitle", { name: member.name })}</AlertDialogTitle>
-          <AlertDialogDescription>{t("manage.removeDescription")}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <form action={removeAction} className="flex flex-col gap-6">
-          <input type="hidden" name="memberId" value={member.id} />
-          {state.error && (
-            <p id={errorId} role="alert" className="text-small text-status-bad-text">
-              {t(`manageErrors.${state.error}`)}
-            </p>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel type="button" disabled={removing}>
-              {t("manage.cancel")}
-            </AlertDialogCancel>
-            {/* Marked unavailable rather than disabled, so it keeps the focus while it works. */}
-            <Button
-              type="submit"
-              variant="destructive"
-              aria-disabled={removing}
-              className="aria-disabled:opacity-50"
-              onClick={(event) => {
-                if (removing) event.preventDefault();
-              }}
-            >
-              {removing ? t("manage.removing") : t("manage.confirmRemove")}
-            </Button>
-          </AlertDialogFooter>
-        </form>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+      title={t("manage.removeTitle", { name: member.name })}
+      description={t("manage.removeDescription")}
+      refusal={
+        decision.refused && {
+          title: t("manage.removeRefused"),
+          message: t(`manageErrors.${decision.refused.error}`),
+          attempt: decision.refused.attempt,
+        }
+      }
+      confirm={{
+        label: t("manage.confirmRemove"),
+        busyLabel: t("manage.removing"),
+        ready: true,
+        onConfirm: () => decision.send({ memberId: member.id }),
+      }}
+      cancelLabel={t("manage.cancel")}
+      closeLabel={t("manage.close")}
+      onCloseAutoFocus={(event) => {
+        if (removed.current) event.preventDefault();
+      }}
+    >
+      <StaysAndChanges
+        rows={[
+          ["loses", t("manage.removeEffects.access")],
+          ["keeps", t("manage.removeEffects.account")],
+          ["keeps", t("manage.removeEffects.history")],
+        ]}
+      />
+    </DecisionDialog>
   );
 }

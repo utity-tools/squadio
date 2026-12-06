@@ -1350,11 +1350,27 @@
       "remove": "Remove…",
       "removeLabel": "Remove {name} from the organization",
       "removeTitle": "Remove {name}?",
-      "removeDescription": "They stop seeing the organization as soon as they use Squadio again. Their account, their other organizations and the authorship of their revisions stay, and you can invite them again.",
+      "removeDescription": "They will no longer see the organization.",
       "cancel": "Cancel",
       "confirmRemove": "Remove",
       "removing": "Removing…",
-      "removed": "{name} is no longer in the organization."
+      "removed": "{name} is no longer in the organization.",
+      "makeViewerTitle": "Make {name} a viewer?",
+      "makeMemberTitle": "Make {name} a member?",
+      "changeDescription": "The change applies from their next page.",
+      "changeRefused": "The role could not be changed",
+      "removeRefused": "They could not be removed",
+      "close": "Close",
+      "effects": {
+        "money": "Rates, costs and margins.",
+        "editing": "Editing teams, projects and people.",
+        "reading": "Seeing projects, scenarios and teams."
+      },
+      "removeEffects": {
+        "access": "Access, as soon as they use Squadio again.",
+        "account": "Their account and their other organizations.",
+        "history": "What they did here, as “former member”."
+      }
     },
     "manageErrors": {
       "signed-out": "Your session has ended. Sign in again.",

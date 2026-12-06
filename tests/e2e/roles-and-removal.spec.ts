@@ -48,12 +48,22 @@ test("the owner makes a member a viewer, who then reads the organization locked"
     await expectHydrated(makeViewer);
     await makeViewer.focus();
     await page.keyboard.press("Enter");
+    // D-09: it asks first, and says what the member loses and keeps.
+    const dialog = page.getByRole("dialog", { name: "¿Hacer lector a Synthetic member?" });
+    await expect(dialog.getByRole("listitem")).toHaveText([
+      "PierdeTarifas, costes y márgenes.",
+      "PierdeEditar equipos, proyectos y personas.",
+      "ConservaVer proyectos, escenarios y equipos.",
+    ]);
+    await expectAccessible(page);
+    await dialog.getByRole("button", { name: "Hacer lector" }).click();
 
+    await expect(dialog).toBeHidden();
     await expect(row(page, "Synthetic member")).toContainText("Lector");
     await expect(membersList(page).getByRole("status")).toHaveText(
       "Synthetic member ahora tiene el rol Lector.",
     );
-    // The same button, now offering the other role, keeps the focus.
+    // The same button, now offering the other role, has the focus back.
     await expect(
       page.getByRole("button", { name: "Hacer miembro a Synthetic member" }),
     ).toBeFocused();
