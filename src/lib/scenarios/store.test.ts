@@ -771,6 +771,33 @@ describe("saving a revision", () => {
     expect(store.getState().revisionNote).toBeNull();
   });
 
+  it("leaves a refusal to the dialog that says it, and still keeps a revision saved", async () => {
+    const store = create();
+    await store.getState().saveRevision(async () => revision(1));
+    await store
+      .getState()
+      .saveRevision(async () => ({ ok: false, reason: "limit" }), { noteRefusal: false });
+    expect(store.getState().revisionNote).toEqual({
+      answer: { ok: true, number: 1, reused: false },
+      seq: 1,
+    });
+    await store.getState().saveRevision(async () => revision(2), { noteRefusal: false });
+    expect(store.getState().revisionNote).toEqual({
+      answer: { ok: true, number: 2, reused: false },
+      seq: 2,
+    });
+  });
+
+  it("keeps an answer the page found before saving, for the page to say", () => {
+    const store = create();
+    store.getState().noteRevision({ ok: true, number: 2, reused: true });
+    store.getState().noteRevision({ ok: false, reason: "failed" });
+    expect(store.getState().revisionNote).toEqual({
+      answer: { ok: false, reason: "failed" },
+      seq: 2,
+    });
+  });
+
   it("saves the changes left first, at once, and sends the revision on the version they made", async () => {
     const saves = fake<SaveRequest>();
     const revisions = fake<RevisionRequest>();

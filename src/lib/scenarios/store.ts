@@ -193,9 +193,19 @@ export type ScenarioState = {
   /**
    * Saves a revision of the scenario with `send`, its Server Action (docs/domain.md, "When one is
    * made"): first the changes left to save, at once, then the revision on the version they made.
-   * Steps are still taken while it is on its way; their save waits for its answer.
+   * Steps are still taken while it is on its way; their save waits for its answer. Its answer is
+   * kept for the page to say, but for a refusal with `noteRefusal: false`, which the dialog that
+   * asked for it says itself.
    */
-  saveRevision: (send: (request: RevisionRequest) => Promise<unknown>) => Promise<RevisionAnswer>;
+  saveRevision: (
+    send: (request: RevisionRequest) => Promise<unknown>,
+    options?: { noteRefusal?: boolean },
+  ) => Promise<RevisionAnswer>;
+  /**
+   * Keeps an answer the page found before saving, for the page to say as a revision's: the latest
+   * one when nothing changed, or why it could not tell (docs/domain.md, "When one is made").
+   */
+  noteRevision: (answer: RevisionAnswer) => void;
   /**
    * Takes the basis the page loaded again, after the move to the copy: the history and what is
    * left to save stay as they are. When the page's chosen revision is another, or none (unchosen,
@@ -327,6 +337,10 @@ export function createScenarioStore({ scenarioId, basis, team, version, save }: 
       return true;
     };
 
+    /** Keeps a revision's answer for the page to say; `seq` tells two equal answers apart. */
+    const note = (answer: RevisionAnswer) =>
+      set({ revisionNote: { answer, seq: (get().revisionNote?.seq ?? 0) + 1 } });
+
     /** Saves a revision: the changes left first, then the revision on the version they made. */
     const revise = async (
       send: (request: RevisionRequest) => Promise<unknown>,
@@ -436,11 +450,12 @@ export function createScenarioStore({ scenarioId, basis, team, version, save }: 
         );
         return { ok: true };
       },
-      saveRevision: async (send) => {
+      saveRevision: async (send, { noteRefusal = true } = {}) => {
         const answer = await revise(send);
-        set({ revisionNote: { answer, seq: (get().revisionNote?.seq ?? 0) + 1 } });
+        if (answer.ok || noteRefusal) note(answer);
         return answer;
       },
+      noteRevision: (answer) => note(answer),
       adopt: (next, page) => {
         const { basis: current, history, version } = get();
         const moved =
