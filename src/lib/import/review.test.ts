@@ -1,7 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { checkCategoryRows } from "./categories";
-import type { MatchedRow } from "./columns";
+import { type ColumnMatch, fieldsOf, type MatchedRow } from "./columns";
 import { MAX_IMPORT_BYTES } from "./csv";
 import {
   columnExamples,
@@ -14,6 +15,9 @@ import {
   shownIssues,
   withCell,
   withColumn,
+  withField,
+  columnLabels,
+  unusedColumns,
 } from "./review";
 
 // The import page's steps work on these: which field a column feeds, its examples, a cell fixed in
@@ -53,6 +57,57 @@ describe("withColumn and fieldAt", () => {
       name: 0,
       socialSecurity: 2,
     });
+  });
+});
+
+describe("withField", () => {
+  it("gives a field a column, taking it from the field that had it", () => {
+    expect(withField<"categories">({ name: 0, sellRate: 2 }, "socialSecurity", 1)).toEqual({
+      name: 0,
+      socialSecurity: 1,
+      sellRate: 2,
+    });
+    expect(withField<"categories">({ name: 0, sellRate: 2 }, "name", 2)).toEqual({ name: 2 });
+  });
+
+  it("leaves a field without a column", () => {
+    expect(withField<"categories">({ name: 0, sellRate: 2 }, "sellRate", null)).toEqual({
+      name: 0,
+    });
+  });
+
+  it("never lets two fields read the same column", () => {
+    const field = fc.constantFrom(...fieldsOf("categories"));
+    const change = fc.tuple(field, fc.option(fc.nat({ max: 5 }), { nil: null }));
+    fc.assert(
+      fc.property(fc.array(change, { maxLength: 30 }), (changes) => {
+        let columns: ColumnMatch<"categories"> = {};
+        for (const [name, index] of changes) {
+          columns = withField(columns, name, index);
+          expect(columns[name] ?? null).toBe(index);
+        }
+        const used = Object.values(columns);
+        expect(new Set(used).size).toBe(used.length);
+      }),
+    );
+  });
+});
+
+describe("unusedColumns", () => {
+  it("lists the file's columns no field reads, in order", () => {
+    expect(unusedColumns<"categories">(5, { name: 3, sellRate: 0 })).toEqual([1, 2, 4]);
+    expect(unusedColumns<"categories">(2, { name: 0, sellRate: 1 })).toEqual([]);
+  });
+});
+
+describe("columnLabels", () => {
+  it("tells apart two columns with the same name by their position", () => {
+    expect(columnLabels(["nombre", "area", "Nombre", ""])).toEqual([
+      "nombre (1)",
+      "area",
+      "Nombre (3)",
+      null,
+    ]);
   });
 });
 

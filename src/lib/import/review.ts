@@ -1,4 +1,10 @@
-import type { ColumnMatch, ImportField, ImportKind, MatchedRow } from "./columns";
+import {
+  type ColumnMatch,
+  type ImportField,
+  type ImportKind,
+  type MatchedRow,
+  normalizeHeader,
+} from "./columns";
 import type { CsvRow } from "./csv";
 import type { CheckedRow, ErrorCode, RowIssue, RowStatus, WarningCode } from "./issues";
 
@@ -29,6 +35,46 @@ export function withColumn<K extends ImportKind>(
   }
   if (field !== null) next[field] = index;
   return next;
+}
+
+/**
+ * `field` reads column `index`, or none with null (M-03). A column feeds one field at most, so the
+ * field that read it before is left without one.
+ */
+export function withField<K extends ImportKind>(
+  columns: ColumnMatch<K>,
+  field: ImportField<K>,
+  index: number | null,
+): ColumnMatch<K> {
+  if (index !== null) return withColumn(columns, index, field);
+  const next: ColumnMatch<K> = { ...columns };
+  delete next[field];
+  return next;
+}
+
+/** The file's columns, of `count`, that no field reads: they never leave the browser. */
+export const unusedColumns = <K extends ImportKind>(
+  count: number,
+  columns: ColumnMatch<K>,
+): number[] => {
+  const used = new Set(Object.values(columns));
+  return Array.from({ length: count }, (_, index) => index).filter((index) => !used.has(index));
+};
+
+/**
+ * The file's headers as a column's choice names them: a name two columns share gets its position,
+ * from 1, and a column without a name gets null, for the page to word.
+ */
+export function columnLabels(header: readonly string[]): (string | null)[] {
+  const counts = new Map<string, number>();
+  for (const name of header) {
+    const key = normalizeHeader(name);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return header.map((name, index) => {
+    if (name.trim() === "") return null;
+    return (counts.get(normalizeHeader(name)) ?? 0) > 1 ? `${name} (${index + 1})` : name;
+  });
 }
 
 /** The first `count` non-empty cells of column `index`, to show what it holds. */
