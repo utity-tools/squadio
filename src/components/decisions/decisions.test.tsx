@@ -183,6 +183,25 @@ describe("StaysAndChanges", () => {
       "You can'tEditar.",
     ]);
   });
+
+  it("says what is safe and what is lost when saving stops", () => {
+    const rows = [
+      ["safe", "Todo lo guardado."],
+      ["lost", "Un cambio."],
+    ] as const;
+    const { unmount } = renderWithIntl(<StaysAndChanges rows={rows} />);
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "A salvoTodo lo guardado.",
+      "Se pierdeUn cambio.",
+    ]);
+    unmount();
+
+    renderWithIntl(<StaysAndChanges rows={rows} />, { locale: "en" });
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "SafeTodo lo guardado.",
+      "LostUn cambio.",
+    ]);
+  });
 });
 
 function Harness(overrides: Partial<DecisionDialogProps> & { onConfirm?: () => void }) {
