@@ -50,6 +50,42 @@ describe("InvitationView", () => {
     expect(screen.getByText("La invitación caduca el 30 nov 2026.")).toBeInTheDocument();
   });
 
+  it.each(["used", "revoked", "expired", "unverified", "already-member"] as const)(
+    "names only the organization once it is %s, without saying it invites",
+    (refusal) => {
+      renderWithIntl(
+        <InvitationView
+          invitationId={id}
+          invitation={{ ...invitation, refusal }}
+          accept={accepted}
+          open={opened}
+        />,
+      );
+
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Invitación a Synthetic Consulting" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/te invita/)).not.toBeInTheDocument();
+    },
+  );
+
+  it("names only the organization in English once it cannot be accepted", () => {
+    renderWithIntl(
+      <InvitationView
+        invitationId={id}
+        invitation={{ ...invitation, refusal: "expired" }}
+        accept={accepted}
+        open={opened}
+      />,
+      { locale: "en" },
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Invitation to Synthetic Consulting" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/invites you/)).not.toBeInTheDocument();
+  });
+
   it("says what a viewer will see and cannot do, before accepting", () => {
     renderWithIntl(
       <InvitationView invitationId={id} invitation={invitation} accept={accepted} open={opened} />,
@@ -130,6 +166,10 @@ describe("InvitationView", () => {
     expect(box).toHaveAccessibleDescription("Pide una nueva a Ada Synthetic.");
     expect(box).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Aceptar la invitación" })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Invitación a Synthetic Consulting" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/te invita/)).not.toBeInTheDocument();
   });
 
   it.each([
