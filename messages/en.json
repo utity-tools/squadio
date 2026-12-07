@@ -2056,6 +2056,8 @@
     "deletes": "Deletes",
     "sees": "You'll see",
     "can": "You can",
-    "cannot": "You can't"
+    "cannot": "You can't",
+    "safe": "Safe",
+    "lost": "Lost"
   }
 }

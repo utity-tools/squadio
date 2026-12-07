@@ -2056,6 +2056,8 @@
     "deletes": "Se borra",
     "sees": "Verás",
     "can": "Podrás",
-    "cannot": "No podrás"
+    "cannot": "No podrás",
+    "safe": "A salvo",
+    "lost": "Se pierde"
   }
 }
