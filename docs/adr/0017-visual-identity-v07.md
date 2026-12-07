@@ -680,3 +680,24 @@ dates out of the period showed only on the cards. None offered a way to fix it (
   only says «Pendiente» and how to complete it. A revision's page has no list, so its rail keeps
   them.
 - **The design system draws the real list** on synthetic notices.
+
+### 2026-12-07: the team table, four columns
+
+The table view listed nine columns, wider than its area at 1280 px with the bench, and scrolled
+sideways on a phone (E-07).
+
+- **Four columns:** «Equipo» (the role; who fills it, or «Vacante», and the category; the row's
+  flags under them, one per line), «Dedicación», «Fechas» and «Horas efectivas». «Depende de»,
+  the category's own column, weekly and nominal hours go: the indent and the row's level say whom
+  it reports to, «Editar…» and the tree's card keep the hours.
+- **The row's menu has a button:** where the team can be edited, a last column holds a «…» for the
+  pointer, out of the tab order; Enter on the row or a cell and a right click open the same menu.
+- **The footer counts the team:** «3 personas y 1 vacante», each person once, and totals the
+  effective hours.
+- **A card per row where it has no room:** below 42 rem of its own width (a container query), each
+  row lays out as a card: who fills the role on its own line, the allocation, dates and hours
+  wrapped under it, the «…» at its end. The header row is hidden from the eye, not from a screen
+  reader, so the hours carry their unit. Nothing scrolls sideways.
+- **Same keys at every width:** the same treegrid and DOM in both layouts; the chevron and the
+  «…» take 2.75 rem on a coarse pointer.
+- **The design system draws the real table** on a synthetic team.

@@ -1200,24 +1200,6 @@
         "undoTheChoice": "Quitar la elección",
         "noticesSample": "ejemplo"
       },
-      "editorTable": {
-        "theWholeProject": "Todo el proyecto",
-        "overAllocationFor2Weeks": "Sobreasignación en 2 semanas",
-        "oneMar30Jun": "1 mar – 30 jun",
-        "theCostIsMissing": "Falta el coste",
-        "actionsOf": "Acciones de {name}",
-        "edit": "Editar…",
-        "addAReport": "Añadir a su cargo…",
-        "moveTo": "Mover a…",
-        "removeFromTheTeam": "Quitar del equipo",
-        "team": "Equipo",
-        "allocation": "Dedicación",
-        "dates": "Fechas",
-        "hours": "Horas",
-        "reportsOf": "A cargo de {role}",
-        "openRole": "Vacante",
-        "threePeople1OpenRole": "3 personas · 1 vacante"
-      },
       "home": {
         "customerPortal": "Portal de clientes",
         "clientNorthFixedPrice": "Cliente Norte · Precio cerrado",

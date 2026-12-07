@@ -307,15 +307,24 @@ describe("the other samples", () => {
     expect(screen.getByRole("region", { name: "Margen neto" })).toBeVisible();
   });
 
-  it("fold a branch of the team, with every row under it", async () => {
+  it("draw the real team table, folding a branch with the arrows", async () => {
     const user = userEvent.setup();
     await renderSite(<TeamScreen />);
-    await user.click(button("A cargo de Project manager"));
-    expect(screen.queryByText("Frontend")).toBeNull();
-    expect(screen.queryByText("DevOps")).toBeNull();
 
-    await user.click(button("A cargo de Project manager"));
-    expect(screen.getByText("Frontend")).toBeVisible();
+    const grid = screen.getByRole("treegrid", { name: "Tabla del equipo" });
+    expect(
+      within(grid)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual(["Equipo", "Dedicación", "Fechas", "Horas efectivas", "Acciones"]);
+    expect(grid).toHaveTextContent("Falta el coste");
+    expect(within(grid).getByRole("rowheader")).toHaveTextContent("3 personas y 1 vacante");
+
+    expect(within(grid).getByText("Frontend")).toBeVisible();
+    // A click focuses the team cell: Left goes to the row, Left again folds it.
+    await user.click(within(grid).getByText("Tech lead"));
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(within(grid).queryByText("Frontend")).toBeNull();
   });
 
   it("draw the real tree card, a notice in the share's place and the others counted", async () => {
