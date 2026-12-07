@@ -21,7 +21,8 @@ function matches(element: Element, selector: string) {
  * team…" peeks out. It rises over the canvas while the pointer or the keyboard's focus is in it,
  * not on a mouse click, and the handle on its top edge raises it to three quarters of the team's
  * height and keeps it there until pressed again. Escape folds it, however it rose, until the
- * pointer or the focus moves on (WCAG 1.4.13). While a drag goes on it folds to its row, so the
+ * pointer or the focus moves on (WCAG 1.4.13). It stays up while a person's list of weeks is open
+ * in it. While a drag goes on it folds to its row, so the
  * whole canvas takes the drop. Focusable, so the keyboard can open and scroll it.
  */
 export function BenchDock({ label, children }: { label: string; children: ReactNode }) {
@@ -47,7 +48,8 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
     const rewind = () => {
       if (tall) return;
       const open =
-        matches(aside, ":hover") || matches(aside, ":focus-visible, :has(:focus-visible)");
+        matches(aside, ":hover") ||
+        matches(aside, ":focus-visible, :has(:focus-visible), :has([data-weeks-open])");
       if (!open) aside.scrollTop = 0;
     };
     // Native events follow the DOM: they come from "Add to team…", which the team's views draw
@@ -98,6 +100,10 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
         !up &&
           !held &&
           "hover:h-72 hover:overflow-y-auto hover:shadow-lg focus-visible:h-72 focus-visible:overflow-y-auto focus-visible:shadow-lg has-[:focus-visible]:h-72 has-[:focus-visible]:overflow-y-auto has-[:focus-visible]:shadow-lg",
+        // A person's list of weeks, open in it, would be clipped by the folded bench (week-strip.tsx).
+        !up &&
+          !held &&
+          "has-[[data-weeks-open]]:h-72 has-[[data-weeks-open]]:overflow-y-auto has-[[data-weeks-open]]:shadow-lg",
         // A drag folds it at once, so the canvas under it takes the drop.
         dragging && "transition-none",
       )}

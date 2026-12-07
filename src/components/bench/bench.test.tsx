@@ -118,6 +118,26 @@ describe("Bench", () => {
     expect(card("Person 2")).toHaveTextContent("37,5 h/semana");
   });
 
+  it("draws each person with the tree card's silhouette, today's occupancy in words", () => {
+    renderBench();
+    const person = card("Person 2");
+    // E-05: 15 by 7 rem, as wide as a tree card.
+    expect(person).toHaveClass("w-60", "h-28");
+    expect(within(person).getByText("Hoy 0 %")).not.toHaveClass("sr-only");
+    // On the team, it says so in the occupancy's place.
+    expect(within(card("Person 1")).getByText("En el equipo")).not.toHaveClass("sr-only");
+  });
+
+  it("shows an over-allocation in intense blue, never in red", () => {
+    const busy = basis.people.map((person) =>
+      person.id === personId(2) ? { ...person, occupancy: 140 } : person,
+    );
+    const { container } = renderBench(busy);
+    expect(within(card("Person 2")).getByText("Hoy 140 %")).toHaveClass("text-brand-text");
+    // The fields may turn red when invalid; the cards and their weeks never do.
+    expect(container.querySelector("li [class*='status-bad']")).toBeNull();
+  });
+
   it("says which day occupancy is measured on, and that it is not availability during the project", () => {
     renderBench();
     expect(
@@ -236,6 +256,14 @@ describe("Bench", () => {
       ).toBeVisible();
     });
 
+    it("draws twelve of the scenario's weeks as bars, from the current one", () => {
+      renderBench(basis.people, { commitments });
+      // The team spans 27 weeks; the card has room for twelve, the list gives them all.
+      const bars = card("Person 1").querySelectorAll("[data-week-bar]");
+      expect(bars).toHaveLength(12);
+      expect(bars[0]).toHaveAttribute("data-week-bar", "2027-03-29");
+    });
+
     it("lists the weeks with their load from the keyboard", async () => {
       const user = userEvent.setup();
       renderBench(basis.people, { commitments });
@@ -261,6 +289,52 @@ describe("Bench", () => {
       expect(
         screen.queryByRole("list", { name: "Carga semanal de Person 1" }),
       ).not.toBeInTheDocument();
+    });
+
+    it("closes the weeks with Escape from the bars too, and gives the focus back to them", async () => {
+      const user = userEvent.setup();
+      renderBench(basis.people, { commitments });
+      const toggle = within(card("Person 1")).getByRole("button", { name: /^Ver semanas de / });
+      const weeks = () => screen.queryByRole("list", { name: "Carga semanal de Person 1" });
+
+      await user.click(toggle);
+      expect(weeks()).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+      expect(weeks()).not.toBeInTheDocument();
+      expect(toggle).toHaveFocus();
+
+      await user.click(toggle);
+      weeks()!.focus();
+      await user.keyboard("{Escape}");
+      expect(weeks()).not.toBeInTheDocument();
+      expect(toggle).toHaveFocus();
+    });
+
+    it("closes the weeks when the focus leaves them, or on a press elsewhere", async () => {
+      const user = userEvent.setup();
+      renderBench(basis.people, { commitments });
+      const toggle = within(card("Person 1")).getByRole("button", { name: /^Ver semanas de / });
+      const weeks = () => screen.queryByRole("list", { name: "Carga semanal de Person 1" });
+
+      await user.click(toggle);
+      // The bars, then the list, then on.
+      await user.tab();
+      expect(weeks()).toHaveFocus();
+      await user.tab();
+      expect(weeks()).not.toBeInTheDocument();
+
+      await user.click(toggle);
+      await user.click(screen.getByRole("heading", { level: 2, name: "Banquillo" }));
+      expect(weeks()).not.toBeInTheDocument();
+    });
+
+    it("keeps block elements out of the card's inline rows", async () => {
+      const user = userEvent.setup();
+      renderBench(basis.people, { commitments });
+      await user.click(within(card("Person 1")).getByRole("button", { name: /^Ver semanas de / }));
+      for (const block of card("Person 1").querySelectorAll("p, ol, ul, div")) {
+        expect(block.closest("span")).toBeNull();
+      }
     });
 
     it("shows an over-allocated week that rounds to 100% as above it", async () => {

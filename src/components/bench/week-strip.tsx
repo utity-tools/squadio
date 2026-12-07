@@ -2,17 +2,15 @@
 
 import { TriangleAlertIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { useLoadLabel } from "@/components/format/load-label";
 import type { Week } from "@/lib/calendar/calendar";
 import { utcDay } from "@/lib/calendar/utc-day";
 import { plainSpaces } from "@/lib/format/plain-spaces";
+import { stripWindow } from "@/lib/bench/strip";
 import { type LoadFigure, type WeekLoad, loadFigure } from "@/lib/load/weekly-load";
 import { cn } from "@/lib/utils";
-
-/** Weeks in a row of the strip: half a year. */
-const STRIP_COLUMNS = 26;
 
 /**
  * A person's load over the weeks of the scenario on the page (docs/domain.md, "Where it shows"): a
@@ -23,9 +21,12 @@ export function WeekStrip({
   name,
   weeks,
   loads,
+  day,
 }: {
   /** The person's, to name the list. */
   name: string;
+  /** Today, `YYYY-MM-DD`: the bars start at its week when the scenario has it. */
+  day: string;
   weeks: readonly Week[];
   /** One per week; none when nothing registered loads the person in these weeks. */
   loads: readonly WeekLoad[] | undefined;
@@ -35,6 +36,21 @@ export function WeekStrip({
   const label = useLoadLabel();
   const [open, setOpen] = useState(false);
   const listId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const { from, to } = stripWindow(weeks, day);
+
+  // A press anywhere else closes the list, as the focus leaving it does: a browser that does not
+  // focus a pressed button would not tell it otherwise.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && strip.current?.contains(event.target)) return;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
 
   const figures = weeks.map((week, index) =>
     loadFigure(loads?.[index]?.units ?? 0, week.workingDays),
@@ -47,91 +63,110 @@ export function WeekStrip({
   );
 
   return (
-    <div className="flex flex-col gap-1">
-      <p className="flex items-center gap-1 text-caption">
-        {overWeeks > 0 ? (
-          <>
-            <TriangleAlertIcon aria-hidden className="size-4 shrink-0 text-status-bad" />
-            <span className="font-medium">{t("weeksOver", { count: overWeeks })}</span>
-          </>
-        ) : loads && peak ? (
-          <span className="text-muted-foreground">{t("weekPeak", { percent: label(peak) })}</span>
-        ) : (
-          <span className="text-muted-foreground">{t("noLoad")}</span>
-        )}
+    <>
+      {/* The card has room for twelve bars, not for a sentence: a screen reader hears it. */}
+      <p className="sr-only">
+        {overWeeks > 0
+          ? t("weeksOver", { count: overWeeks })
+          : loads && peak
+            ? t("weekPeak", { percent: label(peak) })
+            : t("noLoad")}
       </p>
-      {/* The strip repeats the list below, which is what a screen reader reads. */}
+      {/*
+        E-05: the bars are the button that lists every week, over the card. Escape closes the list
+        from either and gives the focus back to the bars; so does the focus leaving both. The bench
+        docked under the team stays up while the list is open (bench-dock.tsx).
+      */}
       <div
-        aria-hidden
-        className="grid gap-px"
-        // One row of weeks; a scenario longer than half a year takes a row per half year.
-        style={{
-          gridTemplateColumns: `repeat(${Math.min(weeks.length, STRIP_COLUMNS)}, minmax(0, 1fr))`,
+        ref={strip}
+        className="contents"
+        data-weeks-open={open || undefined}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !open) return;
+          // Used: the docked bench folds on the next one.
+          event.preventDefault();
+          setOpen(false);
+          toggle.current?.focus();
+        }}
+        onBlur={(event) => {
+          if (event.relatedTarget instanceof Node && strip.current?.contains(event.relatedTarget))
+            return;
+          setOpen(false);
         }}
       >
-        {figures.map((figure, index) => (
-          <div
-            key={weeks[index]?.start}
-            className="relative h-3 overflow-hidden rounded-xs bg-border"
-          >
-            {figure && figure.percent > 0 && (
-              <div
-                className={cn(
-                  "absolute inset-x-0 bottom-0",
-                  figure.over ? "bg-status-bad" : "bg-primary",
-                )}
-                style={{ height: `${Math.min(figure.percent, 100)}%` }}
-              />
-            )}
-          </div>
-        ))}
-      </div>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen(!open)}
-        className="min-h-6 self-start rounded-sm py-1 text-caption text-primary underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-      >
-        {open ? t("hideWeeks") : t("showWeeks")}
-        {/* Every card has one: a screen reader hears whose weeks it lists. */}{" "}
-        <span className="sr-only">{t("weeksFor", { name })}</span>
-      </button>
-      {open && (
-        <ol id={listId} aria-label={t("weeksOf", { name })} className="flex flex-col text-caption">
-          {weeks.map((week, index) => {
-            const figure = figures[index];
-            return (
-              <li key={week.start} className="flex items-center justify-between gap-2">
-                <span>
-                  {t("week", {
-                    day: plainSpaces(
-                      format.dateTime(utcDay(week.start), {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                        timeZone: "UTC",
-                      }),
-                    ),
-                  })}
-                </span>
+        <button
+          ref={toggle}
+          type="button"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpen(!open)}
+          className="flex h-6 items-end gap-0.5 rounded-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <span className="sr-only">
+            {open ? t("hideWeeks") : t("showWeeks")} {t("weeksFor", { name })}
+          </span>
+          {figures.slice(from, to).map((figure, index) => (
+            <span
+              key={weeks[from + index]?.start}
+              aria-hidden
+              data-week-bar={weeks[from + index]?.start}
+              className="flex h-6 w-1.5 items-end overflow-hidden rounded-xs bg-muted"
+            >
+              {figure && figure.percent > 0 && (
+                // Free in grey, busy in light blue, over 100% in intense blue: never red (E-05).
                 <span
-                  className={cn(
-                    "inline-flex items-center gap-1 whitespace-nowrap tabular-nums",
-                    figure?.over && "font-medium",
-                  )}
-                >
-                  {figure?.over && (
-                    <TriangleAlertIcon aria-hidden className="size-3 text-status-bad" />
-                  )}
-                  {figure ? label(figure) : t("noWorkingDays")}
-                  {figure?.over && <span className="sr-only">, {t("overWeek")}</span>}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </div>
+                  className={cn("w-full", figure.over ? "bg-brand-solid" : "bg-brand/45")}
+                  style={{ height: `${Math.min(figure.percent, 100)}%` }}
+                />
+              )}
+            </span>
+          ))}
+        </button>
+        {open && (
+          <ol
+            id={listId}
+            aria-label={t("weeksOf", { name })}
+            // It scrolls past a few weeks: the keyboard reaches it. Pressed or scrolled, it does not
+            // drag the card (bench.tsx).
+            tabIndex={0}
+            data-no-drag=""
+            // Over the card and the ones below it, so the card keeps its size.
+            className="absolute inset-x-0 top-full z-raised mt-1 flex max-h-64 flex-col overflow-y-auto rounded-md border bg-popover px-3 py-2 text-caption text-popover-foreground shadow-md"
+          >
+            {weeks.map((week, index) => {
+              const figure = figures[index];
+              return (
+                <li key={week.start} className="flex items-center justify-between gap-2">
+                  <span>
+                    {t("week", {
+                      day: plainSpaces(
+                        format.dateTime(utcDay(week.start), {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          timeZone: "UTC",
+                        }),
+                      ),
+                    })}
+                  </span>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 whitespace-nowrap tabular-nums",
+                      figure?.over && "font-medium",
+                    )}
+                  >
+                    {figure?.over && (
+                      <TriangleAlertIcon aria-hidden className="size-3 text-brand-text" />
+                    )}
+                    {figure ? label(figure) : t("noWorkingDays")}
+                    {figure?.over && <span className="sr-only">, {t("overWeek")}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    </>
   );
 }
