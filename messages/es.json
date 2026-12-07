@@ -1798,14 +1798,15 @@
         "done": "Importado",
         "later": "Después",
         "optional": "Opcional"
-      }
+      },
+      "position": "{file} · paso {number} de {total}",
+      "imported": "{file} · Importado"
     },
     "steps": {
       "label": "Pasos de la importación: {file}",
-      "upload": "Subir",
+      "upload": "Archivo",
       "columns": "Columnas",
       "review": "Revisar",
-      "import": "Importar",
       "done": "{step}, hecho"
     },
     "upload": {

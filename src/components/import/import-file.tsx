@@ -19,6 +19,7 @@ import {
   type MatchedRow,
 } from "@/lib/import/columns";
 import type { ImportError, ImportResult } from "@/lib/import/request";
+import type { FlowStep } from "@/lib/import/steps";
 import { countByStatus, withCell, withColumn } from "@/lib/import/review";
 import { writeErrorReport } from "@/lib/import/write";
 import type { AmountLocale } from "@/lib/money/euros";
@@ -26,8 +27,7 @@ import { CONSULTANCY_RATE_DEFAULTS } from "@/lib/organizations/consultancy";
 
 import { ColumnsStep } from "./columns-step";
 import { downloadCsv } from "./download";
-import { ImportRail } from "./import-rail";
-import type { ImportStep } from "./import-steps";
+import { ImportPosition, ImportRail } from "./import-rail";
 import { type CheckFile, useFieldLabel } from "./kinds";
 import { type FileIssue, ReviewStep } from "./review-step";
 import { type LoadedFile, UploadStep } from "./upload-step";
@@ -108,7 +108,7 @@ export function ImportFile<K extends ImportKind>({
   const { euros, percent } = useSummaryFormat();
   const language = useLocale() === "en" ? "en" : "es";
   const router = useRouter();
-  const [step, setStep] = useState<ImportStep>("upload");
+  const [step, setStep] = useState<FlowStep>("upload");
   const [loaded, setLoaded] = useState<LoadedFile | null>(null);
   const [suggested, setSuggested] = useState<ColumnMatch<K>>({});
   const [columns, setColumns] = useState<ColumnMatch<K>>({});
@@ -128,7 +128,7 @@ export function ImportFile<K extends ImportKind>({
     if (moved.current) heading.current?.focus();
   }, [step]);
 
-  function go(nextStep: ImportStep) {
+  function go(nextStep: FlowStep) {
     moved.current = true;
     setError(null);
     setStep(nextStep);
@@ -207,151 +207,161 @@ export function ImportFile<K extends ImportKind>({
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-page font-semibold">{t("title")}</h1>
-      <ImportRail kind={kind} step={step} previousDone={previousDone} />
-
-      {notice && <div id={noticeId}>{notice}</div>}
-
-      {step === "upload" && (
-        <UploadStep
-          kind={kind}
-          headingRef={heading}
-          // The focus may land on the heading as the notice arrives: it carries the notice.
-          headingDescribedBy={notice ? noticeId : undefined}
-          loaded={loaded}
-          onLoaded={setLoaded}
-        />
-      )}
-      {step === "columns" && loaded && (
-        <ColumnsStep
-          kind={kind}
-          headingRef={heading}
-          loaded={loaded}
-          columns={columns}
-          suggested={suggested}
-          onMatch={(index, field) => setColumns((now) => withColumn(now, index, field))}
-          onChangeFile={restart}
-          missingId={missingId}
-        />
-      )}
-      {step === "review" && (
-        <ReviewStep
-          kind={kind}
-          headingRef={heading}
-          fields={shownFields}
-          rows={rows}
-          check={check}
-          describe={describe}
-          onFix={(row, field, value) => setRows((now) => withCell(now, row, field, value))}
-          onReport={report}
-          planId={hintId}
-          plan={
-            check.ok
-              ? t(`kinds.${messages}.plan`, {
-                  creates: check.creates,
-                  updates: check.updates,
-                  newCategories,
-                })
-              : t("review.blocked", { count: errors })
-          }
-          action={
-            <Primary unavailable={!check.ok || pending} reason={hintId} onPress={submit}>
-              {pending
-                ? t("review.importing")
-                : t(`kinds.${messages}.import`, { count: rows.length })}
-            </Primary>
-          }
-          refusal={
-            error && (
-              <Alert tone="bad" role="alert">
-                {t(`errors.${error}`)}
-              </Alert>
-            )
-          }
-        />
-      )}
-      {step === "import" && done && (
-        // As a merged pull request: a green box that says what landed.
-        <section
-          aria-labelledby={`${baseId}-done`}
-          className="flex items-start gap-3 rounded-lg border border-status-ok/50 px-4 py-4"
-        >
-          <CheckIcon tone="ok" className="mt-1" />
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2
-              id={`${baseId}-done`}
-              ref={heading}
-              tabIndex={-1}
-              className="font-semibold outline-none"
-            >
-              {t(`kinds.${messages}.doneHeading`)}
-            </h2>
-            <p className="text-body">{t(`kinds.${messages}.doneSummary`, done)}</p>
-            <p className="text-small text-muted-foreground">
-              {t(`kinds.${messages}.doneNext`, done)}
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {next(done)}
-              <Button type="button" variant="ghost" onClick={restart}>
-                {t("done.again")}
-              </Button>
-            </div>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="lg:w-60 lg:shrink-0">
+          <div className="max-lg:hidden">
+            <ImportRail kind={kind} step={step} previousDone={previousDone} />
           </div>
-        </section>
-      )}
+          <div className="lg:hidden">
+            <ImportPosition kind={kind} step={step} />
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
+          {notice && <div id={noticeId}>{notice}</div>}
 
-      {step !== "import" && (
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-          {step === "upload" ? (
-            <Link href={cancelHref} className={buttonVariants({ variant: "ghost" })}>
-              {t("cancel")}
-            </Link>
-          ) : (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => go(step === "review" ? "columns" : "upload")}
-            >
-              {t("back")}
-            </Button>
+          {step === "upload" && (
+            <UploadStep
+              kind={kind}
+              headingRef={heading}
+              // The focus may land on the heading as the notice arrives: it carries the notice.
+              headingDescribedBy={notice ? noticeId : undefined}
+              loaded={loaded}
+              onLoaded={setLoaded}
+            />
           )}
-          <div className="flex flex-wrap items-center gap-3">
-            {step === "upload" && (
-              <>
-                {!loaded && (
-                  <p id={hintId} className="text-small text-muted-foreground">
-                    {t("uploadFirst")}
-                  </p>
-                )}
-                <Primary
-                  unavailable={!loaded}
-                  reason={loaded ? undefined : hintId}
-                  onPress={() => {
-                    if (!loaded) return;
-                    const matched = matchColumns(kind, loaded.file.header).columns;
-                    setSuggested(matched);
-                    setColumns(matched);
-                    go("columns");
-                  }}
-                >
-                  {t("continue")}
+          {step === "columns" && loaded && (
+            <ColumnsStep
+              kind={kind}
+              headingRef={heading}
+              loaded={loaded}
+              columns={columns}
+              suggested={suggested}
+              onMatch={(index, field) => setColumns((now) => withColumn(now, index, field))}
+              onChangeFile={restart}
+              missingId={missingId}
+            />
+          )}
+          {step === "review" && (
+            <ReviewStep
+              kind={kind}
+              headingRef={heading}
+              fields={shownFields}
+              rows={rows}
+              check={check}
+              describe={describe}
+              onFix={(row, field, value) => setRows((now) => withCell(now, row, field, value))}
+              onReport={report}
+              planId={hintId}
+              plan={
+                check.ok
+                  ? t(`kinds.${messages}.plan`, {
+                      creates: check.creates,
+                      updates: check.updates,
+                      newCategories,
+                    })
+                  : t("review.blocked", { count: errors })
+              }
+              action={
+                <Primary unavailable={!check.ok || pending} reason={hintId} onPress={submit}>
+                  {pending
+                    ? t("review.importing")
+                    : t(`kinds.${messages}.import`, { count: rows.length })}
                 </Primary>
-              </>
-            )}
-            {step === "columns" && loaded && (
-              <Primary
-                unavailable={missingFields(kind, columns).length > 0}
-                reason={missingFields(kind, columns).length > 0 ? missingId : undefined}
-                onPress={() => {
-                  setRows(matchedRows(kind, loaded.file.rows, columns));
-                  go("review");
-                }}
-              >
-                {t("reviewRows", { count: loaded.file.rows.length })}
-              </Primary>
-            )}
-          </div>
-        </footer>
-      )}
+              }
+              refusal={
+                error && (
+                  <Alert tone="bad" role="alert">
+                    {t(`errors.${error}`)}
+                  </Alert>
+                )
+              }
+            />
+          )}
+          {step === "import" && done && (
+            // As a merged pull request: a green box that says what landed.
+            <section
+              aria-labelledby={`${baseId}-done`}
+              className="flex items-start gap-3 rounded-lg border border-status-ok/50 px-4 py-4"
+            >
+              <CheckIcon tone="ok" className="mt-1" />
+              <div className="flex min-w-0 flex-col gap-1">
+                <h2
+                  id={`${baseId}-done`}
+                  ref={heading}
+                  tabIndex={-1}
+                  className="font-semibold outline-none"
+                >
+                  {t(`kinds.${messages}.doneHeading`)}
+                </h2>
+                <p className="text-body">{t(`kinds.${messages}.doneSummary`, done)}</p>
+                <p className="text-small text-muted-foreground">
+                  {t(`kinds.${messages}.doneNext`, done)}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {next(done)}
+                  <Button type="button" variant="ghost" onClick={restart}>
+                    {t("done.again")}
+                  </Button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {step !== "import" && (
+            <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+              {step === "upload" ? (
+                <Link href={cancelHref} className={buttonVariants({ variant: "ghost" })}>
+                  {t("cancel")}
+                </Link>
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => go(step === "review" ? "columns" : "upload")}
+                >
+                  {t("back")}
+                </Button>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                {step === "upload" && (
+                  <>
+                    {!loaded && (
+                      <p id={hintId} className="text-small text-muted-foreground">
+                        {t("uploadFirst")}
+                      </p>
+                    )}
+                    <Primary
+                      unavailable={!loaded}
+                      reason={loaded ? undefined : hintId}
+                      onPress={() => {
+                        if (!loaded) return;
+                        const matched = matchColumns(kind, loaded.file.header).columns;
+                        setSuggested(matched);
+                        setColumns(matched);
+                        go("columns");
+                      }}
+                    >
+                      {t("continue")}
+                    </Primary>
+                  </>
+                )}
+                {step === "columns" && loaded && (
+                  <Primary
+                    unavailable={missingFields(kind, columns).length > 0}
+                    reason={missingFields(kind, columns).length > 0 ? missingId : undefined}
+                    onPress={() => {
+                      setRows(matchedRows(kind, loaded.file.rows, columns));
+                      go("review");
+                    }}
+                  >
+                    {t("reviewRows", { count: loaded.file.rows.length })}
+                  </Primary>
+                )}
+              </div>
+            </footer>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
