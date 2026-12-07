@@ -12,7 +12,7 @@ const node = (page: Page, title: string) =>
   tree(page).getByRole("button", { name: new RegExp(`^${title}\\s*,`) });
 /** A body row, by the role in its first cell. */
 const row = (page: Page, title: string) =>
-  grid(page).getByRole("row", { name: new RegExp(`^${title}\\s`) });
+  grid(page).getByRole("row", { name: new RegExp(`^${title}[,\\s]`) });
 // The streamed payload, whose quotes may come escaped. The page recalculates from the scenario's
 // basis (slice 3), so the basis is what must hold no money without rate access (ADR 0005).
 /** The engine's rates in the basis, empty. */
@@ -58,7 +58,7 @@ test("the marker speaks English under /en", async ({ page }) => {
 
   const data = page
     .getByRole("treegrid", { name: "Team table" })
-    .getByRole("row", { name: /^Data engineer\s/ });
+    .getByRole("row", { name: /^Data engineer[,\s]/ });
   await expect(data.locator("[data-missing-rate]")).toHaveText("Missing the cost");
 });
 

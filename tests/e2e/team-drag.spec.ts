@@ -25,7 +25,7 @@ const benchCard = (page: Page, name: string) =>
   bench(page).getByRole("listitem").filter({ hasText: name });
 const grid = (page: Page) => page.getByRole("treegrid", { name: "Tabla del equipo" });
 const row = (page: Page, title: string) =>
-  grid(page).getByRole("row", { name: new RegExp(`^${title}\\s`) });
+  grid(page).getByRole("row", { name: new RegExp(`^${title}[,\\s]`) });
 
 async function openTree(page: Page) {
   await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);

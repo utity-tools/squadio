@@ -32,7 +32,7 @@ const banner = (page: Page) => page.getByRole("region", { name: "Datos del escen
 const teamRow = (page: Page, role: string) =>
   page
     .getByRole("treegrid", { name: "Tabla del equipo" })
-    .getByRole("row", { name: new RegExp(`^${role}\\s`) });
+    .getByRole("row", { name: new RegExp(`^${role}[,\\s]`) });
 
 /** Opens one of a row's actions with the keyboard. */
 async function openFromMenu(page: Page, role: string, item: string) {
@@ -217,8 +217,9 @@ test("a member adds someone to a team, edits and moves them", async ({ page, sig
   await expect(added).toHaveAttribute("aria-level", "1");
   await expect(added).toContainText(name);
   await expect(added).toContainText(/50\s%/);
-  // 32.5 h at 50%.
-  await expect(added).toContainText("16,25");
+  // The weekly hours left the table (E-07): the edit dialog keeps them.
+  await openFromMenu(page, "Synthetic role", "Editar…");
+  await expect(field(page, "Horas semanales")).toHaveValue("32,5");
 });
 
 test("a member renames a project, and its name stays", async ({ page, signInAs }) => {

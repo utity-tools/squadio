@@ -18,7 +18,13 @@ import { useOutsidePeriodDetail } from "@/components/team-views/period-flags";
 import type { TeamEditing } from "@/components/team-editing/team-editing";
 import type { LayoutNode } from "@/lib/layout/compact-layout";
 import { type GridFocus, treegridMove } from "@/lib/team-table/keyboard";
-import { type VisibleRow, teamRows, teamTotals, visibleRows } from "@/lib/team-table/rows";
+import {
+  type VisibleRow,
+  teamHeadcount,
+  teamRows,
+  teamTotals,
+  visibleRows,
+} from "@/lib/team-table/rows";
 import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { cn } from "@/lib/utils";
 
@@ -38,32 +44,31 @@ export type TeamTableProps = {
   editing?: TeamEditing | null;
 };
 
-/** The brief's columns, in order; the keys name their headers in "TeamTable.columns". */
-const COLUMNS = [
-  "role",
-  "person",
-  "category",
-  "reportsTo",
-  "allocation",
-  "weeklyHours",
-  "dates",
-  "nominalHours",
-  "effectiveHours",
-] as const;
+/** E-07's columns, in order; the keys name their headers in "TeamTable.columns". */
+const COLUMNS = ["team", "allocation", "dates", "effectiveHours"] as const;
 
-type Column = (typeof COLUMNS)[number];
+/** A last column for the rows' menus, only where the team can be edited. */
+const ACTIONS = "actions";
 
-const NUMERIC = new Set<Column>(["allocation", "weeklyHours", "nominalHours", "effectiveHours"]);
+type Column = (typeof COLUMNS)[number] | typeof ACTIONS;
+
+const NUMERIC = new Set<Column>(["allocation", "effectiveHours"]);
 
 /**
- * Each cell's padding: tight, so the nine columns fit the table area left at 1280 px with the bench
- * (about 760 px; Linux fonts need more room than macOS ones), with room at the start of the first
- * one for the selected row's bar.
+ * E-07's tracks: who takes the free room, the figures and dates fixed widths, so every row lines up
+ * with the header; one more for the menu's button. A narrow area scrolls the table sideways.
  */
-const padding = (index: number) => cn("py-2", index === 0 ? "ps-3 pe-1.5" : "px-1.5");
+const grid = (editing: boolean) =>
+  cn(
+    "grid min-w-[40rem] items-start gap-x-4 px-4",
+    editing
+      ? "grid-cols-[minmax(0,1fr)_7rem_11rem_7rem_2.5rem]"
+      : "grid-cols-[minmax(0,1fr)_7rem_11rem_7rem]",
+  );
 
-/** Text wraps, so the columns fit; numbers never break. */
-const wrapping = (column: Column) => (NUMERIC.has(column) ? "whitespace-nowrap" : "break-words");
+/** Whether an event comes from a row's "…" button. */
+const isMenuButton = (target: EventTarget) =>
+  target instanceof HTMLElement && target.closest("button") !== null;
 
 /** The totals footer's row: reached with the grid keys like any row, but never selected. */
 const TOTALS_ROW = "totals";
@@ -95,7 +100,7 @@ export function TeamTable({
   const overDetail = useOverAllocationDetail();
   const tOver = useTranslations("OverAllocation");
   const instructions = useId();
-  const table = useRef<HTMLTableElement>(null);
+  const table = useRef<HTMLDivElement>(null);
   /** The focused cell's column, kept for the row it belongs to; null while the row has focus. */
   const [cell, setCell] = useState<GridFocus | null>(null);
   const rows = visibleRows(teamRows(team, nodes, cards), collapsed);
@@ -105,6 +110,9 @@ export function TeamTable({
     { id: TOTALS_ROW, parentId: null, hasChildren: false, expanded: false },
   ];
   const totals = teamTotals(cards);
+  const headcount = teamHeadcount(cards);
+  const columns: readonly Column[] = editing ? [...COLUMNS, ACTIONS] : COLUMNS;
+  const tracks = grid(editing !== null);
   const hours = (value: number) => format.number(value, { maximumFractionDigits: 2 });
 
   // One tab stop: the footer while it has focus, else the selected row (or its focused cell),
@@ -136,9 +144,12 @@ export function TeamTable({
     return { row, column: column === undefined ? null : Number(column) };
   }
 
-  function onFocus(event: FocusEvent<HTMLTableElement>) {
+  function onFocus(event: FocusEvent<HTMLDivElement>) {
     const focus = focusOf(event.target);
     if (!focus) return;
+    // The "…" button is the pointer's way to the menu, out of the tab order: the row stays the
+    // tab stop.
+    if (isMenuButton(event.target)) focus.column = null;
     setCell(focus);
     if (focus.row !== TOTALS_ROW && focus.row !== selected) onSelect(focus.row);
   }
@@ -147,7 +158,9 @@ export function TeamTable({
   const rowElement = (id: string) =>
     table.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"]`) ?? null;
 
-  function onKeyDown(event: KeyboardEvent<HTMLTableElement>) {
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    // Keys on the "…" button, focused by a click, are the menu's.
+    if (event.defaultPrevented || isMenuButton(event.target)) return;
     if (event.altKey || event.metaKey || event.shiftKey) return;
     const focus = focusOf(event.target);
     // Enter on a row or one of its cells opens the row's menu (canvas brief, "Keyboard parity").
@@ -158,7 +171,7 @@ export function TeamTable({
       return;
     }
     const move =
-      focus && treegridMove(event.key, focus, navigable, COLUMNS.length, { ctrl: event.ctrlKey });
+      focus && treegridMove(event.key, focus, navigable, columns.length, { ctrl: event.ctrlKey });
     if (!move) return;
     event.preventDefault();
     if (move.toggle) toggle(move.toggle.id, move.toggle.expanded);
@@ -172,20 +185,70 @@ export function TeamTable({
     target?.focus();
   }
 
+  /**
+   * The flags of a row, each on a line of its own under who fills the role: amber text, or the
+   * selected row's own where amber would not read on its background; the icon stays amber.
+   */
+  function flags({ card }: VisibleRow, selected: boolean): ReactNode {
+    const flag = cn(
+      "flex items-start gap-1.5 text-small",
+      selected ? "text-selected-foreground" : "text-status-warn-text",
+    );
+    const icon = (
+      <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-status-warn" />
+    );
+    return (
+      <>
+        {card.missingRate && (
+          <>
+            <span className="sr-only">, </span>
+            <span data-missing-rate="" className={flag}>
+              {icon}
+              {t("missingRate")}
+            </span>
+          </>
+        )}
+        {card.outsidePeriod && (
+          <>
+            <span className="sr-only">, </span>
+            <span data-outside-period="" className={flag}>
+              {icon}
+              {outsideDetail(card.outsidePeriod)}
+            </span>
+          </>
+        )}
+        {card.overAllocated && (
+          <>
+            <span className="sr-only">, </span>
+            {/* The row has no room for the weeks: it says how many, and a screen reader hears
+                them all. The tree's tooltip and the bench list them too. */}
+            <span data-over-allocated="" className={flag}>
+              {icon}
+              <span aria-hidden>{tOver("short", { count: card.overAllocated.length })}</span>
+              <span className="sr-only">{overDetail(card.overAllocated)}</span>
+            </span>
+          </>
+        )}
+      </>
+    );
+  }
+
   function value(row: VisibleRow, column: Column): ReactNode {
     const { card } = row;
     switch (column) {
-      case "role":
+      case "team": {
+        const PersonIcon = card.person ? UserIcon : UserRoundSearchIcon;
         return (
+          // The indent says whom the row reports to; the screen reader hears its level.
           <span
-            className="flex items-center gap-1"
-            style={{ paddingInlineStart: `${(row.level - 1) * 1.25}rem` }}
+            className="flex min-w-0 items-start gap-2"
+            style={{ paddingInlineStart: `${(row.level - 1) * 1.5}rem` }}
           >
             {row.hasChildren ? (
               <span
                 data-toggle=""
                 aria-hidden
-                className="-m-1 shrink-0 cursor-pointer rounded p-1 hover:bg-muted"
+                className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-muted"
                 onClick={() => toggle(row.id, !row.expanded)}
               >
                 <ChevronRightIcon
@@ -195,99 +258,69 @@ export function TeamTable({
                 />
               </span>
             ) : (
-              <span aria-hidden className="size-4 shrink-0" />
+              <span aria-hidden className="size-6 shrink-0" />
             )}
-            <span className="min-w-0 font-medium">{card.title}</span>
-          </span>
-        );
-      case "person": {
-        const PersonIcon = card.person ? UserIcon : UserRoundSearchIcon;
-        return (
-          <span className="flex items-center gap-1">
-            <PersonIcon aria-hidden className="size-4 shrink-0" />
-            {card.person ?? t("openRole")}
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
+              <span data-title="" className="font-semibold">
+                {card.title}
+              </span>
+              {/* Read as parts, like the tree's card. */}
+              <span className="sr-only">, </span>
+              <span
+                data-person=""
+                className="flex items-start gap-1.5 text-small text-muted-foreground"
+              >
+                <PersonIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span className="min-w-0">
+                  {card.person ?? t("openRole")} · {card.category}
+                </span>
+              </span>
+              {flags(row, row.id === selected)}
+            </span>
           </span>
         );
       }
-      case "category":
-        if (!card.missingRate) return card.category;
-        return (
-          <>
-            {card.category}
-            {/* Read as two parts, like the tree's card. */}
-            <span className="sr-only">, </span>
-            <span
-              data-missing-rate=""
-              className="ms-1 inline-flex items-center gap-0.5 text-caption"
-            >
-              <TriangleAlertIcon aria-hidden className="size-4 shrink-0 text-status-warn" />
-              {t("missingRate")}
-            </span>
-          </>
-        );
-      case "reportsTo":
-        return row.reportsTo ?? <span className="text-muted-foreground">{t("noManager")}</span>;
       case "allocation":
         return format.number(card.allocation / 100, { style: "percent" });
-      case "weeklyHours":
-        return hours(card.allocatedWeeklyHours);
-      case "dates": {
-        const dates = card.dates ? (
+      case "dates":
+        return card.dates ? (
           <span className="whitespace-nowrap">{dayRange(card.dates.start, card.dates.end)}</span>
         ) : (
-          <span className="text-muted-foreground">{t("wholeProject")}</span>
+          t("wholeProject")
         );
-        if (!card.outsidePeriod && !card.overAllocated) return dates;
-        return (
-          // Positioned, so the text only a screen reader hears stays inside the table's scroller
-          // instead of widening the page.
-          <span className="relative block">
-            {dates}
-            {/* Read as parts, like the tree's card. */}
-            {card.outsidePeriod && (
-              <>
-                <span className="sr-only">, </span>
-                <span
-                  data-outside-period=""
-                  className="mt-0.5 flex items-start gap-0.5 text-caption"
-                >
-                  <TriangleAlertIcon
-                    aria-hidden
-                    className="mt-px size-4 shrink-0 text-status-warn"
-                  />
-                  {outsideDetail(card.outsidePeriod)}
-                </span>
-              </>
-            )}
-            {card.overAllocated && (
-              <>
-                <span className="sr-only">, </span>
-                {/*
-                  The table has no room for the weeks: it says how many, and a screen reader hears
-                  them all. The tree's tooltip and the bench list them too.
-                */}
-                <span
-                  data-over-allocated=""
-                  className="mt-0.5 flex items-start gap-0.5 text-caption"
-                >
-                  <TriangleAlertIcon
-                    aria-hidden
-                    className="mt-0.5 size-3 shrink-0 text-status-bad"
-                  />
-                  <span aria-hidden>{tOver("short", { count: card.overAllocated.length })}</span>
-                  <span className="sr-only">{overDetail(card.overAllocated)}</span>
-                </span>
-              </>
-            )}
-          </span>
-        );
-      }
-      case "nominalHours":
-        return hours(card.nominalHours);
       case "effectiveHours":
         return hours(card.effectiveHours);
+      case ACTIONS:
+        return (
+          editing && (
+            <MemberMenu
+              id={row.id}
+              editing={editing}
+              open={menuFor === row.id}
+              onOpenChange={(open) => setMenuFor(open ? row.id : null)}
+              owner={() => (menuFrom.current?.isConnected ? menuFrom.current : rowElement(row.id))}
+              onTriggerPress={() => {
+                onSelect(row.id);
+                menuFrom.current = rowElement(row.id);
+              }}
+              trigger="button"
+              className="size-8 border-transparent bg-transparent"
+            />
+          )
+        );
     }
   }
+
+  /** A cell's look, by its column. */
+  const cellClass = (column: Column) =>
+    cn(
+      "min-w-0 py-3 focus-visible:-outline-offset-2",
+      column !== "team" && "text-small",
+      NUMERIC.has(column) && "text-end whitespace-nowrap tabular-nums",
+      column === "dates" && "text-muted-foreground",
+      column === "effectiveHours" && "font-semibold",
+      column === ACTIONS && "-my-1 flex justify-end",
+    );
 
   return (
     <>
@@ -295,147 +328,142 @@ export function TeamTable({
         {t("instructions")}
         {editing && ` ${tEditing("instructions")}`}
       </p>
-      {/* A table wider than its area scrolls inside it, not the page, with a shadow at each edge
-          that has more to show. */}
-      <div className="overflow-x-auto scroll-shadow-x">
-        <table
-          ref={table}
-          role="treegrid"
-          onFocus={onFocus}
-          onKeyDown={onKeyDown}
-          aria-label={t("label")}
-          aria-describedby={instructions}
-          className="w-full border-collapse text-body"
-        >
-          <thead role="rowgroup">
-            <tr role="row" className="border-b">
-              {COLUMNS.map((column, index) => (
-                <th
-                  key={column}
-                  role="columnheader"
-                  scope="col"
-                  // Headers wrap to two lines, aligned on the bottom one.
-                  className={cn(
-                    padding(index),
-                    "text-start align-bottom text-caption font-medium text-muted-foreground",
-                    NUMERIC.has(column) && "text-end",
-                  )}
-                >
-                  {t(`columns.${column}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody role="rowgroup">
-            {rows.map((row) => {
-              const isSelected = row.id === selected;
-              const rowTabStop = tabStop?.row === row.id ? tabStop : null;
-              return (
-                <tr
-                  key={row.id}
-                  role="row"
-                  data-row={row.id}
-                  aria-level={row.level}
-                  aria-setsize={row.setSize}
-                  aria-posinset={row.posInSet}
-                  aria-expanded={row.hasChildren ? row.expanded : undefined}
-                  aria-selected={isSelected}
-                  tabIndex={rowTabStop?.column === null ? 0 : -1}
-                  // The pointer's way to the menu: a right click on the row.
-                  onContextMenu={
-                    editing
-                      ? (event) => {
-                          event.preventDefault();
-                          onSelect(row.id);
-                          menuFrom.current = rowElement(row.id);
-                          setMenuFor(row.id);
-                        }
-                      : undefined
-                  }
-                  className={cn(
-                    "cursor-pointer border-b focus-visible:-outline-offset-2",
-                    isSelected ? "bg-selected text-selected-foreground" : "hover:bg-subtle",
-                  )}
-                >
-                  {COLUMNS.map((column, index) => (
-                    <td
-                      key={column}
-                      role="gridcell"
-                      data-column={index}
-                      tabIndex={rowTabStop?.column === index ? 0 : -1}
-                      className={cn(
-                        padding(index),
-                        wrapping(column),
-                        "focus-visible:-outline-offset-2",
-                        NUMERIC.has(column) && "text-end tabular-nums",
-                        index === 0 && "relative",
-                      )}
-                    >
-                      {isSelected && index === 0 && (
-                        // The selected row's mark beyond its colour: a bar at its start, set in
-                        // from the table's edge so it never blends with the window's frame.
-                        <span
-                          data-selected-marker=""
-                          aria-hidden
-                          className="absolute inset-y-1.5 start-1 w-1 rounded-full bg-primary"
-                        />
-                      )}
-                      {value(row, column)}
-                      {editing && index === 0 && (
-                        <MemberMenu
-                          id={row.id}
-                          editing={editing}
-                          open={menuFor === row.id}
-                          onOpenChange={(open) => setMenuFor(open ? row.id : null)}
-                          owner={() =>
-                            menuFrom.current?.isConnected ? menuFrom.current : rowElement(row.id)
-                          }
-                          trigger="anchor"
-                          className="absolute start-3 bottom-0"
-                        />
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-          <tfoot role="rowgroup">
-            <tr
-              role="row"
-              data-row={TOTALS_ROW}
-              aria-level={1}
-              tabIndex={footerTabStop?.column === null ? 0 : -1}
-              className="font-medium focus-visible:-outline-offset-2"
-            >
-              {COLUMNS.map((column, index) => {
-                const cellProps = {
-                  "data-column": index,
-                  tabIndex: footerTabStop?.column === index ? 0 : -1,
-                  className: cn(
-                    padding(index),
-                    wrapping(column),
-                    "focus-visible:-outline-offset-2",
-                    NUMERIC.has(column) ? "text-end tabular-nums" : "text-start",
-                  ),
-                };
-                if (index === 0) {
-                  return (
-                    <th key={column} role="rowheader" scope="row" {...cellProps}>
-                      {t("total")}
-                    </th>
-                  );
-                }
+      {/* E-07: a card. A table wider than its area scrolls inside it, not the page, with a
+          shadow at each edge that has more to show. */}
+      <div className="overflow-hidden rounded-lg border bg-card">
+        <div className="overflow-x-auto scroll-shadow-x">
+          <div
+            ref={table}
+            role="treegrid"
+            onFocus={onFocus}
+            onKeyDown={onKeyDown}
+            aria-label={t("label")}
+            aria-describedby={instructions}
+            aria-colcount={columns.length}
+            className="text-body"
+          >
+            <div role="rowgroup">
+              <div
+                role="row"
+                className={cn(
+                  tracks,
+                  "border-b bg-muted text-small font-medium text-muted-foreground",
+                )}
+              >
+                {columns.map((column) => (
+                  <div
+                    key={column}
+                    role="columnheader"
+                    className={cn("py-2", NUMERIC.has(column) && "text-end")}
+                  >
+                    <span className={cn(column === ACTIONS && "sr-only")}>
+                      {t(`columns.${column}`)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div role="rowgroup" data-body="" className="divide-y">
+              {rows.map((row) => {
+                const isSelected = row.id === selected;
+                const rowTabStop = tabStop?.row === row.id ? tabStop : null;
                 return (
-                  <td key={column} role="gridcell" {...cellProps}>
-                    {column === "nominalHours" && hours(totals.nominalHours)}
-                    {column === "effectiveHours" && hours(totals.effectiveHours)}
-                  </td>
+                  <div
+                    key={row.id}
+                    role="row"
+                    data-row={row.id}
+                    aria-level={row.level}
+                    aria-setsize={row.setSize}
+                    aria-posinset={row.posInSet}
+                    aria-expanded={row.hasChildren ? row.expanded : undefined}
+                    aria-selected={isSelected}
+                    tabIndex={rowTabStop?.column === null ? 0 : -1}
+                    // The pointer's way to the menu: a right click on the row, or its "…".
+                    onContextMenu={
+                      editing
+                        ? (event) => {
+                            event.preventDefault();
+                            onSelect(row.id);
+                            menuFrom.current = rowElement(row.id);
+                            setMenuFor(row.id);
+                          }
+                        : undefined
+                    }
+                    className={cn(
+                      tracks,
+                      "cursor-pointer focus-visible:-outline-offset-2",
+                      isSelected ? "bg-selected text-selected-foreground" : "hover:bg-subtle",
+                    )}
+                  >
+                    {columns.map((column, index) => (
+                      <div
+                        key={column}
+                        role="gridcell"
+                        data-column={index}
+                        tabIndex={rowTabStop?.column === index ? 0 : -1}
+                        className={cn(cellClass(column), index === 0 && "relative")}
+                      >
+                        {isSelected && index === 0 && (
+                          // The selected row's mark beyond its colour: a bar at its start, set in
+                          // from the card's edge so it never blends with its border.
+                          <span
+                            data-selected-marker=""
+                            aria-hidden
+                            className="absolute inset-y-1.5 -start-3 w-1 rounded-full bg-primary"
+                          />
+                        )}
+                        {value(row, column)}
+                      </div>
+                    ))}
+                  </div>
                 );
               })}
-            </tr>
-          </tfoot>
-        </table>
+            </div>
+            <div role="rowgroup">
+              <div
+                role="row"
+                data-row={TOTALS_ROW}
+                aria-level={1}
+                tabIndex={footerTabStop?.column === null ? 0 : -1}
+                className={cn(
+                  tracks,
+                  "border-t bg-muted text-small font-semibold focus-visible:-outline-offset-2",
+                )}
+              >
+                {columns.map((column, index) => {
+                  const cellProps = {
+                    "data-column": index,
+                    tabIndex: footerTabStop?.column === index ? 0 : -1,
+                    className: cn(
+                      "min-w-0 py-3 focus-visible:-outline-offset-2",
+                      NUMERIC.has(column) && "text-end whitespace-nowrap tabular-nums",
+                    ),
+                  };
+                  if (index === 0) {
+                    return (
+                      <div key={column} role="rowheader" {...cellProps}>
+                        {format.list(
+                          [
+                            t("people", { count: headcount.people }),
+                            ...(headcount.openRoles > 0
+                              ? [t("openRoles", { count: headcount.openRoles })]
+                              : []),
+                          ],
+                          { type: "conjunction" },
+                        )}
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={column} role="gridcell" {...cellProps}>
+                      {column === "effectiveHours" && hours(totals.effectiveHours)}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );

@@ -14,7 +14,7 @@ const FIRST_DRAFT = "6d656d6f-0000-4000-8000-000000000204";
 
 const grid = (page: Page) => page.getByRole("treegrid", { name: "Tabla del equipo" });
 const row = (page: Page, title: string) =>
-  grid(page).getByRole("row", { name: new RegExp(`^${title}\\s`) });
+  grid(page).getByRole("row", { name: new RegExp(`^${title}[,\\s]`) });
 const tree = (page: Page) => page.getByRole("application", { name: "Árbol del equipo" });
 const node = (page: Page, name: string) =>
   tree(page).getByRole("button", { name: new RegExp(`^${name}\\s*,`) });

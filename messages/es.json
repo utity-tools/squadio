@@ -879,21 +879,17 @@
     "label": "Tabla del equipo",
     "instructions": "Muévete con las flechas: arriba y abajo entre filas, derecha para desplegar una fila o entrar en sus celdas, izquierda para plegar una fila o ir a su responsable. Inicio y Fin van a la primera y la última fila, o a la primera y la última celda.",
     "columns": {
-      "role": "Rol",
-      "person": "Persona / Vacante",
-      "category": "Categoría",
-      "reportsTo": "Depende de",
+      "team": "Equipo",
       "allocation": "Dedicación",
-      "weeklyHours": "Horas semanales",
-      "dates": "Inicio – fin",
-      "nominalHours": "Horas nominales",
-      "effectiveHours": "Horas efectivas"
+      "dates": "Fechas",
+      "effectiveHours": "Horas efectivas",
+      "actions": "Acciones"
     },
     "openRole": "Vacante",
-    "noManager": "Nadie",
     "wholeProject": "Todo el proyecto",
     "missingRate": "Falta el coste",
-    "total": "Total"
+    "people": "{count, plural, one {# persona} other {# personas}}",
+    "openRoles": "{count, plural, one {# vacante} other {# vacantes}}"
   },
   "TeamEditing": {
     "member": "{role} ({person})",

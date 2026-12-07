@@ -20,7 +20,7 @@ const node = (page: Page, name: string) =>
   tree(page).getByRole("button", { name: new RegExp(`^${name}\\s*,`) });
 const grid = (page: Page) => page.getByRole("treegrid", { name: "Tabla del equipo" });
 const row = (page: Page, title: string) =>
-  grid(page).getByRole("row", { name: new RegExp(`^${title}\\s`) });
+  grid(page).getByRole("row", { name: new RegExp(`^${title}[,\\s]`) });
 const detail = /Por encima del 100\s% en \d+ semanas?: .*con Platform upkeep/;
 
 /** Today in Madrid, `YYYY-MM-DD`, the day the seed anchored the ongoing scenarios to. */
@@ -118,7 +118,9 @@ test("the flag shows on mobile, where the team is read-only", async ({ page }) =
 test("the weekly load speaks English under /en", async ({ page }) => {
   await page.goto(`/en/scenarios/${DELIVERY_SCENARIO}?view=table`);
   await expect(
-    page.getByRole("treegrid", { name: "Team table" }).getByRole("row", { name: /^Tech lead\s/ }),
+    page
+      .getByRole("treegrid", { name: "Team table" })
+      .getByRole("row", { name: /^Tech lead[,\s]/ }),
   ).toContainText(/\d+ weeks? above 100%.*Above 100\s?% in \d+ weeks?: .*with Platform upkeep/);
 });
 
