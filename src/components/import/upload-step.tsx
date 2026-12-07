@@ -1,10 +1,9 @@
 "use client";
 
-import { ChevronRightIcon, DownloadIcon, FileSpreadsheetIcon, UploadIcon } from "lucide-react";
+import { ChevronRightIcon, DownloadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type Ref, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, type Ref, useId, useRef, useState } from "react";
 
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { fieldsOf, type ImportKind } from "@/lib/import/columns";
 import {
@@ -19,6 +18,7 @@ import { writeTemplate } from "@/lib/import/write";
 import { cn } from "@/lib/utils";
 
 import { downloadCsv } from "./download";
+import { DropBox, type DropState } from "./drop-box";
 import { isNumeric } from "./kinds";
 
 /** A file read in the browser: its name and what it holds. */
@@ -61,12 +61,13 @@ type UploadStepProps = {
   /** The id of what describes the step, such as what the file before it imported. */
   headingDescribedBy?: string;
   loaded: LoadedFile | null;
-  onLoaded: (loaded: LoadedFile) => void;
+  /** A file read, or none once one is refused. */
+  onLoaded: (loaded: LoadedFile | null) => void;
 };
 
 /**
- * Board 10, as GitHub uploads files (ADR 0017): a quiet drop area that becomes the chosen file, and
- * the template under it, its columns folded.
+ * M-01: one drop box that stays in its place as it goes from empty to dragged over, to the chosen
+ * file or the one refused, saying what to do; the template under it, its columns folded.
  */
 export function UploadStep({
   kind,
@@ -77,28 +78,44 @@ export function UploadStep({
 }: UploadStepProps) {
   const t = useTranslations("Import");
   const input = useRef<HTMLInputElement>(null);
-  const change = useRef<HTMLButtonElement>(null);
-  const choosing = useRef(false);
-  const [refusal, setRefusal] = useState<UploadRefusal | null>(null);
+  const action = useRef<HTMLButtonElement>(null);
+  const [refused, setRefused] = useState<{ refusal: UploadRefusal; name: string } | null>(null);
   const [dragging, setDragging] = useState(false);
   const id = useId();
   const { text: template, file: templateFile } = TEMPLATES[kind];
   const fields = fieldsOf(kind);
-
-  // The button that chose the file went with the drop area: the one that changes it takes the focus.
-  useEffect(() => {
-    if (loaded && choosing.current) change.current?.focus();
-    choosing.current = false;
-  }, [loaded]);
+  const state: DropState = dragging ? "over" : refused ? "bad" : loaded ? "ready" : "idle";
+  const faces: Record<DropState, [ReactNode, ReactNode]> = {
+    idle: [t(`kinds.${kind}.drop`), t("upload.limits", { rows: MAX_IMPORT_ROWS })],
+    over: [t("upload.dropHere"), t("upload.readHere")],
+    ready: [
+      loaded?.name,
+      loaded &&
+        t("upload.fileMeta", {
+          rows: loaded.file.rows.length,
+          columns: loaded.file.header.length,
+          separator: loaded.file.separator,
+        }),
+    ],
+    bad: [
+      refused && t("upload.refused", { file: refused.name }),
+      refused?.refusal === "header-only"
+        ? t(`kinds.${kind}.headerOnly`)
+        : refused && t(`upload.refusals.${refused.refusal}`, { rows: MAX_IMPORT_ROWS }),
+    ],
+  };
+  const [title, detail] = faces[state];
 
   async function take(file: File | undefined) {
     if (!file) return;
     const result = await loadFile(file);
     if (result.ok) {
-      setRefusal(null);
+      setRefused(null);
       onLoaded(result.loaded);
     } else {
-      setRefusal(result.refusal);
+      // What the box shows is what the step goes on with: a refused file leaves none.
+      setRefused({ refusal: result.refusal, name: file.name });
+      onLoaded(null);
     }
   }
 
@@ -122,89 +139,40 @@ export function UploadStep({
         tabIndex={-1}
         className="sr-only"
         onChange={(event) => {
-          void take(event.target.files?.[0]);
+          // Back from the file picker, the focus is on the box's button, whatever it now says.
+          void take(event.target.files?.[0]).then(() => action.current?.focus());
           // The same file chosen again, after fixing it, is read again.
           event.target.value = "";
         }}
       />
-      <div
-        data-dragging={dragging || undefined}
+      <DropBox
+        state={state}
+        title={title}
+        detail={detail}
+        action={
+          state === "ready"
+            ? t("columns.change")
+            : state === "bad"
+              ? t("upload.chooseAnother")
+              : t("upload.choose")
+        }
+        actionRef={action}
+        onAction={() => input.current?.click()}
         onDragOver={(event) => {
           event.preventDefault();
           setDragging(true);
         }}
         onDragLeave={(event) => {
-          // Still over the area, on one of its children.
+          // Still over the box, on one of its children.
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
         }}
         onDrop={(event) => {
           event.preventDefault();
           setDragging(false);
-          void take(event.dataTransfer.files[0]);
+          // The button was hidden under the dragged file: the focus comes back to it.
+          void take(event.dataTransfer.files[0]).then(() => action.current?.focus());
         }}
-        className={cn(
-          "rounded-lg border transition-colors duration-(--duration-fast) motion-reduce:transition-none",
-          loaded
-            ? "bg-card"
-            : "flex min-h-36 flex-col items-center justify-center gap-1.5 border-dashed bg-subtle px-6 py-6 text-center",
-          dragging && "border-solid border-brand bg-brand-soft/40",
-        )}
-      >
-        {loaded ? (
-          <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-status-ok/15">
-              <FileSpreadsheetIcon aria-hidden="true" className="size-5 text-status-ok-text" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{loaded.name}</p>
-              <p className="text-small text-muted-foreground">
-                {t("upload.fileMeta", {
-                  rows: loaded.file.rows.length,
-                  columns: loaded.file.header.length,
-                  separator: loaded.file.separator,
-                })}
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              ref={change}
-              onClick={() => input.current?.click()}
-            >
-              {t("columns.change")}
-            </Button>
-          </div>
-        ) : (
-          <>
-            <UploadIcon aria-hidden="true" className="mb-1 size-5 text-muted-foreground" />
-            <p className="text-body">
-              <span className="font-semibold">{t(`kinds.${kind}.drop`)}</span> {t("upload.or")}{" "}
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto p-0 text-body text-brand-text underline"
-                onClick={() => {
-                  choosing.current = true;
-                  input.current?.click();
-                }}
-              >
-                {t("upload.choose")}
-              </Button>
-            </p>
-            <p className="text-small text-muted-foreground">
-              {t("upload.limits", { rows: MAX_IMPORT_ROWS })} · {t("upload.separators")}
-            </p>
-          </>
-        )}
-      </div>
-      {refusal && (
-        <Alert tone="bad" role="alert">
-          {refusal === "header-only"
-            ? t(`kinds.${kind}.headerOnly`)
-            : t(`upload.refusals.${refusal}`, { rows: MAX_IMPORT_ROWS })}
-        </Alert>
-      )}
+      />
       {/* Always there, so the file's name is announced when it arrives. */}
       <p role="status" className="sr-only">
         {loaded ? t("upload.chosen", { file: loaded.name, rows: loaded.file.rows.length }) : null}
@@ -223,7 +191,9 @@ export function UploadStep({
             {t(`kinds.${kind}.templateDownload`)}
           </Button>
         </div>
-        <p className="text-small text-muted-foreground">{t(`kinds.${kind}.templateIntro`)}</p>
+        <p className="text-small text-muted-foreground">
+          {t(`kinds.${kind}.templateIntro`)} {t("upload.separators")}
+        </p>
         {templateFile.ok && (
           <details className="group rounded-lg border">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-small font-medium select-none focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">

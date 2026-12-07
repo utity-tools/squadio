@@ -1811,8 +1811,7 @@
     },
     "upload": {
       "heading": "Upload your file",
-      "or": "or",
-      "choose": "choose a file",
+      "choose": "Choose file",
       "limits": "{rows} rows at most · UTF-8 · 1 MB",
       "separators": "Separator «;» or «,» and decimal mark: we detect them.",
       "chosen": "{file} · {rows, plural, one {# row} other {# rows}}",
@@ -1824,7 +1823,11 @@
         "unclosed-quote": "A quote opens and never closes. Check the file: everything after it would read as one cell.",
         "unreadable": "The file could not be read. Try again."
       },
-      "fileMeta": "{rows, plural, one {# row} other {# rows}} · {columns, plural, one {# column} other {# columns}} · separator «{separator}»"
+      "fileMeta": "{rows, plural, one {# row} other {# rows}} · {columns, plural, one {# column} other {# columns}} · separator «{separator}»",
+      "chooseAnother": "Choose another",
+      "dropHere": "Drop it here",
+      "readHere": "It is read in your browser: it never leaves it.",
+      "refused": "{file} could not be read"
     },
     "template": {
       "lead": "Starting from scratch?",

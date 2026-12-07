@@ -1811,8 +1811,7 @@
     },
     "upload": {
       "heading": "Sube tu archivo",
-      "or": "o",
-      "choose": "elige un archivo",
+      "choose": "Elegir archivo",
       "limits": "máximo {rows} filas · UTF-8 · 1 MB",
       "separators": "Separador «;» o «,» y coma decimal: los detectamos solos.",
       "chosen": "{file} · {rows, plural, one {# fila} other {# filas}}",
@@ -1824,7 +1823,11 @@
         "unclosed-quote": "Unas comillas se abren y no se cierran. Revisa el archivo: todo lo que sigue se leería como una sola celda.",
         "unreadable": "No se ha podido leer el archivo. Vuelve a intentarlo."
       },
-      "fileMeta": "{rows, plural, one {# fila} other {# filas}} · {columns, plural, one {# columna} other {# columnas}} · separador «{separator}»"
+      "fileMeta": "{rows, plural, one {# fila} other {# filas}} · {columns, plural, one {# columna} other {# columnas}} · separador «{separator}»",
+      "chooseAnother": "Elegir otro",
+      "dropHere": "Suéltalo aquí",
+      "readHere": "Se lee en tu navegador: no sale de él.",
+      "refused": "No se ha podido leer {file}"
     },
     "template": {
       "lead": "¿Empiezas de cero?",

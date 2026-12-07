@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -108,32 +108,67 @@ describe("ImportFlow, categories file", () => {
     await expectNoAxeViolations();
   });
 
-  it("refuses a file over 1 MB before reading it", async () => {
+  it("refuses a file over 1 MB before reading it, saying so in the drop box", async () => {
     const user = userEvent.setup();
     render();
-    const big = csv("x".repeat(1024 * 1024 + 1));
+    const big = csv("x".repeat(1024 * 1024 + 1), "enorme.csv");
+    const texts = screen.getByText("Arrastra aquí tu CSV de categorías y costes").parentElement;
     await user.upload(screen.getByLabelText("Archivo CSV de categorías y costes"), big);
-    expect(screen.getByRole("alert")).toHaveTextContent("pesa más de 1 MB");
+    // A new node, so screen readers announce it: a role added to one already there may not be.
+    expect(screen.getByRole("alert")).not.toBe(texts);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "No se ha podido leer enorme.csvEl archivo pesa más de 1 MB.",
+    );
+    expect(screen.getByRole("button", { name: "Elegir otro" })).toBeVisible();
+    await expectNoAxeViolations();
   });
 
-  it("turns the drop area into the chosen file, and keeps it when another is refused", async () => {
+  it("says where to drop the file while one is dragged over the box", () => {
+    render();
+    const box = screen.getByText("Arrastra aquí tu CSV de categorías y costes").closest("div")!;
+    fireEvent.dragOver(box);
+    expect(screen.getByText("Suéltalo aquí")).toBeVisible();
+    expect(screen.getByText("Se lee en tu navegador: no sale de él.")).toBeVisible();
+    fireEvent.dragLeave(screen.getByText("Suéltalo aquí").closest("[data-state]")!);
+    expect(screen.getByText("Arrastra aquí tu CSV de categorías y costes")).toBeVisible();
+  });
+
+  it("puts the focus on the box's button once a file is dropped on it", async () => {
+    render();
+    const box = screen
+      .getByText("Arrastra aquí tu CSV de categorías y costes")
+      .closest("[data-state]")!;
+    fireEvent.dragOver(box);
+    fireEvent.drop(box, { dataTransfer: { files: [csv(FILE)] } });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Cambiar archivo" })).toHaveFocus(),
+    );
+  });
+
+  it("keeps one box: the chosen file, then a refused one in its place", async () => {
     const user = userEvent.setup();
     render();
     const input = screen.getByLabelText("Archivo CSV de categorías y costes");
-    await user.click(screen.getByRole("button", { name: "elige un archivo" }));
+    await user.click(screen.getByRole("button", { name: "Elegir archivo" }));
     await user.upload(input, csv(FILE));
     expect(await screen.findByText("costes_2027.csv")).toBeVisible();
     expect(screen.getByText("3 filas · 6 columnas · separador «;»")).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("costes_2027.csv · 3 filas");
-    // The button that chose it is gone: the focus moves to the one that changes it.
-    expect(screen.queryByRole("button", { name: "elige un archivo" })).toBeNull();
+    // The same button, in the same place, now changes the file: the focus stays on it.
+    expect(screen.queryByRole("button", { name: "Elegir archivo" })).toBeNull();
     expect(screen.getByRole("button", { name: "Cambiar archivo" })).toHaveFocus();
     await expectNoAxeViolations();
 
-    // «Continuar» still goes on with the file it names.
+    // What the box shows is what «Continuar» goes on with: a refused file leaves none.
     await user.upload(input, csv("categoria", "vacio.csv"));
-    expect(screen.getByRole("alert")).toHaveTextContent("solo tiene la fila de cabecera");
-    expect(screen.getByText("costes_2027.csv")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "No se ha podido leer vacio.csvEl archivo solo tiene la fila de cabecera",
+    );
+    expect(screen.queryByText("costes_2027.csv")).toBeNull();
+    expect(screen.getByRole("button", { name: "Continuar" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("folds every column of the template under its download", async () => {
