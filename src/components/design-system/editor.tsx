@@ -3,16 +3,13 @@
 import { cn } from "@/lib/utils";
 import {
   ChevronRightIcon,
-  CopyIcon,
   EllipsisIcon,
   GripVerticalIcon,
   LockIcon,
   NetworkIcon,
-  Redo2Icon,
   Rows3Icon,
   ScanIcon,
   TriangleAlertIcon,
-  Undo2Icon,
   ZoomInIcon,
   ZoomOutIcon,
   type LucideIcon,
@@ -35,68 +32,78 @@ import {
 } from "@/components/team-tree/tree-card";
 import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { Bench } from "@/components/bench/bench";
+import { DuplicateButton } from "@/components/scenario/duplicate-scenario";
+import { HistoryControls } from "@/components/scenario/history-controls";
+import { SaveStateText } from "@/components/scenario/save-status";
 import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
+import { ScenarioBar } from "@/components/scenario/scenario-shell";
+import { ScenarioStateChip } from "@/components/scenario/scenario-state-chip";
 import { Doc, Sample } from "./doc";
 import { useFigures } from "./figures";
 import { BASIS, id as memberId, save } from "./team-member";
 
 const useSay = () => useTranslations("DesignSystem.samples.editor");
-type Say = ReturnType<typeof useSay>;
 
-const savesOf = (t: Say) =>
-  ({
-    saved: [t("saved"), null, "text-muted-foreground"],
-    saving: [t("saving"), null, "text-muted-foreground"],
-    failed: [t("itCouldNotBeSaved"), t("retry"), "text-status-bad-text"],
-  }) as const;
+/** The save states the sample steps through, as the bar's status says them. */
+const SAVES = ["saved", "saving", "failed"] as const;
+
+/** The sample duplicates nothing: a click says, as the app would, that it could not. */
+const failNothing = async () => ({ ok: false as const, reason: "failed" });
 
 export function Bar() {
   const t = useSay();
-  const [state, setState] = useState<keyof ReturnType<typeof savesOf>>("saved");
-  const [text, retry, tone] = savesOf(t)[state];
+  const [state, setState] = useState<(typeof SAVES)[number]>("saved");
   return (
     <Doc id="editor-bar">
       <Segmented
         aria-label={t("saved")}
         value={state}
         onValueChange={(value) => {
-          if (value === "saved" || value === "saving" || value === "failed") setState(value);
+          const found = SAVES.find((save) => save === value);
+          if (found) setState(found);
         }}
       >
         <SegmentedItem value="saved">{t("saved")}</SegmentedItem>
         <SegmentedItem value="saving">{t("saving2")}</SegmentedItem>
         <SegmentedItem value="failed">{t("failure")}</SegmentedItem>
       </Segmented>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-card px-4 py-2">
-        <span className="flex items-center gap-2">
-          <span className="text-heading font-semibold">Plan A</span>
-          <Chip tone="draft">{t("draft")}</Chip>
-        </span>
-        <span role="status" className={cn("flex flex-1 items-center gap-2 text-small", tone)}>
-          {state === "failed" && <TriangleAlertIcon aria-hidden className="size-4" />}
-          {text}
-          {retry && (
-            <Button size="xs" variant="outline">
-              {retry}
-            </Button>
-          )}
-        </span>
-        <span className="flex items-center gap-1">
-          <Button size="icon-sm" variant="ghost" aria-label={t("undo")}>
-            <Undo2Icon />
-          </Button>
-          <Button size="icon-sm" variant="ghost" aria-label={t("redo")}>
-            <Redo2Icon />
-          </Button>
-          <Button size="sm" variant="ghost">
-            <CopyIcon aria-hidden />
-            {t("duplicate")}
-          </Button>
-          <Button size="sm" variant="outline">
-            {t("addToTheTeam")}
-          </Button>
-        </span>
-      </div>
+      {/* The app's own bar and actions, on the sample's team: nothing it does is saved. */}
+      <ScenarioStoreProvider>
+        <ScenarioEditor scenarioId="bar-sample" editing={BENCH_EDITING} save={save}>
+          <ScenarioBar
+            className="rounded-lg border bg-card"
+            header={
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate text-heading font-semibold">Plan A</span>
+                <ScenarioStateChip chosen={false} alternative={false} />
+              </span>
+            }
+            status={
+              <span className="flex items-center gap-2 text-body text-muted-foreground">
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5",
+                    state === "failed" && "text-status-bad-text",
+                  )}
+                >
+                  <SaveStateText status={state} />
+                </span>
+                {state === "failed" && (
+                  <Button size="xs" variant="outline">
+                    {t("retry")}
+                  </Button>
+                )}
+              </span>
+            }
+            actions={
+              <>
+                <HistoryControls />
+                <DuplicateButton scenarioId="bar-sample" send={failNothing} inBar />
+              </>
+            }
+          />
+        </ScenarioEditor>
+      </ScenarioStoreProvider>
     </Doc>
   );
 }

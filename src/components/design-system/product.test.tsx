@@ -269,6 +269,19 @@ describe("the other samples", () => {
     await user.click(screen.getByRole("radio", { name: "Fallo" }));
 
     expect(button("Reintentar")).toBeVisible();
+    expect(screen.getByText("No se ha podido guardar")).toHaveClass("text-status-bad-text");
+  });
+
+  it("draw the real bar: the scenario with its chip, its saving, then the actions", async () => {
+    await renderSite(<Bar />);
+    const bar = screen.getByRole("region", { name: "Datos del escenario" });
+
+    expect(within(bar).getByText("Borrador")).toBeVisible();
+    const saved = within(bar).getByText("Guardado");
+    const undo = within(bar).getByRole("button", { name: "Deshacer" });
+    expect(saved.compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // «Añadir al equipo» lives in the bench's row (E-05), not in the bar.
+    expect(within(bar).queryByRole("button", { name: /Añadir al equipo/ })).toBeNull();
   });
 
   it("fold a branch of the team, with every row under it", async () => {

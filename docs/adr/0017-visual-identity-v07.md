@@ -626,3 +626,17 @@ beside the zoom buttons at offsets guessed from React Flow's panel (E-08).
   zoom lines up below it. The zoom stays in the canvas, after the team, so Tab still goes from the
   switch to the team, then to the zoom. The table has no zoom.
 - **The design system draws the real looks** of the drag.
+
+### 2026-12-07: the bar, in one order
+
+The bar named the scenario alone and gathered the save state with the actions at its end; a save
+that failed said so in muted text (E-01).
+
+- **Always in this order:** the scenario, its saving, then the actions. The scenario's name comes
+  with its state's chip: draft, alternative or chosen. The save state takes the room left, so the
+  actions keep to the end: undo, redo, the decision's status, «Duplicar», «Guardar revisión» and
+  the panel's toggle.
+- **A failed save is a problem:** a warning triangle and its words in the bad tone, with
+  «Reintentar». Saving and saved stay quiet, and nothing shows before the first change.
+- **«Añadir al equipo» stays in the bench's row** (E-05): one place for it, not two.
+- **The design system draws the real bar** with the app's own chip, save words and actions.
