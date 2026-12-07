@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 /** A fake Server Action: each save waits for the test's answer. */
-function renderStatus({ signUpOpen = true } = {}) {
+function renderStatus({ signUpOpen = true } = {}, locale: "es" | "en" = "es") {
   const answers: ((outcome: SaveOutcome) => void)[] = [];
   const save = () =>
     new Promise<SaveOutcome>((resolve) => {
@@ -54,6 +54,7 @@ function renderStatus({ signUpOpen = true } = {}) {
         />
       </ScenarioEditor>
     </ScenarioStoreProvider>,
+    { locale },
   );
   const store = stores[0];
   if (!store) throw new Error("expected a store");
@@ -116,7 +117,7 @@ describe("SaveStatus", () => {
     await answer({ ok: false, reason: "conflict", version: 5 });
     expect(status()).toHaveTextContent("El escenario se ha guardado en otro sitio");
 
-    await user.click(screen.getByRole("button", { name: "Recargar" }));
+    await user.click(screen.getByRole("button", { name: "Recargar la página" }));
     expect(reload).toHaveBeenCalledOnce();
   });
 
@@ -154,26 +155,56 @@ describe("SaveStatus", () => {
   describe("when saving stops", () => {
     const dialog = () => screen.getByRole("alertdialog");
 
-    it("interrupts on a conflict, with only a reload, which Escape does not skip", async () => {
+    const rows = () =>
+      within(dialog())
+        .queryAllByRole("listitem")
+        .map((item) => item.textContent);
+
+    it("interrupts on a conflict, with what is safe and lost and only a reload, which Escape does not skip", async () => {
       const reload = vi.fn();
       vi.stubGlobal("location", { ...window.location, reload });
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      const { change, answer } = renderStatus();
+      vi.setSystemTime(new Date("2026-12-07T09:42:00.000Z"));
+      const { store, change, answer } = renderStatus();
       await change();
+      await answer({ ok: true, version: 2, scenarioId: seatId(99) });
+      act(() => {
+        store.getState().dispatch({ type: "edit", id: developer.id, set: { allocation: 60 } });
+      });
+      await act(() => vi.advanceTimersByTimeAsync(SAVE_DELAY_MS));
       await answer({ ok: false, reason: "conflict", version: 5 });
 
-      expect(dialog()).toHaveAccessibleName("El escenario se ha guardado en otro sitio");
-      expect(dialog()).toHaveAccessibleDescription(
-        "Ha cambiado en otra pestaña. Recarga para ver la última versión; los cambios de esta pestaña que no se guardaron se pierden.",
-      );
+      expect(dialog()).toHaveAccessibleName("Esta página ya no puede guardar");
+      expect(dialog()).toHaveAccessibleDescription("El escenario ha cambiado en otra pestaña.");
+      expect(rows()).toEqual([
+        "A salvoTodo lo guardado hasta las 10:42.",
+        "Se pierdeTu último cambio, al recargar.",
+      ]);
       const buttons = within(dialog()).getAllByRole("button");
-      expect(buttons.map((button) => button.textContent)).toEqual(["Recargar"]);
+      expect(buttons.map((button) => button.textContent)).toEqual(["Recargar la página"]);
       expect(buttons[0]).toHaveFocus();
+      await expectNoAxeViolations();
 
       await user.keyboard("{Escape}");
       expect(dialog()).toBeInTheDocument();
       await user.click(buttons[0]!);
       expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it("counts the steps a conflict loses, with nothing saved since the page opened", async () => {
+      const { store, answer } = renderStatus({}, "en");
+      act(() => {
+        store.getState().dispatch({ type: "edit", id: developer.id, set: { allocation: 50 } });
+        store.getState().dispatch({ type: "edit", id: developer.id, set: { allocation: 60 } });
+      });
+      await act(() => vi.advanceTimersByTimeAsync(SAVE_DELAY_MS));
+      await answer({ ok: false, reason: "conflict", version: 5 });
+
+      expect(dialog()).toHaveAccessibleName("This page can no longer save");
+      expect(rows()).toEqual([
+        "SafeWhat there was when the page opened.",
+        "LostYour last 2 changes, on reloading.",
+      ]);
     });
 
     it("says a deleted copy is gone, with the way home and to a new demo", async () => {
@@ -186,6 +217,8 @@ describe("SaveStatus", () => {
       expect(dialog()).toHaveAccessibleDescription(
         "Las copias de la demo se borran tras 30 días sin usarse. Puedes empezar otra desde los datos de ejemplo.",
       );
+      // The copy is gone: nothing of it is safe, and the window does not count what is lost.
+      expect(rows()).toEqual([]);
       const links = within(dialog()).getAllByRole("link");
       expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
         ["Ir al inicio", "/home"],
@@ -204,6 +237,13 @@ describe("SaveStatus", () => {
       await answer({ ok: false, reason: "signed-out" });
 
       expect(dialog()).toHaveAccessibleName("Tu sesión ha terminado");
+      expect(dialog()).toHaveAccessibleDescription(
+        "Entra de nuevo para seguir con tu organización, o abre la demo sin cuenta.",
+      );
+      expect(rows()).toEqual([
+        "A salvoLo que había al abrir la página.",
+        "Se pierdeTu último cambio, al salir de la página.",
+      ]);
       const links = within(dialog()).getAllByRole("link");
       expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
         ["Abrir la demo", expect.stringMatching(/^\/scenarios\/.+/)],
@@ -222,9 +262,7 @@ describe("SaveStatus", () => {
       await answer({ ok: false, reason: "signed-out" });
 
       expect(dialog()).toHaveAccessibleName("Tu sesión ha terminado");
-      expect(dialog()).toHaveAccessibleDescription(
-        "Este cambio no se ha guardado. Puedes abrir la demo sin cuenta.",
-      );
+      expect(dialog()).toHaveAccessibleDescription("Puedes abrir la demo sin cuenta.");
       const links = within(dialog()).getAllByRole("link");
       expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
         ["Abrir la demo", expect.stringMatching(/^\/scenarios\/.+/)],

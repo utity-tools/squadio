@@ -703,16 +703,22 @@
     "reload": "Recargar"
   },
   "SaveDialog": {
-    "conflict": "Ha cambiado en otra pestaña. Recarga para ver la última versión; los cambios de esta pestaña que no se guardaron se pierden.",
+    "conflict": "El escenario ha cambiado en otra pestaña.",
     "gone": "Las copias de la demo se borran tras 30 días sin usarse. Puedes empezar otra desde los datos de ejemplo.",
     "limit": "Hoy no se pueden crear más copias de la demo. Vuelve a intentarlo mañana. Puedes seguir mirando la demo sin guardar.",
-    "signed-out": "Este cambio no se ha guardado. Entra de nuevo para seguir con tu organización, o abre la demo sin cuenta.",
-    "signed-out-closed": "Este cambio no se ha guardado. Puedes abrir la demo sin cuenta.",
+    "signed-out": "Entra de nuevo para seguir con tu organización, o abre la demo sin cuenta.",
+    "signed-out-closed": "Puedes abrir la demo sin cuenta.",
     "signed-in": "Cierra la sesión para probar la demo. Puedes seguir mirándola sin guardar.",
     "signIn": "Entrar",
     "home": "Ir al inicio",
     "demo": "Abrir la demo",
-    "keepLooking": "Seguir sin guardar"
+    "keepLooking": "Seguir sin guardar",
+    "conflictTitle": "Esta página ya no puede guardar",
+    "reload": "Recargar la página",
+    "safeUntil": "Todo lo guardado hasta las {time}.",
+    "safeAtOpening": "Lo que había al abrir la página.",
+    "lostOnReload": "{count, plural, one {Tu último cambio} other {Tus # últimos cambios}}, al recargar.",
+    "lostOnLeaving": "{count, plural, one {Tu último cambio} other {Tus # últimos cambios}}, al salir de la página."
   },
   "ScenarioChoice": {
     "choose": {

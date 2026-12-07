@@ -139,11 +139,14 @@ test("a save from a stale tab interrupts with a reload to the latest version", a
   await saved(page);
 
   await remove(stale, "Project manager");
-  const dialog = stale.getByRole("alertdialog", {
-    name: "El escenario se ha guardado en otro sitio",
-  });
+  const dialog = stale.getByRole("alertdialog", { name: "Esta página ya no puede guardar" });
   await expect(dialog).toBeVisible();
-  const reload = dialog.getByRole("button", { name: "Recargar" });
+  // D-14: what is safe, nothing saved from this tab yet, and the one step it loses.
+  await expect(dialog.getByRole("listitem")).toHaveText([
+    "A salvoLo que había al abrir la página.",
+    "Se pierdeTu último cambio, al recargar.",
+  ]);
+  const reload = dialog.getByRole("button", { name: "Recargar la página" });
   await expect(reload).toBeFocused();
   // An outside click does not skip it, and neither does Escape.
   await stale.mouse.click(5, 5);
