@@ -22,11 +22,16 @@ export type History = {
   readonly cursor: number;
   /** The changes not saved yet, in the order they were applied. */
   readonly pending: readonly Change[];
+  /**
+   * How many of `pending` each step not fully saved holds, oldest first: what the page says it
+   * would lose when saving stops counts steps, not changes (the design system's D-14).
+   */
+  readonly pendingSteps: readonly number[];
 };
 
 /** A history over a team as it was last saved. */
 export function createHistory(team: readonly Member[]): History {
-  return { team, entries: [], cursor: 0, pending: [] };
+  return { team, entries: [], cursor: 0, pending: [], pendingSteps: [] };
 }
 
 export const canUndo = (history: History) => history.cursor > 0;
@@ -72,6 +77,7 @@ export function recordAll(
       entries: [...history.entries.slice(0, history.cursor), entry],
       cursor: history.cursor + 1,
       pending: [...history.pending, ...applied],
+      pendingSteps: [...history.pendingSteps, applied.length],
     },
   };
 }
@@ -93,6 +99,7 @@ export function undo(history: History, roster: Roster): HistoryResult {
       team: result.team,
       cursor: history.cursor - 1,
       pending: [...history.pending, ...entry.inverse],
+      pendingSteps: [...history.pendingSteps, entry.inverse.length],
     },
   };
 }
@@ -110,17 +117,32 @@ export function redo(history: History, roster: Roster): HistoryResult {
       team: result.team,
       cursor: history.cursor + 1,
       pending: [...history.pending, ...entry.changes],
+      pendingSteps: [...history.pendingSteps, entry.changes.length],
     },
   };
 }
 
+/** How many steps are not fully saved: an example's adds are one, an undo another. */
+export const unsavedSteps = (history: History) => history.pendingSteps.length;
+
 /**
  * Drops the first `sent` pending changes once a save of them succeeded. Changes made while the save
- * was in flight stay pending.
+ * was in flight stay pending, and so does a step the save sent only part of.
  */
 export function markSaved(history: History, sent: number): History {
   if (!Number.isInteger(sent) || sent < 0 || sent > history.pending.length) {
     throw new RangeError(`Cannot mark ${sent} of ${history.pending.length} pending changes saved`);
   }
-  return { ...history, pending: history.pending.slice(sent) };
+  const pendingSteps = [...history.pendingSteps];
+  let left = sent;
+  while (left > 0 && pendingSteps[0] !== undefined) {
+    const size = pendingSteps[0];
+    if (size > left) {
+      pendingSteps[0] = size - left;
+      break;
+    }
+    pendingSteps.shift();
+    left -= size;
+  }
+  return { ...history, pending: history.pending.slice(sent), pendingSteps };
 }
