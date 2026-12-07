@@ -37,6 +37,11 @@ const STEP = NODE_HEIGHT + LEAF_GAP;
 const COLUMN_WIDTH = LEAF_INDENT + NODE_WIDTH;
 
 describe("layoutTeam", () => {
+  it("measures in rem, so the canvas grows with the reader's font: a card is 15 by 8", () => {
+    expect([NODE_WIDTH, NODE_HEIGHT]).toEqual([15, 8]);
+    expect([HORIZONTAL_GAP, VERTICAL_GAP, LEAF_GAP, LEAF_INDENT]).toEqual([1.5, 3, 1, 1.5]);
+  });
+
   it("lays out an empty team as nothing", () => {
     expect(layoutTeam([])).toEqual({ ok: true, nodes: [], width: 0, height: 0 });
   });
@@ -86,7 +91,8 @@ describe("layoutTeam", () => {
       ...Array.from({ length: 25 }, (_, index) => member(`dev-${index}`, "pm")),
     ]);
 
-    expect(laidOut(layout).width).toBeLessThanOrEqual(spikeWidth);
+    // At the browser's default 16 px to the rem.
+    expect(laidOut(layout).width * 16).toBeLessThanOrEqual(spikeWidth);
   });
 
   it("puts the leaf column first and the children with reports beside it, in input order", () => {
@@ -312,11 +318,11 @@ describe("layoutTeam properties", () => {
     );
   });
 
-  it("puts every node on whole pixels", () => {
+  it("puts every node on a quarter rem: whole pixels at the browser's default 16 px", () => {
     fc.assert(
       fc.property(forestArb, (team) => {
         for (const { x, y } of nodesOf(layoutTeam(team))) {
-          expect(Number.isInteger(x) && Number.isInteger(y)).toBe(true);
+          expect(Number.isInteger(x * 4) && Number.isInteger(y * 4)).toBe(true);
         }
       }),
     );

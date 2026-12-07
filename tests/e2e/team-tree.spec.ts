@@ -6,7 +6,7 @@ import { expectNoAxeViolations } from "./support/axe";
 const GUIDE_SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
 /** A team of one: fitting it to the canvas would blow its card up. */
 const ONE_NODE_SCENARIO = "6d656d6f-0000-4000-8000-000000000204";
-/** A card's width at 100% (`NODE_WIDTH` in src/lib/layout/compact-layout.ts). */
+/** A card's width at 100% and the default font: `NODE_WIDTH` rem (src/lib/layout/compact-layout.ts). */
 const NODE_WIDTH = 240;
 
 const tree = (page: Page) => page.getByRole("application", { name: "Árbol del equipo" });

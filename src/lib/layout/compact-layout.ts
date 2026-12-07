@@ -1,19 +1,20 @@
 import { findReportsToCycle } from "@/lib/costing/reports-to";
 
-// ADR 0008, decision 2: an org-chart layout that keeps wide teams narrow. Every size is in canvas
-// pixels and every value is even, so centring a node never lands on half a pixel.
+// ADR 0008, decision 2: an org-chart layout that keeps wide teams narrow. Every size is in rem
+// (E-04): the canvas multiplies by the root font size, so the cards and the gaps between them grow
+// with the reader's font and the text inside never runs out of room.
 
-/** A node card's fixed size: the canvas brief's width, and room for its five lines. */
-export const NODE_WIDTH = 240;
-export const NODE_HEIGHT = 120;
+/** A node card's fixed size: the canvas brief's width, and room for its four rows. */
+export const NODE_WIDTH = 15;
+export const NODE_HEIGHT = 8;
 /** Between side-by-side subtrees, and between roots. */
-export const HORIZONTAL_GAP = 24;
+export const HORIZONTAL_GAP = 1.5;
 /** Between a node and the row of its children. */
-export const VERTICAL_GAP = 48;
+export const VERTICAL_GAP = 3;
 /** Between two leaves stacked in a leaf column. */
-export const LEAF_GAP = 16;
+export const LEAF_GAP = 1;
 /** How far a leaf column sits right of its parent's left edge: room for edges entering from the left. */
-export const LEAF_INDENT = 24;
+export const LEAF_INDENT = 1.5;
 
 /** More leaf children than this stack in a leaf column. */
 const MAX_SIDE_BY_SIDE_LEAVES = 2;
