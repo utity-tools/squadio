@@ -10,7 +10,7 @@ import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
 import { Bar } from "./editor";
 import { TeamScreen } from "./editor-table";
-import { Fix, Progress, Upload } from "./import";
+import { Columns, Fix, Progress, Upload } from "./import";
 import { Errors } from "./states";
 import { Member } from "./team-member";
 
@@ -318,6 +318,19 @@ describe("the other samples", () => {
     expect(screen.getByTestId("import-position")).toHaveTextContent(
       "Personas · paso 2 de 3Columnas",
     );
+  });
+
+  it("draw the real column step, a required field without a column saying so in its row", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Columns />);
+    expect(screen.getByRole("combobox", { name: "Columna para Nombre" })).toHaveValue("0");
+    const category = screen.getByRole("combobox", { name: "Columna para Categoría" });
+    expect(category).toBeInvalid();
+    expect(category).toHaveAccessibleDescription("Elige una columna: es obligatoria.");
+
+    await user.selectOptions(category, "puesto");
+    expect(category).toBeValid();
+    expect(category).toHaveAccessibleDescription("Ejemplo: Senior Developer");
   });
 
   it("accept a corrected cell", async () => {

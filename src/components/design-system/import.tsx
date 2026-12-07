@@ -4,13 +4,15 @@ import { controlClassName } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DecisionBox } from "@/components/ui/decision-box";
-import { Select } from "@/components/ui/select";
+import { ColumnsStep } from "@/components/import/columns-step";
 import { DropBox } from "@/components/import/drop-box";
 import { ImportPosition, ImportRail } from "@/components/import/import-rail";
-import { MAX_IMPORT_ROWS } from "@/lib/import/csv";
+import { matchColumns } from "@/lib/import/columns";
+import { MAX_IMPORT_ROWS, readCsv } from "@/lib/import/csv";
+import { withField } from "@/lib/import/review";
 import { Doc, Sample } from "./doc";
 
 const useSay = () => useTranslations("DesignSystem.samples.import");
@@ -79,57 +81,32 @@ export function Progress() {
   );
 }
 
+/** The app's column step on a people file whose «puesto» names no field: its category waits. */
 export function Columns() {
   const t = useSay();
+  const header = [t("headerName"), t("headerRole"), t("headerHours"), t("headerArea")];
+  const read = readCsv(
+    [header, ["Marc Oliva", "Senior Developer", "40", t("platform")]]
+      .map((line) => line.join(";"))
+      .join("\n"),
+  );
+  const [columns, setColumns] = useState(() => matchColumns("people", header).columns);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const missingId = useId();
   return (
     <Doc id="map-columns">
-      <div className="@container overflow-hidden rounded-lg border">
-        {(
-          [
-            [t("name"), true, t("headerName"), "Marc Oliva"],
-            [t("category"), true, t("headerRole"), "Senior Developer"],
-            [t("weeklyHours"), true, "", ""],
-            [t("area"), false, t("headerArea"), t("platform")],
-          ] as const
-        ).map(([field, required, column, sample]) => {
-          const missing = required && column === "";
-          return (
-            <div
-              key={field}
-              className="grid items-center gap-x-4 gap-y-2 border-b px-4 py-3 last:border-b-0 @2xl:grid-cols-[10rem_14rem_minmax(0,1fr)]"
-            >
-              <span className="text-body font-semibold">
-                {field}{" "}
-                {!required && (
-                  <span className="text-small font-normal text-muted-foreground">
-                    {t("optional")}
-                  </span>
-                )}
-              </span>
-              <Select
-                aria-label={t("columnFor", { field })}
-                defaultValue={column}
-                aria-invalid={missing || undefined}
-              >
-                <option value="">{t("noColumn")}</option>
-                {[t("headerName"), t("headerRole"), t("headerHours"), t("headerArea")].map(
-                  (name) => (
-                    <option key={name}>{name}</option>
-                  ),
-                )}
-              </Select>
-              <span
-                className={cn(
-                  "truncate text-small",
-                  missing ? "text-status-bad-text" : "text-muted-foreground",
-                )}
-              >
-                {missing ? t("chooseAColumnItIs") : t("example", { sample })}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      {read.ok && (
+        <ColumnsStep
+          kind="people"
+          headingRef={heading}
+          loaded={{ name: t("peopleFile"), file: read }}
+          columns={columns}
+          onMatch={(field, index) => setColumns((now) => withField(now, field, index))}
+          // Here there is no file to change: the sample stays as it is.
+          onChangeFile={() => {}}
+          missingId={missingId}
+        />
+      )}
     </Doc>
   );
 }
