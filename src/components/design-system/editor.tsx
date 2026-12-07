@@ -30,6 +30,14 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { LineTabs } from "@/components/ui/line-tabs";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
+import {
+  TREE_CARD_SIZE,
+  type TreeCardLook,
+  TreeCardRows,
+  treeCardClassName,
+  useTreeCardText,
+} from "@/components/team-tree/tree-card";
+import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { Doc, Sample } from "./doc";
 import { type Figures, useFigures } from "./figures";
 
@@ -157,50 +165,106 @@ const leadOf = (f: Figures) => ({
   hours: f.hours(1800),
 });
 
+/** A tree card as the canvas draws it, without the canvas: same rows, same class, same size. */
+function TreeCard({
+  card,
+  look,
+  editing = true,
+}: {
+  card: AssignmentCard;
+  look?: TreeCardLook;
+  editing?: boolean;
+}) {
+  const text = useTreeCardText(card);
+  return (
+    <div className="relative w-fit">
+      <div
+        style={TREE_CARD_SIZE}
+        className={treeCardClassName({ openRole: !card.person, ...look })}
+      >
+        <TreeCardRows card={card} text={text} editing={editing} />
+      </div>
+      {editing && (
+        <span aria-hidden className="absolute end-3 top-3 flex gap-4 text-muted-foreground">
+          <GripVerticalIcon className="size-6 p-1" />
+          <EllipsisIcon className="size-6 rounded-md border bg-background p-1" />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Synthetic: the tech lead of the design system's team. */
+const LEAD: AssignmentCard = {
+  id: "lead",
+  title: "Tech lead",
+  person: "Marc Oliva",
+  category: "Senior Developer",
+  allocation: 100,
+  allocatedWeeklyHours: 40,
+  dates: null,
+  nominalHours: 1800,
+  effectiveHours: 1800,
+  missingRate: false,
+  outsidePeriod: null,
+  overAllocated: null,
+};
+
+const OVER_WEEK = {
+  start: "2027-03-01",
+  end: "2027-03-05",
+  figure: { percent: 130, over: true, aboveHundred: true },
+  projects: [{ id: "p2", name: "Portal" }],
+};
+
 export function TreeCards() {
   const t = useSay();
-  const f = useFigures();
   return (
     <Doc id="tree-card">
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         <Sample name={t("normal")}>
-          <Node {...leadOf(f)} />
+          <TreeCard card={LEAD} />
         </Sample>
         <Sample name={t("selected")}>
-          <Node {...leadOf(f)} className="border-brand-solid ring-1 ring-brand-solid" />
+          <TreeCard card={LEAD} look={{ selected: true }} />
         </Sample>
         <Sample name={t("openRole")}>
-          <Node
-            {...leadOf(f)}
-            role="DevOps"
-            who={undefined}
-            category="DevOps Engineer"
-            hours={f.hours(900)}
+          <TreeCard
+            card={{
+              ...LEAD,
+              id: "ops",
+              title: "DevOps",
+              person: null,
+              category: "DevOps Engineer",
+              allocation: 50,
+              effectiveHours: 900,
+            }}
           />
         </Sample>
         <Sample name={t("overAllocation")}>
-          <Node {...leadOf(f)} flag={t("overAllocation")} />
+          <TreeCard card={{ ...LEAD, overAllocated: [OVER_WEEK] }} />
         </Sample>
         <Sample name={t("theCostIsMissing")}>
-          <Node {...leadOf(f)} flag={t("theCostIsMissing")} />
+          <TreeCard card={{ ...LEAD, missingRate: true }} />
         </Sample>
         <Sample name={t("datesOutOfThePeriod")}>
-          <Node {...leadOf(f)} flag={t("outOfPeriod")} />
+          <TreeCard card={{ ...LEAD, outsidePeriod: { startsBefore: 14, endsAfter: null } }} />
         </Sample>
         <Sample name={t("lockedChosen")}>
-          <Node {...leadOf(f)} locked />
+          <TreeCard card={LEAD} editing={false} />
         </Sample>
         <Sample name={t("itCanBeDroppedHere")}>
-          <Node
-            {...leadOf(f)}
-            className="border-2 border-brand-solid bg-selected text-selected-foreground"
-          />
+          <TreeCard card={LEAD} look={{ dropTarget: true }} />
         </Sample>
         <Sample name={t("longText")}>
-          <Node
-            {...leadOf(f)}
-            role={t("headOfArchitectureAndPlatform")}
-            who="Maximiliana Echevarría Goikoetxea"
+          <TreeCard
+            card={{
+              ...LEAD,
+              title: t("headOfArchitectureAndPlatform"),
+              person: "Maximiliana Echevarría Goikoetxea",
+              missingRate: true,
+              overAllocated: [OVER_WEEK],
+            }}
           />
         </Sample>
       </div>

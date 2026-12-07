@@ -14,21 +14,12 @@ import {
   useReactFlow,
   useStore,
 } from "@xyflow/react";
-import {
-  GripVerticalIcon,
-  ScanIcon,
-  TriangleAlertIcon,
-  UserIcon,
-  UserRoundSearchIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
-} from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { GripVerticalIcon, ScanIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
-  Fragment,
   createContext,
   useContext,
   useEffect,
@@ -42,7 +33,6 @@ import { MemberMenu } from "@/components/team-editing/member-menu";
 import type { TeamEditing } from "@/components/team-editing/team-editing";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useDayRange } from "@/components/format/use-day-range";
 import { useOverAllocationDetail } from "@/components/team-views/over-allocation";
 import { useOutsidePeriodDetail } from "@/components/team-views/period-flags";
 import { type LayoutNode, NODE_HEIGHT, NODE_WIDTH } from "@/lib/layout/compact-layout";
@@ -52,6 +42,7 @@ import { type Moves, pathToRoot, treeNavigation } from "@/lib/team-tree/navigati
 import { viewportShowing } from "@/lib/team-tree/viewport";
 import { cn } from "@/lib/utils";
 
+import { TREE_CARD_SIZE, TreeCardRows, treeCardClassName, useTreeCardText } from "./tree-card";
 import { useRootFontSize } from "./use-root-font-size";
 
 type CardNode = Node<
@@ -371,39 +362,16 @@ function ControlButton({
 /** A node card: structure and hours, never money (canvas brief, "Tree view"). */
 function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProps<CardNode>) {
   const t = useTranslations("TeamTree");
-  const format = useFormatter();
-  const dayRange = useDayRange();
   const outsideDetail = useOutsidePeriodDetail();
-  const tPeriod = useTranslations("PlannedPeriod");
   const overDetail = useOverAllocationDetail();
-  const tOver = useTranslations("OverAllocation");
   const { select, tooltips, editing, menuFor, setMenuFor } = useContext(CanvasContext);
   const drag = useTeamDrag();
   const { dragged, over } = useDragState();
   const draggable = editing !== null && drag.enabled;
   const dropTarget = over?.kind === "assignment" && over.id === card.id;
   const dragging = dragged?.kind === "assignment" && dragged.id === card.id;
-  const hours = (value: number) => format.number(value, { maximumFractionDigits: 2 });
-  const person = card.person ?? t("openRole");
-  const allocation = format.number(card.allocation / 100, { style: "percent" });
-  const weekly = t("weeklyHours", { hours: hours(card.allocatedWeeklyHours) });
-  const dates = card.dates && dayRange(card.dates.start, card.dates.end);
-  const effective = t("effectiveHours", { hours: hours(card.effectiveHours) });
-  /** The card's notices, in this order: the first takes the share's place, the rest are counted. */
-  const notices = [
-    card.missingRate && { key: "missing-rate", flag: t("missingRate") },
-    card.outsidePeriod && {
-      key: "outside-period",
-      flag: tPeriod("outside"),
-      detail: outsideDetail(card.outsidePeriod),
-    },
-    card.overAllocated && {
-      key: "over-allocated",
-      flag: tOver("flag"),
-      detail: overDetail(card.overAllocated),
-    },
-  ].filter((notice) => !!notice);
-  const PersonIcon = card.person ? UserIcon : UserRoundSearchIcon;
+  const text = useTreeCardText(card);
+  const { person, allocation, weekly, dates } = text;
 
   return (
     <>
@@ -440,99 +408,19 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             aria-haspopup={editing ? "menu" : undefined}
             aria-keyshortcuts={editing ? "Enter" : undefined}
             onFocus={() => select(card.id)}
-            style={{ width: `${NODE_WIDTH}rem`, height: `${NODE_HEIGHT}rem` }}
+            style={TREE_CARD_SIZE}
             className={cn(
-              // E-04: four rows of 1.5 rem, always in the same place, in a card of 15 by 8 rem.
-              "flex cursor-pointer flex-col items-start rounded-lg border bg-card px-4 py-3 text-left text-card-foreground shadow-sm [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
-              card.person === null && "border-2 border-dashed border-muted-foreground",
-              onPath && "border-foreground",
-              selected && "border-2 bg-accent text-accent-foreground",
-              // The drop-target style of the canvas brief ("Drag from bench to canvas").
-              dropTarget && "border-2 border-primary bg-primary/10",
-              dragging && "border-2 border-dashed border-primary",
+              treeCardClassName({
+                openRole: card.person === null,
+                onPath,
+                selected,
+                dropTarget,
+                dragging,
+              }),
+              "cursor-pointer [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
             )}
           >
-            <span
-              data-card-row="role"
-              // Room for the grip and the menu, at the row's end.
-              className={cn("flex h-6 w-full items-center", editing && "pe-12")}
-            >
-              <span className="truncate text-body font-semibold">{card.title}</span>
-            </span>
-            <Pause />
-            <span
-              data-card-row="person"
-              className="flex h-6 w-full items-center gap-1.5 text-small"
-            >
-              <PersonIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              <span className="truncate">{person}</span>
-            </span>
-            <Pause />
-            <span
-              data-card-row="category"
-              className="h-6 w-full truncate text-small leading-6 text-muted-foreground"
-            >
-              {card.category}
-            </span>
-            <Pause />
-            <span
-              data-card-row="figures"
-              className="mt-auto flex h-6 w-full items-center justify-between gap-2 text-caption"
-            >
-              <span className="flex min-w-0 items-center gap-1.5">
-                {notices.map(({ key, flag, detail }, index) => (
-                  <Fragment key={key}>
-                    <span
-                      {...{ [`data-${key}`]: "" }}
-                      className={cn(
-                        "flex min-w-0 items-center gap-1 font-medium text-status-warn-text",
-                        // Only the first fits: the others are counted, and given in the tooltip.
-                        index > 0 && "sr-only",
-                      )}
-                    >
-                      <TriangleAlertIcon aria-hidden className="size-3 shrink-0 text-status-warn" />
-                      <span className="truncate">{flag}</span>
-                    </span>
-                    <Pause />
-                    {detail && (
-                      <>
-                        {/* The card has no room for it: the tooltip shows it. */}
-                        <span className="sr-only">{detail}</span>
-                        <Pause />
-                      </>
-                    )}
-                  </Fragment>
-                ))}
-                {notices.length > 1 && (
-                  <span aria-hidden className="shrink-0 font-medium text-status-warn-text">
-                    {t("moreNotices", { count: notices.length - 1 })}
-                  </span>
-                )}
-                {/* A notice takes the share's place: the card never grows (E-04). */}
-                <span
-                  className={cn(
-                    "text-muted-foreground tabular-nums",
-                    notices.length > 0 && "sr-only",
-                  )}
-                >
-                  {allocation}
-                </span>
-                {/* No room on the card: the tooltip and screen readers have them. */}
-                <Pause />
-                <span className="sr-only">{weekly}</span>
-                {dates && (
-                  <>
-                    <Pause />
-                    <span className="sr-only">{dates}</span>
-                  </>
-                )}
-              </span>
-              <Pause />
-              <span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">
-                <span aria-hidden>{t("hours", { hours: hours(card.effectiveHours) })}</span>
-                <span className="sr-only">{effective}</span>
-              </span>
-            </span>
+            <TreeCardRows card={card} text={text} editing={editing !== null} />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom" container={tooltips} className="max-w-xs">
@@ -546,7 +434,9 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           {card.missingRate && <span className="block">{t("missingRateDetail")}</span>}
           {card.outsidePeriod && <span className="block">{outsideDetail(card.outsidePeriod)}</span>}
           {card.overAllocated && <span className="block">{overDetail(card.overAllocated)}</span>}
-          <span className="block">{t("nominalHours", { hours: hours(card.nominalHours) })}</span>
+          <span className="block">
+            {t("nominalHours", { hours: text.hours(card.nominalHours) })}
+          </span>
         </TooltipContent>
       </Tooltip>
       {draggable && (
@@ -580,11 +470,6 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
       )}
     </>
   );
-}
-
-/** Separates the lines of a card for screen readers, which read it as one name. */
-function Pause() {
-  return <span className="sr-only">, </span>;
 }
 
 /** A report line; the path to the selected node is drawn stronger, on top. */
