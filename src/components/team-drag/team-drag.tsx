@@ -27,8 +27,12 @@ export type DropHandler = {
 type TeamDrag = {
   /** Whether anything takes drops: without it, nothing offers a grip. */
   enabled: boolean;
-  /** Called from a grip's pointerdown; the drag starts once the pointer has moved a little. */
-  start: (event: ReactPointerEvent<HTMLElement>, dragged: Dragged, label: string) => void;
+  /**
+   * Called from a grip's pointerdown; the drag starts once the pointer has moved a little. The
+   * preview is the card's copy that follows the pointer (E-06), held where it was grabbed: the
+   * nearest `data-drag-source` around the grip, or the grip itself, is what was grabbed.
+   */
+  start: (event: ReactPointerEvent<HTMLElement>, dragged: Dragged, preview: ReactNode) => void;
   register: (handler: DropHandler) => () => void;
 };
 
@@ -73,6 +77,20 @@ export function zoneAt(x: number, y: number): DropZone | null {
   return id ? { kind: "assignment", id } : { kind: "canvas" };
 }
 
+const clamp = (share: number) => Math.min(1, Math.max(0, share));
+
+/** Puts the copy under the pointer, at the share of its size where the card was grabbed. */
+function placeGhost(
+  element: HTMLElement | null,
+  pointer: { x: number; y: number },
+  share: { x: number; y: number },
+) {
+  if (!element) return;
+  const x = pointer.x - share.x * element.offsetWidth;
+  const y = pointer.y - share.y * element.offsetHeight;
+  element.style.transform = `translate(${x}px, ${y}px)`;
+}
+
 const sameZone = (a: DropZone | null, b: DropZone | null) =>
   a?.kind === "assignment" ? b?.kind === "assignment" && a.id === b.id : a?.kind === b?.kind;
 
@@ -81,11 +99,13 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
   /** Read at each move and at the drop, so a handler that goes away mid-drag is never called. */
   const handler = useRef<DropHandler | null>(null);
-  const [drag, setDrag] = useState<{ dragged: Dragged; label: string } | null>(null);
+  const [drag, setDrag] = useState<{ dragged: Dragged; preview: ReactNode } | null>(null);
   const [over, setOver] = useState<DropZone | null>(null);
   const ghost = useRef<HTMLDivElement>(null);
   /** Where the pointer is, for the ghost's first frame. */
   const point = useRef({ x: 0, y: 0 });
+  /** Where the card was grabbed, as a share of its width and height: the copy is held there. */
+  const grab = useRef({ x: 0, y: 0 });
   /** Ends the current press or drag; set while one is under way. */
   const stop = useRef<(() => void) | null>(null);
 
@@ -104,7 +124,7 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
     };
   });
 
-  function start(event: ReactPointerEvent<HTMLElement>, dragged: Dragged, label: string) {
+  function start(event: ReactPointerEvent<HTMLElement>, dragged: Dragged, preview: ReactNode) {
     if (!handler.current || !event.isPrimary || event.button !== 0) return;
     // No text selection, and no scrolling or panning under the finger.
     event.preventDefault();
@@ -114,18 +134,22 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
     const origin = { x: event.clientX, y: event.clientY };
     let started = false;
     let zone: DropZone | null = null;
-
-    const place = () => {
-      const { x, y } = point.current;
-      if (ghost.current) ghost.current.style.transform = `translate(${x + 8}px, ${y + 8}px)`;
+    // A share, not pixels: a card on a zoomed canvas is drawn larger or smaller than its copy.
+    const source = event.currentTarget.closest("[data-drag-source]") ?? event.currentTarget;
+    const rect = source.getBoundingClientRect();
+    grab.current = {
+      x: rect.width > 0 ? clamp((origin.x - rect.left) / rect.width) : 0,
+      y: rect.height > 0 ? clamp((origin.y - rect.top) / rect.height) : 0,
     };
+
+    const place = () => placeGhost(ghost.current, point.current, grab.current);
     const onMove = (move: PointerEvent) => {
       if (move.pointerId !== pointerId) return;
       point.current = { x: move.clientX, y: move.clientY };
       if (!started) {
         if (Math.hypot(move.clientX - origin.x, move.clientY - origin.y) < THRESHOLD_PX) return;
         started = true;
-        setDrag({ dragged, label });
+        setDrag({ dragged, preview });
       }
       place();
       const at = zoneAt(move.clientX, move.clientY);
@@ -178,20 +202,19 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
       </DragStateContext>
       {drag &&
         createPortal(
-          // What is being dragged, under the pointer. The drop's announcement is what a screen
-          // reader hears.
+          // A copy of what is being dragged, held where it was grabbed (E-06). The drop's
+          // announcement is what a screen reader hears.
           <div
             ref={(element) => {
               ghost.current = element;
-              if (!element) return;
-              const { x, y } = point.current;
-              element.style.transform = `translate(${x + 8}px, ${y + 8}px)`;
+              placeGhost(element, point.current, grab.current);
             }}
             aria-hidden
+            inert
             data-drag-ghost=""
-            className="pointer-events-none fixed top-0 left-0 z-overlay max-w-48 truncate rounded-md border bg-card px-2 py-1 text-body font-medium text-card-foreground shadow-md"
+            className="pointer-events-none fixed top-0 left-0 z-overlay text-card-foreground"
           >
-            {drag.label}
+            {drag.preview}
           </div>,
           document.body,
         )}

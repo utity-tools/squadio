@@ -133,6 +133,26 @@ describe("dragging from the bench", () => {
     expect(node("Role 4")).not.toHaveAttribute("data-drop-target");
   });
 
+  it("carries a copy of the card, and leaves its place an empty dashed gap (E-06)", () => {
+    renderPage();
+
+    drag(benchCard("Person 2"), node("Role 4"), { drop: false });
+    const copy = document.querySelector("[data-drag-ghost] > *")!;
+    // The card's own shape and rows, lifted.
+    expect(copy).toHaveClass("w-60", "h-28", "shadow-lg");
+    expect(copy).toHaveTextContent("Person 2");
+    expect(copy).toHaveTextContent("Senior Developer");
+    expect(copy.querySelectorAll("[data-week-bar]")).toHaveLength(12);
+    // Nothing in it is a control: it only follows the pointer.
+    expect(copy.querySelector("button, [tabindex]")).toBeNull();
+    // Its place keeps the card's size, dashed, with nothing in it.
+    expect(benchCard("Person 2")).toHaveAttribute("data-drag-gap");
+    expect(benchCard("Person 2")).toHaveClass("border-dashed", "[&>*]:invisible");
+
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+    expect(benchCard("Person 2")).not.toHaveAttribute("data-drag-gap");
+  });
+
   it("cancels with Escape", () => {
     const { store } = renderPage();
 
@@ -245,7 +265,7 @@ describe("dragging an open role from the bench", () => {
     expect(document.querySelector("[data-drag-ghost]")).toHaveTextContent(
       "Vacante (Project Manager)",
     );
-    expect(openRoleCard("Project Manager").className).toContain("border-primary");
+    expect(openRoleCard("Project Manager")).toHaveAttribute("data-drag-gap");
     fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
   });
 });
@@ -267,6 +287,25 @@ describe("dragging inside the tree", () => {
 
     const designer = store.getState().history.team.find((member) => member.id === seatId(4));
     expect(designer?.reportsTo).toBeNull();
+  });
+
+  it("carries a copy of the tree card, and leaves its gap dashed and empty (E-06)", () => {
+    renderPage();
+
+    drag(gripOf(node("Role 4"))!, node("Role 2"), { drop: false });
+    const copy = document.querySelector<HTMLElement>("[data-drag-ghost] > *")!;
+    // In rem, as the layout places the cards (E-04).
+    expect(copy.style).toMatchObject({ width: "15rem", height: "8rem" });
+    expect(copy).toHaveClass("shadow-lg");
+    expect(copy).toHaveTextContent("Role 4");
+    expect(copy.querySelector("button, [tabindex]")).toBeNull();
+    expect(node("Role 4")).toHaveAttribute("data-drag-gap");
+    expect(node("Role 4")).toHaveClass("border-dashed", "[&>*]:invisible");
+    // The grip and the menu leave with the rest.
+    expect(gripOf(node("Role 4"))).toHaveClass("invisible");
+
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+    expect(node("Role 4")).not.toHaveAttribute("data-drag-gap");
   });
 
   it("takes no step, and highlights nothing, over its own report", () => {
