@@ -389,7 +389,20 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
   const weekly = t("weeklyHours", { hours: hours(card.allocatedWeeklyHours) });
   const dates = card.dates && dayRange(card.dates.start, card.dates.end);
   const effective = t("effectiveHours", { hours: hours(card.effectiveHours) });
-  const schedule = [allocation, weekly, ...(dates ? [dates] : [])];
+  /** The card's notices, in this order: the first takes the share's place, the rest are counted. */
+  const notices = [
+    card.missingRate && { key: "missing-rate", flag: t("missingRate") },
+    card.outsidePeriod && {
+      key: "outside-period",
+      flag: tPeriod("outside"),
+      detail: outsideDetail(card.outsidePeriod),
+    },
+    card.overAllocated && {
+      key: "over-allocated",
+      flag: tOver("flag"),
+      detail: overDetail(card.overAllocated),
+    },
+  ].filter((notice) => !!notice);
   const PersonIcon = card.person ? UserIcon : UserRoundSearchIcon;
 
   return (
@@ -429,80 +442,96 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             onFocus={() => select(card.id)}
             style={{ width: `${NODE_WIDTH}rem`, height: `${NODE_HEIGHT}rem` }}
             className={cn(
-              "flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border bg-card p-2 text-left text-card-foreground shadow-sm [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
+              // E-04: four rows of 1.5 rem, always in the same place, in a card of 15 by 8 rem.
+              "flex cursor-pointer flex-col items-start rounded-lg border bg-card px-4 py-3 text-left text-card-foreground shadow-sm [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
               card.person === null && "border-2 border-dashed border-muted-foreground",
               onPath && "border-foreground",
               selected && "border-2 bg-accent text-accent-foreground",
-              draggable && "ps-6",
               // The drop-target style of the canvas brief ("Drag from bench to canvas").
               dropTarget && "border-2 border-primary bg-primary/10",
               dragging && "border-2 border-dashed border-primary",
             )}
           >
             <span
-              className={cn("w-full truncate text-body leading-5 font-semibold", editing && "pe-6")}
+              data-card-row="role"
+              // Room for the grip and the menu, at the row's end.
+              className={cn("flex h-6 w-full items-center", editing && "pe-12")}
             >
-              {card.title}
+              <span className="truncate text-body font-semibold">{card.title}</span>
             </span>
             <Pause />
-            <span className="flex w-full items-center gap-1 text-body leading-5">
-              <PersonIcon aria-hidden className="size-4 shrink-0" />
+            <span
+              data-card-row="person"
+              className="flex h-6 w-full items-center gap-1.5 text-small"
+            >
+              <PersonIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{person}</span>
             </span>
             <Pause />
-            <span className="flex w-full items-center gap-1.5 text-caption leading-4">
-              <span className="min-w-0 truncate rounded-sm border px-1.5">{card.category}</span>
-              {card.missingRate && (
-                <>
-                  <Pause />
-                  <span data-missing-rate="" className="flex shrink-0 items-center gap-0.5">
-                    <TriangleAlertIcon aria-hidden className="size-4 text-status-warn" />
-                    {t("missingRate")}
-                  </span>
-                </>
-              )}
-              {card.outsidePeriod && (
-                <>
-                  <Pause />
-                  <span data-outside-period="" className="flex shrink-0 items-center gap-0.5">
-                    <TriangleAlertIcon aria-hidden className="size-4 text-status-warn" />
-                    {tPeriod("outside")}
-                  </span>
-                  <Pause />
-                  {/* The card has no room for it: the tooltip shows it. */}
-                  <span className="sr-only">{outsideDetail(card.outsidePeriod)}</span>
-                </>
-              )}
-              {card.overAllocated && (
-                <>
-                  <Pause />
-                  <span data-over-allocated="" className="flex shrink-0 items-center gap-0.5">
-                    <TriangleAlertIcon aria-hidden className="size-4 text-status-bad" />
-                    {tOver("flag")}
-                  </span>
-                  <Pause />
-                  {/* The card has no room for it: the tooltip shows it. */}
-                  <span className="sr-only">{overDetail(card.overAllocated)}</span>
-                </>
-              )}
+            <span
+              data-card-row="category"
+              className="h-6 w-full truncate text-small leading-6 text-muted-foreground"
+            >
+              {card.category}
             </span>
             <Pause />
-            <span className="w-full truncate text-caption leading-4 text-muted-foreground">
-              {schedule.map((part, index) => (
-                <Fragment key={index}>
-                  {index > 0 && (
-                    <>
-                      <span aria-hidden> · </span>
-                      <Pause />
-                    </>
+            <span
+              data-card-row="figures"
+              className="mt-auto flex h-6 w-full items-center justify-between gap-2 text-caption"
+            >
+              <span className="flex min-w-0 items-center gap-1.5">
+                {notices.map(({ key, flag, detail }, index) => (
+                  <Fragment key={key}>
+                    <span
+                      {...{ [`data-${key}`]: "" }}
+                      className={cn(
+                        "flex min-w-0 items-center gap-1 font-medium text-status-warn-text",
+                        // Only the first fits: the others are counted, and given in the tooltip.
+                        index > 0 && "sr-only",
+                      )}
+                    >
+                      <TriangleAlertIcon aria-hidden className="size-3 shrink-0 text-status-warn" />
+                      <span className="truncate">{flag}</span>
+                    </span>
+                    <Pause />
+                    {detail && (
+                      <>
+                        {/* The card has no room for it: the tooltip shows it. */}
+                        <span className="sr-only">{detail}</span>
+                        <Pause />
+                      </>
+                    )}
+                  </Fragment>
+                ))}
+                {notices.length > 1 && (
+                  <span aria-hidden className="shrink-0 font-medium text-status-warn-text">
+                    {t("moreNotices", { count: notices.length - 1 })}
+                  </span>
+                )}
+                {/* A notice takes the share's place: the card never grows (E-04). */}
+                <span
+                  className={cn(
+                    "text-muted-foreground tabular-nums",
+                    notices.length > 0 && "sr-only",
                   )}
-                  {part}
-                </Fragment>
-              ))}
-            </span>
-            <Pause />
-            <span className="mt-auto w-full truncate text-caption leading-4 font-medium tabular-nums">
-              {effective}
+                >
+                  {allocation}
+                </span>
+                {/* No room on the card: the tooltip and screen readers have them. */}
+                <Pause />
+                <span className="sr-only">{weekly}</span>
+                {dates && (
+                  <>
+                    <Pause />
+                    <span className="sr-only">{dates}</span>
+                  </>
+                )}
+              </span>
+              <Pause />
+              <span className="shrink-0 font-semibold whitespace-nowrap tabular-nums">
+                <span aria-hidden>{t("hours", { hours: hours(card.effectiveHours) })}</span>
+                <span className="sr-only">{effective}</span>
+              </span>
             </span>
           </button>
         </TooltipTrigger>
@@ -511,6 +540,9 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           <span className="block font-semibold">{card.title}</span>
           <span className="block">{person}</span>
           <span className="block">{card.category}</span>
+          <span className="block">
+            {[allocation, weekly, ...(dates ? [dates] : [])].join(" · ")}
+          </span>
           {card.missingRate && <span className="block">{t("missingRateDetail")}</span>}
           {card.outsidePeriod && <span className="block">{outsideDetail(card.outsidePeriod)}</span>}
           {card.overAllocated && <span className="block">{overDetail(card.overAllocated)}</span>}
@@ -525,7 +557,8 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           onPointerDown={(event) =>
             drag.start(event, { kind: "assignment", id: card.id }, card.title)
           }
-          className="nopan nodrag absolute inset-y-0 start-0 flex w-6 cursor-grab touch-none items-center justify-center text-muted-foreground"
+          // Beside the menu, at the end of the role's row (E-04).
+          className="nopan nodrag absolute end-10 top-3 flex size-6 cursor-grab touch-none items-center justify-center text-muted-foreground"
         >
           <GripVerticalIcon className="size-4" />
         </span>
@@ -542,7 +575,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           }
           trigger="button"
           onTriggerPress={() => select(card.id)}
-          className="absolute end-2 top-2"
+          className="absolute end-3 top-3"
         />
       )}
     </>
