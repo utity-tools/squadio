@@ -16,6 +16,7 @@ import {
 } from "@xyflow/react";
 import { GripVerticalIcon, ScanIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { createPortal } from "react-dom";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -32,6 +33,7 @@ import { useDragState, useTeamDrag } from "@/components/team-drag/team-drag";
 import { MemberMenu } from "@/components/team-editing/member-menu";
 import type { TeamEditing } from "@/components/team-editing/team-editing";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOverAllocationDetail } from "@/components/team-views/over-allocation";
 import { useOutsidePeriodDetail } from "@/components/team-views/period-flags";
@@ -140,7 +142,7 @@ function Canvas({
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const instructions = useId();
   const flow = useReactFlow();
-  const { over } = useDragState();
+  const { dragged, over, caption } = useDragState();
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
   const zoomLevel = useStore((state) => state.transform[2]);
   /** The layout is in rem: the canvas is in pixels, as many to the rem as the reader's font. */
@@ -186,6 +188,13 @@ function Canvas({
     // The lines repeat what the arrow keys tell; the table view is the one for screen readers.
     domAttributes: { "aria-hidden": true },
   }));
+
+  const overCard = over?.kind === "assignment" ? cardOf.get(over.id) : undefined;
+  const dropOutcome = overCard
+    ? t("dropReportsTo", { name: overCard.person ?? overCard.title })
+    : over?.kind === "canvas" && dragged
+      ? t(dragged.kind === "assignment" ? "dropLeads" : "dropJoins")
+      : null;
 
   function select(id: string) {
     onSelect(id);
@@ -349,6 +358,8 @@ function Canvas({
           {zoomTools}
         </Panel>
       </ReactFlow>
+      {/* E-06: what the drop would do, on the copy carried, which covers the destination. */}
+      {caption && dropOutcome && createPortal(<DropChip>{dropOutcome}</DropChip>, caption)}
     </CanvasContext>
   );
 }
@@ -385,10 +396,12 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
   const overDetail = useOverAllocationDetail();
   const { select, tooltips, editing, menuFor, setMenuFor } = useContext(CanvasContext);
   const drag = useTeamDrag();
-  const { dragged, over } = useDragState();
+  const { dragged, over, canDrop } = useDragState();
   const draggable = editing !== null && drag.enabled;
   const dropTarget = over?.kind === "assignment" && over.id === card.id;
   const dragging = dragged?.kind === "assignment" && dragged.id === card.id;
+  // E-06: while a drag goes on, the cards it cannot go to say so; its own gap is not one of them.
+  const blocked = dragged !== null && !dragging && !canDrop({ kind: "assignment", id: card.id });
   const text = useTreeCardText(card);
   const { person, allocation, weekly, dates } = text;
 
@@ -414,7 +427,8 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
         isConnectable={false}
         className="invisible"
       />
-      <Tooltip>
+      {/* No card's tooltip while a drag goes on: the copy carried and its chip say enough. */}
+      <Tooltip open={dragged !== null ? false : undefined}>
         <TooltipTrigger asChild>
           <button
             type="button"
@@ -423,6 +437,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             data-on-path={onPath ? "" : undefined}
             data-drop-target={dropTarget ? "" : undefined}
             data-drag-gap={dragging ? "" : undefined}
+            data-drop-blocked={blocked ? "" : undefined}
             tabIndex={tabbable ? 0 : -1}
             aria-current={selected || undefined}
             aria-haspopup={editing ? "menu" : undefined}
@@ -435,6 +450,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
                 onPath,
                 selected,
                 dropTarget,
+                blocked,
                 gap: dragging,
               }),
               "cursor-pointer [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
@@ -492,6 +508,17 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
         />
       )}
     </>
+  );
+}
+
+/**
+ * What a drop will do (E-06), for the eye: the drop's announcement is what a screen reader hears.
+ */
+function DropChip({ children }: { children: ReactNode }) {
+  return (
+    <Chip tone="chosen" aria-hidden data-drop-chip="" className="shadow-sm">
+      {children}
+    </Chip>
   );
 }
 
