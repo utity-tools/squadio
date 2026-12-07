@@ -2,7 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import {
-  ChevronRightIcon,
   EllipsisIcon,
   GripVerticalIcon,
   LockIcon,
@@ -19,8 +18,6 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DecisionBox } from "@/components/ui/decision-box";
 import { Chip } from "@/components/ui/chip";
-import { InfoTip } from "@/components/ui/info-tip";
-import { LineTabs } from "@/components/ui/line-tabs";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import {
   TREE_CARD_SIZE,
@@ -32,14 +29,16 @@ import {
 } from "@/components/team-tree/tree-card";
 import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { Bench } from "@/components/bench/bench";
+import { SummaryHeadline, SummaryLedger } from "@/components/summary/summary-ledger";
+import type { Amount, Ledger } from "@/lib/summary/summary";
 import { DuplicateButton } from "@/components/scenario/duplicate-scenario";
 import { HistoryControls } from "@/components/scenario/history-controls";
 import { SaveStateText } from "@/components/scenario/save-status";
 import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
+import { ScenarioCardView } from "@/components/scenario/scenario-card";
 import { ScenarioBar } from "@/components/scenario/scenario-shell";
 import { ScenarioStateChip } from "@/components/scenario/scenario-state-chip";
 import { Doc, Sample } from "./doc";
-import { useFigures } from "./figures";
 import { BASIS, id as memberId, save } from "./team-member";
 
 const useSay = () => useTranslations("DesignSystem.samples.editor");
@@ -300,144 +299,114 @@ export function Drag() {
   );
 }
 
-function MarginBar({ margin, target }: { margin: number; target: number }) {
-  const t = useSay();
-  const f = useFigures();
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="relative h-2">
-        <div className="flex h-2 overflow-hidden rounded-full bg-muted">
-          <span className="bg-muted-foreground" style={{ width: `${100 - margin}%` }} />
-          <span
-            className={margin >= target ? "bg-status-ok" : "bg-status-warn"}
-            style={{ width: `${margin}%` }}
-          />
-        </div>
-        <span
-          aria-hidden
-          className="absolute -inset-y-1 w-0.5 bg-foreground"
-          style={{ left: `${100 - target}%` }}
-        />
-      </div>
-      <p className="flex justify-between text-caption text-muted-foreground tabular-nums">
-        <span>{t("cost", { percent: f.percent(100 - margin) })}</span>
-        <span>{t("target", { percent: f.percent(target) })}</span>
-      </p>
-    </div>
-  );
-}
+// ---------------------------------------------------------------- the result
 
-function Headline({ state }: { state: "ok" | "warn" | "pending" }) {
-  const t = useSay();
-  const f = useFigures();
-  return (
-    <div className="flex h-48 flex-col gap-3 rounded-lg border p-4">
-      <p className="text-small text-muted-foreground">
-        <InfoTip
-          label={t("whatItIsNetMargin")}
-          title={t("netMargin")}
-          formula={t("revenueTotalCost")}
-        >
-          {t("whatIsLeftAfterAll")}
-        </InfoTip>
-        {t("netMargin")}
-      </p>
-      <div className="flex flex-col items-start gap-1">
-        <span className="text-page font-semibold whitespace-nowrap tabular-nums">
-          {state === "pending"
-            ? t("pending")
-            : state === "ok"
-              ? f.margin(38000, 31.7)
-              : f.margin(12600, 10.5)}
-        </span>
-        {state === "pending" ? (
-          <Chip tone="pending">{t("twoCostsAreMissing")}</Chip>
-        ) : (
-          <Chip tone={state}>{state === "ok" ? t("onTarget") : t("belowTarget")}</Chip>
-        )}
-      </div>
-      <div className="mt-auto">
-        {state === "pending" ? (
-          <a href="#result" className="text-small underline underline-offset-4">
-            {t("completeSeniorAndJunior")}
-          </a>
-        ) : (
-          <MarginBar margin={state === "ok" ? 31.7 : 10.5} target={25} />
-        )}
-      </div>
-    </div>
-  );
-}
+const SENIOR = "Senior Developer";
+const JUNIOR = "Junior Developer";
 
-function Lines() {
-  const t = useSay();
-  const f = useFigures();
-  const lines = [
-    [t("revenue"), f.euros(120000), false],
-    [t("staffCost"), f.change(-68000), false],
-    [t("extraCosts"), f.change(-4000), false],
-    [t("overheadAndBuffer"), f.change(-10000), false],
-    [t("netMargin"), f.euros(38000), true],
-  ] as const;
-  return (
-    <dl className="divide-y rounded-lg border text-small">
-      {lines.map(([name, value, total]) => (
-        <div
-          key={name}
-          className={cn("flex justify-between gap-4 px-4 py-3", total && "bg-muted font-semibold")}
-        >
-          <dt>{name}</dt>
-          <dd className="whitespace-nowrap tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+/** Synthetic: a fixed price of 120.000 €, 38.000 € left at a 25 % target. */
+const ON_TARGET: Ledger = {
+  headline: {
+    netMarginCents: 3_800_000,
+    netMarginBasisPoints: 3167,
+    status: "green",
+    targetMarginBasisPoints: 2500,
+  },
+  figures: {
+    revenueCents: 12_000_000,
+    totalCostCents: 8_200_000,
+    effectiveRateCents: 6452,
+    effectiveHours: 1860,
+  },
+  lines: [
+    { key: "revenue", cents: 12_000_000 },
+    { key: "staffCost", cents: 6_800_000, effectiveHours: 1860 },
+    { key: "extraCost", id: "cloud", label: "Cloud", kind: "recurring", cents: 400_000 },
+    { key: "directCost", cents: 7_200_000 },
+    { key: "directMargin", cents: 4_800_000, basisPoints: 4000 },
+    { key: "overhead", cents: 600_000, basisPoints: 500 },
+    { key: "buffer", cents: 400_000, basisPoints: 333 },
+    { key: "totalCost", cents: 8_200_000 },
+    { key: "netMargin", cents: 3_800_000, basisPoints: 3167 },
+  ],
+  categories: [
+    {
+      categoryId: "senior",
+      name: SENIOR,
+      effectiveHours: 1240,
+      costPerHourCents: 3871,
+      costCents: 4_800_000,
+      activePeople: null,
+    },
+    {
+      categoryId: "junior",
+      name: JUNIOR,
+      effectiveHours: 620,
+      costPerHourCents: 3226,
+      costCents: 2_000_000,
+      activePeople: null,
+    },
+  ],
+  warnings: [],
+};
+
+const BELOW_TARGET: Ledger = {
+  ...ON_TARGET,
+  headline: {
+    ...ON_TARGET.headline,
+    netMarginCents: 1_260_000,
+    netMarginBasisPoints: 1050,
+    status: "amber",
+  },
+  lines: ON_TARGET.lines.map((line) =>
+    line.key === "netMargin" ? { ...line, cents: 1_260_000, basisPoints: 1050 } : line,
+  ),
+};
+
+const NO_RATES: Exclude<Amount, number> = {
+  state: "undetermined",
+  missing: { categories: [SENIOR, JUNIOR], rates: "cost", price: false, period: false },
+};
+
+/** Synthetic: the same project before Senior and Junior have a cost. */
+const PENDING: Ledger = {
+  ...ON_TARGET,
+  headline: {
+    ...ON_TARGET.headline,
+    netMarginCents: NO_RATES,
+    netMarginBasisPoints: NO_RATES,
+    status: null,
+  },
+  lines: ON_TARGET.lines.map((line) =>
+    line.key === "revenue" || line.key === "extraCost"
+      ? line
+      : line.key === "directMargin" || line.key === "netMargin"
+        ? { ...line, cents: NO_RATES, basisPoints: NO_RATES }
+        : { ...line, cents: NO_RATES },
+  ),
+};
+
+const TEAM = { people: 4, openRoles: 0 };
 
 export function Result() {
   const t = useSay();
-  const f = useFigures();
+  const tSummary = useTranslations("Summary.headline");
+  const named = (sample: string) => `${tSummary("netMargin")} · ${sample}`;
   return (
     <Doc id="result">
+      {/* The app's own result, on synthetic figures. */}
       <div className="grid gap-4 xl:grid-cols-3">
         <Sample name={t("onTarget")}>
-          <Headline state="ok" />
+          <SummaryHeadline ledger={ON_TARGET} name={named(t("onTarget"))} />
         </Sample>
         <Sample name={t("belowTarget")}>
-          <Headline state="warn" />
+          <SummaryHeadline ledger={BELOW_TARGET} name={named(t("belowTarget"))} />
         </Sample>
         <Sample name={t("incomplete")}>
-          <Headline state="pending" />
+          <SummaryHeadline ledger={PENDING} completeHref="#result" name={named(t("incomplete"))} />
         </Sample>
       </div>
-      <div className="grid max-w-form gap-4">
-        <div className="grid grid-cols-3 divide-x rounded-lg border">
-          {(
-            [
-              [t("effectiveRate"), f.rate(64.5)],
-              [t("effectiveHours"), f.hours(1860)],
-              [t("team"), t("fourPeople")],
-            ] as const
-          ).map(([name, value]) => (
-            <div key={name} className="flex min-w-0 flex-col gap-1 px-4 py-3">
-              <span className="text-caption text-muted-foreground">{name}</span>
-              <span className="text-heading font-semibold whitespace-nowrap tabular-nums">
-                {value}
-              </span>
-            </div>
-          ))}
-        </div>
-        <details open className="group">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-sm pb-3 text-body font-semibold pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
-            <ChevronRightIcon
-              aria-hidden
-              className="size-4 transition-transform group-open:rotate-90"
-            />
-            {t("profitAndLoss")}
-          </summary>
-          <Lines />
-        </details>
-      </div>
+      {/* The key figures and the profit and loss: the scenario card's sample shows them whole. */}
     </Doc>
   );
 }
@@ -446,54 +415,32 @@ export function ScenarioPiece() {
   const t = useSay();
   return (
     <Doc id="scenario-card">
-      <div className="flex w-full max-w-standalone flex-col gap-6 rounded-xl border bg-card p-6">
-        <div className="flex flex-col gap-1">
-          <a
-            href="#scenario-card"
-            className="w-fit text-small text-muted-foreground hover:underline"
-          >
-            {t("customerPortal")}
-          </a>
-          <p className="font-heading text-page font-semibold">Plan A</p>
-          <p className="text-small text-muted-foreground">{t("fixedPrice2Feb31")}</p>
-        </div>
-        <DecisionBox
-          tone="ready"
-          title={t("readyToChoose")}
-          detail={t("teamAndCostsComplete")}
-          actions={<Button size="sm">{t("chooseScenario")}</Button>}
-        />
-        <LineTabs
-          label={t("scenarioCard")}
-          tabs={[
-            {
-              value: "r",
-              name: t("result"),
-              content: (
-                <div className="flex flex-col gap-4">
-                  <Headline state="ok" />
-                  <Lines />
-                </div>
-              ),
-            },
-            {
-              value: "h",
-              name: t("history"),
-              count: 2,
-              content: (
-                <p className="text-body text-muted-foreground">{t("theScenariosRevisions")}</p>
-              ),
-            },
-            {
-              value: "d",
-              name: t("details"),
-              content: (
-                <p className="text-body text-muted-foreground">
-                  {t("projectPricingModelAndPeriod")}
-                </p>
-              ),
-            },
-          ]}
+      {/* The app's own card, as wide as the editor's panel. */}
+      <div className="w-full max-w-[20.625rem] rounded-xl border bg-card p-4">
+        <ScenarioCardView
+          project={{
+            id: "sample",
+            name: t("customerPortal"),
+            client: "Demo Client",
+            pricingModel: "fixed",
+            plannedPeriod: null,
+            description: null,
+          }}
+          scenario={{ name: "Plan A", chosen: false, otherChosen: null }}
+          span={{ start: "2027-02-02", end: "2027-03-31", workingDays: 42 }}
+          decision={
+            <DecisionBox
+              tone="ready"
+              title={t("readyToChoose")}
+              detail={t("teamAndCostsComplete")}
+              actions={<Button size="sm">{t("chooseScenario")}</Button>}
+            />
+          }
+          result={
+            <SummaryLedger ledger={ON_TARGET} team={TEAM} pricingModel="fixed" heading="hidden" />
+          }
+          history={<p className="text-body text-muted-foreground">{t("theScenariosRevisions")}</p>}
+          historyCount={2}
         />
       </div>
     </Doc>
