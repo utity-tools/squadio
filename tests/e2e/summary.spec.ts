@@ -36,9 +36,10 @@ test("the rail leads with the net margin, its status and the key figures", async
   await expect(headline).toContainText(figure("63.356 €"));
   await expect(headline).toContainText(figure("31,7 %"));
   await expect(headline.getByText("En objetivo")).toBeVisible();
-  await expect(headline).toContainText(figure("objetivo 25 %"));
+  // The bar's legend says the cost and the target (E-03); a complete result needs no count.
   await expect(headline).toContainText(figure("Coste total 68,3 %"));
-  await expect(rail(page).getByText("Completo · 9 de 9 líneas")).toBeVisible();
+  await expect(headline).toContainText(figure("Objetivo 25 %"));
+  await expect(rail(page).getByText(/^Completo ·/)).toHaveCount(0);
 
   const figures = region(page, "Cifras clave").getByRole("definition");
   await expect(figures).toHaveText([figure("84,04 €/h"), figure("2379,92 h"), "3 + 1 vacante"]);

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { InfoTip } from "@/components/ui/info-tip";
 import { typographicMinus } from "@/lib/format/typographic-minus";
 import type { Amount } from "@/lib/summary/summary";
+import { cn } from "@/lib/utils";
 
 // Shared by both summaries, with and without rate access: formats only, never data.
 
@@ -107,13 +108,15 @@ export function Figure({
   term,
   info,
   children,
+  className,
 }: {
   term: string;
   info?: InfoTerm;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className={cn("flex flex-col gap-0.5", className)}>
       <dt className="text-caption whitespace-nowrap text-muted-foreground">
         {info && <TermInfo term={info} name={term} />}
         {term}

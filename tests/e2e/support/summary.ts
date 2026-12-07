@@ -6,9 +6,11 @@ import { type Page, expect } from "@playwright/test";
 /** Opens the summary rail's «Ver desglose», so its folded lines can be read. */
 export async function openBreakdown(page: Page) {
   const label = page.getByText(/^Ver desglose \(\d+ líneas?\)$/);
+  // Its own fold, not «Cuenta de resultados», which holds it.
   const details = page
     .getByRole("complementary", { name: "Resumen" })
-    .locator("details", { has: label });
+    .locator("details", { has: label })
+    .last();
   if ((await details.getAttribute("open")) === null) await label.click();
   await expect(details).toHaveAttribute("open", "");
 }

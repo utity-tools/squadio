@@ -46,10 +46,15 @@ describe("ScenarioSummary", () => {
       },
       extraCosts: [],
     };
-    renderWithIntl(<ScenarioSummary scenario={scenario} />);
+    renderWithIntl(<ScenarioSummary scenario={scenario} completeHref="/projects/p1#costs" />);
 
     expect(screen.getByRole("region", { name: "Margen neto" })).toBeInTheDocument();
     expect(screen.getByText("3 + 1 vacante")).toBeInTheDocument();
+    // A pending result says where to complete it (E-03).
+    expect(screen.getByRole("link", { name: "Completar en el proyecto" })).toHaveAttribute(
+      "href",
+      "/projects/p1#costs",
+    );
   });
 
   describe("without a team", () => {

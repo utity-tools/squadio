@@ -186,7 +186,16 @@ export default async function ScenarioPage({
                   }
                 />
               }
-              result={<LiveScenarioSummary />}
+              result={
+                <LiveScenarioSummary
+                  // Costs and the price are completed on the project, by a member who edits.
+                  completeHref={
+                    memberContext && !readOnly
+                      ? `/projects/${scenario.project.id}${accessQuery}#costs`
+                      : undefined
+                  }
+                />
+              }
               history={
                 <HistoryTimeline
                   revisions={revisions}

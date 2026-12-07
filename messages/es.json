@@ -1018,12 +1018,12 @@
     "headline": {
       "netMargin": "Margen neto",
       "percentNotApplicable": "Margen % no aplicable. {reason}",
-      "target": "objetivo {percent}",
       "status": {
         "green": "En objetivo",
         "amber": "Bajo objetivo",
         "red": "Pérdidas"
-      }
+      },
+      "complete": "Completar en el proyecto"
     },
     "figures": {
       "title": "Cifras clave",
@@ -1110,13 +1110,11 @@
     },
     "title": "Resultado",
     "completeness": {
-      "complete": "Completo · {determined} de {total} líneas",
       "partial": "Parcial · {determined} de {total} líneas"
     },
     "bar": {
       "cost": "Coste total {percent}",
-      "target": "Objetivo {percent}",
-      "margin": "Margen {percent}"
+      "target": "Objetivo {percent}"
     },
     "info": {
       "label": "Qué es: {term}",

@@ -1018,12 +1018,12 @@
     "headline": {
       "netMargin": "Net margin",
       "percentNotApplicable": "Margin % not applicable. {reason}",
-      "target": "target {percent}",
       "status": {
         "green": "On target",
         "amber": "Below target",
         "red": "Loss"
-      }
+      },
+      "complete": "Complete it in the project"
     },
     "figures": {
       "title": "Key figures",
@@ -1110,13 +1110,11 @@
     },
     "title": "Result",
     "completeness": {
-      "complete": "Complete · {determined} of {total} lines",
       "partial": "Partial · {determined} of {total} lines"
     },
     "bar": {
       "cost": "Total cost {percent}",
-      "target": "Target {percent}",
-      "margin": "Margin {percent}"
+      "target": "Target {percent}"
     },
     "info": {
       "label": "What is: {term}",
