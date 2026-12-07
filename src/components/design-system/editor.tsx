@@ -4,17 +4,15 @@ import { cn } from "@/lib/utils";
 import {
   EllipsisIcon,
   GripVerticalIcon,
-  LockIcon,
   NetworkIcon,
   Rows3Icon,
   ScanIcon,
-  TriangleAlertIcon,
   ZoomInIcon,
   ZoomOutIcon,
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DecisionBox } from "@/components/ui/decision-box";
 import { Chip } from "@/components/ui/chip";
@@ -29,6 +27,8 @@ import {
 } from "@/components/team-tree/tree-card";
 import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { Bench } from "@/components/bench/bench";
+import { TeamNotices } from "@/components/team-views/team-notices";
+import type { TeamNotice } from "@/lib/scenarios/team-notices";
 import { SummaryHeadline, SummaryLedger } from "@/components/summary/summary-ledger";
 import type { Amount, Ledger } from "@/lib/summary/summary";
 import { DuplicateButton } from "@/components/scenario/duplicate-scenario";
@@ -506,64 +506,31 @@ export function Canvas() {
   );
 }
 
-function Notice({
-  tone,
-  icon: Icon,
-  children,
-  action,
-}: {
-  tone: "plain" | "warn" | "bad";
-  icon: LucideIcon;
-  children: ReactNode;
-  action?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex min-h-11 items-center gap-3 border-b px-4 py-1.5 text-small last:border-b-0",
-        tone === "warn" && "tint-warn",
-        tone === "bad" && "tint-bad",
-      )}
-    >
-      <Icon
-        aria-hidden
-        className={cn(
-          "size-4 shrink-0",
-          tone === "plain"
-            ? "text-muted-foreground"
-            : tone === "warn"
-              ? "text-status-warn-text"
-              : "text-status-bad-text",
-        )}
-      />
-      <p className="min-w-0 flex-1">{children}</p>
-      {action && (
-        <Button size="xs" variant="outline">
-          {action}
-        </Button>
-      )}
-    </div>
-  );
-}
-
 export function Notices() {
   const t = useSay();
+  const tNotices = useTranslations("TeamNotices");
   return (
     <Doc id="team-notices">
-      <div className="overflow-hidden rounded-lg border">
-        <Notice tone="bad" icon={TriangleAlertIcon} action={t("complete")}>
-          {t("theCostOfSeniorAnd")}
-        </Notice>
-        <Notice tone="warn" icon={TriangleAlertIcon} action={t("see")}>
-          {t("marcOlivaGoesOver100")}
-        </Notice>
-        <Notice tone="warn" icon={TriangleAlertIcon} action={t("see")}>
-          {t("twoAssignmentsEndAfterThe")}
-        </Notice>
-        <Notice tone="plain" icon={LockIcon} action={t("undoTheChoice")}>
-          {t("teamLockedItShowsThe")}
-        </Notice>
-      </div>
+      {/* The app's own list, on synthetic notices: what blocks, what warns, what informs. */}
+      <TeamNotices
+        notices={SAMPLE_NOTICES}
+        // Named apart from the page's own section.
+        name={`${tNotices("title")} · ${t("noticesSample")}`}
+        projectHref="/design-system/editor"
+        onShow={() => {}}
+        unchoose={
+          <Button size="xs" variant="outline" className="pointer-coarse:min-h-11">
+            {t("undoTheChoice")}
+          </Button>
+        }
+      />
     </Doc>
   );
 }
+
+const SAMPLE_NOTICES: TeamNotice[] = [
+  { kind: "missingRate", tone: "bad", categories: ["Senior", "Junior"], sellRates: false },
+  { kind: "overAllocation", tone: "warn", people: ["Marc Oliva"], weeks: 2, first: "a" },
+  { kind: "outsidePeriod", tone: "warn", count: 2, first: "b" },
+  { kind: "locked", tone: "plain", reason: "revision" },
+];

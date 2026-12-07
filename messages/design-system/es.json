@@ -1197,13 +1197,8 @@
         "zoomIn": "Acercar",
         "zoomOut": "Alejar",
         "seeAll": "Ver todo",
-        "complete": "Completar",
-        "theCostOfSeniorAnd": "Falta el coste de Senior y Junior: no se puede elegir.",
-        "see": "Ver",
-        "marcOlivaGoesOver100": "Marc Oliva pasa del 100 % en 2 semanas.",
-        "twoAssignmentsEndAfterThe": "2 asignaciones acaban después del periodo previsto.",
         "undoTheChoice": "Quitar la elección",
-        "teamLockedItShowsThe": "Equipo bloqueado: muestra la revisión elegida."
+        "noticesSample": "ejemplo"
       },
       "editorTable": {
         "theWholeProject": "Todo el proyecto",

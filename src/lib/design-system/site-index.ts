@@ -102,7 +102,7 @@ export const SITE_PAGES = [
       { id: "drag", code: "E-06", state: "available" },
       { id: "team-table", code: "E-07", state: "inDesign" },
       { id: "canvas-tools", code: "E-08", state: "available" },
-      { id: "team-notices", code: "E-09", state: "inDesign" },
+      { id: "team-notices", code: "E-09", state: "available" },
     ],
   },
   {

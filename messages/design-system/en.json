@@ -1183,13 +1183,8 @@
         "zoomIn": "Zoom in",
         "zoomOut": "Zoom out",
         "seeAll": "See all",
-        "complete": "Complete",
-        "theCostOfSeniorAnd": "The cost of Senior and Junior is missing: it cannot be chosen.",
-        "see": "See",
-        "marcOlivaGoesOver100": "Marc Oliva goes over 100% for 2 weeks.",
-        "twoAssignmentsEndAfterThe": "2 assignments end after the planned period.",
         "undoTheChoice": "Undo the choice",
-        "teamLockedItShowsThe": "Team locked: it shows the chosen revision."
+        "noticesSample": "sample"
       },
       "editorTable": {
         "theWholeProject": "The whole project",
