@@ -10,7 +10,7 @@ import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
 import { Bar } from "./editor";
 import { TeamScreen } from "./editor-table";
-import { Fix } from "./import";
+import { Fix, Progress, Upload } from "./import";
 import { Errors } from "./states";
 import { Member } from "./team-member";
 
@@ -289,6 +289,35 @@ describe("the other samples", () => {
     await user.click(screen.getByRole("radio", { name: "Todo" }));
 
     expect(screen.getByText("Ingresos")).toBeVisible();
+  });
+
+  it("draw the real drop box in its four states, the refused one as an alert", async () => {
+    await renderSite(<Upload />);
+    expect(screen.getByText("Arrastra aquí tu CSV de personas")).toBeVisible();
+    expect(screen.getByText("Suéltalo aquí")).toBeVisible();
+    expect(screen.getByText("personas.csv")).toBeVisible();
+    expect(screen.getByText("14 filas · 4 columnas · separador «;»")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /^No se ha podido leer personas\.xlsxEl archivo no está en UTF-8/,
+    );
+    // The dragged-over box keeps its button, hidden, so nothing moves.
+    expect(screen.getAllByRole("button", { name: "Elegir archivo" })).toHaveLength(2);
+    expect(button("Cambiar archivo")).toBeVisible();
+    expect(button("Elegir otro")).toBeVisible();
+  });
+
+  it("draw the real rail of steps, and its line on phones", async () => {
+    await renderSite(<Progress />);
+    const rail = within(screen.getByRole("group", { name: "Archivos" }));
+    const people = rail.getByRole("list", { name: "Pasos de la importación: Personas" });
+    expect(within(people).getByText("Columnas").closest("li")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(rail.getAllByText(/, hecho$/)).toHaveLength(4);
+    expect(screen.getByTestId("import-position")).toHaveTextContent(
+      "Personas · paso 2 de 3Columnas",
+    );
   });
 
   it("accept a corrected cell", async () => {

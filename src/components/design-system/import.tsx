@@ -2,73 +2,55 @@
 
 import { controlClassName } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { CheckIcon, FileSpreadsheetIcon, TriangleAlertIcon, UploadIcon, XIcon } from "lucide-react";
+import { CheckIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DecisionBox } from "@/components/ui/decision-box";
 import { Select } from "@/components/ui/select";
+import { DropBox } from "@/components/import/drop-box";
+import { ImportPosition, ImportRail } from "@/components/import/import-rail";
+import { MAX_IMPORT_ROWS } from "@/lib/import/csv";
 import { Doc, Sample } from "./doc";
 
 const useSay = () => useTranslations("DesignSystem.samples.import");
-type Say = ReturnType<typeof useSay>;
 
 // ---------------------------------------------------------------- import
 
-const filesOf = (t: Say) =>
-  ({
-    idle: [UploadIcon, t("dragYourCsvFileHere"), t("orChooseItFromYour"), t("chooseFile")],
-    over: [UploadIcon, t("dropItHere"), t("itIsReadInYour"), null],
-    ready: [FileSpreadsheetIcon, t("peopleFile"), t("n14Rows2Kb"), t("changeFile")],
-    bad: [TriangleAlertIcon, t("personasXlsxCouldNotBe"), t("saveItAsCsvAnd"), t("chooseAnother")],
-  }) as const;
-
-function Drop({ state }: { state: keyof ReturnType<typeof filesOf> }) {
-  const t = useSay();
-  const [Icon, title, detail, action] = filesOf(t)[state];
-  return (
-    <div
-      className={cn(
-        "flex h-48 flex-col items-center justify-center gap-3 rounded-lg border px-4 text-center",
-        state === "idle" && "border-dashed border-input",
-        state === "over" && "border-brand-solid tint-brand",
-        state === "bad" && "border-status-bad/50 tint-bad",
-      )}
-    >
-      <Icon
-        aria-hidden
-        className={cn("size-5", state === "bad" ? "text-status-bad-text" : "text-muted-foreground")}
-      />
-      <span className="flex flex-col gap-0.5">
-        <span className="text-body font-semibold">{title}</span>
-        <span className="text-small text-muted-foreground">{detail}</span>
-      </span>
-      <span className="flex h-8 items-center">
-        {action && (
-          <Button size="sm" variant="outline">
-            {action}
-          </Button>
-        )}
-      </span>
-    </div>
-  );
-}
-
+/** The app's drop box in its four states, with the app's own words. */
 export function Upload() {
   const t = useSay();
+  const say = useTranslations("Import");
+  const boxes = [
+    [
+      "idle",
+      t("empty"),
+      say("kinds.people.drop"),
+      say("upload.limits", { rows: MAX_IMPORT_ROWS }),
+      say("upload.choose"),
+    ],
+    ["over", t("dragging"), say("upload.dropHere"), say("upload.readHere"), say("upload.choose")],
+    [
+      "ready",
+      t("ready"),
+      t("peopleFile"),
+      say("upload.fileMeta", { rows: 14, columns: 4, separator: ";" }),
+      say("columns.change"),
+    ],
+    [
+      "bad",
+      t("rejected"),
+      say("upload.refused", { file: t("peopleSheet") }),
+      say("upload.refusals.encoding"),
+      say("upload.chooseAnother"),
+    ],
+  ] as const;
   return (
     <Doc id="upload">
       <div className="grid gap-4 sm:grid-cols-2">
-        {(
-          [
-            ["idle", t("empty")],
-            ["over", t("dragging")],
-            ["ready", t("ready")],
-            ["bad", t("rejected")],
-          ] as const
-        ).map(([state, name]) => (
+        {boxes.map(([state, name, title, detail, action]) => (
           <Sample key={state} name={name}>
-            <Drop state={state} />
+            <DropBox state={state} title={title} detail={detail} action={action} />
           </Sample>
         ))}
       </div>
@@ -76,56 +58,21 @@ export function Upload() {
   );
 }
 
+/** The app's rail, the people file at its columns after the categories, and its phone line. */
 export function Progress() {
   const t = useSay();
-  const steps = [t("file"), t("columns"), t("review")];
   return (
     <Doc id="import-steps">
       <div className="flex flex-wrap gap-8">
         <Sample name={t("rail")}>
-          <div className="w-60 rounded-lg border">
-            {[t("categoriesAndCosts"), t("people")].map((file, at) => (
-              <div key={file} className="flex flex-col gap-2 border-b p-4 last:border-b-0">
-                <p className="text-body font-semibold">{file}</p>
-                {steps.map((step, index) => {
-                  const done = at === 0;
-                  const now = at === 1 && index === 1;
-                  const past = done || (at === 1 && index === 0);
-                  return (
-                    <span
-                      key={step}
-                      aria-current={now ? "step" : undefined}
-                      className={cn(
-                        "flex items-center gap-3 text-small",
-                        now ? "font-semibold" : "text-muted-foreground",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "grid size-6 shrink-0 place-items-center rounded-full border text-caption",
-                          past && "border-transparent tint-ok text-status-ok-text",
-                          now && "border-brand-solid text-brand-text",
-                        )}
-                      >
-                        {past ? (
-                          <CheckIcon role="img" aria-label={t("done")} className="size-4" />
-                        ) : (
-                          index + 1
-                        )}
-                      </span>
-                      {step}
-                    </span>
-                  );
-                })}
-              </div>
-            ))}
+          <div className="w-60">
+            <ImportRail kind="people" step="columns" previousDone />
           </div>
         </Sample>
         <Sample name={t("phone")}>
-          <p className="w-72 rounded-lg border px-4 py-3 text-small">
-            <span className="text-muted-foreground">{t("peopleStep2Of3")}</span>
-            <span className="block text-body font-semibold">{t("columns")}</span>
-          </p>
+          <div className="w-72">
+            <ImportPosition kind="people" step="columns" />
+          </div>
         </Sample>
       </div>
     </Doc>
