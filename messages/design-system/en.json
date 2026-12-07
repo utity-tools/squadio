@@ -1186,24 +1186,6 @@
         "undoTheChoice": "Undo the choice",
         "noticesSample": "sample"
       },
-      "editorTable": {
-        "theWholeProject": "The whole project",
-        "overAllocationFor2Weeks": "Over-allocation for 2 weeks",
-        "oneMar30Jun": "1 Mar – 30 Jun",
-        "theCostIsMissing": "The cost is missing",
-        "actionsOf": "Actions of {name}",
-        "edit": "Edit…",
-        "addAReport": "Add a report…",
-        "moveTo": "Move to…",
-        "removeFromTheTeam": "Remove from the team",
-        "team": "Team",
-        "allocation": "Allocation",
-        "dates": "Dates",
-        "hours": "Hours",
-        "reportsOf": "Reports of {role}",
-        "openRole": "Open role",
-        "threePeople1OpenRole": "3 people · 1 open role"
-      },
       "home": {
         "customerPortal": "Customer portal",
         "clientNorthFixedPrice": "Client North · Fixed price",

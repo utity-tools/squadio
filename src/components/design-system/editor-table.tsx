@@ -1,229 +1,133 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import {
-  ChevronDownIcon,
-  EllipsisIcon,
-  TriangleAlertIcon,
-  UserIcon,
-  UserRoundSearchIcon,
-} from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Doc } from "./doc";
-import { type Figures, useFigures } from "./figures";
 
-const useSay = () => useTranslations("DesignSystem.samples.editorTable");
-type Say = ReturnType<typeof useSay>;
+import type { TeamEditing } from "@/components/team-editing/team-editing";
+import { TeamTable } from "@/components/team-table/team-table";
+import { layoutTeam } from "@/lib/layout/compact-layout";
+import type { TeamAssignment } from "@/lib/scenarios/scenario-view";
+import { assignmentCards } from "@/lib/team-tree/cards";
+
+import { Doc } from "./doc";
 
 // ---------------------------------------------------------------- team table
 
-type MemberRow = {
-  role: string;
-  who: string | null;
-  category: string;
-  level: number;
-  share: number;
-  dates: string;
-  hours: string;
-  flag?: string;
-  reports?: boolean;
-};
+/** Synthetic: a project of 130 working days and the people who staff it. */
+const SPAN = { start: "2027-03-01", end: "2027-08-27", workingDays: 130 };
 
-const teamOf = (t: Say, f: Figures): readonly MemberRow[] => [
+const seat = { weeklyHours: 40, startDate: SPAN.start, endDate: SPAN.end };
+
+const TEAM: TeamAssignment[] = [
   {
-    role: "Project manager",
-    who: "Lucía Ferrer",
-    category: "Project Manager",
-    level: 0,
-    share: 50,
-    dates: t("theWholeProject"),
-    hours: f.hours(900),
-    reports: true,
+    ...seat,
+    id: "pm",
+    projectRole: "Project manager",
+    category: { id: "c-pm", name: "Project Manager" },
+    person: { id: "lucia", name: "Lucía Ferrer" },
+    reportsTo: null,
+    allocation: 50,
   },
   {
-    role: "Tech lead",
-    who: "Marc Oliva",
-    category: "Senior Developer",
-    level: 1,
-    share: 100,
-    dates: t("theWholeProject"),
-    hours: f.hours(1800),
-    flag: t("overAllocationFor2Weeks"),
-    reports: true,
+    ...seat,
+    id: "lead",
+    projectRole: "Tech lead",
+    category: { id: "c-senior", name: "Senior Developer" },
+    person: { id: "marc", name: "Marc Oliva" },
+    reportsTo: "pm",
+    allocation: 100,
   },
   {
-    role: "Frontend",
-    who: "Inés Prado",
-    category: "Frontend Developer",
-    level: 2,
-    share: 60,
-    dates: t("oneMar30Jun"),
-    hours: f.hours(360),
+    ...seat,
+    id: "front",
+    projectRole: "Frontend",
+    category: { id: "c-front", name: "Frontend Developer" },
+    person: { id: "ines", name: "Inés Prado" },
+    reportsTo: "lead",
+    allocation: 60,
+    endDate: "2027-06-30",
   },
   {
-    role: "DevOps",
-    who: null,
-    category: "DevOps Engineer",
-    level: 1,
-    share: 50,
-    dates: t("theWholeProject"),
-    hours: f.hours(900),
-    flag: t("theCostIsMissing"),
+    ...seat,
+    id: "ops",
+    projectRole: "DevOps",
+    category: { id: "c-ops", name: "DevOps Engineer" },
+    person: null,
+    reportsTo: "pm",
+    allocation: 50,
   },
 ];
 
-const TEAM_GRID =
-  "@3xl:grid @3xl:grid-cols-[minmax(0,1fr)_7rem_9rem_7rem_2.5rem] @3xl:items-center @3xl:gap-4";
+/** Each seat's hours, as the engine would count them. */
+const HOURS = [
+  { id: "pm", nominalHours: 520, effectiveHours: 468 },
+  { id: "lead", nominalHours: 1040, effectiveHours: 936 },
+  { id: "front", nominalHours: 408, effectiveHours: 367.2 },
+  { id: "ops", nominalHours: 520, effectiveHours: 468 },
+];
 
-function RowMenu({ name }: { name: string }) {
-  const t = useSay();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button size="icon-sm" variant="ghost" aria-label={t("actionsOf", { name })}>
-          <EllipsisIcon />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem>{t("edit")}</DropdownMenuItem>
-        <DropdownMenuItem>{t("addAReport")}</DropdownMenuItem>
-        <DropdownMenuItem>{t("moveTo")}</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">{t("removeFromTheTeam")}</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
+const LAYOUT = layoutTeam(TEAM);
 
+const CARDS = assignmentCards(TEAM, HOURS, SPAN, {
+  withoutRate: new Set(["c-ops"]),
+  overAllocated: new Map([
+    [
+      "lead",
+      [
+        {
+          start: "2027-03-01",
+          end: "2027-03-07",
+          figure: { percent: 130, over: true, aboveHundred: true },
+          projects: [{ id: "portal", name: "Portal" }],
+        },
+        {
+          start: "2027-03-08",
+          end: "2027-03-14",
+          figure: { percent: 130, over: true, aboveHundred: true },
+          projects: [{ id: "portal", name: "Portal" }],
+        },
+      ],
+    ],
+  ]),
+});
+
+/**
+ * The rows' menus, drawn as the editor draws them; their items do nothing, as the sample has no
+ * team to change.
+ */
+const NO_EDITS: TeamEditing = {
+  add: () => {},
+  addExample: () => {},
+  edit: () => {},
+  move: () => {},
+  canMove: () => true,
+  remove: () => {},
+  nameOf: (id) => TEAM.find((member) => member.id === id)?.projectRole ?? id,
+  focusRequest: null,
+  focusDone: () => {},
+  region: null,
+  memory: () => ({ selected: null, focused: false }),
+  remember: () => {},
+  renameOf: (id) => id,
+};
+
+/** The app's own table, on a synthetic team: a table where it has room, a card per row where not. */
 export function TeamScreen() {
-  const t = useSay();
-  const f = useFigures();
-  const [closed, setClosed] = useState<readonly string[]>([]);
-  // A row hides while any row above it in its branch is closed.
-  const team = teamOf(t, f);
-  const rows = team.filter((row, index) => {
-    let level = row.level;
-    for (let up = index - 1; up >= 0 && level > 0; up--) {
-      const above = team[up];
-      if (!above || above.level >= level) continue;
-      if (closed.includes(above.role)) return false;
-      level = above.level;
-    }
-    return true;
-  });
+  const [selected, setSelected] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  // A fixed team without cycles always lays out.
+  if (!LAYOUT.ok) throw new Error("The sample team has no layout");
   return (
     <Doc id="team-table">
-      <div className="@container overflow-hidden rounded-lg border bg-card">
-        <div
-          aria-hidden
-          className={cn(
-            TEAM_GRID,
-            "border-b bg-muted px-4 py-2 text-small font-medium text-muted-foreground @max-3xl:hidden",
-          )}
-        >
-          <span>{t("team")}</span>
-          <span className="text-end">{t("allocation")}</span>
-          <span>{t("dates")}</span>
-          <span className="text-end">{t("hours")}</span>
-          <span />
-        </div>
-        <ul className="divide-y">
-          {rows.map(({ role, who, category, level, share, dates, hours, flag, reports }) => {
-            const Icon = who ? UserIcon : UserRoundSearchIcon;
-            return (
-              <li
-                key={role}
-                className={cn(
-                  TEAM_GRID,
-                  "flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-subtle",
-                )}
-              >
-                <div
-                  className="flex min-w-0 items-start gap-2 @max-3xl:w-full"
-                  style={{ paddingInlineStart: `${level * 1.5}rem` }}
-                >
-                  {reports ? (
-                    <button
-                      type="button"
-                      aria-expanded={!closed.includes(role)}
-                      aria-label={t("reportsOf", { role })}
-                      onClick={() =>
-                        setClosed(
-                          closed.includes(role)
-                            ? closed.filter((name) => name !== role)
-                            : [...closed, role],
-                        )
-                      }
-                      className="grid size-6 shrink-0 place-items-center rounded-md hover:bg-muted pointer-coarse:size-11"
-                    >
-                      <ChevronDownIcon
-                        aria-hidden
-                        className={cn(
-                          "size-4 transition-transform",
-                          closed.includes(role) && "-rotate-90",
-                        )}
-                      />
-                    </button>
-                  ) : (
-                    <span aria-hidden className="size-6 shrink-0 pointer-coarse:size-11" />
-                  )}
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-body font-semibold">{role}</span>
-                    <span className="flex items-center gap-1.5 text-small text-muted-foreground">
-                      <Icon aria-hidden className="size-4 shrink-0" />
-                      <span className="min-w-0">
-                        {who ?? t("openRole")} · {category}
-                      </span>
-                    </span>
-                    {flag && (
-                      <span className="flex items-center gap-1.5 text-small text-status-warn-text">
-                        <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
-                        {flag}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <span className="text-small tabular-nums @max-3xl:ps-8 @3xl:text-end">
-                  <span className="sr-only">{t("allocation")}: </span>
-                  {f.percent(share)}
-                </span>
-                <span className="text-small text-muted-foreground">
-                  <span className="sr-only">{t("dates")}: </span>
-                  {dates}
-                </span>
-                <span className="text-small font-semibold whitespace-nowrap tabular-nums @3xl:text-end">
-                  <span className="sr-only">{t("hours")}: </span>
-                  {hours}
-                </span>
-                <span className="@max-3xl:ms-auto">
-                  <RowMenu name={role} />
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <div
-          className={cn(
-            TEAM_GRID,
-            "flex flex-wrap justify-between gap-x-4 border-t bg-muted px-4 py-3 text-small font-semibold",
-          )}
-        >
-          <span>{t("threePeople1OpenRole")}</span>
-          <span className="@max-3xl:hidden" />
-          <span className="@max-3xl:hidden" />
-          <span className="whitespace-nowrap tabular-nums @3xl:text-end">{f.hours(3960)}</span>
-          <span className="@max-3xl:hidden" />
-        </div>
-      </div>
+      <TeamTable
+        team={TEAM.map(({ id, reportsTo }) => ({ id, reportsTo }))}
+        nodes={LAYOUT.nodes}
+        cards={CARDS}
+        selected={selected}
+        onSelect={setSelected}
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        editing={NO_EDITS}
+      />
     </Doc>
   );
 }
