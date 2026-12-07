@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Ledger, TeamSummary } from "@/lib/summary/summary";
 import userEvent from "@testing-library/user-event";
@@ -8,6 +8,14 @@ import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
 import { SummaryEmpty, SummaryLedger } from "./summary-ledger";
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 // docs/design/canvas-brief.md, "4. Summary" and "States".
 
@@ -84,14 +92,37 @@ const shownRows = () =>
     .map(plain);
 
 describe("SummaryLedger", () => {
-  it("leads with the net margin, its status as a word and the target", () => {
+  it("leads with the net margin on one line, and its status as a word (E-03)", () => {
     renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
 
     const headline = section("Margen neto");
-    expect(plain(headline)).toContain("54.300 €");
-    expect(plain(headline)).toContain("36,2 %");
+    // The amount and its % never split across lines.
+    const figure = headline.querySelector("[data-part='figure']")!;
+    expect(plain(figure)).toBe("54.300 € · 36,2 %");
+    expect(figure).toHaveClass("whitespace-nowrap");
     expect(within(headline).getByText("En objetivo")).toBeInTheDocument();
-    expect(plain(headline)).toContain("objetivo 25 %");
+    // The target is the bar's, in its legend; nothing beside the chip repeats it.
+    expect(plain(headline)).not.toContain("objetivo 25 %");
+    expect(plain(headline.querySelector("[data-part='legend']")!)).toBe(
+      "Coste total 63,8 %Objetivo 25 %",
+    );
+  });
+
+  it("keeps the headline's height, whatever it says, so the card below never jumps", () => {
+    renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
+
+    expect(section("Margen neto")).toHaveClass("min-h-48");
+  });
+
+  it("sizes the figure to its card, so a large one still fits the narrowest rail on one line", () => {
+    renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
+
+    const headline = section("Margen neto");
+    expect(headline).toHaveClass("@container");
+    expect(headline.querySelector("[data-part='figure']")).toHaveClass(
+      "text-title/tight",
+      "@[18rem]:text-page/tight",
+    );
   });
 
   it.each([
@@ -142,11 +173,11 @@ describe("SummaryLedger", () => {
     );
   });
 
-  it("says the result is complete, counting its lines", () => {
+  it("says nothing of completeness on a complete result: the status says enough", () => {
     renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
 
     expect(screen.getByRole("heading", { level: 2, name: "Resultado" })).not.toHaveClass("sr-only");
-    expect(screen.getByText("Completo · 10 de 10 líneas")).toBeVisible();
+    expect(screen.queryByText(/^Completo ·/)).toBeNull();
   });
 
   it("keeps its heading for screen readers only when told to hide it", () => {
@@ -167,10 +198,9 @@ describe("SummaryLedger", () => {
     expect(part("margin")?.style.width).toBe("36.2%");
     expect(part("target")?.style.left).toBe("75%");
     expect(part("cost")?.parentElement).toHaveAttribute("aria-hidden");
-    const headline = plain(section("Margen neto"));
-    expect(headline).toContain("Coste total 63,8 %");
-    expect(headline).toContain("Objetivo 25 %");
-    expect(headline).toContain("Margen 36,2 %");
+    // Two parts: the figure above already says the margin's %.
+    const legend = plain(section("Margen neto").querySelector("[data-part='legend']")!);
+    expect(legend).toBe("Coste total 63,8 %Objetivo 25 %");
   });
 
   it("marks no target below nothing, though the legend says it", () => {
@@ -205,6 +235,14 @@ describe("SummaryLedger", () => {
     expect(plain(section("Margen neto"))).toContain("Coste total 103,3 %");
   });
 
+  it("draws the key figures as bordered cells, side by side when there is room (E-03)", () => {
+    renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
+
+    const list = section("Cifras clave").querySelector("dl")!;
+    expect(list).toHaveClass("rounded-lg", "border", "divide-y", "@md:grid-cols-3");
+    expect(list.parentElement).toHaveClass("@container");
+  });
+
   it("gives the effective rate, the effective hours and the team as key figures", () => {
     renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
 
@@ -223,6 +261,16 @@ describe("SummaryLedger", () => {
 
     const figures = within(section("Cifras clave"));
     expect(plain(figures.getByText("Equipo").nextElementSibling!)).toBe(words);
+  });
+
+  it("folds the statement under «Cuenta de resultados», open, closing on a shaded total", () => {
+    renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
+
+    const fold = screen.getByText("Cuenta de resultados").closest("details")!;
+    expect(fold).toHaveAttribute("open");
+    expect(fold).toContainElement(section("Cuenta de resultados"));
+    const total = screen.getByRole("rowheader", { name: /^Margen neto/ }).parentElement!;
+    expect(total).toHaveClass("bg-muted");
   });
 
   it("shows revenue, total cost and the net margin at a glance, the rest folded", () => {
@@ -445,8 +493,31 @@ describe("SummaryLedger", () => {
         ),
       ).toBeVisible();
       expect(within(headline).queryByText(/En objetivo|Bajo objetivo|Pérdidas/)).toBeNull();
-      expect(plain(headline)).toContain("objetivo 25 %");
       expect(plain(headline)).not.toContain("€");
+    });
+
+    it("counts what is pending in a chip, and says how to complete it in the bar's place (E-03)", () => {
+      const { container } = renderWithIntl(
+        <SummaryLedger
+          ledger={partial}
+          team={team}
+          pricingModel="fixed"
+          completeHref="/projects/p1#costs"
+        />,
+      );
+
+      const headline = section("Margen neto");
+      expect(within(headline).getByText("Parcial · 1 de 9 líneas")).toBeVisible();
+      expect(container.querySelector("[data-part='legend']")).toBeNull();
+      expect(
+        within(headline).getByRole("link", { name: "Completar en el proyecto" }),
+      ).toHaveAttribute("href", "/projects/p1#costs");
+    });
+
+    it("offers no link to complete where the page gives none, as a viewer's", () => {
+      renderWithIntl(<SummaryLedger ledger={partial} team={team} pricingModel="fixed" />);
+
+      expect(within(section("Margen neto")).queryByRole("link")).toBeNull();
     });
 
     it("shows total cost and the net margin pending at a glance, the breakdown closed", () => {

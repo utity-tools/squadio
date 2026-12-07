@@ -22,10 +22,12 @@ export type ScenarioSummaryProps = {
     );
   /** Whether the «Resultado» heading shows, or is heard only (SummaryLedgerProps). */
   heading?: SummaryLedgerProps["heading"];
+  /** Where a pending result is completed (SummaryLedgerProps). */
+  completeHref?: SummaryLedgerProps["completeHref"];
 };
 
 /** The summary rail: the ledger with rate access, team and hours without it (ADR 0005). */
-export function ScenarioSummary({ scenario, heading }: ScenarioSummaryProps) {
+export function ScenarioSummary({ scenario, heading, completeHref }: ScenarioSummaryProps) {
   const hours = scenario.rateAccess ? scenario.result.hours : scenario.hours;
   const team = teamSummary(scenario.team, hours, scenario.span);
   if (!scenario.rateAccess) return <SummaryHours team={team} />;
@@ -39,6 +41,7 @@ export function ScenarioSummary({ scenario, heading }: ScenarioSummaryProps) {
       team={team}
       pricingModel={pricingModel}
       heading={heading}
+      completeHref={completeHref}
     />
   );
 }

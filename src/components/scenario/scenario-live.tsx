@@ -52,7 +52,10 @@ export function LiveScenarioTeam() {
   );
 }
 
-export function LiveScenarioSummary() {
+/** `completeHref`: where a pending result is completed, for a member who can edit it. */
+export function LiveScenarioSummary({ completeHref }: { completeHref?: string }) {
   // The card's «Resultado» tab names the rail on screen; its heading stays for screen readers.
-  return <ScenarioSummary scenario={useScenarioView()} heading="hidden" />;
+  return (
+    <ScenarioSummary scenario={useScenarioView()} heading="hidden" completeHref={completeHref} />
+  );
 }

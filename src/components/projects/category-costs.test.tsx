@@ -85,6 +85,17 @@ describe("CategoryCosts", () => {
     );
   });
 
+  it("is where a pending result's link leads (E-03), and opens when it is", () => {
+    window.location.hash = "#costs";
+    try {
+      render();
+      expect(fold().closest("section")).toHaveAttribute("id", "costs");
+      expect(fold()).toHaveAttribute("open");
+    } finally {
+      window.location.hash = "";
+    }
+  });
+
   it("folds under its title, which counts what needs attention", async () => {
     render();
     const summary = fold().querySelector("summary")!;

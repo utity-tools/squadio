@@ -1,9 +1,9 @@
-import { CheckIcon, ChevronRightIcon, CircleDashedIcon, TriangleAlertIcon } from "lucide-react";
+import { ChevronRightIcon, TriangleAlertIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, useId } from "react";
 
 import { Chip } from "@/components/ui/chip";
-import { Kpi } from "@/components/ui/panel";
+import { Link } from "@/i18n/navigation";
 import type { OpenScenario } from "@/lib/scenarios/scenario-view";
 import {
   type Amount,
@@ -39,6 +39,11 @@ export type SummaryLedgerProps = {
    * something else names the rail on screen, as the scenario card's tab does.
    */
   heading?: "visible" | "hidden";
+  /**
+   * Where a pending result is completed, the project's costs and price, offered in the bar's place
+   * (E-03). None where the page offers no editing, as a viewer's.
+   */
+  completeHref?: string;
 };
 
 type PricingModel = OpenScenario["project"]["pricingModel"];
@@ -56,6 +61,7 @@ export function SummaryLedger({
   team,
   pricingModel,
   heading = "visible",
+  completeHref,
 }: SummaryLedgerProps) {
   const t = useTranslations("Summary");
   const { hours, rate } = useSummaryFormat();
@@ -63,24 +69,21 @@ export function SummaryLedger({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className={headingClass(heading)}>{t("title")}</h2>
-        <Completeness ledger={ledger} />
-      </div>
+      <h2 className={headingClass(heading)}>{t("title")}</h2>
       {ledger.warnings.length > 0 && <SummaryWarnings warnings={ledger.warnings} />}
 
-      <Headline ledger={ledger} />
+      <Headline ledger={ledger} completeHref={completeHref} />
 
-      <section aria-label={t("figures.title")}>
-        {/* Each figure keeps to one line: one that does not fit moves down whole. */}
-        <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2 rounded-lg bg-muted p-3">
-          <Figure term={t("figures.effectiveRate")} info="effectiveRate">
+      {/* Side by side where the three fit, as in a wide panel; else one under the other. */}
+      <section aria-label={t("figures.title")} className="@container">
+        <dl className="grid divide-y rounded-lg border @md:grid-cols-3 @md:divide-x @md:divide-y-0">
+          <Figure term={t("figures.effectiveRate")} info="effectiveRate" className={CELL}>
             <Value amount={figures.effectiveRateCents} format={rate} counts />
           </Figure>
-          <Figure term={t("figures.effectiveHours")} info="effectiveHours">
+          <Figure term={t("figures.effectiveHours")} info="effectiveHours" className={CELL}>
             <CountUp value={figures.effectiveHours} format={hours} />
           </Figure>
-          <Figure term={t("figures.team")}>
+          <Figure term={t("figures.team")} className={CELL}>
             {t("figures.teamValue", { people: team.people, openRoles: team.openRoles })}
           </Figure>
         </dl>
@@ -155,32 +158,19 @@ export function SummaryEmpty({
   );
 }
 
+/** A key figure's cell, in the bordered row of three. */
+const CELL = "min-w-0 px-4 py-3";
+
 /** The rail's «Resultado» heading: on screen, or heard only. */
 const headingClass = (heading: NonNullable<SummaryLedgerProps["heading"]>) =>
   heading === "hidden" ? "sr-only" : "text-heading font-semibold";
 
-/** "Complete · 9 of 9 lines", or "Partial · 6 of 9 lines" while some line is pending. */
-function Completeness({ ledger }: { ledger: Ledger }) {
-  const t = useTranslations("Summary.completeness");
-  const { determined, total } = completeness(ledger);
-  const done = determined === total;
-  const Icon = done ? CheckIcon : CircleDashedIcon;
-
-  return (
-    <p
-      className={cn(
-        "flex items-center gap-1.5 text-caption",
-        done ? "text-status-ok-text" : "text-status-warn-text",
-      )}
-    >
-      <Icon aria-hidden className="size-4 shrink-0" />
-      {t(done ? "complete" : "partial", { determined, total })}
-    </p>
-  );
-}
-
-/** The net margin, its status against the target, and the bar that splits revenue. */
-function Headline({ ledger }: { ledger: Ledger }) {
+/**
+ * The net margin as one figure, its status, and the bar against the target at its foot (E-03).
+ * Pending, «Pendiente» takes the figure's place, a chip counts the lines determined, and the bar's
+ * place says what is missing and where to complete it. Its height holds, whatever it says.
+ */
+function Headline({ ledger, completeHref }: { ledger: Ledger; completeHref?: string }) {
   const t = useTranslations("Summary");
   const { euros, percent } = useSummaryFormat();
   const whyNoAmount = useWhyNoAmount();
@@ -188,53 +178,70 @@ function Headline({ ledger }: { ledger: Ledger }) {
   const cents = headline.netMarginCents;
   const basisPoints = headline.netMarginBasisPoints;
   const bar = marginBar(ledger);
+  const { determined, total } = completeness(ledger);
 
   return (
     // The page's live region says the new margin (ScenarioAnnouncer), never the count.
-    <section aria-label={t("headline.netMargin")}>
-      <Kpi
-        label={
-          <span className="whitespace-nowrap">
-            <TermInfo term="netMargin" name={t("headline.netMargin")} />
-            {t("headline.netMargin")}
-          </span>
-        }
-        pending={typeof cents !== "number"}
-        value={
-          typeof cents === "number" ? (
-            <span className="flex flex-wrap items-baseline gap-x-3">
+    <section
+      aria-label={t("headline.netMargin")}
+      className="@container flex min-h-48 flex-col gap-3 rounded-lg border bg-card p-4"
+    >
+      <p className="text-small whitespace-nowrap text-muted-foreground">
+        <TermInfo term="netMargin" name={t("headline.netMargin")} />
+        {t("headline.netMargin")}
+      </p>
+      <div className="flex flex-col items-start gap-1">
+        {/* The amount and its % never split across lines. */}
+        <p
+          data-part="figure"
+          className="text-title/tight font-semibold whitespace-nowrap tabular-nums @[18rem]:text-page/tight"
+        >
+          {typeof cents === "number" ? (
+            <>
               <CountUp value={cents} format={euros} />
               {typeof basisPoints === "number" && (
-                <span className="text-title font-medium text-muted-foreground">
+                <>
+                  {" · "}
                   <CountUp value={basisPoints} format={percent} />
-                </span>
+                </>
               )}
-            </span>
+            </>
           ) : (
             t(cents.state)
+          )}
+        </p>
+        {typeof cents !== "number" ? (
+          <Chip tone="pending">{t("completeness.partial", { determined, total })}</Chip>
+        ) : (
+          headline.status && (
+            <Chip tone={STATUS_TONE[headline.status]}>
+              {t(`headline.status.${headline.status}`)}
+            </Chip>
           )
-        }
-      >
-        {typeof cents !== "number" && (
-          <p className="text-body text-status-warn-text">{whyNoAmount(cents)}</p>
         )}
         {typeof basisPoints === "object" && basisPoints.state === "notApplicable" && (
           <p className="text-body text-muted-foreground">
             {t("headline.percentNotApplicable", { reason: t("reasons.noRevenue") })}
           </p>
         )}
-        <p className="flex flex-wrap items-center gap-2 text-body">
-          {headline.status && (
-            <Chip tone={STATUS_TONE[headline.status]}>
-              {t(`headline.status.${headline.status}`)}
-            </Chip>
-          )}
-          <span className="text-muted-foreground">
-            {t("headline.target", { percent: percent(headline.targetMarginBasisPoints) })}
-          </span>
-        </p>
-        {bar && <MarginBarView bar={bar} status={headline.status} />}
-      </Kpi>
+      </div>
+      <div className="mt-auto">
+        {typeof cents !== "number" ? (
+          <div className="flex flex-col items-start gap-1 text-small">
+            <p className="text-status-warn-text">{whyNoAmount(cents)}</p>
+            {completeHref && (
+              <Link
+                href={completeHref}
+                className="inline-flex items-center underline underline-offset-4 pointer-coarse:min-h-11"
+              >
+                {t("headline.complete")}
+              </Link>
+            )}
+          </div>
+        ) : (
+          bar && <MarginBarView bar={bar} status={headline.status} />
+        )}
+      </div>
     </section>
   );
 }
@@ -251,7 +258,7 @@ function MarginBarView({ bar, status }: { bar: MarginBar; status: Status | null 
   const { percent } = useSummaryFormat();
 
   return (
-    <div className="mt-2 flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5">
       <div aria-hidden className="relative flex h-2.5 rounded-sm bg-muted">
         <div
           data-part="cost"
@@ -274,10 +281,17 @@ function MarginBarView({ bar, status }: { bar: MarginBar; status: Status | null 
           />
         )}
       </div>
-      <p className="flex flex-wrap justify-between gap-x-2 text-caption text-muted-foreground">
-        <span>{t("cost", { percent: percent(bar.costBasisPoints) })}</span>
-        <span>{t("target", { percent: percent(bar.targetBasisPoints) })}</span>
-        <span>{t("margin", { percent: percent(bar.marginBasisPoints) })}</span>
+      {/* Two parts: the figure above says the margin's %. */}
+      <p
+        data-part="legend"
+        className="flex flex-wrap justify-between gap-x-2 text-caption text-muted-foreground tabular-nums"
+      >
+        <span className="whitespace-nowrap">
+          {t("cost", { percent: percent(bar.costBasisPoints) })}
+        </span>
+        <span className="whitespace-nowrap">
+          {t("target", { percent: percent(bar.targetBasisPoints) })}
+        </span>
       </p>
     </div>
   );
@@ -317,7 +331,7 @@ function Value({
 
 /** A fold's summary: a chevron that turns on open, in muted 13 px. */
 const foldSummary =
-  "flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md text-small text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden";
+  "flex min-h-8 pointer-coarse:min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-md text-small text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden";
 const chevron =
   "size-4 transition-transform duration-(--duration-fast) motion-reduce:transition-none";
 
@@ -354,36 +368,41 @@ function Statement({
     ));
 
   return (
-    <section aria-labelledby={id} className="flex flex-col">
-      <h3 id={id} className="mb-2 text-body font-semibold">
-        {t("title")}
-      </h3>
-      <table aria-labelledby={id} className="w-full text-body">
-        <tbody>{rows(opening)}</tbody>
-      </table>
-      {folded.length > 0 && (
-        <details className="group/breakdown">
-          <summary className={foldSummary}>
-            <ChevronRightIcon
-              aria-hidden
-              className={cn(chevron, "group-open/breakdown:rotate-90")}
-            />
-            {t("breakdown", { count: folded.length })}
-          </summary>
-          <div className="mb-2 flex flex-col gap-3 border-s ps-3">
-            <table className="w-full text-small">
-              <caption className="sr-only">{t("breakdownCaption")}</caption>
-              <tbody>{rows(folded)}</tbody>
-            </table>
-            {/* Staff cost by category is part of the detail: it folds with it. */}
-            {categories.length > 0 && <CategoryTable categories={categories} />}
-          </div>
-        </details>
-      )}
-      <table aria-label={t("closing")} className="w-full text-body">
-        <tbody>{rows(closing)}</tbody>
-      </table>
-    </section>
+    // Open at first, folded on request, and not remembered (E-03).
+    <details open className="group/statement">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-sm pb-3 text-body font-semibold pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+        <ChevronRightIcon aria-hidden className={cn(chevron, "group-open/statement:rotate-90")} />
+        <span id={id}>{t("title")}</span>
+      </summary>
+      {/* Ruled above and below, not boxed: the narrowest rail, 280 px, keeps every amount. */}
+      <section aria-labelledby={id} className="border-y">
+        <table aria-labelledby={id} className="w-full text-body">
+          <tbody>{rows(opening)}</tbody>
+        </table>
+        {folded.length > 0 && (
+          <details className="group/breakdown">
+            <summary className={foldSummary}>
+              <ChevronRightIcon
+                aria-hidden
+                className={cn(chevron, "group-open/breakdown:rotate-90")}
+              />
+              {t("breakdown", { count: folded.length })}
+            </summary>
+            <div className="mb-2 flex flex-col gap-3 border-s ps-3">
+              <table className="w-full text-small">
+                <caption className="sr-only">{t("breakdownCaption")}</caption>
+                <tbody>{rows(folded)}</tbody>
+              </table>
+              {/* Staff cost by category is part of the detail: it folds with it. */}
+              {categories.length > 0 && <CategoryTable categories={categories} />}
+            </div>
+          </details>
+        )}
+        <table aria-label={t("closing")} className="w-full text-body">
+          <tbody>{rows(closing)}</tbody>
+        </table>
+      </section>
+    </details>
   );
 }
 
@@ -429,7 +448,7 @@ function ResultLine({ line, pricingModel }: { line: LedgerLine; pricingModel: Pr
     <tr
       className={cn(
         subtotal && "border-t font-semibold",
-        line.key === "netMargin" && "border-t-2 border-foreground text-heading font-semibold",
+        line.key === "netMargin" && "border-t bg-muted text-heading font-semibold [&>*]:px-2",
         line.key === "directMargin" && "text-muted-foreground",
       )}
     >

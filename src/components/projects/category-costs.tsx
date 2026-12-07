@@ -2,7 +2,7 @@
 
 import { ChevronRightIcon, UploadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { TermInfo, useSummaryFormat } from "@/components/summary/summary-format";
 import { buttonVariants } from "@/components/ui/button";
@@ -54,6 +54,16 @@ export function CategoryCosts({
   const titleId = useId();
   // The first render's: a category saved later never folds it.
   const [startsOpen] = useState(categories.length === 0);
+  const fold = useRef<HTMLDetailsElement>(null);
+  // A pending result's «Completar en el proyecto» leads here (E-03): the fold opens for it.
+  useEffect(() => {
+    const openIfLedHere = () => {
+      if (window.location.hash === "#costs" && fold.current) fold.current.open = true;
+    };
+    openIfLedHere();
+    window.addEventListener("hashchange", openIfLedHere);
+    return () => window.removeEventListener("hashchange", openIfLedHere);
+  }, []);
   const say = useToast();
   const onSaved = (name: string) => say({ tone: "done", text: t("saved", { name }) });
   const small = new Set(findSmallCategories(people).map((category) => category.categoryId));
@@ -75,11 +85,13 @@ export function CategoryCosts({
   );
 
   return (
+    // `costs`: where a scenario's pending result leads to complete it (E-03).
     <section
+      id="costs"
       aria-labelledby={titleId}
       className="flex min-w-0 flex-col rounded-xl border bg-card text-card-foreground"
     >
-      <details open={startsOpen} className="group/costs">
+      <details ref={fold} open={startsOpen} className="group/costs">
         {/* I-06: the card's head, 3.5 rem high, counts what needs attention. */}
         <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-2 [&::-webkit-details-marker]:hidden">
           <ChevronRightIcon

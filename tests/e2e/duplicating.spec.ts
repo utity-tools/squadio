@@ -21,7 +21,9 @@ const duplicateButton = (page: Page) => banner(page).getByRole("button", { name:
 /** The figures the card's result shows, which a copy shares with its original. */
 const figuresOf = async (page: Page) => {
   const result = rail(page).getByRole("tabpanel", { name: "Resultado" });
-  await expect(result.getByText("Completo · 9 de 9 líneas")).toBeVisible();
+  await expect(
+    result.getByRole("region", { name: "Margen neto" }).getByText("En objetivo"),
+  ).toBeVisible();
   return (await result.innerText()).replace(/\s+/g, " ");
 };
 
