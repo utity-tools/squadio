@@ -573,3 +573,20 @@ columns (M-03) and fixing a cell (M-04), in three pull requests.
 - **The design system draws the real pieces:** the box's four states, the rail and its line, the
   column step on a people file whose category waits for a column, and the review of three people
   with weekly hours out of range, fixed in its cell.
+
+### 2026-12-07: the tree card, in rem
+
+The tree's cards were 240 by 120 pixels whatever the reader's font, so at a larger browser font
+their text was cut (E-04).
+
+- **The tree is laid out in rem:** a card is 15 by 8 rem and the gaps between cards are in rem
+  too. The canvas multiplies by the root font size, read through a hidden probe one rem wide, so
+  the cards, their edges and the zoom around a node grow with the reader's font. At the default
+  16 pixels nothing moves but the card's height, from 120 to 128.
+- **Four fixed rows:** role, person, category and figures, the share on the left and the effective
+  hours on the right. A notice takes the share's place, in the warning tone, over-allocation
+  included (it informs, as on the bench, and is never refused), and any more are
+  counted, so the card never changes height. The weekly hours and the dates go to the tooltip;
+  screen readers still hear every line, notices with their detail.
+- **The grip sits beside the menu,** at the end of the role's row.
+- **The design system draws the real card** in its nine states.

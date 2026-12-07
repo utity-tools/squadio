@@ -8,7 +8,7 @@ import { Category, Compare, Invite, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
-import { Bar } from "./editor";
+import { Bar, TreeCards } from "./editor";
 import { TeamScreen } from "./editor-table";
 import { Columns, Fix, Progress, Upload } from "./import";
 import { Errors } from "./states";
@@ -280,6 +280,15 @@ describe("the other samples", () => {
 
     await user.click(button("A cargo de Project manager"));
     expect(screen.getByText("Frontend")).toBeVisible();
+  });
+
+  it("draw the real tree card, a notice in the share's place and the others counted", async () => {
+    await renderSite(<TreeCards />);
+
+    expect(document.querySelectorAll("[data-card-row='figures']")).toHaveLength(9);
+    // The long text sample has two notices: the first shows, the second is counted.
+    expect(screen.getByText("+1")).toBeVisible();
+    expect(document.querySelectorAll("[data-missing-rate]")).toHaveLength(2);
   });
 
   it("show every line of a comparison when asked", async () => {

@@ -97,7 +97,7 @@ export const SITE_PAGES = [
       { id: "editor-bar", code: "E-01", state: "inDesign" },
       { id: "scenario-card", code: "E-02", state: "inDesign" },
       { id: "result", code: "E-03", state: "inDesign" },
-      { id: "tree-card", code: "E-04", state: "inDesign" },
+      { id: "tree-card", code: "E-04", state: "available" },
       { id: "bench", code: "E-05", state: "inDesign" },
       { id: "drag", code: "E-06", state: "inDesign" },
       { id: "team-table", code: "E-07", state: "inDesign" },
