@@ -74,6 +74,31 @@ describe("TeamCanvas", () => {
     expect(lead).not.toHaveTextContent("€");
   });
 
+  it("shows four rows: role, person, category, and the share beside the effective hours", () => {
+    renderWithIntl(<Stateful />);
+
+    const lead = node(/^Tech lead/);
+    // The weekly hours and the dates are for the tooltip and screen readers: no room for them.
+    expect(within(lead).getByText("40 h/sem")).toHaveClass("sr-only");
+    const shown = [...lead.querySelectorAll(":scope > [data-card-row]")].map(
+      (row) => row.textContent,
+    );
+    expect(shown).toHaveLength(4);
+    expect(shown[3]).toMatch(/^100\s%.*897,5\sh/);
+  });
+
+  it("puts a notice in the share's place, so the card never grows", () => {
+    const cards = assignmentCards(guideTeam, guideHours, guideSpan, {
+      withoutRate: new Set(["c-senior"]),
+    });
+    renderWithIntl(<Stateful cards={cards} />);
+
+    const lead = node(/^Tech lead/);
+    const figures = lead.querySelector(":scope > [data-card-row='figures']");
+    expect(figures).toHaveTextContent(/^Falta el coste/);
+    expect(within(lead).getByText("100 %")).toHaveClass("sr-only");
+  });
+
   it("names the category when the role is empty and gives dates that differ from the span", () => {
     renderWithIntl(<Stateful />);
 

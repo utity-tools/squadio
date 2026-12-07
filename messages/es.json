@@ -850,6 +850,8 @@
     "openRole": "Vacante",
     "weeklyHours": "{hours} h/sem",
     "effectiveHours": "{hours} h efectivas",
+    "hours": "{hours} h",
+    "moreNotices": "+{count}",
     "nominalHours": "{hours} h nominales",
     "missingRate": "Falta el coste",
     "missingRateDetail": "A su categoría le falta el coste: su coste queda pendiente.",

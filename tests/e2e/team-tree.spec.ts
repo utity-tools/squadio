@@ -124,6 +124,53 @@ test("fitting the view draws the cards at their natural size, never larger", asy
   await expect(card).toBeInViewport({ ratio: 1 });
 });
 
+test("at a larger font the cards grow with it, no row cut and none overlapping", async ({
+  page,
+}) => {
+  await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+  await expect(node(page, /^Project manager/)).toBeVisible();
+  // As a reader who sets the browser's font to 20 px: the tree follows without a reload.
+  await page.addStyleTag({ content: "html { font-size: 20px !important; }" });
+  const cards = tree(page).locator("[data-assignment]");
+  await expect(cards).toHaveCount(4);
+
+  const boxes = async () =>
+    cards.evaluateAll((elements) =>
+      elements.map((card) => {
+        const box = card.getBoundingClientRect();
+        const rows = [...card.querySelectorAll(":scope > [data-card-row]")].map((row) =>
+          row.getBoundingClientRect(),
+        );
+        return {
+          box: { x: box.x, y: box.y, width: box.width, height: box.height },
+          rowsInside: rows.every((row) => row.top >= box.top && row.bottom <= box.bottom + 0.5),
+          rows: rows.length,
+          // Layout sizes, with the border and before the canvas zoom.
+          size: [(card as HTMLElement).offsetWidth, (card as HTMLElement).offsetHeight],
+        };
+      }),
+    );
+  // 15 by 8 rem at 20 px, whatever the zoom.
+  await expect
+    .poll(async () => (await boxes()).map(({ size }) => size))
+    .toEqual(Array.from({ length: 4 }, () => [300, 160]));
+  // Fitted again to the bigger cards: the whole team is still in view.
+  for (const card of await cards.all()) await expect(card).toBeInViewport({ ratio: 1 });
+  const drawn = await boxes();
+  for (const { rows, rowsInside } of drawn)
+    expect({ rows, rowsInside }).toEqual({ rows: 4, rowsInside: true });
+  for (const [index, { box: a }] of drawn.entries()) {
+    for (const { box: b } of drawn.slice(index + 1)) {
+      const apart =
+        a.x + a.width <= b.x ||
+        b.x + b.width <= a.x ||
+        a.y + a.height <= b.y ||
+        b.y + b.height <= a.y;
+      expect(apart).toBe(true);
+    }
+  }
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the tree with a selected path has no accessibility violations in the ${colorScheme} theme`, async ({
     page,

@@ -850,6 +850,8 @@
     "openRole": "Open role",
     "weeklyHours": "{hours} h/wk",
     "effectiveHours": "{hours} h effective",
+    "hours": "{hours} h",
+    "moreNotices": "+{count}",
     "nominalHours": "{hours} h nominal",
     "missingRate": "Missing the cost",
     "missingRateDetail": "Its category is missing its cost, so its cost is pending.",
