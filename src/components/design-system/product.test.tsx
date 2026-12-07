@@ -7,7 +7,7 @@ import { renderSite } from "@/test/render-site";
 import { Category, Compare, Invite, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
-import { Delete, Example, Invitation, RoleChange } from "./decisions-people";
+import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
 import { Bar } from "./editor";
 import { TeamScreen } from "./editor-table";
 import { Fix } from "./import";
@@ -98,14 +98,41 @@ describe("the decisions", () => {
     expect(confirm).toHaveAttribute("aria-disabled", "false");
   });
 
-  it("draw the example that is chosen", async () => {
+  it("draw the real example team, each role with a category or left out", async () => {
     const user = userEvent.setup();
     await renderSite(<Example />, "en");
     await user.click(button("Start from an example"));
-    await user.click(dialog().getByRole("radio", { name: /Web application/ }));
+    const picker = within(screen.getByRole("dialog", { name: "Start from an example team" }));
+    expect(picker.getByRole("radio", { name: "Web application 5 open roles" })).toBeChecked();
+    expect(picker.getAllByRole("combobox")).toHaveLength(5);
+    // The sample's organization has no DevOps Engineer: the role says so, and has none chosen.
+    expect(picker.getByText("Your organization has no “DevOps Engineer”.")).toBeVisible();
 
-    expect(dialog().getByRole("button", { name: "Create 5 open roles" })).toBeVisible();
-    expect(dialog().getAllByRole("combobox")).toHaveLength(5);
+    await user.selectOptions(
+      picker.getByRole("combobox", { name: /^DevOps Engineer ·/ }),
+      "Leave out",
+    );
+    await user.click(picker.getByRole("button", { name: "Create 4 open roles" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(button("Start from an example")).toHaveFocus());
+  });
+
+  it("draw the real window of a stopped save, with what is safe and what is lost", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Stopped />);
+    await user.click(button("Ver el aviso"));
+    const stopped = within(
+      screen.getByRole("alertdialog", { name: "Esta página ya no puede guardar" }),
+    );
+    expect(stopped.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "A salvoTodo lo guardado hasta las 10:42.",
+      "Se pierdeTus 2 últimos cambios, al recargar.",
+    ]);
+
+    // Here the reload only closes it, so the sample never leaves the design system.
+    await user.click(stopped.getByRole("button", { name: "Recargar la página" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(button("Ver el aviso")).toHaveFocus());
   });
 
   it("draw the real invitation page, and tell one that cannot be accepted", async () => {

@@ -50,6 +50,7 @@ export function SaveStoppedDialog({
   signUpOpen,
   savedAt,
   unsavedSteps,
+  reload = () => window.location.reload(),
 }: {
   status: SaveStatus;
   signUpOpen: boolean;
@@ -57,6 +58,8 @@ export function SaveStoppedDialog({
   savedAt: Date | null;
   /** The steps not fully saved, which the page loses. */
   unsavedSteps: number;
+  /** A conflict's way on; the design system's sample only closes the window. */
+  reload?: () => void;
 }) {
   const t = useTranslations("SaveStatus");
   const tDialog = useTranslations("SaveDialog");
@@ -105,9 +108,7 @@ export function SaveStoppedDialog({
         {rows.length > 0 && <StaysAndChanges rows={rows} />}
         <AlertDialogFooter>
           {status === "conflict" && (
-            <AlertDialogAction onClick={() => window.location.reload()}>
-              {tDialog("reload")}
-            </AlertDialogAction>
+            <AlertDialogAction onClick={reload}>{tDialog("reload")}</AlertDialogAction>
           )}
           {status === "gone" && (
             <>

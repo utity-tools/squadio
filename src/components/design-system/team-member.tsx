@@ -14,7 +14,7 @@ import type { RosterPerson, ScenarioBasis } from "@/lib/scenarios/scenario-view"
 import { Doc } from "./doc";
 
 // Synthetic, as every sample's data: a team of three, and a person another project takes 80% of.
-const id = (kind: string, n: number) =>
+export const id = (kind: string, n: number) =>
   `00000000-0000-4000-8000-${kind}${String(n).padStart(11, "0")}`;
 const SENIOR = id("c", 1);
 const MANAGER = id("c", 2);
@@ -29,7 +29,7 @@ const person = (n: number, name: string, categoryId: string, occupancy: number):
   occupancy,
 });
 
-const BASIS: ScenarioBasis = {
+export const BASIS: ScenarioBasis = {
   project: {
     id: "project",
     name: "Customer portal",
@@ -101,8 +101,8 @@ const TEAM = [
 const EDITING = { basis: BASIS, team: TEAM, version: 1 };
 
 /** Taken, and forgotten: the sample's team stays as it is, so there is nothing to save. */
-const taken = () => true;
-const save = async () => ({ ok: false as const, reason: "failed" as const });
+export const taken = () => true;
+export const save = async () => ({ ok: false as const, reason: "failed" as const });
 
 /** The app's own dialogs, each with its button. */
 export function Member() {

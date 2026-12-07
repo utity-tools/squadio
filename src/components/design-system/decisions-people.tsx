@@ -1,24 +1,22 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { LayoutTemplateIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Radio } from "@/components/ui/choice";
-import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { controlClassName, Field } from "@/components/ui/field";
-import { FormDialog } from "@/components/ui/form-layout";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
-import { Select } from "@/components/ui/select";
 import { SettingsSection } from "@/components/ui/settings";
 import { Standalone } from "@/components/ui/standalone";
 import { InvitationView } from "@/components/invitations/invitation-view";
+import { SaveStoppedDialog } from "@/components/scenario/save-stopped-dialog";
+import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
+import { ExampleTeamDialog } from "@/components/team-editing/example-team-dialog";
 import { Confirm, Effects, Who } from "./decision-pieces";
 import { Doc } from "./doc";
-import { useFigures } from "./figures";
+import { BASIS, id, save, taken } from "./team-member";
 
 const useSay = () => useTranslations("DesignSystem.samples.decisionsPeople");
-type Say = ReturnType<typeof useSay>;
 
 const Row = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap items-center gap-2">{children}</div>
@@ -156,102 +154,51 @@ export function Delete() {
   );
 }
 
-const examplesOf = (t: Say) =>
-  [
-    [
-      t("proofOfConcept"),
-      t("threeOpenRoles"),
-      [
-        ["Project Manager", 20],
-        ["Senior Developer", 100],
-        ["Frontend Developer", 50],
-      ],
-    ],
-    [
-      t("webApplication"),
-      t("fiveOpenRoles"),
-      [
-        ["Project Manager", 50],
-        ["Senior Developer", 100],
-        ["Frontend Developer", 100],
-        ["DevOps Engineer", 50],
-        ["Junior Developer", 100],
-      ],
-    ],
-    [
-      t("maintenance"),
-      t("threeOpenRoles"),
-      [
-        ["Project Manager", 20],
-        ["Senior Developer", 50],
-        ["Junior Developer", 100],
-      ],
-    ],
-  ] as const;
+/** The sample's organization: every role of the examples but the DevOps Engineer. */
+const EXAMPLE_BASIS = {
+  ...BASIS,
+  categories: [
+    { id: id("c", 2), name: "Project Manager" },
+    { id: id("c", 1), name: "Senior Developer" },
+    { id: id("c", 3), name: "Frontend Developer" },
+    { id: id("c", 4), name: "Junior Developer" },
+  ],
+};
 
 export function Example() {
-  const t = useSay();
-  const f = useFigures();
-  const [at, setAt] = useState(0);
-  const chosen = examplesOf(t)[at];
+  const app = useTranslations("ExampleTeams");
+  const [from, setFrom] = useState<HTMLElement | null>(null);
   return (
     <Doc id="example-team">
-      <div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline">{t("startFromAnExample")}</Button>
-          </DialogTrigger>
-          <FormDialog
-            size="lg"
-            title={t("startFromAnExampleTeam")}
-            description={t("openRolesOnlyYouPlace")}
-            closeLabel={t("close")}
-            footer={
-              <>
-                <DialogClose asChild>
-                  <Button variant="outline">{t("cancel")}</Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button>{t("create", { size: (chosen?.[1] ?? "").toLowerCase() })}</Button>
-                </DialogClose>
-              </>
-            }
-          >
-            <div className="grid gap-6 @lg:grid-cols-2">
-              <fieldset className="flex flex-col gap-2">
-                <legend className="sr-only">{t("example")}</legend>
-                {examplesOf(t).map(([name, size], index) => (
-                  <label
-                    key={name}
-                    className={cn(
-                      "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3",
-                      at === index ? "border-brand-solid" : "hover:bg-subtle",
-                    )}
-                  >
-                    <Radio name="example" checked={at === index} onChange={() => setAt(index)} />
-                    <span>
-                      <span className="block text-body font-semibold">{name}</span>
-                      <span className="text-small text-muted-foreground">{size}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-              <div className="flex flex-col gap-4">
-                {chosen?.[2].map(([role, share]) => (
-                  <Field key={role} label={`${role} · ${f.percent(share)}`}>
-                    {(control) => (
-                      <Select {...control}>
-                        <option>{role}</option>
-                        <option>{t("leaveOut")}</option>
-                      </Select>
-                    )}
-                  </Field>
-                ))}
-              </div>
-            </div>
-          </FormDialog>
-        </Dialog>
-      </div>
+      {/* The app's own picker, on an empty team; what it creates is taken and forgotten. */}
+      <ScenarioStoreProvider>
+        <ScenarioEditor
+          scenarioId="sample"
+          editing={{ basis: EXAMPLE_BASIS, team: [], version: 1 }}
+          save={save}
+        >
+          <div>
+            <Button
+              variant="outline"
+              aria-haspopup="dialog"
+              onClick={(event) => setFrom(event.currentTarget)}
+            >
+              <LayoutTemplateIcon aria-hidden />
+              {app("open")}
+            </Button>
+          </div>
+          {from && (
+            <ExampleTeamDialog
+              dispatchAll={taken}
+              container={null}
+              onClose={() => {
+                setFrom(null);
+                requestAnimationFrame(() => from.focus());
+              }}
+            />
+          )}
+        </ScenarioEditor>
+      </ScenarioStoreProvider>
     </Doc>
   );
 }
@@ -293,24 +240,27 @@ export function Invitation() {
 
 export function Stopped() {
   const t = useSay();
+  const [from, setFrom] = useState<HTMLElement | null>(null);
   return (
     <Doc id="save-stopped">
       <div>
-        <Confirm
-          trigger={<Button variant="outline">{t("seeTheNotice")}</Button>}
-          title={t("thisPageCanNoLonger")}
-          description={t("theScenarioHasChangedIn")}
-          confirm={t("reloadThePage")}
-          busy={t("reloading")}
-        >
-          <Effects
-            rows={[
-              [t("safe"), t("everythingSavedUntil1042")],
-              [t("lost"), t("yourLast2ChangesOn")],
-            ]}
-          />
-        </Confirm>
+        <Button variant="outline" onClick={(event) => setFrom(event.currentTarget)}>
+          {t("seeTheNotice")}
+        </Button>
       </div>
+      {/* The app's own window after a conflict; its reload here only closes it. */}
+      {from && (
+        <SaveStoppedDialog
+          status="conflict"
+          signUpOpen
+          savedAt={new Date("2026-12-07T09:42:00.000Z")}
+          unsavedSteps={2}
+          reload={() => {
+            setFrom(null);
+            requestAnimationFrame(() => from.focus());
+          }}
+        />
+      )}
     </Doc>
   );
 }
