@@ -1869,10 +1869,8 @@
         "warning": "Aviso",
         "error": "Error"
       },
-      "empty": "vacía",
-      "fix": "Corregir {field} de la fila {row}: {value}",
       "fixInput": "{field} de la fila {row}",
-      "note": "Pulsa una celda marcada para corregirla aquí, o arregla tu archivo y vuelve a subirlo. Las celdas vacías no borran lo que ya tenías.",
+      "note": "Corrige las celdas marcadas aquí mismo, o arregla tu archivo y vuelve a subirlo. Las celdas vacías no borran lo que ya tenías.",
       "blocked": "{count, plural, one {Corrígela para importar} other {Corrígelas para importar}}. Todo o nada.",
       "importing": "Importando…",
       "tabs": {
@@ -1896,8 +1894,7 @@
       "previous": "Anterior",
       "next": "Siguiente",
       "previousIssue": "Problema anterior",
-      "nextIssue": "Siguiente problema",
-      "fixAction": "Corregir"
+      "nextIssue": "Siguiente problema"
     },
     "issues": {
       "cell-count": "Esta fila no tiene tantas celdas como la cabecera. Corrígela en tu archivo.",

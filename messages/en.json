@@ -1869,10 +1869,8 @@
         "warning": "Warning",
         "error": "Error"
       },
-      "empty": "empty",
-      "fix": "Fix {field} of row {row}: {value}",
       "fixInput": "{field} of row {row}",
-      "note": "Click a marked cell to fix it here, or fix your file and upload it again. Empty cells never erase what you had.",
+      "note": "Fix the marked cells right here, or fix your file and upload it again. Empty cells never erase what you had.",
       "blocked": "{count, plural, one {Fix it to import} other {Fix them to import}}. All or nothing.",
       "importing": "Importing…",
       "tabs": {
@@ -1896,8 +1894,7 @@
       "previous": "Previous",
       "next": "Next",
       "previousIssue": "Previous issue",
-      "nextIssue": "Next issue",
-      "fixAction": "Fix"
+      "nextIssue": "Next issue"
     },
     "issues": {
       "cell-count": "This row has a different number of cells from the header. Fix it in your file.",

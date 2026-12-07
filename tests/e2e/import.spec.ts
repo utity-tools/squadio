@@ -93,15 +93,11 @@ test("a member imports categories from «Categorías y costes», fixing a cell o
   expect(report).toContain("4;UX Designer;40.000;131;3.000;55;");
   expect(report).not.toContain("QA Engineer");
 
-  // With the keyboard: «Siguiente problema» goes to the cell's button, which opens an input, and
+  // With the keyboard: «Siguiente problema» goes to the cell, an input in its place (M-04), and
   // Enter keeps the fix.
   await page.getByRole("button", { name: "Siguiente problema" }).focus();
   await page.keyboard.press("Enter");
-  await expect(
-    ux.getByRole("button", { name: /Corregir Seguridad social % de la fila 4/ }),
-  ).toBeFocused();
-  await page.keyboard.press("Enter");
-  const input = page.getByRole("textbox", { name: "Seguridad social % de la fila 4" });
+  const input = ux.getByRole("textbox", { name: "Seguridad social % de la fila 4" });
   await expect(input).toBeFocused();
   await input.fill("31");
   await page.keyboard.press("Enter");
@@ -301,10 +297,8 @@ test("an owner imports the people alone from «Personas», fixing a repeated nam
   await expect(notes(repeated)).toContainText("Repite la fila 2.");
   await expect(primary(page, "Importar 2 personas")).toHaveAttribute("aria-disabled", "true");
 
-  await repeated.getByRole("button", { name: /Corregir Nombre de la fila 3/ }).focus();
-  await page.keyboard.press("Enter");
-  const input = page.getByRole("textbox", { name: "Nombre de la fila 3" });
-  await expect(input).toBeFocused();
+  const input = repeated.getByRole("textbox", { name: "Nombre de la fila 3" });
+  await input.focus();
   await input.fill("Persona 31");
   await page.keyboard.press("Enter");
   await primary(page, "Importar 2 personas").click();
