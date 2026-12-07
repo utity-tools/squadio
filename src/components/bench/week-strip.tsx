@@ -38,7 +38,6 @@ export function WeekStrip({
   const listId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
-  const { from, to } = stripWindow(weeks, day);
 
   // A press anywhere else closes the list, as the focus leaving it does: a browser that does not
   // focus a pressed button would not tell it otherwise.
@@ -52,9 +51,7 @@ export function WeekStrip({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  const figures = weeks.map((week, index) =>
-    loadFigure(loads?.[index]?.units ?? 0, week.workingDays),
-  );
+  const figures = weekFigures(weeks, loads);
   const overWeeks = figures.filter((figure) => figure?.over).length;
   const peak = figures.reduce<LoadFigure | null>(
     (busiest, figure) =>
@@ -105,22 +102,7 @@ export function WeekStrip({
           <span className="sr-only">
             {open ? t("hideWeeks") : t("showWeeks")} {t("weeksFor", { name })}
           </span>
-          {figures.slice(from, to).map((figure, index) => (
-            <span
-              key={weeks[from + index]?.start}
-              aria-hidden
-              data-week-bar={weeks[from + index]?.start}
-              className="flex h-6 w-1.5 items-end overflow-hidden rounded-xs bg-muted"
-            >
-              {figure && figure.percent > 0 && (
-                // Free in grey, busy in light blue, over 100% in intense blue: never red (E-05).
-                <span
-                  className={cn("w-full", figure.over ? "bg-brand-solid" : "bg-brand/45")}
-                  style={{ height: `${Math.min(figure.percent, 100)}%` }}
-                />
-              )}
-            </span>
-          ))}
+          <WeekBars weeks={weeks} loads={loads} day={day} />
         </button>
         {open && (
           <ol
@@ -169,4 +151,44 @@ export function WeekStrip({
       </div>
     </>
   );
+}
+
+/** Each week's load as a share of it, null for a week with no working days. */
+function weekFigures(weeks: readonly Week[], loads: readonly WeekLoad[] | undefined) {
+  return weeks.map((week, index) => loadFigure(loads?.[index]?.units ?? 0, week.workingDays));
+}
+
+/**
+ * Twelve of the weeks as bars, from the one holding today (`stripWindow`), for the eye only: in
+ * the strip's button, and in the copy a drag carries (E-05, E-06).
+ */
+export function WeekBars({
+  weeks,
+  loads,
+  day,
+}: {
+  weeks: readonly Week[];
+  loads: readonly WeekLoad[] | undefined;
+  /** Today, `YYYY-MM-DD`. */
+  day: string;
+}) {
+  const { from, to } = stripWindow(weeks, day);
+  return weekFigures(weeks, loads)
+    .slice(from, to)
+    .map((figure, index) => (
+      <span
+        key={weeks[from + index]?.start}
+        aria-hidden
+        data-week-bar={weeks[from + index]?.start}
+        className="flex h-6 w-1.5 items-end overflow-hidden rounded-xs bg-muted"
+      >
+        {figure && figure.percent > 0 && (
+          // Free in grey, busy in light blue, over 100% in intense blue: never red (E-05).
+          <span
+            className={cn("w-full", figure.over ? "bg-brand-solid" : "bg-brand/45")}
+            style={{ height: `${Math.min(figure.percent, 100)}%` }}
+          />
+        )}
+      </span>
+    ));
 }

@@ -17,13 +17,16 @@ export const TREE_CARD_SIZE: CSSProperties = {
   height: `${NODE_HEIGHT}rem`,
 };
 
-/** How a card looks on the canvas: an open role, on the selected path, selected, or dragged. */
+/**
+ * How a card looks on the canvas: an open role, on the selected path, selected, a drop target, or
+ * the gap a dragged card leaves.
+ */
 export type TreeCardLook = {
   openRole?: boolean;
   onPath?: boolean;
   selected?: boolean;
   dropTarget?: boolean;
-  dragging?: boolean;
+  gap?: boolean;
 };
 
 /** E-04: four rows of 1.5 rem, always in the same place, in a card of 15 by 8 rem. */
@@ -32,7 +35,7 @@ export function treeCardClassName({
   onPath = false,
   selected = false,
   dropTarget = false,
-  dragging = false,
+  gap = false,
 }: TreeCardLook): string {
   return cn(
     "flex flex-col items-start rounded-lg border bg-card px-4 py-3 text-left text-card-foreground shadow-sm",
@@ -41,7 +44,22 @@ export function treeCardClassName({
     selected && "border-2 bg-accent text-accent-foreground",
     // The drop-target style of the canvas brief ("Drag from bench to canvas").
     dropTarget && "border-2 border-primary bg-primary/10",
-    dragging && "border-2 border-dashed border-primary",
+    // E-06: the card goes with the pointer; its place keeps its size, dashed and empty.
+    gap &&
+      "border-2 border-dashed border-muted-foreground bg-transparent shadow-none [&>*]:invisible",
+  );
+}
+
+/** E-06: what follows the pointer while a card is dragged, its rows lifted off the canvas. */
+export function TreeCardCopy({ card }: { card: AssignmentCard }) {
+  const text = useTreeCardText(card);
+  return (
+    <div
+      style={TREE_CARD_SIZE}
+      className={cn(treeCardClassName({ openRole: card.person === null }), "shadow-lg")}
+    >
+      <TreeCardRows card={card} text={text} editing={false} />
+    </div>
   );
 }
 

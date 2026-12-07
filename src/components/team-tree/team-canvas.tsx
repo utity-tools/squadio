@@ -42,7 +42,13 @@ import { type Moves, pathToRoot, treeNavigation } from "@/lib/team-tree/navigati
 import { viewportShowing } from "@/lib/team-tree/viewport";
 import { cn } from "@/lib/utils";
 
-import { TREE_CARD_SIZE, TreeCardRows, treeCardClassName, useTreeCardText } from "./tree-card";
+import {
+  TREE_CARD_SIZE,
+  TreeCardCopy,
+  TreeCardRows,
+  treeCardClassName,
+  useTreeCardText,
+} from "./tree-card";
 import { useRootFontSize } from "./use-root-font-size";
 
 type CardNode = Node<
@@ -162,7 +168,8 @@ function Canvas({
     // The card inside is the focusable element; the wrapper is only a position, and a drop zone.
     domAttributes: {
       "aria-roledescription": undefined,
-      ...(editing && { "data-drop-node": id }),
+      // A drop zone, and what a drag from its grip lifts.
+      ...(editing && { "data-drop-node": id, "data-drag-source": "" }),
     },
   }));
   const edges: ReportEdge[] = teamEdges(team, layout).map(({ id, source, target, points }) => ({
@@ -415,6 +422,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             data-open-role={card.person ? undefined : ""}
             data-on-path={onPath ? "" : undefined}
             data-drop-target={dropTarget ? "" : undefined}
+            data-drag-gap={dragging ? "" : undefined}
             tabIndex={tabbable ? 0 : -1}
             aria-current={selected || undefined}
             aria-haspopup={editing ? "menu" : undefined}
@@ -427,7 +435,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
                 onPath,
                 selected,
                 dropTarget,
-                dragging,
+                gap: dragging,
               }),
               "cursor-pointer [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
             )}
@@ -457,10 +465,13 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           aria-hidden
           data-drag-grip=""
           onPointerDown={(event) =>
-            drag.start(event, { kind: "assignment", id: card.id }, card.title)
+            drag.start(event, { kind: "assignment", id: card.id }, <TreeCardCopy card={card} />)
           }
-          // Beside the menu, at the end of the role's row (E-04).
-          className="nopan nodrag absolute end-10 top-3 flex size-6 cursor-grab touch-none items-center justify-center text-muted-foreground"
+          // Beside the menu, at the end of the role's row (E-04). It leaves with the card (E-06).
+          className={cn(
+            "nopan nodrag absolute end-10 top-3 flex size-6 cursor-grab touch-none items-center justify-center text-muted-foreground",
+            dragging && "invisible",
+          )}
         >
           <GripVerticalIcon className="size-4" />
         </span>
@@ -477,7 +488,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           }
           trigger="button"
           onTriggerPress={() => select(card.id)}
-          className="absolute end-3 top-3"
+          className={cn("absolute end-3 top-3", dragging && "invisible")}
         />
       )}
     </>

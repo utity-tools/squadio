@@ -30,7 +30,7 @@ import type { Dragged } from "@/lib/scenarios/drop-action";
 import { cn } from "@/lib/utils";
 
 import { benchSlot } from "./bench-slot";
-import { WeekStrip } from "./week-strip";
+import { WeekBars, WeekStrip } from "./week-strip";
 
 const FIELD =
   "h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 text-body placeholder:text-muted-foreground";
@@ -233,42 +233,62 @@ function BenchCard({
   const percent = format.number(person.occupancy / 100, { style: "percent" });
   const over = person.occupancy > 100;
   const Icon = person.onTeam ? UserCheckIcon : UserIcon;
+  const title = (
+    <>
+      <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <span className="truncate font-semibold">{person.name}</span>
+    </>
+  );
+  const categoryRow = (
+    <span className="h-6 truncate text-small leading-6 text-muted-foreground">{category}</span>
+  );
+  // The copy a drag carries has the bars to look at, not the button that lists the weeks.
+  const lastRow = (copy: boolean) => (
+    // A div: the weeks bring a paragraph and a list, which no span may hold.
+    <div className="mt-auto flex h-6 items-end justify-between gap-3">
+      {weeks.length > 0 &&
+        (copy ? (
+          <span className="flex h-6 items-end gap-0.5">
+            <WeekBars weeks={weeks} loads={loads} day={day} />
+          </span>
+        ) : (
+          <WeekStrip name={person.name} weeks={weeks} loads={loads} day={day} />
+        ))}
+      {/* Today's occupancy in words; on the team, that it is (E-05). */}
+      {person.onTeam ? (
+        <span className="ms-auto text-caption font-medium whitespace-nowrap text-muted-foreground">
+          {t("onTeam")}
+        </span>
+      ) : (
+        <span
+          aria-hidden
+          className={cn(
+            "ms-auto text-caption whitespace-nowrap tabular-nums",
+            over ? "font-semibold text-brand-text" : "font-medium text-muted-foreground",
+          )}
+        >
+          {t("today", { percent })}
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <DraggableCard
       dragged={{ kind: "person", personId: person.id }}
-      label={person.name}
+      preview={
+        <CardCopy title={title}>
+          {categoryRow}
+          {lastRow(true)}
+        </CardCopy>
+      }
       // A person can be on a scenario only once (docs/domain.md, "Changes").
       canDrag={!person.onTeam}
       data-bench-person={person.id}
-      title={
-        <>
-          <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          <span className="truncate font-semibold">{person.name}</span>
-        </>
-      }
+      title={title}
     >
-      <span className="h-6 truncate text-small leading-6 text-muted-foreground">{category}</span>
-      {/* A div: the weeks bring a paragraph and a list, which no span may hold. */}
-      <div className="mt-auto flex h-6 items-end justify-between gap-3">
-        {weeks.length > 0 && <WeekStrip name={person.name} weeks={weeks} loads={loads} day={day} />}
-        {/* Today's occupancy in words; on the team, that it is (E-05). */}
-        {person.onTeam ? (
-          <span className="ms-auto text-caption font-medium whitespace-nowrap text-muted-foreground">
-            {t("onTeam")}
-          </span>
-        ) : (
-          <span
-            aria-hidden
-            className={cn(
-              "ms-auto text-caption whitespace-nowrap tabular-nums",
-              over ? "font-semibold text-brand-text" : "font-medium text-muted-foreground",
-            )}
-          >
-            {t("today", { percent })}
-          </span>
-        )}
-      </div>
+      {categoryRow}
+      {lastRow(false)}
       {/* What the card has no room for, a screen reader still hears. */}
       <span className="sr-only">
         {t("occupancy", { percent })}
@@ -294,31 +314,64 @@ function OpenRoleCard({ category }: { category: BenchGroup["category"] }) {
   const store = useScenarioStore();
   const weeklyHours = useStore(store, (state) => state.basis.defaultWeeklyHours);
 
-  return (
-    <DraggableCard
-      dragged={{ kind: "openRole", categoryId: category.id }}
-      label={t("openRoleOf", { category: category.name })}
-      canDrag
-      data-bench-open-role={category.id}
-      className="border-dashed border-muted-foreground shadow-none"
-      title={
-        <>
-          <UserRoundSearchIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          {/* The group's heading shows the category; a screen reader hears it with the card. */}
-          <span aria-hidden className="truncate font-semibold">
-            {t("openRole")}
-          </span>
-          <span className="sr-only">{t("openRoleOf", { category: category.name })}</span>
-        </>
-      }
-    >
+  const title = (
+    <>
+      <UserRoundSearchIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      {/* The group's heading shows the category; a screen reader hears it with the card. */}
+      <span aria-hidden className="truncate font-semibold">
+        {t("openRole")}
+      </span>
+      <span className="sr-only">{t("openRoleOf", { category: category.name })}</span>
+    </>
+  );
+  const rows = (
+    <>
       <span aria-hidden className="h-6 truncate text-small leading-6 text-muted-foreground">
         {category.name}
       </span>
       <span className="mt-auto text-caption text-muted-foreground">
         {t("weeklyHours", { hours: format.number(weeklyHours) })}
       </span>
+    </>
+  );
+
+  return (
+    <DraggableCard
+      dragged={{ kind: "openRole", categoryId: category.id }}
+      preview={
+        <CardCopy title={title} className={OPEN_ROLE}>
+          {rows}
+        </CardCopy>
+      }
+      canDrag
+      data-bench-open-role={category.id}
+      className={OPEN_ROLE}
+      title={title}
+    >
+      {rows}
     </DraggableCard>
+  );
+}
+
+/** E-05: the tree card's silhouette, 15 by 7 rem, three rows in the same place. */
+const CARD = "relative flex h-28 w-60 flex-col rounded-lg border bg-card px-4 py-3 text-body";
+const OPEN_ROLE = "border-dashed border-muted-foreground shadow-none";
+
+/** E-06: what follows the pointer while a card is dragged, its rows lifted off the bench. */
+function CardCopy({
+  title,
+  className,
+  children,
+}: {
+  title: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cn(CARD, className, "shadow-lg")}>
+      <span className="flex h-6 min-w-0 items-center gap-1.5">{title}</span>
+      {children}
+    </div>
   );
 }
 
@@ -336,7 +389,7 @@ const dragKey = (dragged: Dragged) =>
  */
 function DraggableCard({
   dragged,
-  label,
+  preview,
   canDrag,
   className,
   title,
@@ -344,8 +397,8 @@ function DraggableCard({
   ...data
 }: {
   dragged: Extract<Dragged, { kind: "person" | "openRole" }>;
-  /** What follows the pointer. */
-  label: string;
+  /** The copy of the card that follows the pointer (E-06). */
+  preview: ReactNode;
   canDrag: boolean;
   className?: string;
   /** The first row, which the grip ends: what it holds stops before the grip. */
@@ -372,18 +425,19 @@ function DraggableCard({
               // the list of weeks it opens is pressed and scrolled.
               if (event.target instanceof Element && event.target.closest("button, [data-no-drag]"))
                 return;
-              drag.start(event, dragged, label);
+              drag.start(event, dragged, preview);
             }
           : undefined
       }
+      data-drag-gap={dragging ? "" : undefined}
       className={cn(
-        // E-05: the tree card's silhouette, 15 by 7 rem, three rows in the same place.
-        "relative flex h-28 w-60 flex-col rounded-lg border bg-card px-4 py-3 text-body shadow-sm",
+        CARD,
+        "shadow-sm",
         className,
         draggable && "cursor-grab select-none",
-        // Marked without fading it, which would fail contrast, and not by colour alone: an open
-        // role's border is dashed already.
-        dragging && "border-dashed border-primary ring-2 ring-primary",
+        // E-06: the card goes with the pointer; its place keeps its size, dashed and empty.
+        dragging &&
+          "border-2 border-dashed border-muted-foreground bg-transparent shadow-none [&>*]:invisible",
       )}
     >
       <span className="flex h-6 min-w-0 items-center gap-1.5">
