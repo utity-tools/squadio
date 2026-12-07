@@ -594,39 +594,49 @@ describe("the team's menus", () => {
 });
 
 describe("starting from an example team", () => {
+  /** A role's select is named by the role and its allocation, which never wrap apart. */
+  const role = (name: string, allocation: number) => `${name} · ${allocation}\u00a0%`;
+
   it("adds the example's open roles in one step, which one undo takes back", async () => {
     const { user, store } = renderTeam({ members: [] });
-    await user.click(screen.getByRole("button", { name: "Partir de un ejemplo" }));
-    const dialog = screen.getByRole("dialog", { name: "Partir de un equipo de ejemplo" });
-    expect(within(dialog).getByRole("radio", { name: /Aplicación web/ })).toBeChecked();
-    // The organization has a Project Manager and a Senior Developer, chosen by name.
-    expect(within(dialog).getByRole("combobox", { name: "Senior Developer" })).toHaveDisplayValue(
-      "Senior Developer",
+    await user.click(screen.getByRole("button", { name: "Empezar desde un ejemplo" }));
+    const dialog = screen.getByRole("dialog", { name: "Empezar desde un equipo de ejemplo" });
+    // Each example names its size in open roles; what it creates is on the right, by role.
+    expect(within(dialog).getByRole("radio", { name: "Aplicación web 5 vacantes" })).toBeChecked();
+    expect(within(dialog).queryByText("Estructura")).not.toBeInTheDocument();
+    expect(dialog).toHaveAccessibleDescription(
+      "Solo vacantes: después pones a las personas. Se deshace de una vez.",
     );
+    // The organization has a Project Manager and a Senior Developer, chosen by name.
+    expect(
+      within(dialog).getByRole("combobox", { name: role("Senior Developer", 100) }),
+    ).toHaveDisplayValue("Senior Developer");
     expect(within(dialog).getByText("Tu organización no tiene «DevOps Engineer».")).toBeVisible();
 
-    await user.click(within(dialog).getByRole("button", { name: "Añadir 5 vacantes" }));
+    await user.click(within(dialog).getByRole("button", { name: "Crear 5 vacantes" }));
     expect(within(dialog).getByRole("alert")).toHaveTextContent(
-      "Elige una categoría para este rol, o «No añadir».",
+      "Elige una categoría para este rol, o «Dejar fuera».",
     );
-    const frontend = within(dialog).getByRole("combobox", { name: "Frontend Developer" });
+    const frontend = within(dialog).getByRole("combobox", {
+      name: role("Frontend Developer", 100),
+    });
     expect(frontend).toHaveFocus();
     expect(frontend).toHaveAttribute("aria-invalid", "true");
     // The problem is read with the hint, not instead of it.
     expect(frontend).toHaveAccessibleDescription(
-      "Tu organización no tiene «Frontend Developer». Elige una categoría para este rol, o «No añadir».",
+      "Tu organización no tiene «Frontend Developer». Elige una categoría para este rol, o «Dejar fuera».",
     );
 
     await user.selectOptions(frontend, "Senior Developer");
     await user.selectOptions(
-      within(dialog).getByRole("combobox", { name: "DevOps Engineer" }),
-      "No añadir",
+      within(dialog).getByRole("combobox", { name: role("DevOps Engineer", 50) }),
+      "Dejar fuera",
     );
     await user.selectOptions(
-      within(dialog).getByRole("combobox", { name: "Junior Developer" }),
+      within(dialog).getByRole("combobox", { name: role("Junior Developer", 100) }),
       "Senior Developer",
     );
-    await user.click(within(dialog).getByRole("button", { name: "Añadir 4 vacantes" }));
+    await user.click(within(dialog).getByRole("button", { name: "Crear 4 vacantes" }));
 
     const { history } = store.getState();
     expect(history.entries).toHaveLength(1);
@@ -647,13 +657,20 @@ describe("starting from an example team", () => {
 
   it("keeps the team empty when the dialog is cancelled, and refuses leaving every role out", async () => {
     const { user, store } = renderTeam({ members: [] });
-    await user.click(screen.getByRole("button", { name: "Partir de un ejemplo" }));
+    await user.click(screen.getByRole("button", { name: "Empezar desde un ejemplo" }));
     let dialog = screen.getByRole("dialog");
     await user.click(within(dialog).getByRole("radio", { name: /Mantenimiento/ }));
-    for (const role of ["Project Manager", "Senior Developer", "Junior Developer"]) {
-      await user.selectOptions(within(dialog).getByRole("combobox", { name: role }), "No añadir");
+    for (const [name, allocation] of [
+      ["Project Manager", 20],
+      ["Senior Developer", 50],
+      ["Junior Developer", 100],
+    ] as const) {
+      await user.selectOptions(
+        within(dialog).getByRole("combobox", { name: role(name, allocation) }),
+        "Dejar fuera",
+      );
     }
-    await user.click(within(dialog).getByRole("button", { name: "Añadir vacantes" }));
+    await user.click(within(dialog).getByRole("button", { name: "Crear vacantes" }));
     expect(within(dialog).getByRole("alert")).toHaveTextContent(
       "Deja al menos un rol para añadir.",
     );
@@ -661,7 +678,7 @@ describe("starting from an example team", () => {
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     expect(store.getState().history.entries).toEqual([]);
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Partir de un ejemplo" })).toHaveFocus(),
+      expect(screen.getByRole("button", { name: "Empezar desde un ejemplo" })).toHaveFocus(),
     );
     dialog = screen.queryByRole("dialog") as HTMLElement;
     expect(dialog).toBeNull();
@@ -669,24 +686,36 @@ describe("starting from an example team", () => {
 
   it("numbers a role the example repeats, so each select has a name of its own", async () => {
     const { user } = renderTeam({ members: [] });
-    await user.click(screen.getByRole("button", { name: "Partir de un ejemplo" }));
+    await user.click(screen.getByRole("button", { name: "Empezar desde un ejemplo" }));
     const dialog = screen.getByRole("dialog");
     await user.click(within(dialog).getByRole("radio", { name: /Producto con plataforma/ }));
-    expect(within(dialog).getByRole("combobox", { name: "Senior Developer (1)" })).toBeVisible();
-    expect(within(dialog).getByRole("combobox", { name: "Senior Developer (2)" })).toBeVisible();
-    expect(within(dialog).getByRole("combobox", { name: "Project Manager" })).toBeVisible();
+    expect(
+      within(dialog).getByRole("combobox", { name: role("Senior Developer (1)", 100) }),
+    ).toBeVisible();
+    expect(
+      within(dialog).getByRole("combobox", { name: role("Senior Developer (2)", 100) }),
+    ).toBeVisible();
+    expect(
+      within(dialog).getByRole("combobox", { name: role("Project Manager", 50) }),
+    ).toBeVisible();
   });
 
   it("is offered on an empty team only, and never where the team cannot be edited", () => {
     const started = renderTeam();
-    expect(screen.queryByRole("button", { name: "Partir de un ejemplo" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Empezar desde un ejemplo" }),
+    ).not.toBeInTheDocument();
     started.unmount();
 
     const chosen = renderTeam({ members: [], chosen: true });
-    expect(screen.queryByRole("button", { name: "Partir de un ejemplo" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Empezar desde un ejemplo" }),
+    ).not.toBeInTheDocument();
     chosen.unmount();
 
     renderTeam({ members: [], wide: false });
-    expect(screen.queryByRole("button", { name: "Partir de un ejemplo" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Empezar desde un ejemplo" }),
+    ).not.toBeInTheDocument();
   });
 });
