@@ -8,7 +8,7 @@ import { Category, Compare, Invite, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
-import { Bar, BenchPiece, TreeCards } from "./editor";
+import { Bar, BenchPiece, Result, ScenarioPiece, TreeCards } from "./editor";
 import { TeamScreen } from "./editor-table";
 import { Columns, Fix, Progress, Upload } from "./import";
 import { Errors } from "./states";
@@ -282,6 +282,29 @@ describe("the other samples", () => {
     expect(saved.compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // «Añadir al equipo» lives in the bench's row (E-05), not in the bar.
     expect(within(bar).queryByRole("button", { name: /Añadir al equipo/ })).toBeNull();
+  });
+
+  it("draw the real result: on target, below target and pending, each a region of its own", async () => {
+    await renderSite(<Result />);
+
+    // Named apart: one page holds them all, and a landmark's name must be unique.
+    const headline = (name: string) =>
+      screen.getByRole("region", { name: `Margen neto · ${name}` });
+    const figure = headline("En objetivo").querySelector("[data-part='figure']")!;
+    expect(figure.textContent!.replace(/\s/g, " ")).toBe("38.000 € · 31,7 %");
+    expect(within(headline("En objetivo")).getByText("En objetivo")).toBeVisible();
+    expect(within(headline("Bajo objetivo")).getByText("Bajo objetivo")).toBeVisible();
+    expect(within(headline("Incompleto")).getByText("Pendiente")).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Margen neto" })).toBeNull();
+  });
+
+  it("draw the real scenario card, its revisions counted on «Historial»", async () => {
+    await renderSite(<ScenarioPiece />);
+
+    expect(screen.getByRole("group", { name: "Plan A" })).toBeVisible();
+    const tabs = screen.getByRole("tablist", { name: "Ficha del escenario" });
+    expect(within(tabs).getAllByRole("tab")[1]).toHaveTextContent(/^Historial\s*2$/);
+    expect(screen.getByRole("region", { name: "Margen neto" })).toBeVisible();
   });
 
   it("fold a branch of the team, with every row under it", async () => {

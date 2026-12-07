@@ -640,3 +640,22 @@ that failed said so in muted text (E-01).
   «Reintentar». Saving and saved stay quiet, and nothing shows before the first change.
 - **«Añadir al equipo» stays in the bench's row** (E-05): one place for it, not two.
 - **The design system draws the real bar** with the app's own chip, save words and actions.
+
+### 2026-12-07: the result, and the scenario's card
+
+The result opened with a completeness line, a margin whose % could wrap under its amount, a target
+said twice and a pending card in a dashed warning box; the key figures sat in a grey band (E-03).
+The card's «Historial» tab counted nothing (E-02).
+
+- **One figure, its status and a bar:** the net margin and its % on one line, the status chip
+  under it, and the bar against the target at the foot. The legend says the cost and the target;
+  the figure already says the margin. The card keeps its height, whatever it says.
+- **Pending in the figure's place:** «Pendiente», a chip counting the lines determined, and in the
+  bar's place what is missing, with «Completar en el proyecto», which leads a member who edits to
+  the project's costs. The completeness line goes: the chip says it.
+- **Key figures in bordered cells:** side by side where the three fit, one under the other in the
+  narrow panel, each on one line.
+- **The profit and loss folds** under «Cuenta de resultados», open at first, with today's lines and
+  folds, and closes on a shaded net margin.
+- **«Historial» counts the revisions**, as a pull request's tabs count theirs.
+- **The design system draws the real result and card** on synthetic figures.

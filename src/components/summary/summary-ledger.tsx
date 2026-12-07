@@ -72,7 +72,7 @@ export function SummaryLedger({
       <h2 className={headingClass(heading)}>{t("title")}</h2>
       {ledger.warnings.length > 0 && <SummaryWarnings warnings={ledger.warnings} />}
 
-      <Headline ledger={ledger} completeHref={completeHref} />
+      <SummaryHeadline ledger={ledger} completeHref={completeHref} />
 
       {/* Side by side where the three fit, as in a wide panel; else one under the other. */}
       <section aria-label={t("figures.title")} className="@container">
@@ -170,7 +170,16 @@ const headingClass = (heading: NonNullable<SummaryLedgerProps["heading"]>) =>
  * Pending, «Pendiente» takes the figure's place, a chip counts the lines determined, and the bar's
  * place says what is missing and where to complete it. Its height holds, whatever it says.
  */
-function Headline({ ledger, completeHref }: { ledger: Ledger; completeHref?: string }) {
+export function SummaryHeadline({
+  ledger,
+  completeHref,
+  name,
+}: {
+  ledger: Ledger;
+  completeHref?: string;
+  /** The region's name, when a page holds more than one, as the design system's. */
+  name?: string;
+}) {
   const t = useTranslations("Summary");
   const { euros, percent } = useSummaryFormat();
   const whyNoAmount = useWhyNoAmount();
@@ -183,7 +192,7 @@ function Headline({ ledger, completeHref }: { ledger: Ledger; completeHref?: str
   return (
     // The page's live region says the new margin (ScenarioAnnouncer), never the count.
     <section
-      aria-label={t("headline.netMargin")}
+      aria-label={name ?? t("headline.netMargin")}
       className="@container flex min-h-48 flex-col gap-3 rounded-lg border bg-card p-4"
     >
       <p className="text-small whitespace-nowrap text-muted-foreground">
