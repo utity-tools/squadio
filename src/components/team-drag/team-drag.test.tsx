@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Bench } from "@/components/bench/bench";
@@ -178,6 +178,27 @@ describe("dragging from the bench", () => {
     drag(benchCard("Person 2"), screen.getByRole("button", { name: "Acercar" }));
 
     expect(memberOf(store, personId(2))).toBeUndefined();
+  });
+
+  it("keeps the grip in the name's row, so a long name stops before it", () => {
+    renderPage();
+    const grip = benchCard("Person 2").querySelector<HTMLElement>("[data-drag-grip]")!;
+    expect(grip.parentElement).not.toBe(benchCard("Person 2"));
+    expect(grip.parentElement).toContainElement(
+      within(benchCard("Person 2")).getByText("Person 2", { selector: ".truncate" }),
+    );
+  });
+
+  it("does not drag on a press or a scroll inside the open list of weeks", async () => {
+    renderPage();
+    fireEvent.click(
+      within(benchCard("Person 2")).getByRole("button", { name: /^Ver semanas de / }),
+    );
+    const weeks = screen.getByRole("list", { name: "Carga semanal de Person 2" });
+
+    drag(within(weeks).getAllByRole("listitem")[0]!, node("Role 4"), { drop: false });
+    expect(document.querySelector("[data-drag-ghost]")).toBeNull();
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
   });
 
   it("offers no grip for someone already on the team", () => {

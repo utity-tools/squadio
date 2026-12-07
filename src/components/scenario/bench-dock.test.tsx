@@ -77,6 +77,15 @@ describe("BenchDock", () => {
     expect(dock()).toHaveClass("h-14", "overflow-clip", "hover:h-72", "has-[:focus-visible]:h-72");
   });
 
+  it("stays up while a list of weeks is open in it, so nothing clips the list", () => {
+    renderDock();
+
+    expect(dock()).toHaveClass(
+      "has-[[data-weeks-open]]:h-72",
+      "has-[[data-weeks-open]]:overflow-y-auto",
+    );
+  });
+
   it("keeps the handle on top while the bench scrolls, and shows it to the region's focus", () => {
     renderDock();
 
