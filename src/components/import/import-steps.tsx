@@ -1,58 +1,46 @@
 import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { RAIL_STEPS, type StepState } from "@/lib/import/steps";
 import { cn } from "@/lib/utils";
 
-export const IMPORT_STEPS = ["upload", "columns", "review", "import"] as const;
-export type ImportStep = (typeof IMPORT_STEPS)[number];
-
 /**
- * A file's four steps (boards 10 to 12): those done ticked, the current one marked. A file already
- * imported has every step ticked (`finished`); one still to come, none (`pending`).
+ * A file's three steps (M-02), one under another: those done ticked, the current one ringed. A
+ * file imported has every step ticked; one still to come, none.
  */
 export function ImportSteps({
   file,
-  current,
+  states,
 }: {
   /** The file's name: it tells its steps from the other file's. */
   file: string;
-  current: ImportStep | "finished" | "pending";
+  states: readonly StepState[];
 }) {
   const t = useTranslations("Import.steps");
-  const at =
-    current === "finished"
-      ? IMPORT_STEPS.length
-      : current === "pending"
-        ? -1
-        : IMPORT_STEPS.indexOf(current);
   return (
-    <ol
-      aria-label={t("label", { file })}
-      className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-small"
-    >
-      {IMPORT_STEPS.map((step, index) => {
-        const done = index < at;
-        const isCurrent = index === at;
+    <ol aria-label={t("label", { file })} className="flex flex-col gap-2 text-small">
+      {RAIL_STEPS.map((step, index) => {
+        const state = states[index] ?? "pending";
         return (
           <li
             key={step}
-            aria-current={isCurrent ? "step" : undefined}
+            aria-current={state === "current" ? "step" : undefined}
             className={cn(
-              "flex items-center gap-2",
-              isCurrent ? "font-semibold text-foreground" : "text-muted-foreground",
+              "flex items-center gap-3",
+              state === "current" ? "font-semibold text-foreground" : "text-muted-foreground",
             )}
           >
-            {index > 0 && <span aria-hidden="true" className="h-px w-4 bg-border" />}
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-5 items-center justify-center rounded-full border text-caption",
-                isCurrent && "border-transparent bg-brand-solid text-brand-solid-foreground",
+                "grid size-6 shrink-0 place-items-center rounded-full border text-caption",
+                state === "done" && "border-transparent tint-ok text-status-ok-text",
+                state === "current" && "border-brand-solid text-brand-text",
               )}
             >
-              {done ? <CheckIcon className="size-3" /> : index + 1}
+              {state === "done" ? <CheckIcon className="size-4" /> : index + 1}
             </span>
-            {done ? (
+            {state === "done" ? (
               <>
                 <span aria-hidden="true">{t(step)}</span>
                 <span className="sr-only">{t("done", { step: t(step) })}</span>
