@@ -436,6 +436,18 @@ describe("ImportFlow, categories file", () => {
     expect(fix(/Tarifa de venta por hora de la fila 2/)).toHaveValue("-1");
   });
 
+  it("says to add a column the file lacks when an error needs it", async () => {
+    const user = userEvent.setup();
+    render();
+    await uploadAndMatch(user, ["categoria;seguridad_social_pct", "QA Prueba;31"].join("\n"));
+    await user.click(screen.getByRole("button", { name: "Revisar 1 fila" }));
+    // A new category needs a salary and a sell rate, and the file has neither column: no cell
+    // can take the fix, so the reason says where it goes.
+    expect(notes(/QA Prueba/)).toHaveTextContent(
+      "Salario bruto anual: Una categoría nueva, o sin tarifa, la necesita. Tu archivo no tiene esta columna: añádela y vuelve a subirlo.",
+    );
+  });
+
   it("keeps a fix trimmed, and stays where Enter leaves an untouched cell", async () => {
     const user = userEvent.setup();
     render();

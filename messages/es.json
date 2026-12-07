@@ -1908,7 +1908,8 @@
       "previous": "Anterior",
       "next": "Siguiente",
       "previousIssue": "Problema anterior",
-      "nextIssue": "Siguiente problema"
+      "nextIssue": "Siguiente problema",
+      "notInFile": "Tu archivo no tiene esta columna: añádela y vuelve a subirlo."
     },
     "issues": {
       "cell-count": "Esta fila no tiene tantas celdas como la cabecera. Corrígela en tu archivo.",
