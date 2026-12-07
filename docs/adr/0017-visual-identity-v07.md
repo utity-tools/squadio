@@ -522,3 +522,26 @@ Slice 20, third part, draws the invitation's page (D-13) on the standalone page.
 - **Signed out, or as another account,** the page is still the page not found (ADR 0015).
 - **The design system draws the real page,** inline, open, expired and for a member; there accepting is
   refused as a member's would be, and opening fails, so it never leaves the site.
+
+### 2026-12-07: the example team and the stopped save
+
+Slice 20, fourth part, draws the example team (D-12) in the editor and what a stopped save keeps
+and loses (D-14), and fixes the invitation's header and loading card.
+
+- **The example on the left, what it creates on the right.** Each example names its size in open
+  roles; each role it creates is a field named by the role and its allocation, never apart, with
+  the organization's category it takes or «Dejar fuera». The tree and the table it had go: the
+  editor shows the structure once it is created. The copy is the design system's («Empezar desde
+  un equipo de ejemplo», «Crear n vacantes»); the line on the dates stays.
+- **A stopped save says what is safe and what is lost**, in D-04's rows, after a conflict or an
+  ended session: «A salvo», all saved until the last save in the page landed, or what there was
+  when it opened; «Se pierde», the steps not fully saved, counted as undo counts them, so an
+  example's adds are one. A conflict's window reads «Esta página ya no puede guardar» with «Recargar
+  la página». A copy that is gone, the day's limit and a signed-in account on the demo keep their
+  windows: nothing of theirs was saved to keep.
+- **A refused invitation names the organization only:** «Invitación a {organización}», without the
+  line that says who invites, which no longer holds once it cannot be accepted.
+- **The invitation's loading card** has the shape of one that can be accepted: the title and who
+  invites, the two rows, the button and the expiry.
+- **The design system draws the real pieces:** the picker on an empty team, whose adds are taken and
+  forgotten, and the window after a conflict, whose reload only closes it.
