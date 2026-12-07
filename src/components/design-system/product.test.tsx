@@ -8,7 +8,7 @@ import { Category, Compare, Invite, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
-import { Bar, TreeCards } from "./editor";
+import { Bar, BenchPiece, TreeCards } from "./editor";
 import { TeamScreen } from "./editor-table";
 import { Columns, Fix, Progress, Upload } from "./import";
 import { Errors } from "./states";
@@ -289,6 +289,14 @@ describe("the other samples", () => {
     // The long text sample has two notices: the first shows, the second is counted.
     expect(screen.getByText("+1")).toBeVisible();
     expect(document.querySelectorAll("[data-missing-rate]")).toHaveLength(2);
+  });
+
+  it("draw the real bench: today's occupancy in words, the person on the team, never red", async () => {
+    await renderSite(<BenchPiece />);
+
+    expect(screen.getByText("Hoy 130 %")).toHaveClass("text-brand-text");
+    expect(screen.getByText("En el equipo")).toBeVisible();
+    expect(screen.getAllByRole("button", { name: /^Ver semanas de / })).not.toHaveLength(0);
   });
 
   it("show every line of a comparison when asked", async () => {
