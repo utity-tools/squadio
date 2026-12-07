@@ -23,7 +23,6 @@ import {
   type ExampleTeam,
   type RoleChoices,
   exampleChanges,
-  fullTimeEquivalents,
   matchCategories,
 } from "@/lib/scenarios/example-teams";
 import type { Change } from "@/lib/scenarios/change";
@@ -41,15 +40,14 @@ export type ExampleTeamDialogProps = {
 };
 
 /**
- * «Partir de un ejemplo» (docs/domain.md, "Starting from an example team", board 15): one of the
+ * «Empezar desde un ejemplo» (docs/domain.md, "Starting from an example team", D-12): one of the
  * example teams, each role matched to one of the organization's categories or left out, added as
- * open roles in one step. It shows structure and allocation only, never money, so it needs no rate
+ * open roles in one step. It shows roles and allocation only, never money, so it needs no rate
  * access. The form checks itself, in the page's language, like the other team dialogs.
  */
 export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTeamDialogProps) {
   const t = useTranslations("ExampleTeams");
   const tEditing = useTranslations("TeamEditing");
-  const format = useFormatter();
   const store = useScenarioStore();
   const { basis } = store.getState();
   const formId = useId();
@@ -115,17 +113,18 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
             <DialogTitle>{t("title")}</DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 md:grid-cols-[13.75rem_1fr]">
+          {/* The example on the left, what it creates on the right (the design system's D-12). */}
+          <div className="grid gap-6 md:grid-cols-2">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-body font-medium">{t("examples")}</legend>
+              <legend className="sr-only">{t("examples")}</legend>
               {EXAMPLE_TEAMS.map((example) => {
                 const selected = example.id === team.id;
                 return (
                   <label
                     key={example.id}
                     className={cn(
-                      "flex cursor-pointer gap-2 rounded-lg border p-3 text-body has-focus-visible:outline-2 has-focus-visible:outline-ring",
-                      selected && "border-primary ring-1 ring-primary",
+                      "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-ring",
+                      selected ? "border-brand-solid" : "hover:bg-subtle",
                     )}
                   >
                     <Radio
@@ -133,66 +132,41 @@ export function ExampleTeamDialog({ dispatchAll, container, onClose }: ExampleTe
                       value={example.id}
                       checked={selected}
                       onChange={() => pick(example)}
-                      className="mt-0.5 *:focus-visible:outline-none"
+                      className="*:focus-visible:outline-none"
                     />
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-medium">{t(`teams.${example.id}.name`)}</span>
-                      <span className="text-muted-foreground">
-                        {t(`teams.${example.id}.summary`)}
-                      </span>
-                      <span className="text-caption">
-                        {t("size", {
-                          roles: example.roles.length,
-                          people: format.number(fullTimeEquivalents(example), {
-                            maximumFractionDigits: 1,
-                          }),
-                        })}
+                    <span className="flex flex-col">
+                      <span className="text-body font-semibold">
+                        {t(`teams.${example.id}.name`)}
+                      </span>{" "}
+                      <span className="text-small text-muted-foreground">
+                        {t("size", { roles: example.roles.length })}
                       </span>
                     </span>
                   </label>
                 );
               })}
             </fieldset>
-            <div className="flex min-w-0 flex-col gap-3">
-              <Structure team={team} />
-              <table className="w-full text-body">
-                <caption className="sr-only">{t("rolesCaption")}</caption>
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th scope="col" className="py-1.5 pe-2 font-medium">
-                      {t("columns.role")}
-                    </th>
-                    <th scope="col" className="py-1.5 pe-2 text-end font-medium">
-                      {t("columns.allocation")}
-                    </th>
-                    <th scope="col" className="py-1.5 font-medium">
-                      {t("columns.category")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {team.roles.map((role) => (
-                    <RoleRow
-                      key={`${team.id}-${role.key}`}
-                      role={role}
-                      label={labels.get(role.key) ?? role.projectRole}
-                      selectId={selectId(role.key)}
-                      choice={choices[role.key] ?? null}
-                      matched={matched[role.key] ?? null}
-                      categories={basis.categories}
-                      fieldProps={problem.fieldProps(role.key)}
-                      onChoose={(value) => {
-                        setChoices((last) => ({ ...last, [role.key]: value }));
-                        problem.clear();
-                      }}
-                    />
-                  ))}
-                </tbody>
-              </table>
+            <div className="flex min-w-0 flex-col gap-4">
+              {team.roles.map((role) => (
+                <RoleField
+                  key={`${team.id}-${role.key}`}
+                  role={role}
+                  label={labels.get(role.key) ?? role.projectRole}
+                  selectId={selectId(role.key)}
+                  choice={choices[role.key] ?? null}
+                  matched={matched[role.key] ?? null}
+                  categories={basis.categories}
+                  fieldProps={problem.fieldProps(role.key)}
+                  onChoose={(value) => {
+                    setChoices((last) => ({ ...last, [role.key]: value }));
+                    problem.clear();
+                  }}
+                />
+              ))}
             </div>
           </div>
           <p className="text-small text-muted-foreground">
-            {basis.project.plannedPeriod ? t("datesPlanned") : t("datesNextMonth")} {t("undoNote")}
+            {basis.project.plannedPeriod ? t("datesPlanned") : t("datesNextMonth")}
           </p>
           {problem.alert}
           <DialogFooter>
@@ -234,7 +208,7 @@ function roleLabels(
   );
 }
 
-type RoleRowProps = {
+type RoleFieldProps = {
   role: ExampleRole;
   /** The role's name, numbered when the example repeats it. */
   label: string;
@@ -248,7 +222,11 @@ type RoleRowProps = {
   onChoose: (value: string) => void;
 };
 
-function RoleRow({
+/**
+ * One role the example creates: its name and allocation, which never wrap apart, and the
+ * organization's category it takes, or «Dejar fuera».
+ */
+function RoleField({
   role,
   label,
   selectId,
@@ -257,78 +235,45 @@ function RoleRow({
   categories,
   fieldProps,
   onChoose,
-}: RoleRowProps) {
+}: RoleFieldProps) {
   const t = useTranslations("ExampleTeams");
   const format = useFormatter();
   const hintId = `${selectId}-hint`;
   return (
-    <tr className="border-b align-top">
-      <th scope="row" className="py-2 pe-2 text-left font-normal">
-        <label htmlFor={selectId}>{label}</label>
-      </th>
-      <td className="py-2 pe-2 text-end tabular-nums">
-        {format.number(role.allocation / 100, { style: "percent" })}
-      </td>
-      <td className="py-2">
-        <Select
-          id={selectId}
-          value={choice ?? ""}
-          onChange={(event) => onChoose(event.target.value)}
-          {...fieldProps}
-          // The hint that the organization lacks the role's category stays read with the problem.
-          aria-describedby={
-            [matched === null ? hintId : null, fieldProps["aria-describedby"]]
-              .filter(Boolean)
-              .join(" ") || undefined
-          }
-        >
-          <option value="" disabled>
-            {t("chooseCategory")}
+    <div data-slot="field" className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={selectId} className="text-body font-medium">
+        {label}{" "}
+        <span className="whitespace-nowrap tabular-nums">
+          · {format.number(role.allocation / 100, { style: "percent" })}
+        </span>
+      </label>
+      <Select
+        id={selectId}
+        value={choice ?? ""}
+        onChange={(event) => onChoose(event.target.value)}
+        {...fieldProps}
+        // The hint that the organization lacks the role's category stays read with the problem.
+        aria-describedby={
+          [matched === null ? hintId : null, fieldProps["aria-describedby"]]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
+      >
+        <option value="" disabled>
+          {t("chooseCategory")}
+        </option>
+        {categories.map((category) => (
+          <option key={category.id} value={category.id}>
+            {category.name}
           </option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-          <option value={OMIT}>{t("omit")}</option>
-        </Select>
-        {matched === null && (
-          <p id={hintId} className="mt-1 text-caption text-muted-foreground">
-            {t("noMatch", { role: role.projectRole })}
-          </p>
-        )}
-      </td>
-    </tr>
-  );
-}
-
-/** The example's tree as nested lists: who reports to whom, with each role's allocation. */
-function Structure({ team }: { team: ExampleTeam }) {
-  const t = useTranslations("ExampleTeams");
-  const format = useFormatter();
-  const branch = (parent: string | null) => {
-    const roles = team.roles.filter(({ reportsTo }) => reportsTo === parent);
-    if (roles.length === 0) return null;
-    return (
-      <ul className={cn("flex flex-col gap-1.5", parent !== null && "ms-4 mt-1.5 border-s ps-3")}>
-        {roles.map((role) => (
-          <li key={role.key}>
-            <span className="inline-flex gap-2 rounded-md border border-dashed bg-background px-2 py-1 text-small">
-              {role.projectRole}
-              <span className="text-muted-foreground tabular-nums">
-                {format.number(role.allocation / 100, { style: "percent" })}
-              </span>
-            </span>
-            {branch(role.key)}
-          </li>
         ))}
-      </ul>
-    );
-  };
-  return (
-    <div className="rounded-lg bg-muted p-3">
-      <h3 className="mb-2 text-body font-medium">{t("structure")}</h3>
-      {branch(null)}
+        <option value={OMIT}>{t("omit")}</option>
+      </Select>
+      {matched === null && (
+        <p id={hintId} className="text-small text-muted-foreground">
+          {t("noMatch", { role: role.projectRole })}
+        </p>
+      )}
     </div>
   );
 }

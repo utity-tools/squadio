@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { TeamEditing } from "./team-editing";
 
 /**
- * «Partir de un ejemplo» (board 15): opens the picker of example teams. The empty team is the only
+ * «Empezar desde un ejemplo» (D-12): opens the picker of example teams. The empty team is the only
  * place that offers it (docs/domain.md, "Starting from an example team").
  */
 export function StartFromExampleButton({ editing }: { editing: TeamEditing }) {

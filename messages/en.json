@@ -944,42 +944,30 @@
   "ExampleTeams": {
     "open": "Start from an example",
     "title": "Start from an example team",
-    "description": "Adds a team of open roles to the scenario, with its structure and allocation. Then swap each open role for a person.",
+    "description": "Open roles only: you place the people later. It is undone in one step.",
     "examples": "Example team",
     "teams": {
       "proof-of-concept": {
-        "name": "Proof of concept",
-        "summary": "Test an idea in a few weeks."
+        "name": "Proof of concept"
       },
       "web-app": {
-        "name": "Web application",
-        "summary": "A web product with its development team."
+        "name": "Web application"
       },
       "platform": {
-        "name": "Product with a platform",
-        "summary": "Web, services and its own infrastructure."
+        "name": "Product with a platform"
       },
       "maintenance": {
-        "name": "Maintenance",
-        "summary": "Enhancements and support for something already running."
+        "name": "Maintenance"
       }
     },
-    "size": "{roles, plural, one {# open role} other {# open roles}} · {people} full-time people",
-    "structure": "Structure",
-    "rolesCaption": "The example's roles and the category of your organization each one takes",
-    "columns": {
-      "role": "Role in the example",
-      "allocation": "Allocation",
-      "category": "Your organization's category"
-    },
+    "size": "{roles, plural, one {# open role} other {# open roles}}",
     "chooseCategory": "Choose a category",
     "omit": "Leave out",
     "noMatch": "Your organization has no “{role}”.",
     "repeatedRole": "{role} ({number})",
     "datesPlanned": "They all span the project's planned period.",
     "datesNextMonth": "The project has no planned period: they all span next month.",
-    "undoNote": "Undone in one step.",
-    "submit": "Add {count, plural, =0 {open roles} one {# open role} other {# open roles}}",
+    "submit": "Create {count, plural, =0 {open roles} one {# open role} other {# open roles}}",
     "problems": {
       "unchosen": "Choose a category for this role, or “Leave out”.",
       "empty": "Keep at least one role to add.",
