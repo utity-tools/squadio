@@ -1,13 +1,14 @@
 import { TriangleAlertIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import type { TeamAssignment } from "@/lib/scenarios/scenario-view";
 import { type LayoutError, layoutTeam } from "@/lib/layout/compact-layout";
 import type { OverAllocatedWeek } from "@/lib/load/over-allocation";
 import type { PlannedPeriod } from "@/lib/projects/project-details";
-import { uncoveredPeriod } from "@/lib/scenarios/period-flags";
 import type { ProjectSpan } from "@/lib/scenarios/project-span";
+import { teamNotices } from "@/lib/scenarios/team-notices";
+import type { SummaryWarning } from "@/lib/summary/summary";
 import { type AssignmentCard, assignmentCards } from "@/lib/team-tree/cards";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ import { StartFromExampleButton } from "@/components/team-editing/start-from-exa
 import { useDragState } from "@/components/team-drag/team-drag";
 import { useTeamEditing } from "@/components/team-editing/team-editing";
 import { useWideScreen } from "@/components/team-views/use-wide-screen";
+import { TeamNotices } from "@/components/team-views/team-notices";
 import { TeamViews, TeamViewsSkeleton } from "@/components/team-views/team-views";
 import { StatePanel } from "@/components/ui/state-panel";
 
@@ -35,12 +37,19 @@ export type ScenarioTeamProps = {
   plannedPeriod?: PlannedPeriod | null;
   /** The over-allocated weeks of each assignment, flagged on the team, never refused (rule c). */
   overAllocated?: ReadonlyMap<string, OverAllocatedWeek[]>;
+  /** The ledger's warnings, listed with the team's notices. Only with rate access (ADR 0005). */
+  warnings?: readonly SummaryWarning[];
+  /** Where a missing cost, price or period is completed: only for a member who edits them (Q6). */
+  projectHref?: string;
+  /** Unchooses the scenario from the locked notice. */
+  unchoose?: ReactNode;
 };
 
 /**
  * The team region of the scenario page: an empty state without assignments, an alert naming the
- * assignments the layout cannot draw, or else the tree and table views of the canvas brief. The
- * cards and the layout are computed once, here, for both views.
+ * assignments the layout cannot draw, or else the tree and table views of the canvas brief, with
+ * the team's notices over each (E-09). The cards and the layout are computed once, here, for both
+ * views.
  */
 export function ScenarioTeam({
   team,
@@ -50,24 +59,54 @@ export function ScenarioTeam({
   locked,
   plannedPeriod = null,
   overAllocated,
+  warnings = [],
+  projectHref,
+  unchoose,
 }: ScenarioTeamProps) {
-  if (team.length === 0) return <EmptyTeam />;
+  const notices = teamNotices({
+    team,
+    plannedPeriod,
+    overAllocated: overAllocated ?? new Map(),
+    warnings,
+    locked: locked ?? null,
+  });
+  // Without the views, nothing to show: the notices only say what to complete or undo.
+  const listed = <TeamNotices notices={notices} projectHref={projectHref} unchoose={unchoose} />;
+  if (team.length === 0)
+    return (
+      <div className="flex h-full flex-col">
+        {notices.length > 0 && <div className="px-4 py-2">{listed}</div>}
+        <EmptyTeam />
+      </div>
+    );
   const cards = assignmentCards(team, hours, span, {
     withoutRate,
     plannedPeriod,
     overAllocated,
   });
   const layout = layoutTeam(team);
-  if (!layout.ok) return <UndrawableTeam error={layout.error} cards={cards} />;
+  if (!layout.ok)
+    return (
+      <>
+        {notices.length > 0 && <div className="px-4 pt-4">{listed}</div>}
+        <UndrawableTeam error={layout.error} cards={cards} />
+      </>
+    );
   return (
     // The views read the URL, only known at request time (Cache Components).
-    <Suspense fallback={<TeamViewsSkeleton />}>
+    // The notices show at once: they do not wait for the URL.
+    <Suspense
+      fallback={
+        <TeamViewsSkeleton notices={notices} projectHref={projectHref} unchoose={unchoose} />
+      }
+    >
       <TeamViews
         team={team.map(({ id, reportsTo }) => ({ id, reportsTo }))}
         nodes={layout.nodes}
         cards={cards}
-        locked={locked}
-        uncovered={uncoveredPeriod(team, plannedPeriod)}
+        notices={notices}
+        projectHref={projectHref}
+        unchoose={unchoose}
       />
     </Suspense>
   );

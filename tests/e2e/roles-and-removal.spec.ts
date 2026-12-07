@@ -71,7 +71,7 @@ test("the owner makes a member a viewer, who then reads the organization locked"
 
     // The member, now a viewer, reads the organization's scenario locked on their next request.
     await memberPage.goto(`/scenarios/${copyId(GUIDE_SCENARIO, owner.organizationId)}?view=tree`);
-    await expect(memberPage.getByText("Solo lectura · tu rol es de lector")).toBeVisible();
+    await expect(memberPage.getByText("Solo lectura: tu rol es de lector.")).toBeVisible();
     await expect(memberPage.locator("body")).not.toContainText("€");
     // And, not being the owner, is offered nothing on the members page.
     await memberPage.goto("/organization/members");

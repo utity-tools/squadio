@@ -38,12 +38,14 @@ function renderChoice({
   preview = vi.fn(nobodyLeaves),
   team: members = team,
   locale = "es",
+  placement,
 }: {
   basis?: ScenarioBasis;
   send?: Send;
   preview?: Preview;
   team?: Member[];
   locale?: "es" | "en";
+  placement?: "box" | "notice";
 } = {}) {
   const stores: ScenarioStore[] = [];
   renderWithIntl(
@@ -53,7 +55,12 @@ function renderChoice({
         editing={{ basis, team: members, version: 3 }}
         save={never}
       >
-        <ScenarioChoice scenarioId={seatId(99)} preview={preview} send={send} />
+        <ScenarioChoice
+          scenarioId={seatId(99)}
+          preview={preview}
+          send={send}
+          placement={placement}
+        />
         <StoreSpy onStore={(store) => void stores.push(store)} />
       </ScenarioEditor>
     </ScenarioStoreProvider>,
@@ -273,6 +280,18 @@ describe("ScenarioChoice", () => {
     act(() => store.getState().adopt(ratesBasis));
     expect(chooseButton()).toHaveFocus();
     expect(screen.getByRole("status")).toHaveTextContent("Se ha quitado la elección de «Plan A».");
+  });
+
+  it("unchooses from a team notice too, leaving it to the box to say so", async () => {
+    const { store, send, user } = renderChoice({ basis: chosen(ratesBasis), placement: "notice" });
+    const button = screen.getByRole("button", { name: "Quitar la elección" });
+    expect(button).toHaveClass("pointer-coarse:min-h-11");
+    await user.click(button);
+    const dialog = screen.getByRole("dialog", { name: "¿Quitar la elección de «Plan A»?" });
+    await user.click(within(dialog).getByRole("button", { name: "Quitar la elección" }));
+    expect(send).toHaveBeenCalledWith({ scenarioId: seatId(99), baseVersion: 3, chosen: false });
+    act(() => store.getState().adopt(ratesBasis));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("says unchoosing a team of open roles only frees no one", async () => {

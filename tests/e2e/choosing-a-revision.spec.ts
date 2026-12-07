@@ -112,7 +112,7 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   // The scenario shows revision 1, its team with the DevOps engineer and its cost, locked.
   await banner(page).getByRole("link", { name: "Abrir el escenario" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
-  await expect(page.getByText("Equipo bloqueado · muestra la revisión elegida")).toBeVisible();
+  await expect(page.getByText("Equipo bloqueado: muestra la revisión elegida.")).toBeVisible();
   // The demo's Plan A with its DevOps engineer: revision 1's total cost, not the team saved since.
   await openResult(page);
   await expect(rail(page)).toContainText("Subtotal Coste total136.644 €");

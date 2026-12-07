@@ -130,7 +130,7 @@ describe("the live scenario regions", () => {
       ["without rate access", hoursBasis],
     ])("say its team is locked and shows the chosen revision %s", (_, basis) => {
       renderPage(withRevision(basis));
-      expect(screen.getByText("Equipo bloqueado · muestra la revisión elegida")).toBeVisible();
+      expect(screen.getByText("Equipo bloqueado: muestra la revisión elegida.")).toBeVisible();
     });
   });
 
@@ -161,7 +161,7 @@ describe("the live scenario regions", () => {
 
     it("lock the team, say why, and offer nothing to change it", () => {
       renderPage(hoursBasis, { readOnly: true });
-      expect(screen.getByText("Solo lectura · tu rol es de lector")).toBeVisible();
+      expect(screen.getByText("Solo lectura: tu rol es de lector.")).toBeVisible();
       expect(screen.queryByRole("button", { name: "Añadir al equipo…" })).not.toBeInTheDocument();
       expect(screen.getByRole("region", { name: "Equipo y horas" })).toBeInTheDocument();
     });
@@ -171,7 +171,7 @@ describe("the live scenario regions", () => {
         { ...hoursBasis, scenario: { ...hoursBasis.scenario, chosen: true } },
         { readOnly: true },
       );
-      expect(screen.getByText("Solo lectura · tu rol es de lector")).toBeVisible();
+      expect(screen.getByText("Solo lectura: tu rol es de lector.")).toBeVisible();
     });
   });
 });

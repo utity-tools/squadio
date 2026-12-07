@@ -97,6 +97,9 @@ export default async function ScenarioPage({
     typeof query.access === "string" ? `?access=${encodeURIComponent(query.access)}` : "";
   // A viewer reads the team and edits nothing (ADR 0015): no controls, and the team is locked.
   const readOnly = context.readOnly === true;
+  // Costs, the price and the period are completed on the project, by a member who edits.
+  const projectHref =
+    memberContext && !readOnly ? `/projects/${scenario.project.id}${accessQuery}` : undefined;
 
   return (
     <ScenarioEditor
@@ -145,7 +148,22 @@ export default async function ScenarioPage({
             )
           }
           bench={<Bench day={today} />}
-          team={<LiveScenarioTeam />}
+          team={
+            <LiveScenarioTeam
+              projectHref={projectHref}
+              // The locked notice undoes the choice, as the decision box does (E-09).
+              unchoose={
+                !readOnly && (
+                  <ScenarioChoice
+                    scenarioId={id}
+                    preview={previewScenarioChoice}
+                    send={setScenarioChoice}
+                    placement="notice"
+                  />
+                )
+              }
+            />
+          }
           summaryFocusable={false}
           summary={
             <ScenarioCard
@@ -186,16 +204,7 @@ export default async function ScenarioPage({
                   }
                 />
               }
-              result={
-                <LiveScenarioSummary
-                  // Costs and the price are completed on the project, by a member who edits.
-                  completeHref={
-                    memberContext && !readOnly
-                      ? `/projects/${scenario.project.id}${accessQuery}#costs`
-                      : undefined
-                  }
-                />
-              }
+              result={<LiveScenarioSummary completeHref={projectHref && `${projectHref}#costs`} />}
               historyCount={revisions.length}
               history={
                 <HistoryTimeline

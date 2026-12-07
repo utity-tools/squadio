@@ -14,10 +14,11 @@ const MISSING_PRICE_SCENARIO = "6d656d6f-0000-4000-8000-000000000204";
 
 const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
 const region = (page: Page, name: string) => rail(page).getByRole("region", { name });
-const warning = (page: Page, title: string) =>
-  rail(page)
-    .getByRole("listitem")
-    .filter({ has: page.getByRole("heading", { level: 3, name: title }) });
+/** The team's notices over the team (E-09), where the editor lists the ledger's warnings. */
+const notices = (page: Page, name = "Avisos del equipo") =>
+  page.getByRole("region", { name }).getByRole("listitem");
+const notice = (page: Page, kind: string) =>
+  notices(page).and(page.locator(`[data-notice=${kind}]`));
 /** Intl separates figures from their units with no-break spaces. */
 const figure = (text: string) => new RegExp(text.replaceAll(" ", "[\\s\\u00a0\\u202f]"));
 /** Staff cost by category is folded under its count, inside the breakdown: open both to read it. */
@@ -116,10 +117,13 @@ test("the rail speaks English under /en", async ({ page }) => {
 test("a T&M scenario above its budget cap warns and keeps its margin", async ({ page }) => {
   await page.goto(`/scenarios/${OVER_BUDGET_SCENARIO}`);
 
-  const card = warning(page, "Tope de presupuesto superado");
-  await expect(card).toContainText(figure("Los ingresos, 51.565 €, superan el tope de 50.000 €."));
-  await expect(card).toHaveClass(/border-status-warn/);
-  await expect(rail(page).getByRole("listitem")).toHaveCount(1);
+  const card = notice(page, "budgetCapExceeded");
+  await expect(card.locator("p")).toHaveText(
+    figure("Los ingresos, 51.565 €, superan el tope de 50.000 €."),
+  );
+  await expect(card).toHaveAttribute("data-tone", "warn");
+  // The rail no longer repeats it.
+  await expect(rail(page).getByText("superan el tope")).toHaveCount(0);
   // The cap is a warning, not the margin's status: the headline keeps its figure and status.
   const headline = region(page, "Margen neto");
   await expect(headline).not.toContainText("Pendiente");
@@ -135,13 +139,14 @@ test("without a category's rate the rail keeps every line it can and names what 
   await page.goto(`/scenarios/${MISSING_RATE_SCENARIO}`);
 
   // Time and materials: the category's rate holds its sell rate too, so revenue misses it as well.
-  const card = warning(page, "Faltan un coste y una tarifa de venta");
-  await expect(card).toContainText(
-    "Faltan el coste y la tarifa de venta de Data Engineer: el coste de personal, los ingresos y lo que depende de ellos quedan pendientes.",
+  // It blocks the choice (rule k): first, and in red.
+  const card = notices(page).first();
+  await expect(card.locator("p")).toHaveText(
+    "Faltan el coste y la tarifa de venta de Data Engineer: no se puede elegir.",
   );
-  await expect(card).toHaveClass(/border-status-warn/);
+  await expect(card).toHaveAttribute("data-tone", "bad");
   // T&M: the revenue needs the rate too, so the budget cap is not judged (rule e).
-  await expect(rail(page).getByRole("listitem")).toHaveCount(1);
+  await expect(notice(page, "budgetCapExceeded")).toHaveCount(0);
 
   const headline = region(page, "Margen neto");
   await expect(headline.getByText("Pendiente", { exact: true })).toBeVisible();
@@ -181,11 +186,9 @@ test("without a fixed price the rail keeps every cost and leaves revenue and mar
 }) => {
   await page.goto(`/scenarios/${MISSING_PRICE_SCENARIO}`);
 
-  const card = warning(page, "Falta el precio");
-  await expect(card).toContainText(
-    "El proyecto es de precio cerrado y no tiene precio: los ingresos, el margen y lo que depende de ellos quedan pendientes.",
+  await expect(notice(page, "missingPrice").locator("p")).toHaveText(
+    "Falta el precio del proyecto: los ingresos y el margen quedan pendientes.",
   );
-  await expect(rail(page).getByRole("listitem")).toHaveCount(1);
   await expect(region(page, "Margen neto").getByText("Falta el precio")).toBeVisible();
 
   const figures = region(page, "Cifras clave").getByRole("definition");
@@ -202,14 +205,12 @@ test("the warnings speak English under /en", async ({ page }) => {
 
   await page.goto(`/en/scenarios/${OVER_BUDGET_SCENARIO}`);
   await expect(
-    summary(page).getByRole("listitem").filter({ hasText: "Budget cap exceeded" }),
-  ).toContainText(figure("Revenue, €51,565, is over the cap of €50,000."));
+    notices(page, "Team notices").and(page.locator("[data-notice=budgetCapExceeded]")),
+  ).toHaveText(figure("Revenue, €51,565, goes over the cap of €50,000."));
 
   await page.goto(`/en/scenarios/${MISSING_RATE_SCENARIO}`);
-  await expect(
-    summary(page).getByRole("listitem").filter({ hasText: "A cost and a sell rate are missing" }),
-  ).toContainText(
-    "Missing the cost and sell rate of Data Engineer: staff cost, revenue and what depends on them are pending.",
+  await expect(notices(page, "Team notices").first().locator("p")).toHaveText(
+    "Data Engineer has no cost or sell rate: the scenario cannot be chosen.",
   );
   await expect(
     summary(page).getByRole("region", { name: "Key figures" }).getByRole("definition").first(),
@@ -227,7 +228,7 @@ for (const [warned, scenario] of [
     }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto(`/scenarios/${scenario}`);
-      await expect(rail(page).getByRole("listitem").first()).toBeVisible();
+      await expect(notices(page).first()).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
 
       await expectNoAxeViolations(page);

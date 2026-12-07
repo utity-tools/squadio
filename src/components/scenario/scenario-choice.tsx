@@ -11,6 +11,7 @@ import { StaysAndChanges } from "@/components/decisions/stays-and-changes";
 import { Button } from "@/components/ui/button";
 import type { ChoiceRequest, SaveStatus } from "@/lib/scenarios/store";
 import { ledger } from "@/lib/summary/summary";
+import { cn } from "@/lib/utils";
 
 import {
   type ChoiceRefusal,
@@ -49,6 +50,11 @@ export type ScenarioChoiceProps = {
   preview: (request: ScenarioPreviewRequest) => Promise<ScenarioPreviewAnswer>;
   /** The Server Action that chooses or unchooses the scenario; a fake in tests. */
   send: (request: ChoiceRequest) => Promise<unknown>;
+  /**
+   * Where the button stands: the decision box, or a row of the team's notices (E-09), smaller.
+   * Only the box's says a choice is made and moves the focus: two would race to say it.
+   */
+  placement?: "box" | "notice";
 };
 
 /**
@@ -62,7 +68,12 @@ export type ScenarioChoiceProps = {
  * the copy's page after a first choice, the focus goes to the decision box, or back to the button
  * without one, and a status says so.
  */
-export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProps) {
+export function ScenarioChoice({
+  scenarioId,
+  preview,
+  send,
+  placement = "box",
+}: ScenarioChoiceProps) {
   const t = useTranslations("ScenarioChoice");
   const format = useFormatter();
   const store = useScenarioStore();
@@ -103,12 +114,12 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
   // The page shows the choice it sent as made: here, or on the copy's page after the move, never
   // on the template's page that is about to go.
   useEffect(() => {
-    if (open || moving || pendingChoiceRef.current !== chosen) return;
+    if (placement === "notice" || open || moving || pendingChoiceRef.current !== chosen) return;
     pendingChoiceRef.current = null;
     if (!focusFirst([SCENARIO_DECISION_ID])) trigger.current?.focus();
     // Written once the region is on the page, so a region the move just mounted is heard too.
     if (status.current) status.current.textContent = t(chosen ? "chosen" : "unchosen", { name });
-  }, [open, moving, chosen, name, pendingChoiceRef, t]);
+  }, [placement, open, moving, chosen, name, pendingChoiceRef, t]);
 
   // Without rate access there is nothing to freeze, and the server refuses it too (ADR 0005).
   if (!view.rateAccess) return null;
@@ -142,7 +153,7 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
 
   return (
     <>
-      <p ref={status} role="status" className="sr-only" />
+      {placement === "box" && <p ref={status} role="status" className="sr-only" />}
       <DecisionDialog
         open={open}
         onOpenChange={(next) => {
@@ -157,12 +168,15 @@ export function ScenarioChoice({ scenarioId, preview, send }: ScenarioChoiceProp
           <Button
             ref={trigger}
             variant={chosen ? "outline" : "default"}
-            size="sm"
+            size={placement === "box" ? "sm" : "xs"}
             aria-disabled={empty || undefined}
             aria-describedby={empty ? emptyId : undefined}
             // Focusable while it cannot act, so its reason is heard.
             onClick={(event) => empty && event.preventDefault()}
-            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            className={cn(
+              "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+              placement === "notice" && "pointer-coarse:min-h-11",
+            )}
           >
             {t(`${action}.button`)}
           </Button>

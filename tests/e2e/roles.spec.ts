@@ -46,7 +46,7 @@ test("a viewer reads a scenario locked, with nothing to edit and no money", asyn
 
   await openGuide(page, viewer.organizationId);
 
-  await expect(page.getByText("Solo lectura · tu rol es de lector")).toBeVisible();
+  await expect(page.getByText("Solo lectura: tu rol es de lector.")).toBeVisible();
   await expect(node(page, "Tech lead")).toBeVisible();
   // Nothing to do but hide the card's panel (ADR 0017).
   await expect(details(page).getByRole("button")).toHaveText([""]);

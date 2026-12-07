@@ -44,6 +44,11 @@ export type SummaryLedgerProps = {
    * (E-03). None where the page offers no editing, as a viewer's.
    */
   completeHref?: string;
+  /**
+   * Where the warnings show: in the rail, as on a revision's page, or `"elsewhere"`, as in the
+   * editor, which lists them with the team's notices (E-09).
+   */
+  warnings?: "rail" | "elsewhere";
 };
 
 type PricingModel = OpenScenario["project"]["pricingModel"];
@@ -62,6 +67,7 @@ export function SummaryLedger({
   pricingModel,
   heading = "visible",
   completeHref,
+  warnings = "rail",
 }: SummaryLedgerProps) {
   const t = useTranslations("Summary");
   const { hours, rate } = useSummaryFormat();
@@ -70,7 +76,9 @@ export function SummaryLedger({
   return (
     <div className="flex flex-col gap-6">
       <h2 className={headingClass(heading)}>{t("title")}</h2>
-      {ledger.warnings.length > 0 && <SummaryWarnings warnings={ledger.warnings} />}
+      {warnings === "rail" && ledger.warnings.length > 0 && (
+        <SummaryWarnings warnings={ledger.warnings} />
+      )}
 
       <SummaryHeadline ledger={ledger} completeHref={completeHref} />
 
@@ -104,6 +112,7 @@ export function SummaryEmpty({
   ledger,
   pricingModel,
   heading = "visible",
+  warnings = "rail",
 }: Omit<SummaryLedgerProps, "team">) {
   const t = useTranslations("Summary");
   const { euros } = useSummaryFormat();
@@ -115,7 +124,7 @@ export function SummaryEmpty({
       <h2 className={headingClass(heading)}>{t("title")}</h2>
       {/* An undated recurring cost without a span says what gives it one (rule d); the note below
           already says what the price and the team leave pending. */}
-      {period.length > 0 && <SummaryWarnings warnings={period} />}
+      {warnings === "rail" && period.length > 0 && <SummaryWarnings warnings={period} />}
       <section
         aria-label={t("headline.netMargin")}
         className="flex flex-col gap-1.5 rounded-xl border bg-muted px-4 py-4"
