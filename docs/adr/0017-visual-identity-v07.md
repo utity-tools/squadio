@@ -607,3 +607,22 @@ hours, a bar, a sentence and every week of the scenario, over-allocation in red 
 - What has no room, the occupancy with its over-allocation, the weekly hours and the summary of the
   weeks, a screen reader still hears.
 - **The design system draws the real bench** on the team member sample's people.
+
+### 2026-12-07: dragging, and the canvas's tools
+
+Dragging carried a small pill with a name, marked the dragged card with the brand's ring and its
+target with a tint, and said nothing of what a drop would do (E-06). The view switch floated
+beside the zoom buttons at offsets guessed from React Flow's panel (E-08).
+
+- **What you carry keeps its shape:** a copy of the card, the bench's or the tree's, lifted with a
+  large shadow, held where it was grabbed. Its place keeps its size, dashed and empty.
+- **The destination fills, and the copy says what happens:** a node fills in the selection's
+  colour, and a chip at the foot of the copy carried reads «Pasará a depender de Lucía Ferrer»: on
+  the copy, since it covers the destination. Over the canvas the chip reads «Entrará en el equipo»,
+  or «Pasará a la cabeza del equipo» for an assignment moved to the top. The chips are for the eye;
+  the drop's announcement is what a screen reader hears. No card's tooltip opens during a drag.
+- **Not possible is dashed and muted:** while a drag goes on, the nodes it cannot go to say so.
+- **One column of tools:** from lg the view switch comes first at the top end of the tree, and the
+  zoom lines up below it. The zoom stays in the canvas, after the team, so Tab still goes from the
+  switch to the team, then to the zoom. The table has no zoom.
+- **The design system draws the real looks** of the drag.
