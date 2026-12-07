@@ -143,6 +143,7 @@ const LEAD: AssignmentCard = {
   id: "lead",
   title: "Tech lead",
   person: "Marc Oliva",
+  personId: "marc",
   category: "Senior Developer",
   allocation: 100,
   allocatedWeeklyHours: 40,

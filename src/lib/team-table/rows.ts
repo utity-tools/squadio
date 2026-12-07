@@ -108,3 +108,20 @@ export function teamTotals(cards: readonly AssignmentCard[]): {
     { nominalHours: 0, effectiveHours: 0 },
   );
 }
+
+/**
+ * Who the footer counts, over every assignment: each person once, however many roles they fill,
+ * and the open roles.
+ */
+export function teamHeadcount(cards: readonly AssignmentCard[]): {
+  people: number;
+  openRoles: number;
+} {
+  const people = new Set<string>();
+  let openRoles = 0;
+  for (const { personId } of cards) {
+    if (personId === null) openRoles += 1;
+    else people.add(personId);
+  }
+  return { people: people.size, openRoles };
+}
