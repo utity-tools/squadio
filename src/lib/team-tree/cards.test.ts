@@ -28,6 +28,7 @@ describe("assignmentCards", () => {
         id: "lead",
         title: "Tech lead",
         person: "Senior Developer 1",
+        personId: "p1",
         category: "Senior Developer",
         allocation: 100,
         allocatedWeeklyHours: 40,
@@ -67,6 +68,7 @@ describe("assignmentCards", () => {
     const [card] = assignmentCards([{ ...lead, person: null }], hours, span);
 
     expect(card?.person).toBeNull();
+    expect(card?.personId).toBeNull();
   });
 
   it("counts the weekly hours the allocation takes", () => {

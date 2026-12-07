@@ -15,6 +15,8 @@ export type AssignmentCard = {
   title: string;
   /** Null for an open role. */
   person: string | null;
+  /** The person's id, so a person who fills two roles counts once; null for an open role. */
+  personId: string | null;
   category: string;
   /** An integer percentage. */
   allocation: number;
@@ -48,7 +50,7 @@ type Assignment = {
   id: string;
   projectRole: string;
   category: { id: string; name: string };
-  person: { name: string } | null;
+  person: { id: string; name: string } | null;
   weeklyHours: number;
   allocation: number;
   startDate: string;
@@ -85,6 +87,7 @@ export function assignmentCards(
       id: assignment.id,
       title: assignment.projectRole.trim() || assignment.category.name,
       person: assignment.person?.name ?? null,
+      personId: assignment.person?.id ?? null,
       category: assignment.category.name,
       allocation: assignment.allocation,
       allocatedWeeklyHours: (assignment.weeklyHours * assignment.allocation) / 100,

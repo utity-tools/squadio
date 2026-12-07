@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { layoutTeam } from "@/lib/layout/compact-layout";
 import type { AssignmentCard } from "@/lib/team-tree/cards";
 
-import { type TableRow, revealRow, teamRows, teamTotals, visibleRows } from "./rows";
+import { type TableRow, revealRow, teamHeadcount, teamRows, teamTotals, visibleRows } from "./rows";
 
 type Member = { id: string; reportsTo: string | null };
 
@@ -15,6 +15,7 @@ const card = (id: string, hours: Partial<AssignmentCard> = {}): AssignmentCard =
   id,
   title: `Role ${id}`,
   person: `Person ${id}`,
+  personId: `person-${id}`,
   category: "Developer",
   allocation: 100,
   allocatedWeeklyHours: 40,
@@ -236,3 +237,21 @@ function forest() {
       ),
     );
 }
+
+describe("teamHeadcount", () => {
+  it("counts each person once, however many roles they fill, and the open roles apart", () => {
+    const cards = [
+      card("a", { personId: "x" }),
+      card("b", { personId: "x" }),
+      card("c", { personId: "y" }),
+      card("d", { person: null, personId: null }),
+      card("e", { person: null, personId: null }),
+    ];
+
+    expect(teamHeadcount(cards)).toEqual({ people: 2, openRoles: 2 });
+  });
+
+  it("is zero without assignments", () => {
+    expect(teamHeadcount([])).toEqual({ people: 0, openRoles: 0 });
+  });
+});
