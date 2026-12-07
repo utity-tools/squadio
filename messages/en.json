@@ -703,16 +703,22 @@
     "reload": "Reload"
   },
   "SaveDialog": {
-    "conflict": "The scenario changed in another tab. Reload to see the latest version; the changes in this tab that were not saved are lost.",
+    "conflict": "The scenario changed in another tab.",
     "gone": "Demo copies are deleted after 30 days without use. You can start another from the sample data.",
     "limit": "No more copies of the demo can be created today. Try again tomorrow. You can keep looking at the demo without saving.",
-    "signed-out": "This change was not saved. Sign in again to go on with your organization, or open the demo without an account.",
-    "signed-out-closed": "This change was not saved. You can open the demo without an account.",
+    "signed-out": "Sign in again to go on with your organization, or open the demo without an account.",
+    "signed-out-closed": "You can open the demo without an account.",
     "signed-in": "Sign out to try the demo. You can keep looking at it without saving.",
     "signIn": "Sign in",
     "home": "Go to the home page",
     "demo": "Open the demo",
-    "keepLooking": "Continue without saving"
+    "keepLooking": "Continue without saving",
+    "conflictTitle": "This page can no longer save",
+    "reload": "Reload the page",
+    "safeUntil": "Everything saved until {time}.",
+    "safeAtOpening": "What there was when the page opened.",
+    "lostOnReload": "{count, plural, one {Your last change} other {Your last # changes}}, on reloading.",
+    "lostOnLeaving": "{count, plural, one {Your last change} other {Your last # changes}}, on leaving the page."
   },
   "ScenarioChoice": {
     "choose": {

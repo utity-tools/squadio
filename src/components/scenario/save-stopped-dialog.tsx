@@ -1,9 +1,10 @@
 "use client";
 
 import { ClockIcon, LogOutIcon, RefreshCwIcon, Trash2Icon, UserIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { type StayOrChange, StaysAndChanges } from "@/components/decisions/stays-and-changes";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,7 +37,9 @@ export function interrupts(status: SaveStatus): status is Interrupting {
 
 /**
  * The window that interrupts when saving stops for good (Errors board, section 4), beside the
- * header's status, which keeps saying why. A conflict has one safe way on, a reload; a deleted
+ * header's status, which keeps saying why. After a conflict or an ended session it says, in D-04's
+ * rows (the design system's D-14), what is safe, all saved until the last save that landed, and
+ * the steps that are lost. A conflict has one safe way on, a reload; a deleted
  * copy, the app's Inicio (`/home`, not the landing at `/`) or a new demo; a session that ended, the
  * demo and, while sign-up is open, the sign-in, which has no buttons otherwise. None closes with
  * Escape or an outside click, which would leave edits that are never saved. The day's limit, and
@@ -45,17 +48,39 @@ export function interrupts(status: SaveStatus): status is Interrupting {
 export function SaveStoppedDialog({
   status,
   signUpOpen,
+  savedAt,
+  unsavedSteps,
 }: {
   status: SaveStatus;
   signUpOpen: boolean;
+  /** When the last save in the page landed, or null before the first. */
+  savedAt: Date | null;
+  /** The steps not fully saved, which the page loses. */
+  unsavedSteps: number;
 }) {
   const t = useTranslations("SaveStatus");
   const tDialog = useTranslations("SaveDialog");
+  const format = useFormatter();
   // A whole load, not a client one: the page may be the demo already, and its editor has stopped.
   const demo = getPathname({ href: `/scenarios/${GUIDE_SCENARIO_ID}`, locale: useLocale() });
   const [dismissed, setDismissed] = useState(false);
   if (!interrupts(status)) return null;
   const { icon, tone, dismissible } = INTERRUPTING[status];
+  // After these, a reload or a new sign-in starts again from what was saved.
+  const lost =
+    status === "conflict" ? "lostOnReload" : status === "signed-out" ? "lostOnLeaving" : null;
+  const rows: StayOrChange[] = [];
+  if (lost) {
+    rows.push([
+      "safe",
+      savedAt
+        ? tDialog("safeUntil", {
+            time: format.dateTime(savedAt, { timeStyle: "short", timeZone: "Europe/Madrid" }),
+          })
+        : tDialog("safeAtOpening"),
+    ]);
+    if (unsavedSteps > 0) rows.push(["lost", tDialog(lost, { count: unsavedSteps })]);
+  }
 
   return (
     <AlertDialog
@@ -70,15 +95,18 @@ export function SaveStoppedDialog({
         }}
       >
         <AlertDialogHeader icon={icon} tone={tone}>
-          <AlertDialogTitle>{t(status)}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {status === "conflict" ? tDialog("conflictTitle") : t(status)}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {tDialog(status === "signed-out" && !signUpOpen ? "signed-out-closed" : status)}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {rows.length > 0 && <StaysAndChanges rows={rows} />}
         <AlertDialogFooter>
           {status === "conflict" && (
             <AlertDialogAction onClick={() => window.location.reload()}>
-              {t("reload")}
+              {tDialog("reload")}
             </AlertDialogAction>
           )}
           {status === "gone" && (

@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { useStore } from "zustand";
 
 import { Button } from "@/components/ui/button";
+import { unsavedSteps as unsavedStepsOf } from "@/lib/scenarios/history";
 import type { SaveStatus as Status } from "@/lib/scenarios/store";
 
 import { useScenarioStore } from "./scenario-editor";
@@ -59,6 +60,8 @@ export function SaveStatus({ signUpOpen }: { signUpOpen: boolean }) {
   const status = useStore(store, (state) => state.saveStatus);
   const changed = useStore(store, (state) => state.history.entries.length > 0);
   const unsaved = useStore(store, (state) => state.history.pending.length > 0);
+  const savedAt = useStore(store, (state) => state.savedAt);
+  const unsavedSteps = useStore(store, (state) => unsavedStepsOf(state.history));
   const container = useRef<HTMLDivElement>(null);
   useWarnBeforeLeaving(unsaved && SAVING.has(status));
 
@@ -100,7 +103,12 @@ export function SaveStatus({ signUpOpen }: { signUpOpen: boolean }) {
           {t("reload")}
         </Button>
       )}
-      <SaveStoppedDialog status={status} signUpOpen={signUpOpen} />
+      <SaveStoppedDialog
+        status={status}
+        signUpOpen={signUpOpen}
+        savedAt={savedAt}
+        unsavedSteps={unsavedSteps}
+      />
     </div>
   );
 }
