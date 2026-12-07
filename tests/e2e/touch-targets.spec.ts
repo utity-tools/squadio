@@ -81,6 +81,8 @@ test("gives the sidebar's rows 44 px on a tablet held sideways", async ({ page }
   await page.goto("/home");
   const banner = page.getByRole("banner");
   await expectHydrated(banner.getByRole("button", { name: "Plegar la barra lateral" }));
+  // The theme's buttons come with the account, which streams in after the rest of the sidebar.
+  await expect(banner.getByRole("radiogroup", { name: "Tema" })).toBeVisible();
 
   const rows = await banner
     .locator("nav a, button")
