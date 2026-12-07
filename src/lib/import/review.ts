@@ -11,15 +11,6 @@ import type { CheckedRow, ErrorCode, RowIssue, RowStatus, WarningCode } from "./
 // The import page's steps (boards 11 and 12): the member matches columns by hand and fixes cells
 // in the review. These keep that state; the module's reading and checking stay as they are.
 
-/** The field column `index` feeds, if any. */
-export function fieldAt<K extends ImportKind>(
-  columns: ColumnMatch<K>,
-  index: number,
-): ImportField<K> | undefined {
-  const entry = Object.entries(columns).find(([, column]) => column === index);
-  return entry?.[0] as ImportField<K> | undefined;
-}
-
 /**
  * Column `index` feeds `field`, or nothing with null. A field matches one column at most, so it
  * leaves the column it fed before; the field the column fed before is left unmatched.

@@ -9,46 +9,40 @@ import { Button } from "@/components/ui/button";
 import { LIST_HEADER } from "@/components/ui/filter-list";
 import { Select } from "@/components/ui/select";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   type ColumnMatch,
   fieldsOf,
   type ImportField,
   type ImportKind,
   missingFields,
 } from "@/lib/import/columns";
-import { columnExamples, fieldAt } from "@/lib/import/review";
+import { columnExamples, columnLabels, unusedColumns } from "@/lib/import/review";
+import { cn } from "@/lib/utils";
 
 import { useFieldLabel } from "./kinds";
 import type { LoadedFile } from "./upload-step";
 
 type ColumnsStepProps<K extends ImportKind> = {
-  /** Which file this is: it says which fields a column can feed. */
+  /** Which file this is: it says which fields need a column. */
   kind: K;
   headingRef: Ref<HTMLHeadingElement>;
   loaded: LoadedFile;
   columns: ColumnMatch<K>;
-  /** What the module matched by name, marked «Sugerido». */
-  suggested: ColumnMatch<K>;
-  onMatch: (index: number, field: ImportField<K> | null) => void;
+  onMatch: (field: ImportField<K>, index: number | null) => void;
   onChangeFile: () => void;
   /** The id of the missing fields' note, which the step's button points to. */
   missingId: string;
 };
 
-/** Board 11: each column of the file feeds a field of Squadio, or is left out. */
+/**
+ * M-03: each field of Squadio takes a column of the file, with an example from it, or none. A
+ * required field without one says so in its own row; the file's columns no field reads are named
+ * under the fields, and never leave the browser.
+ */
 export function ColumnsStep<K extends ImportKind>({
   kind,
   headingRef,
   loaded,
   columns,
-  suggested,
   onMatch,
   onChangeFile,
   missingId,
@@ -61,11 +55,14 @@ export function ColumnsStep<K extends ImportKind>({
   const messages: ImportKind = kind;
   const { file, name } = loaded;
   const fields = fieldsOf(kind);
+  const required = missingFields(kind, {});
   const missing = missingFields(kind, columns);
   const absent = fields.filter((field) => columns[field] === undefined && !missing.includes(field));
-  const list = (shown: readonly ImportField<K>[]) =>
-    format.list(shown.map(label), { type: "conjunction" });
-  const required = missingFields(kind, {});
+  const labels = columnLabels(file.header).map(
+    (text, index) => text ?? t("columns.unnamed", { number: index + 1 }),
+  );
+  const unused = unusedColumns(file.header.length, columns);
+  const list = (shown: readonly string[]) => format.list(shown, { type: "conjunction" });
 
   return (
     <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-4">
@@ -77,8 +74,8 @@ export function ColumnsStep<K extends ImportKind>({
       >
         {t("columns.heading")}
       </h2>
-      {/* The file and its columns in one bordered box, the file's line as its header. */}
-      <div className="overflow-hidden rounded-lg border">
+      {/* The file and its fields in one bordered box, the file's line as its header. */}
+      <div className="@container overflow-hidden rounded-lg border">
         <div className={LIST_HEADER}>
           <p className="flex min-w-0 items-center gap-2 px-2 text-small">
             <FileSpreadsheetIcon
@@ -99,75 +96,89 @@ export function ColumnsStep<K extends ImportKind>({
             {t("columns.change")}
           </Button>
         </div>
-        <div className="overflow-x-auto">
-          <Table className="rounded-none border-0">
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{t("columns.column")}</TableHead>
-                <TableHead scope="col">{t("columns.examples")}</TableHead>
-                <TableHead scope="col" className="w-[34%]">
-                  {t("columns.field")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {file.header.map((header, index) => {
-                const column = header === "" ? t("columns.unnamed", { number: index + 1 }) : header;
-                const field = fieldAt(columns, index);
-                const isSuggested = field !== undefined && suggested[field] === index;
-                return (
-                  // The header's position is its identity: two columns may share a name.
-                  <TableRow key={index}>
-                    <TableCell className="font-medium">{column}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {columnExamples(file.rows, index).join(" · ")}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Select
-                          aria-label={t("columns.fieldFor", { column })}
-                          value={field ?? ""}
-                          onChange={(event) =>
-                            // The options are this file's fields, or "" to leave the column out.
-                            onMatch(index, (event.target.value || null) as ImportField<K> | null)
-                          }
-                        >
-                          <option value="">{t("columns.leaveOut")}</option>
-                          {fields.map((option) => (
-                            <option key={option} value={option}>
-                              {label(option)}
-                            </option>
-                          ))}
-                        </Select>
-                        {isSuggested && (
-                          <span className="shrink-0 rounded-sm tint-brand px-1.5 py-0.5 text-caption font-semibold text-brand-text">
-                            {t("columns.suggested")}
-                          </span>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <ul role="list">
+          {fields.map((field) => {
+            const index = columns[field];
+            const isRequired = required.includes(field);
+            const isMissing = missing.includes(field);
+            const hintId = `${id}-${field}-hint`;
+            const example =
+              index === undefined ? undefined : columnExamples(file.rows, index, 1)[0];
+            return (
+              <li
+                key={field}
+                className="grid items-center gap-x-4 gap-y-2 border-b px-4 py-3 last:border-b-0 @2xl:grid-cols-[12rem_14rem_minmax(0,1fr)]"
+              >
+                <span className="text-body font-semibold">
+                  {label(field)}{" "}
+                  {!isRequired && (
+                    <span className="text-small font-normal text-muted-foreground">
+                      {t("columns.optional")}
+                    </span>
+                  )}
+                </span>
+                <Select
+                  aria-label={t("columns.columnFor", { field: label(field) })}
+                  aria-describedby={hintId}
+                  aria-invalid={isMissing || undefined}
+                  value={index === undefined ? "" : String(index)}
+                  onChange={(event) =>
+                    onMatch(field, event.target.value === "" ? null : Number(event.target.value))
+                  }
+                >
+                  <option value="">{t("columns.noColumn")}</option>
+                  {labels.map((text, column) => (
+                    // The header's position is its identity: two columns may share a name.
+                    <option key={column} value={column}>
+                      {text}
+                    </option>
+                  ))}
+                </Select>
+                <span
+                  id={hintId}
+                  className={cn(
+                    "text-small @2xl:truncate",
+                    isMissing ? "text-status-bad-text" : "text-muted-foreground",
+                  )}
+                >
+                  {isMissing
+                    ? t("columns.required")
+                    : index === undefined
+                      ? t("columns.notImported")
+                      : example === undefined
+                        ? t("columns.emptyColumn")
+                        : t("columns.example", { sample: example })}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
       <div role="status">
         {missing.length > 0 ? (
           <Alert tone="warn" id={missingId}>
-            {t("columns.missing", { fields: list(missing), count: missing.length })}
+            {t("columns.missing", { fields: list(missing.map(label)), count: missing.length })}
           </Alert>
         ) : (
           <p className="flex items-start gap-2 rounded-lg bg-muted px-4 py-3 text-small">
             <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-status-ok-text" />
             <span>
-              {t("columns.ready", { fields: list(required) })}
-              {absent.length > 0 && <> {t(`kinds.${messages}.absent`, { fields: list(absent) })}</>}
+              {t("columns.ready", { fields: list(required.map(label)) })}
+              {absent.length > 0 && (
+                <> {t(`kinds.${messages}.absent`, { fields: list(absent.map(label)) })}</>
+              )}
             </span>
           </p>
         )}
       </div>
+      {unused.length > 0 && (
+        <p className="text-small text-muted-foreground">
+          {t("columns.unused", {
+            count: unused.length,
+            columns: list(unused.map((column) => labels[column] ?? "")),
+          })}
+        </p>
+      )}
     </section>
   );
 }

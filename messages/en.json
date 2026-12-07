@@ -1844,15 +1844,17 @@
     "columns": {
       "heading": "Match your columns",
       "change": "Change file",
-      "column": "Your file's column",
-      "examples": "Examples",
-      "field": "Squadio field",
-      "fieldFor": "Squadio field for «{column}»",
       "unnamed": "Column {number}",
-      "suggested": "Suggested",
-      "leaveOut": "Don't import",
       "missing": "Match {fields}: without {count, plural, one {it} other {them}} no row can be reviewed.",
-      "ready": "The required fields are matched: {fields}."
+      "ready": "The required fields are matched: {fields}.",
+      "columnFor": "Column for {field}",
+      "noColumn": "No column",
+      "optional": "optional",
+      "required": "Choose a column: it is required.",
+      "example": "Example: {sample}",
+      "notImported": "Not imported.",
+      "emptyColumn": "That column is empty.",
+      "unused": "{count, plural, one {The column {columns} is not used: it never leaves your browser.} other {The columns {columns} are not used: they never leave your browser.}}"
     },
     "review": {
       "heading": "Review the rows",

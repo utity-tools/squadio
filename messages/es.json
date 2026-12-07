@@ -1844,15 +1844,17 @@
     "columns": {
       "heading": "Empareja tus columnas",
       "change": "Cambiar archivo",
-      "column": "Columna de tu archivo",
-      "examples": "Ejemplos",
-      "field": "Campo de Squadio",
-      "fieldFor": "Campo de Squadio para «{column}»",
       "unnamed": "Columna {number}",
-      "suggested": "Sugerido",
-      "leaveOut": "No importar",
       "missing": "Falta emparejar {fields}: sin {count, plural, one {él} other {ellos}} no se puede revisar ninguna fila.",
-      "ready": "Están emparejados los campos obligatorios: {fields}."
+      "ready": "Están emparejados los campos obligatorios: {fields}.",
+      "columnFor": "Columna para {field}",
+      "noColumn": "Sin columna",
+      "optional": "opcional",
+      "required": "Elige una columna: es obligatoria.",
+      "example": "Ejemplo: {sample}",
+      "notImported": "No se importa.",
+      "emptyColumn": "Esa columna está vacía.",
+      "unused": "{count, plural, one {La columna {columns} no se usa: no sale de tu navegador.} other {Las columnas {columns} no se usan: no salen de tu navegador.}}"
     },
     "review": {
       "heading": "Revisa las filas",
