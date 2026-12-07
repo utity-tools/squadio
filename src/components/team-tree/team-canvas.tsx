@@ -61,6 +61,12 @@ export type TeamCanvasProps = {
   onSelect: (id: string) => void;
   /** The nodes' menus; null for a team that cannot be edited here. */
   editing?: TeamEditing | null;
+  /**
+   * Where the zoom's panel stands, to line up below the view switch in the views' column of tools
+   * (E-08); without it, where React Flow puts a top-right panel. It stays in the canvas, after the
+   * team, so Tab reaches the team first.
+   */
+  zoomPlacement?: CSSProperties | null;
 };
 
 /**
@@ -121,6 +127,7 @@ function Canvas({
   selected,
   onSelect,
   editing = null,
+  zoomPlacement = null,
 }: TeamCanvasProps) {
   const t = useTranslations("TeamTree");
   const tEditing = useTranslations("TeamEditing");
@@ -263,6 +270,27 @@ function Canvas({
     };
   }, [flow, canvas]);
 
+  const zoomTools = (
+    <div
+      role="group"
+      aria-label={t("controls")}
+      // Dropping on the zoom buttons is not dropping on the canvas.
+      data-no-drop=""
+      // E-08: the view switch's frame, so the column reads as one set of tools.
+      className="flex w-fit flex-col gap-0.5 rounded-md border border-input bg-background p-0.5 shadow-sm"
+    >
+      <ControlButton label={t("zoomIn")} onClick={() => zoom("in")}>
+        <ZoomInIcon aria-hidden />
+      </ControlButton>
+      <ControlButton label={t("zoomOut")} onClick={() => zoom("out")}>
+        <ZoomOutIcon aria-hidden />
+      </ControlButton>
+      <ControlButton label={t("fitView")} onClick={() => zoom("fit")}>
+        <ScanIcon aria-hidden />
+      </ControlButton>
+    </div>
+  );
+
   return (
     <CanvasContext value={{ select, tooltips: canvas, editing, menuFor, setMenuFor }}>
       <p id={instructions} className="sr-only">
@@ -310,24 +338,8 @@ function Canvas({
         preventScrolling={false}
         zoomOnDoubleClick={false}
       >
-        <Panel position="top-right">
-          <div
-            role="group"
-            aria-label={t("controls")}
-            // Dropping on the zoom buttons is not dropping on the canvas.
-            data-no-drop=""
-            className="flex flex-col gap-1 rounded-md border bg-background p-1 shadow-sm"
-          >
-            <ControlButton label={t("zoomIn")} onClick={() => zoom("in")}>
-              <ZoomInIcon aria-hidden />
-            </ControlButton>
-            <ControlButton label={t("zoomOut")} onClick={() => zoom("out")}>
-              <ZoomOutIcon aria-hidden />
-            </ControlButton>
-            <ControlButton label={t("fitView")} onClick={() => zoom("fit")}>
-              <ScanIcon aria-hidden />
-            </ControlButton>
-          </div>
+        <Panel position="top-right" style={zoomPlacement ?? undefined}>
+          {zoomTools}
         </Panel>
       </ReactFlow>
     </CanvasContext>
