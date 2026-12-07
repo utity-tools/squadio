@@ -1405,6 +1405,7 @@
   "Invitation": {
     "title": "Invitación",
     "heading": "Te invitan a {organization}",
+    "headingRefused": "Invitación a {organization}",
     "intro": "{inviter} te invita {role}.",
     "roles": {
       "member": "como miembro",

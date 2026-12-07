@@ -52,8 +52,9 @@ type InvitationViewProps = {
 /**
  * An invitation's card for the invited account (ADR 0015), on a standalone page: the organization,
  * who invites and the role, then (the design system's D-13) what the role will see and can do,
- * «Aceptar la invitación» and when it expires. Once it cannot be accepted, a decision box says why
- * and leads out: a member to the organization, anyone else to the start.
+ * «Aceptar la invitación» and when it expires. Once it cannot be accepted, the title names the
+ * organization only, and a decision box says why and leads out: a member to the organization,
+ * anyone else to the start.
  */
 export function InvitationView({
   invitationId,
@@ -107,11 +108,13 @@ export function InvitationView({
   return (
     <StandaloneCard
       level={level}
-      title={t("heading", { organization })}
-      description={t("intro", {
-        inviter: invitation.inviterName,
-        role: t(`roles.${invitation.role}`),
-      })}
+      // Once it cannot be accepted, the card names the organization only: it no longer invites.
+      title={t(refusal === null ? "heading" : "headingRefused", { organization })}
+      description={
+        refusal === null
+          ? t("intro", { inviter: invitation.inviterName, role: t(`roles.${invitation.role}`) })
+          : undefined
+      }
     >
       {refusal === null ? (
         <form action={formAction} className="flex flex-col gap-6">

@@ -182,6 +182,10 @@ test("the owner invites a viewer, who alone can accept the link, once", async ({
     // The link works once: from now on it says the account is a member, and opens the
     // organization, switching to it.
     await guest.goto(path);
+    await expect(
+      guest.getByRole("heading", { level: 1, name: `Invitación a ${OWNERS_ORGANIZATION}` }),
+    ).toBeVisible();
+    await expect(guest.getByText(/te invita/)).toHaveCount(0);
     const box = guest.getByRole("group", { name: "Ya eres miembro" });
     await expect(box).toHaveAccessibleDescription(
       `Ya estás en ${OWNERS_ORGANIZATION}: ábrela para trabajar en ella.`,
