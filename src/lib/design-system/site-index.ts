@@ -94,7 +94,7 @@ export const SITE_PAGES = [
     slug: "editor",
     group: "product",
     sections: [
-      { id: "editor-bar", code: "E-01", state: "inDesign" },
+      { id: "editor-bar", code: "E-01", state: "available" },
       { id: "scenario-card", code: "E-02", state: "inDesign" },
       { id: "result", code: "E-03", state: "inDesign" },
       { id: "tree-card", code: "E-04", state: "available" },
