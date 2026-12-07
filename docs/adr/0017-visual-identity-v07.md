@@ -659,3 +659,24 @@ The card's «Historial» tab counted nothing (E-02).
   folds, and closes on a shaded net margin.
 - **«Historial» counts the revisions**, as a pull request's tabs count theirs.
 - **The design system draws the real result and card** on synthetic figures.
+
+### 2026-12-07: the team's notices, in one list
+
+What the team should know was scattered: the locked team and the uncovered period were caption
+lines in the views' bar, the money warnings were dashed cards in the rail, and over-allocation and
+dates out of the period showed only on the cards. None offered a way to fix it (E-09).
+
+- **One list over the team:** one bordered row per notice, under the bar and over the view, with
+  an icon, what happens and its remedy. It comes first in the bar, so Tab goes from the notices to
+  the view switch, then into the team.
+- **Ordered by severity:** red blocks (a missing cost: the scenario cannot be chosen), amber warns
+  (the price or the period missing, the budget cap exceeded, over-allocation, dates out of the
+  period, the period left uncovered), grey informs (the team is locked).
+- **Each with its remedy:** «Completar» leads a member who edits to the project, to its costs for
+  a missing cost; «Ver» selects and focuses the first assignment concerned, in either view;
+  «Quitar la elección» unchooses from the locked notice, as the decision box does. A viewer, or a
+  visitor, gets the notice without the remedy. The budget cap has none: it is the price to review.
+- **The rail keeps the result:** in the editor the money warnings move to the list, and the result
+  only says «Pendiente» and how to complete it. A revision's page has no list, so its rail keeps
+  them.
+- **The design system draws the real list** on synthetic notices.

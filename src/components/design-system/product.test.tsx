@@ -8,7 +8,7 @@ import { Category, Compare, Invite, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
 import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
 import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
-import { Bar, BenchPiece, Result, ScenarioPiece, TreeCards } from "./editor";
+import { Bar, BenchPiece, Notices, Result, ScenarioPiece, TreeCards } from "./editor";
 import { TeamScreen } from "./editor-table";
 import { Columns, Fix, Progress, Upload } from "./import";
 import { Errors } from "./states";
@@ -325,6 +325,18 @@ describe("the other samples", () => {
     // The long text sample has two notices: the first shows, the second is counted.
     expect(screen.getByText("+1")).toBeVisible();
     expect(document.querySelectorAll("[data-missing-rate]")).toHaveLength(2);
+  });
+
+  it("draw the real team notices, heaviest first, each with its remedy", async () => {
+    await renderSite(<Notices />);
+
+    const rows = within(
+      screen.getByRole("region", { name: "Avisos del equipo · ejemplo" }),
+    ).getAllByRole("listitem");
+    expect(rows.map((row) => row.dataset.tone)).toEqual(["bad", "warn", "warn", "plain"]);
+    expect(within(rows[0]!).getByRole("link", { name: "Completar" })).toBeVisible();
+    expect(within(rows[1]!).getByRole("button", { name: "Ver" })).toBeVisible();
+    expect(within(rows[3]!).getByRole("button", { name: "Quitar la elección" })).toBeVisible();
   });
 
   it("draw the real bench: today's occupancy in words, the person on the team, never red", async () => {
