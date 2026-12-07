@@ -7,7 +7,6 @@ import { MAX_IMPORT_BYTES } from "./csv";
 import {
   columnExamples,
   countByStatus,
-  fieldAt,
   firstTab,
   inTab,
   issueAfter,
@@ -43,12 +42,10 @@ describe("MAX_IMPORT_BYTES", () => {
   });
 });
 
-describe("withColumn and fieldAt", () => {
+describe("withColumn", () => {
   it("matches a field to a column and takes it from any other column", () => {
     const columns = withColumn<"categories">({ name: 0, sellRate: 2 }, 3, "name");
     expect(columns).toEqual({ name: 3, sellRate: 2 });
-    expect(fieldAt(columns, 3)).toBe("name");
-    expect(fieldAt(columns, 0)).toBeUndefined();
   });
 
   it("leaves a column out, and replaces the field a column fed", () => {

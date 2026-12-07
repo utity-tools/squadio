@@ -202,7 +202,7 @@ describe("ImportFlow, categories file", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("solo tiene la fila de cabecera");
   });
 
-  it("suggests a field for each column and leaves the rest out", async () => {
+  it("gives each field the column that names it, with an example, and leaves the rest out", async () => {
     const user = userEvent.setup();
     render();
     await uploadAndMatch(
@@ -210,46 +210,71 @@ describe("ImportFlow, categories file", () => {
       ["categoria;salario_bruto_anual;Departamento", "QA Engineer;38.000;Calidad"].join("\n"),
     );
     expect(screen.getByRole("heading", { name: "Empareja tus columnas" })).toHaveFocus();
-    expect(screen.getByRole("combobox", { name: "Campo de Squadio para «categoria»" })).toHaveValue(
-      "name",
+    const name = screen.getByRole("combobox", { name: "Columna para Categoría" });
+    expect(name).toHaveValue("0");
+    expect(name).toHaveAccessibleDescription("Ejemplo: QA Engineer");
+    expect(screen.getByRole("combobox", { name: "Columna para Salario bruto anual" })).toHaveValue(
+      "1",
     );
-    expect(
-      screen.getByRole("combobox", { name: "Campo de Squadio para «Departamento»" }),
-    ).toHaveValue("");
+    const sellRate = screen.getByRole("combobox", {
+      name: "Columna para Tarifa de venta por hora",
+    });
+    expect(sellRate).toHaveValue("");
+    expect(sellRate).toHaveAccessibleDescription("No se importa.");
+    const unused = screen.getByText("La columna Departamento no se usa: no sale de tu navegador.");
+    expect(unused).toBeVisible();
+    // Outside the live summary: each choice announces what it changes, not this too.
+    expect(unused.closest("[role=status]")).toBeNull();
     await expectNoAxeViolations();
   });
 
-  it("asks for the required fields before the review", async () => {
+  it("asks for the required fields in their own rows before the review", async () => {
     const user = userEvent.setup();
     render();
     await uploadAndMatch(user);
     // None of the file's headers is the template's: nothing is matched.
-    expect(screen.getByText(/Falta emparejar Categoría/)).toBeVisible();
+    const name = screen.getByRole("combobox", { name: "Columna para Categoría" });
+    expect(name).toBeInvalid();
+    expect(name).toHaveAccessibleDescription("Elige una columna: es obligatoria.");
     expect(screen.getByRole("button", { name: "Revisar 3 filas" })).toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    await user.selectOptions(
-      screen.getByRole("combobox", { name: "Campo de Squadio para «Perfil»" }),
-      "name",
-    );
+    await user.selectOptions(name, "Perfil");
+    expect(name).toBeValid();
+    expect(name).toHaveAccessibleDescription("Ejemplo: Senior developer");
     expect(screen.getByText(/Están emparejados los campos obligatorios/)).toBeVisible();
+    await expectNoAxeViolations();
   });
 
-  /** Uploads FILE and matches its columns by hand, as board 11 draws them. */
+  it("moves a column to the field that takes it, leaving the other without one", async () => {
+    const user = userEvent.setup();
+    render();
+    await uploadAndMatch(user);
+    const name = screen.getByRole("combobox", { name: "Columna para Categoría" });
+    await user.selectOptions(name, "Perfil");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Columna para Tarifa de venta por hora" }),
+      "Perfil",
+    );
+    expect(name).toHaveValue("");
+    expect(name).toBeInvalid();
+  });
+
+  /** Uploads FILE and gives each field its column by hand, as M-03 draws it. */
   async function toReview(user: ReturnType<typeof userEvent.setup>) {
     await uploadAndMatch(user);
     const fields = [
-      ["Perfil", "name"],
-      ["Bruto anual", "grossAnnualSalary"],
-      ["SS %", "socialSecurity"],
-      ["Otros", "otherYearlyCosts"],
-      ["Precio hora", "sellRate"],
+      ["Perfil", "Categoría"],
+      ["Bruto anual", "Salario bruto anual"],
+      ["SS %", "Seguridad social %"],
+      ["Otros", "Otros costes al año"],
+      ["Precio hora", "Tarifa de venta por hora"],
     ];
     for (const [column, field] of fields) {
       await user.selectOptions(
-        screen.getByRole("combobox", { name: `Campo de Squadio para «${column}»` }),
-        field ?? "",
+        screen.getByRole("combobox", { name: `Columna para ${field}` }),
+        column ?? "",
       );
     }
     await user.click(screen.getByRole("button", { name: "Revisar 3 filas" }));
@@ -473,9 +498,9 @@ describe("ImportFlow, people file", () => {
     await user.upload(screen.getByLabelText("Archivo CSV de personas"), csv(PEOPLE, "equipo.csv"));
     await user.click(screen.getByRole("button", { name: "Continuar" }));
     // The template's names match by themselves; the salary column is left out.
-    expect(screen.getByRole("combobox", { name: "Campo de Squadio para «salario»" })).toHaveValue(
-      "",
-    );
+    expect(
+      screen.getByText("La columna salario no se usa: no sale de tu navegador."),
+    ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Revisar 4 filas" }));
   }
 

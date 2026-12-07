@@ -20,7 +20,7 @@ import {
 } from "@/lib/import/columns";
 import type { ImportError, ImportResult } from "@/lib/import/request";
 import type { FlowStep } from "@/lib/import/steps";
-import { countByStatus, withCell, withColumn } from "@/lib/import/review";
+import { countByStatus, withCell, withField } from "@/lib/import/review";
 import { writeErrorReport } from "@/lib/import/write";
 import type { AmountLocale } from "@/lib/money/euros";
 import { CONSULTANCY_RATE_DEFAULTS } from "@/lib/organizations/consultancy";
@@ -110,7 +110,6 @@ export function ImportFile<K extends ImportKind>({
   const router = useRouter();
   const [step, setStep] = useState<FlowStep>("upload");
   const [loaded, setLoaded] = useState<LoadedFile | null>(null);
-  const [suggested, setSuggested] = useState<ColumnMatch<K>>({});
   const [columns, setColumns] = useState<ColumnMatch<K>>({});
   const [rows, setRows] = useState<MatchedRow<K>[]>([]);
   const [error, setError] = useState<ImportError | null>(null);
@@ -235,8 +234,7 @@ export function ImportFile<K extends ImportKind>({
               headingRef={heading}
               loaded={loaded}
               columns={columns}
-              suggested={suggested}
-              onMatch={(index, field) => setColumns((now) => withColumn(now, index, field))}
+              onMatch={(field, index) => setColumns((now) => withField(now, field, index))}
               onChangeFile={restart}
               missingId={missingId}
             />
@@ -336,7 +334,6 @@ export function ImportFile<K extends ImportKind>({
                       onPress={() => {
                         if (!loaded) return;
                         const matched = matchColumns(kind, loaded.file.header).columns;
-                        setSuggested(matched);
                         setColumns(matched);
                         go("columns");
                       }}

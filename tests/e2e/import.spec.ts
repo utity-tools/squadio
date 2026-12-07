@@ -68,9 +68,7 @@ test("a member imports categories from «Categorías y costes», fixing a cell o
 
   // 2. Columns: the template's headers match by themselves.
   await expect(page.getByRole("heading", { name: "Empareja tus columnas" })).toBeFocused();
-  await expect(
-    page.getByRole("combobox", { name: "Campo de Squadio para «categoria»" }),
-  ).toHaveValue("name");
+  await expect(page.getByRole("combobox", { name: "Columna para Categoría" })).toHaveValue("0");
   await expect(page.getByText(/Están emparejados los campos obligatorios/)).toBeVisible();
   await expectAccessible(page);
   await primary(page, "Revisar 3 filas").click();
@@ -249,9 +247,9 @@ test("a member imports the people after the categories, as the second file", asy
     buffer: Buffer.from(PEOPLE),
   });
   await primary(page, "Continuar").click();
-  await expect(page.getByRole("combobox", { name: "Campo de Squadio para «salario»" })).toHaveValue(
-    "",
-  );
+  await expect(
+    page.getByText("La columna salario no se usa: no sale de tu navegador."),
+  ).toBeVisible();
   await primary(page, "Revisar 3 filas").click();
 
   const cloud = page.getByRole("row", { name: /Persona 21/ });
