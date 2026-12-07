@@ -42,6 +42,13 @@ type DragState = {
   dragged: Dragged | null;
   /** The zone under the pointer, only when dropping there does something. */
   over: DropZone | null;
+  /** Whether a zone would take what is being dragged; false while nothing is (E-06). */
+  canDrop: (zone: DropZone) => boolean;
+  /**
+   * The place on the copy carried, at its foot, where the team says what a drop would do (E-06):
+   * on what is carried, since it covers the destination. Null while nothing is dragged.
+   */
+  caption: HTMLElement | null;
 };
 
 const TeamDragContext = createContext<TeamDrag>({
@@ -50,7 +57,12 @@ const TeamDragContext = createContext<TeamDrag>({
   register: () => () => {},
 });
 
-const DragStateContext = createContext<DragState>({ dragged: null, over: null });
+const DragStateContext = createContext<DragState>({
+  dragged: null,
+  over: null,
+  canDrop: () => false,
+  caption: null,
+});
 
 /** Starts drags and registers the drop handler; it does not change while a drag goes on. */
 export function useTeamDrag(): TeamDrag {
@@ -101,6 +113,7 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
   const handler = useRef<DropHandler | null>(null);
   const [drag, setDrag] = useState<{ dragged: Dragged; preview: ReactNode } | null>(null);
   const [over, setOver] = useState<DropZone | null>(null);
+  const [caption, setCaption] = useState<HTMLElement | null>(null);
   const ghost = useRef<HTMLDivElement>(null);
   /** Where the pointer is, for the ghost's first frame. */
   const point = useRef({ x: 0, y: 0 });
@@ -197,7 +210,14 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
 
   return (
     <TeamDragContext value={{ enabled, start, register }}>
-      <DragStateContext value={{ dragged: drag?.dragged ?? null, over }}>
+      <DragStateContext
+        value={{
+          dragged: drag?.dragged ?? null,
+          over,
+          canDrop: (zone) => drag !== null && !!handler.current?.accepts(drag.dragged, zone),
+          caption,
+        }}
+      >
         {children}
       </DragStateContext>
       {drag &&
@@ -215,6 +235,8 @@ export function TeamDragProvider({ children }: { children: ReactNode }) {
             className="pointer-events-none fixed top-0 left-0 z-overlay text-card-foreground"
           >
             {drag.preview}
+            {/* Out of the flow, so the copy alone sets where the pointer holds it. */}
+            <div ref={setCaption} className="absolute start-4 top-full -mt-3" />
           </div>,
           document.body,
         )}

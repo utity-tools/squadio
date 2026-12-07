@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Bench } from "@/components/bench/bench";
@@ -267,6 +268,79 @@ describe("dragging an open role from the bench", () => {
     );
     expect(openRoleCard("Project Manager")).toHaveAttribute("data-drag-gap");
     fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+  });
+});
+
+describe("what a drop will do (E-06)", () => {
+  const chip = () => document.querySelector("[data-drop-chip]");
+
+  it("fills the node it would drop on, and says on the copy carried who it will report to", () => {
+    renderPage();
+
+    drag(benchCard("Person 2"), node("Role 1"), { drop: false });
+    expect(node("Role 1")).toHaveClass("border-brand-solid", "bg-selected");
+    expect(chip()).toHaveTextContent("Pasará a depender de Person 3");
+    // On what is carried, which covers the destination: never under it.
+    expect(document.querySelector("[data-drag-ghost]")).toContainElement(chip() as HTMLElement);
+    expect(document.querySelectorAll("[data-drop-chip]")).toHaveLength(1);
+
+    // An open role is named by its role.
+    pointAt(node("Role 4"));
+    fireEvent.pointerMove(window, { ...pointer, clientX: 50, clientY: 50 });
+    expect(chip()).toHaveTextContent("Pasará a depender de Role 4");
+
+    fireEvent.pointerUp(window, { ...pointer, clientX: 50, clientY: 50 });
+    expect(chip()).toBeNull();
+  });
+
+  it("says a person joins the team when dropped on the canvas, and a moved one leads it", () => {
+    renderPage();
+
+    drag(benchCard("Person 2"), canvas(), { drop: false });
+    expect(chip()).toHaveTextContent("Entrará en el equipo");
+    expect(document.querySelector("[data-drag-ghost]")).toContainElement(chip() as HTMLElement);
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+
+    drag(gripOf(node("Role 4"))!, canvas(), { drop: false });
+    expect(chip()).toHaveTextContent("Pasará a la cabeza del equipo");
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+  });
+
+  it("says nothing while the pointer is over no place that takes it", () => {
+    renderPage();
+
+    drag(benchCard("Person 2"), document.body, { drop: false });
+    expect(chip()).toBeNull();
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+  });
+
+  it("opens no card's tooltip while a drag goes on: the copy and its chip say enough", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    // Without a drag, hovering a card shows its details.
+    await user.hover(node("Role 1"));
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+    await user.unhover(node("Role 1"));
+
+    drag(benchCard("Person 2"), node("Role 2"), { drop: false });
+    await user.hover(node("Role 2"));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+  });
+
+  it("marks, while a drag goes on, the nodes that would not take it", () => {
+    renderPage();
+
+    drag(gripOf(node("Role 4"))!, node("Role 2"), { drop: false });
+    // Its own report cannot be its manager.
+    expect(node("Role 5")).toHaveAttribute("data-drop-blocked");
+    expect(node("Role 5")).toHaveClass("border-dashed", "bg-muted");
+    expect(node("Role 2")).not.toHaveAttribute("data-drop-blocked");
+    // The gap is the gap, not a place it cannot go.
+    expect(node("Role 4")).not.toHaveAttribute("data-drop-blocked");
+
+    fireEvent.pointerUp(window, { ...pointer, clientX: 40, clientY: 40 });
+    expect(node("Role 5")).not.toHaveAttribute("data-drop-blocked");
   });
 });
 

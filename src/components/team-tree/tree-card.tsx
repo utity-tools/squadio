@@ -18,14 +18,15 @@ export const TREE_CARD_SIZE: CSSProperties = {
 };
 
 /**
- * How a card looks on the canvas: an open role, on the selected path, selected, a drop target, or
- * the gap a dragged card leaves.
+ * How a card looks on the canvas: an open role, on the selected path, selected, a drop target, a
+ * place a drag cannot go, or the gap a dragged card leaves.
  */
 export type TreeCardLook = {
   openRole?: boolean;
   onPath?: boolean;
   selected?: boolean;
   dropTarget?: boolean;
+  blocked?: boolean;
   gap?: boolean;
 };
 
@@ -35,6 +36,7 @@ export function treeCardClassName({
   onPath = false,
   selected = false,
   dropTarget = false,
+  blocked = false,
   gap = false,
 }: TreeCardLook): string {
   return cn(
@@ -42,8 +44,9 @@ export function treeCardClassName({
     openRole && "border-2 border-dashed border-muted-foreground",
     onPath && "border-foreground",
     selected && "border-2 bg-accent text-accent-foreground",
-    // The drop-target style of the canvas brief ("Drag from bench to canvas").
-    dropTarget && "border-2 border-primary bg-primary/10",
+    // E-06: where it would drop fills; where it cannot go is dashed and muted.
+    dropTarget && "border-2 border-brand-solid bg-selected text-selected-foreground",
+    blocked && "border-dashed bg-muted shadow-none",
     // E-06: the card goes with the pointer; its place keeps its size, dashed and empty.
     gap &&
       "border-2 border-dashed border-muted-foreground bg-transparent shadow-none [&>*]:invisible",
