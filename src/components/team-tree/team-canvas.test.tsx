@@ -107,6 +107,21 @@ describe("TeamCanvas", () => {
     expect(ops).toHaveAttribute("data-open-role");
   });
 
+  it("sizes and places the cards from the root font, so they grow with the reader's", () => {
+    document.documentElement.style.fontSize = "20px";
+    try {
+      renderWithIntl(<Stateful />);
+
+      const lead = node(/^Tech lead/);
+      // In rem, as written: computed, jsdom would give it in pixels.
+      expect([lead.style.width, lead.style.height]).toEqual(["15rem", "8rem"]);
+      // React Flow's box for it, in canvas pixels: 15 by 8 rem at 20 px to the rem.
+      expect(lead.closest(".react-flow__node")).toHaveStyle({ width: "300px", height: "160px" });
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
+  });
+
   it("is one tab stop that starts at the root", async () => {
     renderWithIntl(<Stateful />);
 

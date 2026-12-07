@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   HORIZONTAL_GAP,
+  LEAF_GAP,
   LEAF_INDENT,
   NODE_HEIGHT,
   NODE_WIDTH,
@@ -63,7 +64,7 @@ describe("teamEdges", () => {
 
     expect(edges.map(({ points }) => points)).toEqual(
       [0, 1, 2].map((index) => {
-        const middle = ROW + index * (NODE_HEIGHT + 16) + NODE_HEIGHT / 2;
+        const middle = ROW + index * (NODE_HEIGHT + LEAF_GAP) + NODE_HEIGHT / 2;
         return [
           [spine, NODE_HEIGHT],
           [spine, middle],

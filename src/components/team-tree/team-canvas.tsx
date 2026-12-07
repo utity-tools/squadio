@@ -52,6 +52,8 @@ import { type Moves, pathToRoot, treeNavigation } from "@/lib/team-tree/navigati
 import { viewportShowing } from "@/lib/team-tree/viewport";
 import { cn } from "@/lib/utils";
 
+import { useRootFontSize } from "./use-root-font-size";
+
 type CardNode = Node<
   { card: AssignmentCard; selected: boolean; onPath: boolean; tabbable: boolean },
   "assignment"
@@ -137,6 +139,8 @@ function Canvas({
   const { over } = useDragState();
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
   const zoomLevel = useStore((state) => state.transform[2]);
+  /** The layout is in rem: the canvas is in pixels, as many to the rem as the reader's font. */
+  const unit = useRootFontSize();
   /** Once someone zooms or pans, resizing the canvas no longer fits the team again. */
   const moved = useRef(false);
   const navigation = treeNavigation(team, layout);
@@ -148,9 +152,9 @@ function Canvas({
   const nodes: CardNode[] = layout.map(({ id, x, y }) => ({
     id,
     type: "assignment",
-    position: { x, y },
-    width: NODE_WIDTH,
-    height: NODE_HEIGHT,
+    position: { x: x * unit, y: y * unit },
+    width: NODE_WIDTH * unit,
+    height: NODE_HEIGHT * unit,
     data: {
       card: cardOf.get(id)!,
       selected: id === selected,
@@ -169,7 +173,10 @@ function Canvas({
     target,
     targetHandle: position.get(target)?.inLeafColumn ? "left" : "top",
     type: "report",
-    data: { points, onPath: path.has(target) },
+    data: {
+      points: points.map(([x, y]) => [x * unit, y * unit] as const),
+      onPath: path.has(target),
+    },
     zIndex: path.has(target) ? 1 : 0,
     // The lines repeat what the arrow keys tell; the table view is the one for screen readers.
     domAttributes: { "aria-hidden": true },
@@ -185,7 +192,7 @@ function Canvas({
     const node = position.get(id);
     if (!node || !canvas) return;
     const size = { width: canvas.clientWidth, height: canvas.clientHeight };
-    const viewport = viewportShowing(node, flow.getViewport(), size);
+    const viewport = viewportShowing(node, flow.getViewport(), size, unit);
     if (viewport) void flow.setViewport(viewport);
   }
 
@@ -207,7 +214,8 @@ function Canvas({
     }
     const step = action === "in" ? ZOOM_STEP : 1 / ZOOM_STEP;
     const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, flow.getZoom() * step));
-    void flow.setCenter(node.x + NODE_WIDTH / 2, node.y + NODE_HEIGHT / 2, { ...options, zoom });
+    const centre = { x: (node.x + NODE_WIDTH / 2) * unit, y: (node.y + NODE_HEIGHT / 2) * unit };
+    void flow.setCenter(centre.x, centre.y, { ...options, zoom });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -237,6 +245,14 @@ function Canvas({
       ?.querySelector<HTMLElement>(`[data-assignment="${CSS.escape(next)}"]`)
       ?.focus({ preventScroll: true });
   }
+
+  // The reader's font changed: the team grew or shrank, and is fitted again unless moved.
+  const fittedUnit = useRef(unit);
+  useEffect(() => {
+    if (fittedUnit.current === unit) return;
+    fittedUnit.current = unit;
+    if (!moved.current) void flow.fitView(FIT_VIEW);
+  }, [flow, unit]);
 
   // Owner decision: the whole team stays in view at every width, also on the narrow screens where
   // the table is the default view and the tree is still one click away.
@@ -411,7 +427,7 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
             aria-haspopup={editing ? "menu" : undefined}
             aria-keyshortcuts={editing ? "Enter" : undefined}
             onFocus={() => select(card.id)}
-            style={{ width: NODE_WIDTH, height: NODE_HEIGHT }}
+            style={{ width: `${NODE_WIDTH}rem`, height: `${NODE_HEIGHT}rem` }}
             className={cn(
               "flex cursor-pointer flex-col items-start gap-0.5 rounded-lg border bg-card p-2 text-left text-card-foreground shadow-sm [outline-width:calc(2px/var(--zoom,1))] [outline-offset:calc(2px/var(--zoom,1))]",
               card.person === null && "border-2 border-dashed border-muted-foreground",
