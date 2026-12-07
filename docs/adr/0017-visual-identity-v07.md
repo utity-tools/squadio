@@ -590,3 +590,20 @@ their text was cut (E-04).
   screen readers still hear every line, notices with their detail.
 - **The grip sits beside the menu,** at the end of the role's row.
 - **The design system draws the real card** in its nine states.
+
+### 2026-12-07: the bench, in the tree card's shape
+
+The bench's cards were as wide as their lane and grew with what they said: occupancy, weekly
+hours, a bar, a sentence and every week of the scenario, over-allocation in red (E-05).
+
+- **The tree card's silhouette:** 15 by 7 rem, the name with the grip, the category, and a last row
+  with twelve weeks in bars and today's occupancy in words, «Hoy 80 %», or «En el equipo».
+- **Twelve weeks:** from the week holding today when the scenario has it, from its first week
+  before it begins, its last twelve once it is over. The bars are the button that lists every week,
+  over the card, so the card keeps its size; Escape closes the list.
+- **Blues only:** free in grey, busy in light blue, over 100 % in intense blue, in the bars, the
+  words and the list. Occupancy informs; it is never an error, so it is never red.
+- **Rows by category:** each category's cards wrap in a row under its heading.
+- What has no room, the occupancy with its over-allocation, the weekly hours and the summary of the
+  weeks, a screen reader still hears.
+- **The design system draws the real bench** on the team member sample's people.

@@ -11,7 +11,6 @@ import {
   Redo2Icon,
   Rows3Icon,
   ScanIcon,
-  SearchIcon,
   TriangleAlertIcon,
   Undo2Icon,
   UserIcon,
@@ -25,11 +24,9 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DecisionBox } from "@/components/ui/decision-box";
 import { Chip } from "@/components/ui/chip";
-import { controlClassName } from "@/components/ui/field";
 import { InfoTip } from "@/components/ui/info-tip";
 import { LineTabs } from "@/components/ui/line-tabs";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
-import { Select } from "@/components/ui/select";
 import {
   TREE_CARD_SIZE,
   type TreeCardLook,
@@ -38,8 +35,11 @@ import {
   useTreeCardText,
 } from "@/components/team-tree/tree-card";
 import type { AssignmentCard } from "@/lib/team-tree/cards";
+import { Bench } from "@/components/bench/bench";
+import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
 import { Doc, Sample } from "./doc";
 import { type Figures, useFigures } from "./figures";
+import { BASIS, id as memberId, save } from "./team-member";
 
 const useSay = () => useTranslations("DesignSystem.samples.editor");
 type Say = ReturnType<typeof useSay>;
@@ -272,135 +272,47 @@ export function TreeCards() {
   );
 }
 
-const WEEKS = [80, 80, 60, 80, 100, 130, 130, 100, 80, 40, 0, 0];
-
-function BenchCard({
-  name,
-  category,
-  today = 0,
-  weeks,
-  onTeam = false,
-  over = false,
-  vacancy = false,
-  className,
-}: {
-  name: string;
-  category: string;
-  today?: number;
-  weeks?: readonly number[];
-  onTeam?: boolean;
-  over?: boolean;
-  vacancy?: boolean;
-  className?: string;
-}) {
-  const t = useSay();
-  const f = useFigures();
-  const Icon = vacancy ? UserRoundSearchIcon : UserIcon;
-  return (
-    <div
-      className={cn(
-        "flex h-28 w-60 flex-col gap-1 rounded-lg border bg-card px-4 py-3 shadow-sm",
-        vacancy && "border-dashed border-muted-foreground shadow-none",
-        className,
-      )}
-    >
-      <div className="flex items-center gap-1.5">
-        <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-body font-semibold">{name}</span>
-        <GripVerticalIcon aria-hidden className="-me-2 size-4 text-muted-foreground" />
-      </div>
-      <span className="truncate text-small text-muted-foreground">{category}</span>
-      {!vacancy && (
-        <div className="mt-auto flex items-end justify-between gap-3">
-          <span className="flex h-6 items-end gap-0.5" aria-hidden>
-            {(weeks ?? WEEKS).map((week, index) => (
-              <span key={index} className="flex h-6 w-1.5 items-end rounded-xs bg-muted">
-                <span
-                  className={cn(
-                    "w-full rounded-xs",
-                    week > 100 ? "bg-brand-solid" : week > 0 ? "bg-brand/45" : "",
-                  )}
-                  style={{ height: `${Math.min(week, 100)}%` }}
-                />
-              </span>
-            ))}
-          </span>
-          <span
-            className={cn(
-              "text-caption font-medium whitespace-nowrap tabular-nums",
-              over ? "font-semibold text-brand-text" : "text-muted-foreground",
-            )}
-          >
-            {onTeam
-              ? t("onTheTeam")
-              : over
-                ? t("todayTooMuch", { percent: f.percent(today) })
-                : t("today", { percent: f.percent(today) })}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
+/** Synthetic: the team member sample's people, one more taken 130% today, and a tech lead. */
+const BENCH_EDITING = {
+  basis: {
+    ...BASIS,
+    people: [
+      ...BASIS.people,
+      {
+        id: memberId("e", 4),
+        name: "Pau Vidal",
+        categoryId: BASIS.categories[0]!.id,
+        weeklyHours: 40,
+        active: true,
+        occupancy: 130,
+      },
+    ],
+  },
+  team: [
+    {
+      id: memberId("a", 1),
+      projectRole: "Tech lead",
+      categoryId: BASIS.categories[0]!.id,
+      personId: memberId("e", 1),
+      reportsTo: null,
+      weeklyHours: 40,
+      allocation: 100,
+      startDate: BASIS.project.plannedPeriod!.start,
+      endDate: BASIS.project.plannedPeriod!.end,
+    },
+  ],
+  version: 1,
+};
 
 export function BenchPiece() {
-  const t = useSay();
   return (
     <Doc id="bench">
-      <div className="overflow-hidden rounded-lg border">
-        <div className="flex flex-wrap items-center gap-3 border-b bg-subtle px-4 py-2">
-          <span className="text-body font-semibold">{t("bench")}</span>
-          <span className="relative">
-            <SearchIcon
-              aria-hidden
-              className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <input
-              aria-label={t("searchPerson")}
-              placeholder={t("searchPerson")}
-              className={cn(controlClassName(), "w-48 ps-9")}
-            />
-          </span>
-          <div className="w-48">
-            <Select aria-label={t("category")}>
-              <option>{t("allCategories")}</option>
-            </Select>
-          </div>
-          <span className="flex-1 text-small text-muted-foreground">{t("n15People")}</span>
-          <Button size="sm" variant="outline">
-            {t("addToTheTeam")}
-          </Button>
-        </div>
-        <div className="flex flex-col gap-4 p-4">
-          <div className="flex flex-col gap-2">
-            <p className="text-small font-semibold">{t("seniorDeveloper4")}</p>
-            <div className="flex flex-wrap gap-4">
-              <BenchCard name="Marc Oliva" category="Senior Developer" today={80} />
-              <BenchCard
-                name="Inés Prado"
-                category="Senior Developer"
-                today={20}
-                weeks={[20, 20, 20, 20, 0, 0, 0, 0, 0, 0, 0, 0]}
-              />
-              <BenchCard
-                name="Pau Vidal"
-                category="Senior Developer"
-                today={130}
-                over
-                weeks={[130, 130, 130, 100, 100, 80, 80, 40, 0, 0, 0, 0]}
-              />
-              <BenchCard
-                name="Lucía Ferrer"
-                category="Senior Developer"
-                today={50}
-                weeks={[50, 50, 50, 50, 50, 50, 50, 50, 0, 0, 0, 0]}
-                onTeam
-              />
-              <BenchCard name={t("openRole")} category="Senior Developer" vacancy />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* The app's own bench, on the sample's team: nothing it does is saved. */}
+      <ScenarioStoreProvider>
+        <ScenarioEditor scenarioId="bench-sample" editing={BENCH_EDITING} save={save}>
+          <Bench day="2027-04-06" />
+        </ScenarioEditor>
+      </ScenarioStoreProvider>
     </Doc>
   );
 }
