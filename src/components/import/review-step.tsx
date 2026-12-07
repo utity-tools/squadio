@@ -6,7 +6,8 @@ import { Tabs } from "radix-ui";
 import { type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { CheckIcon, type CheckTone, Verdict } from "@/components/ui/checks";
+import { CheckIcon, type CheckTone } from "@/components/ui/checks";
+import { DecisionBox, type DecisionTone } from "@/components/ui/decision-box";
 import { controlClassName } from "@/components/ui/field";
 import { LIST_HEADER, LIST_TAB, TabCount } from "@/components/ui/filter-list";
 import {
@@ -37,6 +38,11 @@ import { type FileCheck, isNumeric, useFieldLabel } from "./kinds";
 export type FileIssue<K extends ImportKind> = RowIssue<ImportField<K>, ErrorCode | WarningCode>;
 
 const TONES: Record<RowStatus, CheckTone> = { ready: "ok", warning: "warn", error: "bad" };
+const DECISION: Record<RowStatus, DecisionTone> = {
+  ready: "ready",
+  warning: "attention",
+  error: "blocked",
+};
 const INPUT = controlClassName({ numeric: true });
 
 type ReviewStepProps<K extends ImportKind> = {
@@ -92,11 +98,10 @@ export function ReviewStep<K extends ImportKind>({
   // The tab's rows as it was opened: one fixed here stays until another is chosen, so the table
   // does not move under the member's hands.
   const [kept, setKept] = useState<ReadonlySet<number>>(() => rowsOf(tab));
-  const [editing, setEditing] = useState<IssuePlace<ImportField<K>> | null>(null);
-  // The edit a key has just ended: where the focus goes from once the page shows a fix.
+  // The cells fixed here: they stay inputs once right, so nothing swaps under the member's hands.
+  const [edited, setEdited] = useState<ReadonlySet<string>>(() => new Set());
+  // The fix Enter has just kept: where the focus goes from once the page shows it.
   const left = useRef<IssuePlace<ImportField<K>> | null>(null);
-  // Enter or Escape has finished the edit: the blur that follows as the input leaves is ignored.
-  const finished = useRef(false);
   // The last issue the focus was on: the walk goes on from it.
   const at = useRef<IssuePlace<ImportField<K>> | null>(null);
 
@@ -122,19 +127,29 @@ export function ReviewStep<K extends ImportKind>({
     focusPlace(same ?? issueAfter(places, fields, from, 1));
   });
 
-  /** Leaves the input. Only a key moves the focus: a blur has already taken it elsewhere. */
-  function finish(place: IssuePlace<ImportField<K>>, value: string | null, byKey: boolean) {
-    if (finished.current) return;
-    finished.current = true;
-    setEditing(null);
-    if (value !== null && place.field !== null) onFix(place.row, place.field, value);
-    if (byKey) left.current = place;
-  }
-
-  function edit(place: IssuePlace<ImportField<K>>) {
-    finished.current = false;
-    at.current = place;
-    setEditing(place);
+  /**
+   * Keeps what the input holds, trimmed as the row keeps it, and shows it so. Only Enter moves the
+   * focus: a blur has already taken it elsewhere.
+   */
+  function keep(
+    place: IssuePlace<ImportField<K>>,
+    value: string,
+    input: HTMLInputElement,
+    byKey: boolean,
+  ) {
+    if (place.field === null) return;
+    const now = input.value.trim();
+    input.value = now;
+    if (now !== value) {
+      onFix(place.row, place.field, now);
+      setEdited((before) => new Set(before).add(`${place.row}:${place.field}`));
+      // The page shows the fix first: the effect after it moves the focus.
+      if (byKey) left.current = place;
+    } else if (byKey) {
+      // Nothing changed, nothing renders: on to the next issue now, unless this one has one.
+      const here = places.some(({ row, field }) => row === place.row && field === place.field);
+      if (!here) focusPlace(issueAfter(places, fields, place, 1));
+    }
   }
 
   const walk = (by: 1 | -1) => {
@@ -152,10 +167,8 @@ export function ReviewStep<K extends ImportKind>({
       field: issue.column !== null && fields.includes(issue.column) ? issue.column : null,
       noteId: `${id}-${row.row}-note-${index}`,
     }));
-    const marker = cn(
-      status === "error" && "[&>td:first-child]:shadow-[inset_3px_0_0_var(--status-bad)]",
-      status === "warning" && "[&>td:first-child]:shadow-[inset_3px_0_0_var(--status-warn)]",
-    );
+    // The row is tinted with its status, its reasons under it in the same tint.
+    const marker = cn(status === "error" && "tint-bad", status === "warning" && "tint-warn");
     // The row itself takes the focus on its first annotation without a cell.
     const rowNote = issues.find(({ field }) => field === null)?.noteId;
 
@@ -176,49 +189,31 @@ export function ReviewStep<K extends ImportKind>({
           const numeric = isNumeric(kind, field);
           return (
             <TableCell key={field} numeric={numeric}>
-              {editing?.row === row.row && editing.field === field ? (
+              {notes.length > 0 || edited.has(`${row.row}:${field}`) ? (
+                // M-04: a marked cell is an input in its place, fixed where it is.
                 <input
-                  // The input replaces the button the member pressed.
-                  autoFocus
+                  id={placeId(place)}
                   aria-label={t("fixInput", { field: label, row: row.row })}
-                  aria-describedby={notesId}
+                  aria-describedby={notesId || undefined}
+                  aria-invalid={(status === "error" && notes.length > 0) || undefined}
                   defaultValue={value}
                   className={cn(INPUT, !numeric && "text-left font-sans")}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      finish(place, event.currentTarget.value, true);
-                    } else if (event.key === "Escape") {
-                      event.preventDefault();
-                      finish(place, null, true);
-                    }
-                  }}
-                  onBlur={(event) => finish(place, event.currentTarget.value, false)}
-                />
-              ) : notes.length > 0 ? (
-                <button
-                  id={placeId(place)}
-                  type="button"
-                  aria-label={t("fix", {
-                    field: label,
-                    row: row.row,
-                    value: value === "" ? t("empty") : value,
-                  })}
-                  aria-describedby={notesId}
                   onFocus={() => {
                     at.current = place;
                   }}
-                  onClick={() => edit(place)}
-                  className={cn(
-                    "-mx-1.5 min-h-6 min-w-10 cursor-text rounded-md px-1.5 ring-1 ring-inset focus-visible:outline-2 focus-visible:outline-ring",
-                    numeric ? "text-right" : "text-left",
-                    status === "error"
-                      ? "text-status-bad-text ring-status-bad"
-                      : "text-status-warn-text ring-status-warn",
-                  )}
-                >
-                  {value === "" ? "—" : value}
-                </button>
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      keep(place, value, event.currentTarget, true);
+                    } else if (event.key === "Escape") {
+                      // Drops what was typed since the last fix kept.
+                      event.preventDefault();
+                      event.currentTarget.value = value;
+                    }
+                  }}
+                  // After Escape too: the value it put back changes nothing.
+                  onBlur={(event) => keep(place, value, event.currentTarget, false)}
+                />
               ) : (
                 value
               )}
@@ -232,8 +227,8 @@ export function ReviewStep<K extends ImportKind>({
       cells,
       <TableRow key={`${row.row}-notes`} className={marker}>
         <TableCell colSpan={fields.length + 1} className="pt-0">
-          <ul role="list" className="flex flex-col gap-1.5 pl-6">
-            {issues.map(({ issue, field, noteId }) => (
+          <ul role="list" className="flex flex-col gap-1 pl-6">
+            {issues.map(({ issue, noteId }) => (
               <li
                 key={noteId}
                 {...(noteId === rowNote && {
@@ -244,13 +239,11 @@ export function ReviewStep<K extends ImportKind>({
                   },
                 })}
                 className={cn(
-                  "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border px-3 py-1.5 focus-visible:outline-2 focus-visible:outline-ring",
-                  status === "error"
-                    ? "border-status-bad/50 bg-status-bad/5"
-                    : "border-status-warn/50 bg-status-warn/5",
+                  "flex items-start gap-2 rounded-sm text-small focus-visible:outline-2 focus-visible:outline-ring",
+                  status === "error" ? "text-status-bad-text" : "text-status-warn-text",
                 )}
               >
-                <CheckIcon tone={tone} className="size-4" />
+                <CheckIcon tone={tone} className="mt-0.5 size-4" />
                 <span id={noteId} className="min-w-0 flex-1">
                   {issue.column !== null && (
                     <>
@@ -259,19 +252,6 @@ export function ReviewStep<K extends ImportKind>({
                   )}
                   {describe(issue)}
                 </span>
-                {field && (
-                  // For the mouse only: the cell's own button does the same, by name.
-                  <Button
-                    type="button"
-                    variant="link"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    className="h-auto p-0 text-small text-brand-text"
-                    onClick={() => edit({ row: row.row, field })}
-                  >
-                    {t("fixAction")}
-                  </Button>
-                )}
               </li>
             ))}
           </ul>
@@ -290,32 +270,22 @@ export function ReviewStep<K extends ImportKind>({
       >
         {t("heading")}
       </h2>
-      <div
-        className={cn(
-          "rounded-lg border",
-          worst === "error" && "border-status-bad/50",
-          worst === "warning" && "border-status-warn/50",
-          worst === "ready" && "border-status-ok/50",
-        )}
-      >
-        <Verdict
-          tone={TONES[worst]}
-          title={t(`verdict.${worst}`, { count: counts[worst] })}
-          detail={plan}
-          detailId={planId}
-          actions={
-            <>
-              {counts.error > 0 && (
-                <Button type="button" variant="outline" onClick={onReport}>
-                  <DownloadIcon aria-hidden="true" />
-                  {t("report")}
-                </Button>
-              )}
-              {action}
-            </>
-          }
-        />
-      </div>
+      <DecisionBox
+        tone={DECISION[worst]}
+        title={<span role="status">{t(`verdict.${worst}`, { count: counts[worst] })}</span>}
+        detail={<span id={planId}>{plan}</span>}
+        actions={
+          <>
+            {counts.error > 0 && (
+              <Button type="button" variant="outline" onClick={onReport}>
+                <DownloadIcon aria-hidden="true" />
+                {t("report")}
+              </Button>
+            )}
+            {action}
+          </>
+        }
+      />
       {refusal}
       <Tabs.Root
         value={tab}

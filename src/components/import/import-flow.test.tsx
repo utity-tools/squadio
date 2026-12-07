@@ -320,8 +320,17 @@ describe("ImportFlow, categories file", () => {
     expect(screen.queryByRole("row", { name: /QA Engineer/ })).toBeNull();
     expect(notes(/UX Designer/)).toHaveTextContent("Seguridad social %: Entre 0 y 100 %.");
     expect(notes(/UX Designer/)).not.toHaveTextContent(/plantilla/);
-    const cell = screen.getByRole("button", { name: /Corregir Seguridad social % de la fila 4/ });
+    // M-04: the marked cell is an input in its place, its reason in its row.
+    const cell = screen.getByRole("textbox", { name: "Seguridad social % de la fila 4" });
+    expect(cell).toHaveValue("131");
+    expect(cell).toBeInvalid();
     expect(cell).toHaveAccessibleDescription("Seguridad social %: Entre 0 y 100 %.");
+    // The verdict is the decision box, holding the import.
+    const box = screen.getByText("1 fila con error").closest("[data-slot=decision-box]");
+    expect(box).toContainElement(screen.getByRole("button", { name: "Importar 3 categorías" }));
+    expect(box).toContainElement(
+      screen.getByRole("button", { name: "Descargar informe de errores" }),
+    );
     expect(
       screen.getByRole("button", { name: "Importar 3 categorías" }),
     ).toHaveAccessibleDescription("Corrígela para importar. Todo o nada.");
@@ -336,13 +345,13 @@ describe("ImportFlow, categories file", () => {
     const user = userEvent.setup();
     render();
     await toReview(user);
-    await user.click(
-      screen.getByRole("button", { name: "Corregir Seguridad social % de la fila 4: 131" }),
-    );
     const input = screen.getByRole("textbox", { name: "Seguridad social % de la fila 4" });
-    expect(input).toHaveFocus();
     await user.clear(input);
     await user.type(input, "31{Enter}");
+    // Fixed, the cell stays an input in its place: nothing swaps under the pointer.
+    expect(input).toBeInTheDocument();
+    expect(input).toBeValid();
+    expect(input).toHaveValue("31");
     expect(tab(/^Con error/)).toHaveTextContent("0");
     expect(verdict()).toHaveTextContent("Las 3 filas están listas");
     // The row stays, now ready, until another tab is chosen: the table does not jump.
@@ -389,7 +398,7 @@ describe("ImportFlow, categories file", () => {
     await uploadAndMatch(user, ERRORS);
     await user.click(screen.getByRole("button", { name: "Revisar 4 filas" }));
   }
-  const fix = (name: RegExp) => screen.getByRole("button", { name });
+  const fix = (name: RegExp) => screen.getByRole("textbox", { name });
   const next = () => screen.getByRole("button", { name: "Siguiente problema" });
   const previous = () => screen.getByRole("button", { name: "Problema anterior" });
 
@@ -417,12 +426,32 @@ describe("ImportFlow, categories file", () => {
     await toErrors(user);
     await user.click(fix(/Salario bruto anual de la fila 2/));
     await user.keyboard("{Control>}a{/Control}nada{Enter}");
-    await waitFor(() => expect(fix(/Salario bruto anual de la fila 2: nada/)).toHaveFocus());
-    await user.keyboard("{Enter}{Control>}a{/Control}38.000{Enter}");
+    await waitFor(() => expect(fix(/Salario bruto anual de la fila 2/)).toHaveFocus());
+    expect(fix(/Salario bruto anual de la fila 2/)).toHaveValue("nada");
+    await user.keyboard("{Control>}a{/Control}38.000{Enter}");
     await waitFor(() => expect(fix(/Tarifa de venta por hora de la fila 2/)).toHaveFocus());
     // Escape drops the fix and stays where it was.
-    await user.keyboard("{Enter}99{Escape}");
-    await waitFor(() => expect(fix(/Tarifa de venta por hora de la fila 2: -1/)).toHaveFocus());
+    await user.keyboard("{Control>}a{/Control}99{Escape}");
+    expect(fix(/Tarifa de venta por hora de la fila 2/)).toHaveFocus();
+    expect(fix(/Tarifa de venta por hora de la fila 2/)).toHaveValue("-1");
+  });
+
+  it("keeps a fix trimmed, and stays where Enter leaves an untouched cell", async () => {
+    const user = userEvent.setup();
+    render();
+    await toErrors(user);
+    // Enter on a cell left as it was keeps it, and later renders never pull the focus back.
+    await user.click(fix(/Salario bruto anual de la fila 2/));
+    await user.keyboard("{Enter}");
+    expect(fix(/Salario bruto anual de la fila 2/)).toHaveFocus();
+    await user.click(tab(/^Todas/));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(tab(/^Todas/)).toHaveFocus();
+
+    // The cell shows the fix as it is kept: without the spaces around it.
+    await user.click(fix(/Salario bruto anual de la fila 2/));
+    await user.keyboard("{Control>}a{/Control} 38.000 {Enter}");
+    expect(fix(/Salario bruto anual de la fila 2/)).toHaveValue("38.000");
   });
 
   it("leaves the focus where a click on another control takes it", async () => {
@@ -434,7 +463,8 @@ describe("ImportFlow, categories file", () => {
     await user.click(tab(/^Todas/));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(tab(/^Todas/)).toHaveFocus();
-    expect(screen.getByRole("row", { name: /QA Engineer/ })).toHaveTextContent("38.000");
+    // The blur kept the fix: the cell, still an input, holds it.
+    expect(fix(/Salario bruto anual de la fila 2/)).toHaveValue("38.000");
   });
 
   it("drops a fixed row from its tab once another is chosen, and says when one is empty", async () => {
@@ -463,9 +493,6 @@ describe("ImportFlow, categories file", () => {
     action.mockResolvedValue({ ok: false, error: "rows-changed" });
     render();
     await toReview(user);
-    await user.click(
-      screen.getByRole("button", { name: "Corregir Seguridad social % de la fila 4: 131" }),
-    );
     await user.type(
       screen.getByRole("textbox", { name: /fila 4/ }),
       "{Control>}a{/Control}31{Enter}",
@@ -539,9 +566,6 @@ describe("ImportFlow, people file", () => {
     const user = userEvent.setup();
     render("people");
     await toPeopleReview(user);
-    await user.click(
-      screen.getByRole("button", { name: "Corregir Nombre de la fila 5: persona 03" }),
-    );
     await user.type(
       screen.getByRole("textbox", { name: "Nombre de la fila 5" }),
       "{Control>}a{/Control}Persona 04{Enter}",
