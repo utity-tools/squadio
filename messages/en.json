@@ -889,7 +889,8 @@
     "wholeProject": "Whole project",
     "missingRate": "Missing the cost",
     "people": "{count, plural, one {# person} other {# people}}",
-    "openRoles": "{count, plural, one {# open role} other {# open roles}}"
+    "openRoles": "{count, plural, one {# open role} other {# open roles}}",
+    "hoursUnit": "h"
   },
   "TeamEditing": {
     "member": "{role} ({person})",

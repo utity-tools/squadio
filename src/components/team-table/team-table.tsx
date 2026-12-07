@@ -3,6 +3,7 @@
 import { ChevronRightIcon, TriangleAlertIcon, UserIcon, UserRoundSearchIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -55,16 +56,29 @@ type Column = (typeof COLUMNS)[number] | typeof ACTIONS;
 const NUMERIC = new Set<Column>(["allocation", "effectiveHours"]);
 
 /**
- * E-07's tracks: who takes the free room, the figures and dates fixed widths, so every row lines up
- * with the header; one more for the menu's button. A narrow area scrolls the table sideways.
+ * E-07's tracks, where the table has room (a container query, so the table's own width decides):
+ * who takes the free room, the figures and dates fixed widths, so every row lines up with the
+ * header; one more for the menu's button. In a narrower area each row is a card: who fills the
+ * role on its own line, the figures wrapped under it, the menu's button at its end.
  */
 const grid = (editing: boolean) =>
   cn(
-    "grid min-w-[40rem] items-start gap-x-4 px-4",
+    "flex flex-wrap items-baseline gap-x-3 px-4",
+    "@2xl:grid @2xl:items-start @2xl:gap-x-4",
     editing
-      ? "grid-cols-[minmax(0,1fr)_7rem_11rem_7rem_2.5rem]"
-      : "grid-cols-[minmax(0,1fr)_7rem_11rem_7rem]",
+      ? "@2xl:grid-cols-[minmax(0,1fr)_7rem_11rem_7rem_2.75rem]"
+      : "@2xl:grid-cols-[minmax(0,1fr)_7rem_11rem_7rem]",
   );
+
+/** The hours' unit: a card has no header to say it, so it shows there, for the eye only. */
+function HoursUnit({ unit }: { unit: string }) {
+  return (
+    <span data-unit="" aria-hidden className="@2xl:hidden">
+      {"\u00a0"}
+      {unit}
+    </span>
+  );
+}
 
 /** Whether an event comes from a row's "…" button. */
 const isMenuButton = (target: EventTarget) =>
@@ -242,13 +256,13 @@ export function TeamTable({
           // The indent says whom the row reports to; the screen reader hears its level.
           <span
             className="flex min-w-0 items-start gap-2"
-            style={{ paddingInlineStart: `${(row.level - 1) * 1.5}rem` }}
+            style={{ paddingInlineStart: "var(--indent)" }}
           >
             {row.hasChildren ? (
               <span
                 data-toggle=""
                 aria-hidden
-                className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-muted"
+                className="grid size-(--toggle) shrink-0 cursor-pointer place-items-center rounded-md hover:bg-muted"
                 onClick={() => toggle(row.id, !row.expanded)}
               >
                 <ChevronRightIcon
@@ -258,7 +272,7 @@ export function TeamTable({
                 />
               </span>
             ) : (
-              <span aria-hidden className="size-6 shrink-0" />
+              <span data-toggle-space="" aria-hidden className="size-(--toggle) shrink-0" />
             )}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
               <span data-title="" className="font-semibold">
@@ -289,7 +303,12 @@ export function TeamTable({
           t("wholeProject")
         );
       case "effectiveHours":
-        return hours(card.effectiveHours);
+        return (
+          <>
+            {hours(card.effectiveHours)}
+            <HoursUnit unit={t("hoursUnit")} />
+          </>
+        );
       case ACTIONS:
         return (
           editing && (
@@ -304,22 +323,23 @@ export function TeamTable({
                 menuFrom.current = rowElement(row.id);
               }}
               trigger="button"
-              className="size-8 border-transparent bg-transparent"
+              className="size-8 border-transparent bg-transparent pointer-coarse:size-11"
             />
           )
         );
     }
   }
 
-  /** A cell's look, by its column. */
+  /** A cell's look, by its column: on a card, the figures line up under the role's title. */
   const cellClass = (column: Column) =>
     cn(
-      "min-w-0 py-3 focus-visible:-outline-offset-2",
-      column !== "team" && "text-small",
-      NUMERIC.has(column) && "text-end whitespace-nowrap tabular-nums",
+      "min-w-0 focus-visible:-outline-offset-2 @2xl:py-3",
+      column === "team" ? "w-full pt-3 pb-1 @2xl:w-auto" : "pb-3 text-small",
+      column === "allocation" && "@max-2xl:ps-[calc(var(--indent)+var(--toggle)+0.5rem)]",
+      NUMERIC.has(column) && "whitespace-nowrap tabular-nums @2xl:text-end",
       column === "dates" && "text-muted-foreground",
       column === "effectiveHours" && "font-semibold",
-      column === ACTIONS && "-my-1 flex justify-end",
+      column === ACTIONS && "-my-1 flex justify-end @max-2xl:ms-auto @max-2xl:-mt-1",
     );
 
   return (
@@ -328,139 +348,148 @@ export function TeamTable({
         {t("instructions")}
         {editing && ` ${tEditing("instructions")}`}
       </p>
-      {/* E-07: a card. A table wider than its area scrolls inside it, not the page, with a
-          shadow at each edge that has more to show. */}
-      <div className="overflow-hidden rounded-lg border bg-card">
-        <div className="overflow-x-auto scroll-shadow-x">
-          <div
-            ref={table}
-            role="treegrid"
-            onFocus={onFocus}
-            onKeyDown={onKeyDown}
-            aria-label={t("label")}
-            aria-describedby={instructions}
-            aria-colcount={columns.length}
-            className="text-body"
-          >
-            <div role="rowgroup">
-              <div
-                role="row"
-                className={cn(
-                  tracks,
-                  "border-b bg-muted text-small font-medium text-muted-foreground",
-                )}
-              >
-                {columns.map((column) => (
-                  <div
-                    key={column}
-                    role="columnheader"
-                    className={cn("py-2", NUMERIC.has(column) && "text-end")}
-                  >
-                    <span className={cn(column === ACTIONS && "sr-only")}>
-                      {t(`columns.${column}`)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+      {/* E-07: a card, whose own width lays the rows out as a table or as cards. */}
+      <div className="@container overflow-hidden rounded-lg border bg-card">
+        <div
+          ref={table}
+          role="treegrid"
+          onFocus={onFocus}
+          onKeyDown={onKeyDown}
+          aria-label={t("label")}
+          aria-describedby={instructions}
+          aria-colcount={columns.length}
+          className="text-body"
+        >
+          <div role="rowgroup">
+            <div
+              role="row"
+              // A card has no room for it: a screen reader still hears every header.
+              className={cn(
+                tracks,
+                "border-b bg-muted text-small font-medium text-muted-foreground @max-2xl:sr-only",
+              )}
+            >
+              {columns.map((column) => (
+                <div
+                  key={column}
+                  role="columnheader"
+                  className={cn("py-2", NUMERIC.has(column) && "text-end")}
+                >
+                  <span className={cn(column === ACTIONS && "sr-only")}>
+                    {t(`columns.${column}`)}
+                  </span>
+                </div>
+              ))}
             </div>
-            <div role="rowgroup" data-body="" className="divide-y">
-              {rows.map((row) => {
-                const isSelected = row.id === selected;
-                const rowTabStop = tabStop?.row === row.id ? tabStop : null;
+          </div>
+          <div role="rowgroup" data-body="" className="divide-y">
+            {rows.map((row) => {
+              const isSelected = row.id === selected;
+              const rowTabStop = tabStop?.row === row.id ? tabStop : null;
+              return (
+                <div
+                  key={row.id}
+                  role="row"
+                  data-row={row.id}
+                  aria-level={row.level}
+                  aria-setsize={row.setSize}
+                  aria-posinset={row.posInSet}
+                  aria-expanded={row.hasChildren ? row.expanded : undefined}
+                  aria-selected={isSelected}
+                  tabIndex={rowTabStop?.column === null ? 0 : -1}
+                  // The row's indent, which a card's figures line up with.
+                  style={{ "--indent": `${(row.level - 1) * 1.5}rem` } as CSSProperties}
+                  // The pointer's way to the menu: a right click on the row, or its "…".
+                  onContextMenu={
+                    editing
+                      ? (event) => {
+                          event.preventDefault();
+                          onSelect(row.id);
+                          menuFrom.current = rowElement(row.id);
+                          setMenuFor(row.id);
+                        }
+                      : undefined
+                  }
+                  className={cn(
+                    tracks,
+                    // The chevron's width, larger on a coarse pointer.
+                    "cursor-pointer [--toggle:1.5rem] focus-visible:-outline-offset-2 pointer-coarse:[--toggle:2.75rem]",
+                    isSelected ? "bg-selected text-selected-foreground" : "hover:bg-subtle",
+                  )}
+                >
+                  {columns.map((column, index) => (
+                    <div
+                      key={column}
+                      role="gridcell"
+                      data-column={index}
+                      tabIndex={rowTabStop?.column === index ? 0 : -1}
+                      className={cn(cellClass(column), index === 0 && "relative")}
+                    >
+                      {isSelected && index === 0 && (
+                        // The selected row's mark beyond its colour: a bar at its start, set in
+                        // from the card's edge so it never blends with its border.
+                        <span
+                          data-selected-marker=""
+                          aria-hidden
+                          className="absolute inset-y-1.5 -start-3 w-1 rounded-full bg-primary"
+                        />
+                      )}
+                      {value(row, column)}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+          <div role="rowgroup">
+            <div
+              role="row"
+              data-row={TOTALS_ROW}
+              aria-level={1}
+              tabIndex={footerTabStop?.column === null ? 0 : -1}
+              className={cn(
+                tracks,
+                "border-t bg-muted text-small font-semibold focus-visible:-outline-offset-2",
+              )}
+            >
+              {columns.map((column, index) => {
+                const cellProps = {
+                  "data-column": index,
+                  tabIndex: footerTabStop?.column === index ? 0 : -1,
+                  // On a card the count and the total share a line; the empty cells between them keep a
+                  // little room, for the focus ring the keys bring there.
+                  className: cn(
+                    "min-w-0 py-3 focus-visible:-outline-offset-2",
+                    index === 0 ? "@max-2xl:flex-1" : "@max-2xl:min-w-4",
+                    NUMERIC.has(column) && "whitespace-nowrap tabular-nums @2xl:text-end",
+                  ),
+                };
+                if (index === 0) {
+                  return (
+                    <div key={column} role="rowheader" {...cellProps}>
+                      {format.list(
+                        [
+                          t("people", { count: headcount.people }),
+                          ...(headcount.openRoles > 0
+                            ? [t("openRoles", { count: headcount.openRoles })]
+                            : []),
+                        ],
+                        { type: "conjunction" },
+                      )}
+                    </div>
+                  );
+                }
                 return (
-                  <div
-                    key={row.id}
-                    role="row"
-                    data-row={row.id}
-                    aria-level={row.level}
-                    aria-setsize={row.setSize}
-                    aria-posinset={row.posInSet}
-                    aria-expanded={row.hasChildren ? row.expanded : undefined}
-                    aria-selected={isSelected}
-                    tabIndex={rowTabStop?.column === null ? 0 : -1}
-                    // The pointer's way to the menu: a right click on the row, or its "…".
-                    onContextMenu={
-                      editing
-                        ? (event) => {
-                            event.preventDefault();
-                            onSelect(row.id);
-                            menuFrom.current = rowElement(row.id);
-                            setMenuFor(row.id);
-                          }
-                        : undefined
-                    }
-                    className={cn(
-                      tracks,
-                      "cursor-pointer focus-visible:-outline-offset-2",
-                      isSelected ? "bg-selected text-selected-foreground" : "hover:bg-subtle",
+                  <div key={column} role="gridcell" {...cellProps}>
+                    {column === "effectiveHours" && (
+                      <>
+                        {hours(totals.effectiveHours)}
+                        <HoursUnit unit={t("hoursUnit")} />
+                      </>
                     )}
-                  >
-                    {columns.map((column, index) => (
-                      <div
-                        key={column}
-                        role="gridcell"
-                        data-column={index}
-                        tabIndex={rowTabStop?.column === index ? 0 : -1}
-                        className={cn(cellClass(column), index === 0 && "relative")}
-                      >
-                        {isSelected && index === 0 && (
-                          // The selected row's mark beyond its colour: a bar at its start, set in
-                          // from the card's edge so it never blends with its border.
-                          <span
-                            data-selected-marker=""
-                            aria-hidden
-                            className="absolute inset-y-1.5 -start-3 w-1 rounded-full bg-primary"
-                          />
-                        )}
-                        {value(row, column)}
-                      </div>
-                    ))}
                   </div>
                 );
               })}
-            </div>
-            <div role="rowgroup">
-              <div
-                role="row"
-                data-row={TOTALS_ROW}
-                aria-level={1}
-                tabIndex={footerTabStop?.column === null ? 0 : -1}
-                className={cn(
-                  tracks,
-                  "border-t bg-muted text-small font-semibold focus-visible:-outline-offset-2",
-                )}
-              >
-                {columns.map((column, index) => {
-                  const cellProps = {
-                    "data-column": index,
-                    tabIndex: footerTabStop?.column === index ? 0 : -1,
-                    className: cn(
-                      "min-w-0 py-3 focus-visible:-outline-offset-2",
-                      NUMERIC.has(column) && "text-end whitespace-nowrap tabular-nums",
-                    ),
-                  };
-                  if (index === 0) {
-                    return (
-                      <div key={column} role="rowheader" {...cellProps}>
-                        {format.list(
-                          [
-                            t("people", { count: headcount.people }),
-                            ...(headcount.openRoles > 0
-                              ? [t("openRoles", { count: headcount.openRoles })]
-                              : []),
-                          ],
-                          { type: "conjunction" },
-                        )}
-                      </div>
-                    );
-                  }
-                  return (
-                    <div key={column} role="gridcell" {...cellProps}>
-                      {column === "effectiveHours" && hours(totals.effectiveHours)}
-                    </div>
-                  );
-                })}
-              </div>
             </div>
           </div>
         </div>

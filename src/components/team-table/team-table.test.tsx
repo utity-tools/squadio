@@ -207,6 +207,54 @@ describe("TeamTable", () => {
     expect(await screen.findByRole("menu", { name: "Acciones de lead" })).toBeInTheDocument();
   });
 
+  it("lays each row out as a card in a narrow area, its header row heard but not seen", () => {
+    renderWithIntl(<Stateful editing={editing} />);
+
+    const grid = screen.getByRole("treegrid");
+    // Container queries: the table's own width decides, not the window's; it never scrolls sideways.
+    expect(grid.closest(".\\@container")).not.toBeNull();
+    expect(grid.closest(".overflow-x-auto")).toBeNull();
+    const header = screen.getAllByRole("row")[0]!;
+    expect(header).toHaveClass("@max-2xl:sr-only");
+    expect(row("Tech lead")).toHaveClass("flex", "flex-wrap", "@2xl:grid");
+    expect(footer()).toHaveClass("flex", "@2xl:grid");
+    // The menu's button goes to the card's end.
+    expect(within(row("Tech lead")).getAllByRole("gridcell")[4]).toHaveClass("@max-2xl:ms-auto");
+  });
+
+  it("says the hours' unit on a card, for the eye only, as the header is hidden there", () => {
+    renderWithIntl(<Stateful />);
+
+    const hours = within(row("Tech lead")).getAllByRole("gridcell")[3]!;
+    const unit = hours.querySelector("[data-unit]")!;
+    expect(unit).toHaveAttribute("aria-hidden", "true");
+    expect(unit).toHaveClass("@2xl:hidden");
+    expect(hours).toHaveClass("whitespace-nowrap");
+  });
+
+  it("gives the chevron and the menu's button 2.75 rem targets on a coarse pointer", () => {
+    renderWithIntl(<Stateful editing={editing} />);
+
+    // The chevron's width is a variable the card's figures line up with, at either size.
+    expect(row("Tech lead")).toHaveClass("[--toggle:1.5rem]", "pointer-coarse:[--toggle:2.75rem]");
+    expect(row("Tech lead").querySelector("[data-toggle]")).toHaveClass("size-(--toggle)");
+    expect(row("Backend developer").querySelector("[data-toggle-space]")).toHaveClass(
+      "size-(--toggle)",
+    );
+    expect(within(row("Tech lead")).getAllByRole("gridcell")[1]).toHaveClass(
+      "@max-2xl:ps-[calc(var(--indent)+var(--toggle)+0.5rem)]",
+    );
+    expect(within(row("Tech lead")).getByRole("button")).toHaveClass("pointer-coarse:size-11");
+  });
+
+  it("keeps the footer's empty cells a place for the focus ring on a card", () => {
+    renderWithIntl(<Stateful editing={editing} />);
+
+    for (const cell of within(footer()).getAllByRole("gridcell")) {
+      expect(cell).toHaveClass("@max-2xl:min-w-4");
+    }
+  });
+
   it("lists the team depth first, siblings in the tree's order, with their tree position", () => {
     renderWithIntl(<Stateful />);
 
@@ -234,7 +282,7 @@ describe("TeamTable", () => {
       "Tech lead, Senior Developer 1 · Senior Developer",
       "100\u00a0%",
       "Todo el proyecto",
-      "897,5",
+      "897,5\u00a0h",
     ]);
     // Intl spaces the range with thin and no-break spaces.
     expect(cells("Frontend Developer")[2]).toMatch(/^1\sabr\s–\s30\sjun\s2027$/);
@@ -257,7 +305,7 @@ describe("TeamTable", () => {
       within(footer())
         .getAllByRole("gridcell")
         .map((cell) => cell.textContent),
-    ).toEqual(["", "", "4487,5"]);
+    ).toEqual(["", "", "4487,5\u00a0h"]);
     expect(screen.getByRole("treegrid")).not.toHaveTextContent("€");
   });
 
