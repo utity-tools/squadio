@@ -95,18 +95,9 @@ export function visibleRows(
   return visible;
 }
 
-/** The footer's totals, over every assignment, shown or not. */
-export function teamTotals(cards: readonly AssignmentCard[]): {
-  nominalHours: number;
-  effectiveHours: number;
-} {
-  return cards.reduce(
-    (totals, card) => ({
-      nominalHours: totals.nominalHours + card.nominalHours,
-      effectiveHours: totals.effectiveHours + card.effectiveHours,
-    }),
-    { nominalHours: 0, effectiveHours: 0 },
-  );
+/** The footer's total, over every assignment, shown or not. */
+export function teamTotals(cards: readonly AssignmentCard[]): { effectiveHours: number } {
+  return { effectiveHours: cards.reduce((total, card) => total + card.effectiveHours, 0) };
 }
 
 /**

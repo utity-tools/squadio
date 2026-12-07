@@ -47,11 +47,11 @@ const node = (name: RegExp) => screen.getByRole("button", { name });
 const row = (title: string) =>
   screen
     .getAllByRole("row")
-    .find((candidate) => within(candidate).queryAllByRole("gridcell")[0]?.textContent === title)!;
+    .find((candidate) => candidate.querySelector("[data-title]")?.textContent === title)!;
 const bodyRows = () =>
   screen
     .getAllByRole("row")
-    .filter((candidate) => candidate.dataset.row !== undefined && candidate.closest("tbody"));
+    .filter((candidate) => candidate.dataset.row !== undefined && candidate.closest("[data-body]"));
 
 /** The URL the last `replaceState` call wrote. */
 const lastUrl = (replaceState: ReturnType<typeof stubHistory>) => replaceState.mock.lastCall?.[2];
@@ -318,7 +318,7 @@ describe("TeamViews", () => {
     await userEvent.keyboard("{ArrowLeft}{ArrowDown}");
 
     expect(bodyRows()).toHaveLength(1);
-    expect(screen.getByRole("rowheader", { name: "Total" }).closest("tr")).toHaveFocus();
+    expect(screen.getByRole("rowheader").closest("[role=row]")).toHaveFocus();
     expect(lastUrl(replaceState)).toBe(`${PATH}?view=table&collapsed=pm`);
     act(() => replaceState.flush());
     expect(bodyRows()).toHaveLength(1);

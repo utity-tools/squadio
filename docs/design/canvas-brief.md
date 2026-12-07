@@ -65,20 +65,22 @@ The same team as an ARIA `treegrid`: one row per assignment, indented by depth, 
 collapse. It is a first-class view, not a fallback: it is the default on narrow screens and the
 one screen readers get.
 
-| Column             | Everyone | Rate access only |
-| ------------------ | :------: | :--------------: |
-| Role               |    ✓     |                  |
-| Person / Open role |    ✓     |                  |
-| Category           |    ✓     |                  |
-| Reports to         |    ✓     |                  |
-| Allocation %       |    ✓     |                  |
-| Weekly hours       |    ✓     |                  |
-| Start – end        |    ✓     |                  |
-| Nominal hours      |    ✓     |                  |
-| Effective hours    |    ✓     |                  |
+From v0.7 (E-07, ADR 0017) it has four columns, the same for everyone:
 
-The table has no money column either: per-category cost lives in the summary. Footer row: totals
-of nominal and effective hours.
+| Column          | Shows                                                                     |
+| --------------- | ------------------------------------------------------------------------- |
+| Team            | The role; who fills it (or "Open role") and the category; the row's flags |
+| Allocation      | Allocation %                                                              |
+| Dates           | Start – end, or "The whole project"                                       |
+| Effective hours | The assignment's effective hours                                          |
+
+Where the team can be edited, a last column holds the row's "…" menu button. The indent and the
+row's level say whom it reports to; weekly and nominal hours live in "Edit…" and on the tree's
+card. The flags (missing cost, dates outside the planned period, over-allocation) sit under the
+person, one line each.
+
+The table has no money column either: per-category cost lives in the summary. Footer row: how many
+people and open roles, and the total of effective hours.
 
 ### 4. Summary (cost, revenue and margin)
 

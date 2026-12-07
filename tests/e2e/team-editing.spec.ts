@@ -15,7 +15,7 @@ const node = (page: Page, name: string) =>
 const grid = (page: Page) => page.getByRole("treegrid", { name: "Tabla del equipo" });
 /** A body row, by the role in its first cell. */
 const row = (page: Page, title: string) =>
-  grid(page).getByRole("row", { name: new RegExp(`^${title}\\s`) });
+  grid(page).getByRole("row", { name: new RegExp(`^${title}[,\\s]`) });
 const menu = (page: Page) => page.getByRole("menu");
 const dialog = (page: Page) => page.getByRole("dialog");
 

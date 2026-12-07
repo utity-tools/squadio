@@ -213,17 +213,17 @@ describe("revealRow", () => {
 });
 
 describe("teamTotals", () => {
-  it("adds up the nominal and effective hours of every assignment", () => {
+  it("adds up the effective hours of every assignment", () => {
     const cards = [
       card("a", { nominalHours: 1040, effectiveHours: 897.5 }),
       card("b", { nominalHours: 520, effectiveHours: 448.75 }),
     ];
 
-    expect(teamTotals(cards)).toEqual({ nominalHours: 1560, effectiveHours: 1346.25 });
+    expect(teamTotals(cards)).toEqual({ effectiveHours: 1346.25 });
   });
 
   it("is zero without assignments", () => {
-    expect(teamTotals([])).toEqual({ nominalHours: 0, effectiveHours: 0 });
+    expect(teamTotals([])).toEqual({ effectiveHours: 0 });
   });
 });
 

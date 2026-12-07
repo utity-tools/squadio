@@ -68,7 +68,7 @@ describe("RevisionTeam", () => {
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(PLAN_A.length + 1);
     for (const name of ["Person pm-1", "Person senior-1", "Person frontend-1", "Person devops-1"]) {
-      expect(within(table).getByText(name)).toBeTruthy();
+      expect(within(table).getByText(new RegExp(`^${name} · `))).toBeTruthy();
     }
   });
 

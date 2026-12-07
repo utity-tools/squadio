@@ -129,7 +129,7 @@ test("a change to a team", async ({ page, signInAs }) => {
   await page.goto(`/scenarios/${copyId(GUIDE_SCENARIO, organizationId)}?view=table`);
   const lead = page
     .getByRole("treegrid", { name: "Tabla del equipo" })
-    .getByRole("row", { name: /^Tech lead\s/ });
+    .getByRole("row", { name: /^Tech lead[,\s]/ });
   const banner = page.getByRole("region", { name: "Datos del escenario" });
   await expectHydrated(lead);
   await deny(page);

@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -7,6 +7,8 @@ import type { TeamAssignment } from "@/lib/scenarios/scenario-view";
 import { layoutTeam } from "@/lib/layout/compact-layout";
 import { assignmentCards } from "@/lib/team-tree/cards";
 import { renderWithIntl } from "@/test/render";
+
+import type { TeamEditing } from "@/components/team-editing/team-editing";
 
 import { type TeamTableProps, TeamTable } from "./team-table";
 
@@ -91,20 +93,35 @@ function Stateful(props: Partial<TeamTableProps>) {
   );
 }
 
-/** The body rows, by their first cell's text. */
+/** The body rows, by their title. */
 const row = (name: string) =>
   screen
     .getAllByRole("row")
     .find(
       (candidate) =>
         candidate.dataset.row !== undefined &&
-        within(candidate).getAllByRole("gridcell")[0]?.textContent === name,
+        candidate.querySelector("[data-title]")?.textContent === name,
     )!;
 
 const bodyRows = () =>
   screen
     .getAllByRole("row")
-    .filter((candidate) => candidate.dataset.row !== undefined && candidate.closest("tbody"));
+    .filter((candidate) => candidate.dataset.row !== undefined && candidate.closest("[data-body]"));
+
+/** The totals footer's row. */
+const footer = () => screen.getByRole("rowheader").closest<HTMLElement>("[role=row]")!;
+
+/** Enough of the editing hooks for the rows' menus. */
+const editing = {
+  add: vi.fn(),
+  addExample: vi.fn(),
+  edit: vi.fn(),
+  move: vi.fn(),
+  canMove: () => true,
+  remove: vi.fn(),
+  nameOf: (id: string) => id,
+  region: null,
+} as unknown as TeamEditing;
 
 const cells = (name: string) =>
   within(row(name))
@@ -112,22 +129,82 @@ const cells = (name: string) =>
     .map((cell) => cell.textContent);
 
 describe("TeamTable", () => {
-  it("is a labelled treegrid with instructions and the brief's columns", () => {
+  it("is a labelled treegrid with instructions and four columns (E-07)", () => {
     renderWithIntl(<Stateful />);
 
     const grid = screen.getByRole("treegrid", { name: "Tabla del equipo" });
     expect(grid).toHaveAccessibleDescription(/^Muévete con las flechas/);
     expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
-      "Rol",
-      "Persona / Vacante",
-      "Categoría",
-      "Depende de",
+      "Equipo",
       "Dedicación",
-      "Horas semanales",
-      "Inicio – fin",
-      "Horas nominales",
+      "Fechas",
       "Horas efectivas",
     ]);
+  });
+
+  it("adds a column for the rows' menus where the team can be edited", () => {
+    renderWithIntl(<Stateful editing={editing} />);
+
+    expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+      "Equipo",
+      "Dedicación",
+      "Fechas",
+      "Horas efectivas",
+      "Acciones",
+    ]);
+    expect(within(row("Tech lead")).getAllByRole("gridcell")).toHaveLength(5);
+  });
+
+  it("opens a row's menu from its visible button, selecting the row", async () => {
+    renderWithIntl(<Stateful editing={editing} />);
+
+    const button = within(row("Tech lead")).getByRole("button", { name: "Acciones de lead" });
+    expect(button).toHaveAttribute("tabindex", "-1");
+    await userEvent.click(button);
+
+    expect(row("Tech lead")).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("menu", { name: "Acciones de lead" })).toBeInTheDocument();
+  });
+
+  it("reaches the menu's cell with the keys, and opens the menu with Enter there", async () => {
+    renderWithIntl(<Stateful editing={editing} />);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}{ArrowRight}{End}");
+
+    expect(within(row("Tech lead")).getAllByRole("gridcell")[4]).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByRole("menu", { name: "Acciones de lead" })).toBeInTheDocument();
+  });
+
+  it("opens a row's menu with a right click, and gives the row focus back on Escape", async () => {
+    renderWithIntl(<Stateful editing={editing} />);
+
+    fireEvent.contextMenu(row("Tech lead"));
+    expect(await screen.findByRole("menu", { name: "Acciones de lead" })).toBeInTheDocument();
+    expect(row("Tech lead")).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(row("Tech lead")).toHaveFocus();
+  });
+
+  it("leaves the keys on the menu's button to the menu, and keeps the row the tab stop", async () => {
+    renderWithIntl(<Stateful editing={editing} />);
+    const button = within(row("Tech lead")).getByRole("button", { name: "Acciones de lead" });
+    act(() => button.focus());
+
+    expect(row("Tech lead")).toHaveAttribute("tabindex", "0");
+    fireEvent.keyDown(button, { key: "ArrowDown" });
+    expect(row("Backend developer")).not.toHaveFocus();
+    expect(row("Tech lead")).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("opens a row's menu with Enter on the row", async () => {
+    renderWithIntl(<Stateful editing={editing} />);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+
+    expect(await screen.findByRole("menu", { name: "Acciones de lead" })).toBeInTheDocument();
   });
 
   it("lists the team depth first, siblings in the tree's order, with their tree position", () => {
@@ -135,7 +212,7 @@ describe("TeamTable", () => {
 
     expect(
       bodyRows().map((candidate) => [
-        within(candidate).getAllByRole("gridcell")[0]?.textContent,
+        candidate.querySelector("[data-title]")?.textContent,
         candidate.getAttribute("aria-level"),
         candidate.getAttribute("aria-posinset"),
         candidate.getAttribute("aria-setsize"),
@@ -150,45 +227,47 @@ describe("TeamTable", () => {
     ]);
   });
 
-  it("shows each column's value, and the whole project when the dates follow it", () => {
+  it("shows who fills the role, the allocation, the dates and the effective hours", () => {
     renderWithIntl(<Stateful />);
 
     expect(cells("Tech lead")).toEqual([
-      "Tech lead",
-      "Senior Developer 1",
-      "Senior Developer",
-      "Project manager",
+      "Tech lead, Senior Developer 1 · Senior Developer",
       "100\u00a0%",
-      "40",
       "Todo el proyecto",
-      "1040",
       "897,5",
     ]);
     // Intl spaces the range with thin and no-break spaces.
-    expect(cells("Frontend Developer")[6]).toMatch(/^1\sabr\s–\s30\sjun\s2027$/);
-    expect(cells("Project manager")[3]).toBe("Nadie");
+    expect(cells("Frontend Developer")[2]).toMatch(/^1\sabr\s–\s30\sjun\s2027$/);
   });
 
   it("marks an open role with text and an icon", () => {
     renderWithIntl(<Stateful />);
 
-    const person = within(row("DevOps engineer")).getAllByRole("gridcell")[1]!;
-    expect(person).toHaveTextContent("Vacante");
-    expect(person.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
-    expect(cells("DevOps engineer")[5]).toBe("20");
+    const team = within(row("DevOps engineer")).getAllByRole("gridcell")[0]!;
+    expect(team).toHaveTextContent("DevOps engineer, Vacante · DevOps Engineer");
+    expect(team.querySelector("[data-person] svg")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("totals the nominal and effective hours in the footer, and shows no money", () => {
+  it("counts the people and open roles and totals the effective hours, without money", () => {
     renderWithIntl(<Stateful />);
 
-    const footer = screen.getByRole("rowheader", { name: "Total" }).closest("tr")!;
-    // One cell per column, the totals under their own headers.
+    expect(screen.getByRole("rowheader")).toHaveTextContent("4 personas y 1 vacante");
+    // One cell per column, the total under its own header.
     expect(
-      within(footer)
+      within(footer())
         .getAllByRole("gridcell")
         .map((cell) => cell.textContent),
-    ).toEqual(["", "", "", "", "", "", "5200", "4487,5"]);
+    ).toEqual(["", "", "4487,5"]);
     expect(screen.getByRole("treegrid")).not.toHaveTextContent("€");
+  });
+
+  it("leaves the open roles out of the count when there are none", () => {
+    const filled = team.map((member) =>
+      member.person ? member : { ...member, person: { id: "p-ops", name: "DevOps Engineer 1" } },
+    );
+    renderWithIntl(<Stateful cards={assignmentCards(filled, hours, span)} />);
+
+    expect(screen.getByRole("rowheader")).toHaveTextContent(/^5 personas$/);
   });
 
   it("is one tab stop that starts at the first row and selects what it focuses", async () => {
@@ -220,7 +299,7 @@ describe("TeamTable", () => {
     await userEvent.keyboard("{ArrowDown}");
     expect(within(row("Backend developer")).getAllByRole("gridcell")[1]).toHaveFocus();
     await userEvent.keyboard("{End}");
-    expect(within(row("Backend developer")).getAllByRole("gridcell")[8]).toHaveFocus();
+    expect(within(row("Backend developer")).getAllByRole("gridcell")[3]).toHaveFocus();
     await userEvent.keyboard("{Home}{ArrowLeft}");
     expect(row("Backend developer")).toHaveFocus();
 
@@ -235,17 +314,16 @@ describe("TeamTable", () => {
   it("reaches the totals footer with the keys, without selecting it", async () => {
     renderWithIntl(<Stateful />);
     await userEvent.tab();
-    const footer = screen.getByRole("rowheader", { name: "Total" }).closest("tr")!;
 
     await userEvent.keyboard("{End}");
-    expect(footer).toHaveFocus();
-    expect(footer).toHaveAttribute("aria-level", "1");
-    expect(footer).not.toHaveAttribute("aria-selected");
-    expect(footer).toHaveAttribute("tabindex", "0");
+    expect(footer()).toHaveFocus();
+    expect(footer()).toHaveAttribute("aria-level", "1");
+    expect(footer()).not.toHaveAttribute("aria-selected");
+    expect(footer()).toHaveAttribute("tabindex", "0");
     expect(row("Project manager")).toHaveAttribute("aria-selected", "true");
 
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    expect(within(footer).getAllByRole("gridcell")[0]).toHaveFocus();
+    expect(within(footer()).getAllByRole("gridcell")[0]).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}");
     expect(within(row("DevOps engineer")).getAllByRole("gridcell")[1]).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}{ArrowLeft}{ArrowLeft}{ArrowUp}");
@@ -259,8 +337,7 @@ describe("TeamTable", () => {
     expect(within(row("Tech lead")).getAllByRole("gridcell")[1]).toHaveFocus();
 
     await userEvent.keyboard("{Control>}{End}{/Control}");
-    const footer = screen.getByRole("rowheader", { name: "Total" }).closest("tr")!;
-    expect(within(footer).getAllByRole("gridcell")[0]).toHaveFocus();
+    expect(within(footer()).getAllByRole("gridcell")[0]).toHaveFocus();
     await userEvent.keyboard("{Control>}{Home}{/Control}");
     expect(within(row("Project manager")).getAllByRole("gridcell")[1]).toHaveFocus();
   });
@@ -339,29 +416,70 @@ describe("TeamTable", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("marks the rows whose category has no rate with an icon and text", () => {
+  it("flags the rows whose category has no rate in the team cell, with an icon and text", () => {
     const cards = assignmentCards(team, hours, span, { withoutRate: new Set(["c-senior"]) });
     renderWithIntl(<Stateful cards={cards} />);
 
-    const category = within(row("Tech lead")).getAllByRole("gridcell")[2]!;
-    expect(category).toHaveTextContent("Senior Developer, Falta el coste");
-    expect(category.querySelector("[data-missing-rate] svg")).toHaveClass("text-status-warn");
-    expect(cells("Project manager")[2]).toBe("Project Manager");
+    const flag = row("Tech lead").querySelector("[data-missing-rate]")!;
+    expect(within(row("Tech lead")).getAllByRole("gridcell")[0]).toContainElement(
+      flag as HTMLElement,
+    );
+    expect(cells("Tech lead")[0]).toBe(
+      "Tech lead, Senior Developer 1 · Senior Developer, Falta el coste",
+    );
+    expect(flag).toHaveClass("text-status-warn-text");
+    expect(flag.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(flag.querySelector("svg")).toHaveClass("text-status-warn");
   });
 
-  it("flags the rows outside the planned period in their dates, with how far outside", () => {
+  it("sets a selected row's flags in the row's own colour, so they read on its background", async () => {
+    const cards = assignmentCards(team, hours, span, { withoutRate: new Set(["c-senior"]) });
+    renderWithIntl(<Stateful cards={cards} />);
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+
+    const flag = row("Tech lead").querySelector("[data-missing-rate]")!;
+    expect(flag).toHaveClass("text-selected-foreground");
+    expect(flag).not.toHaveClass("text-status-warn-text");
+    expect(flag.querySelector("svg")).toHaveClass("text-status-warn");
+    expect(row("Project manager").querySelector("[data-missing-rate]")).toBeNull();
+  });
+
+  it("flags the rows outside the planned period in the team cell, with how far outside", () => {
     const plannedPeriod = { start: "2027-04-01", end: "2027-06-15" };
     const cards = assignmentCards(team, hours, span, { plannedPeriod });
     renderWithIntl(<Stateful cards={cards} />);
 
-    const dates = within(row("Tech lead")).getAllByRole("gridcell")[6]!;
-    expect(dates).toHaveTextContent(
-      "Todo el proyecto, Acaba 106 días después del periodo previsto",
+    expect(cells("Tech lead")[0]).toBe(
+      "Tech lead, Senior Developer 1 · Senior Developer, Acaba 106 días después del periodo previsto",
     );
-    expect(dates.querySelector("[data-outside-period] svg")).toHaveClass("text-status-warn");
-    expect(within(row("Frontend Developer")).getAllByRole("gridcell")[6]).toHaveTextContent(
-      "Acaba 15 días después del periodo previsto",
+    expect(row("Tech lead").querySelector("[data-outside-period]")).toHaveClass(
+      "text-status-warn-text",
     );
+    expect(cells("Tech lead")[2]).toBe("Todo el proyecto");
+    expect(cells("Frontend Developer")[0]).toContain("Acaba 15 días después del periodo previsto");
+  });
+
+  it("flags an over-allocated person in the team cell, saying the weeks to a screen reader", () => {
+    const weeks = [
+      {
+        start: "2027-04-05",
+        end: "2027-04-11",
+        figure: { percent: 150, over: true, aboveHundred: false },
+        projects: [],
+      },
+    ];
+    const cards = assignmentCards(team, hours, span, { overAllocated: new Map([["lead", weeks]]) });
+    renderWithIntl(<Stateful cards={cards} />);
+
+    const flag = row("Tech lead").querySelector<HTMLElement>("[data-over-allocated]")!;
+    expect(within(row("Tech lead")).getAllByRole("gridcell")[0]).toContainElement(flag);
+    expect(flag).toHaveClass("text-status-warn-text");
+    expect(within(flag).getByText("1 semana por encima del 100 %")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(flag).toHaveTextContent(/Por encima del 100 % en 1 semana/);
   });
 
   it("marks no row when every category has a rate", () => {

@@ -12,11 +12,11 @@ const tree = (page: Page) => page.getByRole("application", { name: "Árbol del e
 const grid = (page: Page) => page.getByRole("treegrid", { name: "Tabla del equipo" });
 const views = (page: Page) => page.getByRole("radiogroup", { name: "Vista" });
 const node = (page: Page, name: RegExp) => tree(page).getByRole("button", { name });
-/** A body row, by the role in its first cell. */
+/** A body row, by the role its team cell starts with. */
 const row = (page: Page, title: string) =>
-  grid(page).getByRole("row", { name: new RegExp(`^${title}\\s`) });
-const bodyRows = (page: Page) => grid(page).locator("tbody").getByRole("row");
-const footer = (page: Page) => grid(page).getByRole("row", { name: /^Total/ });
+  grid(page).getByRole("row", { name: new RegExp(`^${title}[,\\s]`) });
+const bodyRows = (page: Page) => grid(page).locator("[data-body]").getByRole("row");
+const footer = (page: Page) => grid(page).locator('[data-row="totals"]');
 
 /**
  * Tabs from the view switch into the grid: from lg "Add to team…" waits at the end of the bench's
@@ -81,6 +81,11 @@ for (const viewport of [
     await expect(footer(page).getByRole("gridcell").last()).toBeInViewport({ ratio: 1 });
     const { scrollWidth, clientWidth } = await scrollWidths(page);
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    // A range never wraps, and never spills into the hours beside it.
+    const spills = await grid(page)
+      .locator('[data-body] [data-column="2"]')
+      .evaluateAll((cells) => cells.filter((cell) => cell.scrollWidth > cell.clientWidth).length);
+    expect(spills).toBe(0);
   });
 }
 
@@ -147,11 +152,19 @@ test("the table lists the guide team with its open role and totals, and no money
   for (const title of ["Project manager", "Tech lead", "Frontend developer", "DevOps engineer"]) {
     await expect(row(page, title)).toBeVisible();
   }
-  await expect(row(page, "DevOps engineer").getByRole("gridcell").nth(1)).toHaveText("Vacante");
-  // 130 working days at 8 h for three full-time seats; the effective hours depend on the demo's
-  // calendar (docs/domain.md, "Configuration per organization").
-  const totals = footer(page).getByRole("gridcell");
-  await expect(totals).toHaveText(["", "", "", "", "", "", "3120", /^\d+(,\d+)?$/]);
+  await expect(row(page, "DevOps engineer").locator("[data-person]")).toHaveText(/^Vacante · /);
+  // Four columns (E-07), and a fifth for the menus where the team can be edited.
+  await expect(grid(page).getByRole("columnheader")).toHaveText([
+    "Equipo",
+    "Dedicación",
+    "Fechas",
+    "Horas efectivas",
+    "Acciones",
+  ]);
+  // The effective hours depend on the demo's calendar (docs/domain.md, "Configuration per
+  // organization").
+  await expect(footer(page).getByRole("rowheader")).toHaveText("3 personas y 1 vacante");
+  await expect(footer(page).getByRole("gridcell").nth(2)).toHaveText(/^\d+(,\d+)?$/);
   await expect(grid(page)).not.toContainText("€");
 });
 

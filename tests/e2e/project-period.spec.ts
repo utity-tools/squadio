@@ -18,7 +18,7 @@ const FIRST_DRAFT = demoId(204);
 
 const grid = (page: Page) => page.getByRole("treegrid", { name: "Tabla del equipo" });
 const row = (page: Page, title: string) =>
-  grid(page).getByRole("row", { name: new RegExp(`^${title}\\s`) });
+  grid(page).getByRole("row", { name: new RegExp(`^${title}[,\\s]`) });
 const dialog = (page: Page) => page.getByRole("dialog");
 /** The header's definition of a term. */
 const definition = (page: Page, term: string) =>
