@@ -13,8 +13,6 @@ import {
   ScanIcon,
   TriangleAlertIcon,
   Undo2Icon,
-  UserIcon,
-  UserRoundSearchIcon,
   ZoomInIcon,
   ZoomOutIcon,
   type LucideIcon,
@@ -30,6 +28,7 @@ import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import {
   TREE_CARD_SIZE,
   type TreeCardLook,
+  TreeCardCopy,
   TreeCardRows,
   treeCardClassName,
   useTreeCardText,
@@ -38,7 +37,7 @@ import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { Bench } from "@/components/bench/bench";
 import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
 import { Doc, Sample } from "./doc";
-import { type Figures, useFigures } from "./figures";
+import { useFigures } from "./figures";
 import { BASIS, id as memberId, save } from "./team-member";
 
 const useSay = () => useTranslations("DesignSystem.samples.editor");
@@ -103,67 +102,6 @@ export function Bar() {
 }
 
 // ---------------------------------------------------------------- the editor
-
-type NodeProps = {
-  role: string;
-  who?: string;
-  category: string;
-  share: number;
-  hours: string;
-  flag?: string;
-  className?: string;
-  locked?: boolean;
-};
-
-/** In rem, so the card grows with the reader's font. Four rows, always in the same place. */
-function Node({ role, who, category, share, hours, flag, className, locked = false }: NodeProps) {
-  const t = useSay();
-  const f = useFigures();
-  const Icon = who ? UserIcon : UserRoundSearchIcon;
-  return (
-    <div
-      className={cn(
-        "flex h-32 w-60 flex-col rounded-lg border bg-card px-4 py-3 text-card-foreground shadow-sm",
-        !who && "border-dashed border-muted-foreground shadow-none",
-        className,
-      )}
-    >
-      <div className="flex h-6 items-center gap-1">
-        <span className="min-w-0 flex-1 truncate text-body font-semibold">{role}</span>
-        {!locked && (
-          <span className="-me-2 flex text-muted-foreground" aria-hidden>
-            <GripVerticalIcon className="size-4" />
-            <EllipsisIcon className="size-4" />
-          </span>
-        )}
-      </div>
-      <span className="flex h-6 items-center gap-1.5 text-small">
-        <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <span className="truncate">{who ?? t("openRole")}</span>
-      </span>
-      <span className="h-6 truncate text-small leading-6 text-muted-foreground">{category}</span>
-      <span className="mt-auto flex h-6 items-center justify-between gap-2 text-caption">
-        {flag ? (
-          <span className="flex min-w-0 items-center gap-1.5 font-medium text-status-warn-text">
-            <TriangleAlertIcon aria-hidden className="size-3 shrink-0" />
-            <span className="truncate">{flag}</span>
-          </span>
-        ) : (
-          <span className="text-muted-foreground tabular-nums">{f.percent(share)}</span>
-        )}
-        <span className="font-semibold whitespace-nowrap tabular-nums">{hours}</span>
-      </span>
-    </div>
-  );
-}
-
-const leadOf = (f: Figures) => ({
-  role: "Tech lead",
-  who: "Marc Oliva",
-  category: "Senior Developer",
-  share: 100,
-  hours: f.hours(1800),
-});
 
 /** A tree card as the canvas draws it, without the canvas: same rows, same class, same size. */
 function TreeCard({
@@ -319,32 +257,36 @@ export function BenchPiece() {
 
 export function Drag() {
   const t = useSay();
-  const f = useFigures();
+  const tTree = useTranslations("TeamTree");
+  const lucia = "Lucía Ferrer";
+  const manager: AssignmentCard = {
+    ...LEAD,
+    id: "manager",
+    title: "Project manager",
+    person: lucia,
+    category: "Project Manager",
+  };
   return (
     <Doc id="drag">
+      {/* The app's own looks and copy: drawn without the canvas, nothing moves. */}
       <div className="grid gap-6 sm:grid-cols-2">
         <Sample name={t("theGapItLeaves")}>
-          <div className="h-32 w-60 rounded-lg border-2 border-dashed" />
+          <TreeCard card={LEAD} look={{ gap: true }} editing={false} />
         </Sample>
         <Sample name={t("whatYouCarry")}>
-          <Node {...leadOf(f)} className="shadow-lg" />
-        </Sample>
-        <Sample name={t("destination")}>
-          <div className="relative w-60 pb-4">
-            <Node
-              {...leadOf(f)}
-              role="Project manager"
-              who="Lucía Ferrer"
-              category="Project Manager"
-              className="border-2 border-brand-solid bg-selected text-selected-foreground"
-            />
-            <Chip tone="chosen" className="absolute start-4 bottom-1">
-              {t("willReportToLucia")}
+          {/* The chip rides on the copy, which covers the destination: never under it. */}
+          <div className="relative w-fit pb-3">
+            <TreeCardCopy card={LEAD} />
+            <Chip tone="chosen" className="absolute start-4 bottom-0 shadow-sm">
+              {tTree("dropReportsTo", { name: lucia })}
             </Chip>
           </div>
         </Sample>
+        <Sample name={t("destination")}>
+          <TreeCard card={manager} look={{ dropTarget: true }} />
+        </Sample>
         <Sample name={t("notPossibleHere")}>
-          <Node {...leadOf(f)} className="border-dashed bg-muted shadow-none" />
+          <TreeCard card={LEAD} look={{ blocked: true }} />
         </Sample>
       </div>
     </Doc>
