@@ -196,6 +196,7 @@ export default async function ScenarioPage({
                   }
                 />
               }
+              historyCount={revisions.length}
               history={
                 <HistoryTimeline
                   revisions={revisions}
