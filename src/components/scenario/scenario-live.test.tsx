@@ -29,7 +29,10 @@ beforeEach(() => {
 
 const never = () => new Promise<SaveOutcome>(() => {});
 
-function renderPage(basis: ScenarioBasis, { readOnly = false, bench = false } = {}) {
+function renderPage(
+  basis: ScenarioBasis,
+  { readOnly = false, bench = false, alternative = false } = {},
+) {
   const stores: ScenarioStore[] = [];
   const view = renderWithIntl(
     <ScenarioStoreProvider>
@@ -39,7 +42,7 @@ function renderPage(basis: ScenarioBasis, { readOnly = false, bench = false } = 
         save={never}
         readOnly={readOnly}
       >
-        <ScenarioBarName />
+        <ScenarioBarName alternative={alternative} />
         <ScenarioCard
           decision={<ScenarioDecision />}
           result={<LiveScenarioSummary />}
@@ -68,6 +71,18 @@ describe("the live scenario regions", () => {
     expect(screen.getByRole("group", { name: "Plan A" })).toBeInTheDocument();
     expect(screen.getByRole("treegrid")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Margen neto" })).toBeInTheDocument();
+  });
+
+  it("show the scenario's state beside its name in the bar (E-01)", () => {
+    renderPage(ratesBasis);
+    const name = screen.getByRole("heading", { level: 1, name: "Plan A" });
+    expect(name.nextElementSibling).toHaveTextContent("Borrador");
+  });
+
+  it("say an alternative is one, in the bar", () => {
+    renderPage(ratesBasis, { alternative: true });
+    const name = screen.getByRole("heading", { level: 1, name: "Plan A" });
+    expect(name.nextElementSibling).toHaveTextContent("Alternativa");
   });
 
   it("leave the summary's heading to screen readers: the card's «Resultado» tab names it", () => {

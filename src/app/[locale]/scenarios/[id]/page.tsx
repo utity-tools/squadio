@@ -128,13 +128,14 @@ export default async function ScenarioPage({
       >
         <ScenarioShell
           // The bar says what to do; the card on the right says what the scenario is (ADR 0017).
-          header={<ScenarioBarName />}
+          // Always in this order: the scenario, its saving, then the actions (E-01).
+          header={<ScenarioBarName alternative={origin != null} />}
+          status={!readOnly && <SaveStatus signUpOpen={signUpOpen()} />}
           actions={
             readOnly ? (
               <RailToggle />
             ) : (
               <>
-                <SaveStatus signUpOpen={signUpOpen()} />
                 <HistoryControls />
                 <DecisionStatus />
                 <ScenarioDuplicate send={duplicateScenario} />
