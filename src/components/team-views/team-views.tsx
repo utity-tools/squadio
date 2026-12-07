@@ -3,7 +3,7 @@
 import { LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useBenchSlot } from "@/components/bench/bench-slot";
@@ -27,6 +27,7 @@ import { treeNavigation } from "@/lib/team-tree/navigation";
 import { cn } from "@/lib/utils";
 
 import { UncoveredPeriodNote } from "./period-flags";
+import { useLargeScreen } from "./use-large-screen";
 import { useWideScreen } from "./use-wide-screen";
 import { ViewSwitch } from "./view-switch";
 
@@ -70,6 +71,10 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
   const views = useRef<HTMLDivElement>(null);
   // Where the bench keeps a place for "Add to team…", from lg.
   const benchActions = useBenchSlot();
+  // From lg the view's tools float in one column: the switch, then the canvas's zoom (E-08).
+  const large = useLargeScreen();
+  const [switchColumn, setSwitchColumn] = useState<HTMLElement | null>(null);
+  const switchHeight = useHeight(view === "tree" && large ? switchColumn : null);
   // Mobile is read-only: no menus below `md`. Focus requests still apply, since undo works there.
   const editing = wide === true ? teamEditing : null;
   const request = teamEditing?.focusRequest ?? null;
@@ -153,19 +158,19 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
       {/*
         One switch: in the bar below lg. From lg it floats at the top end of the view under the
         bar, hung from the bar's foot so a note that wraps never covers it, and the bar is left
-        with the notes, if any. Over the tree it stacks beside the canvas's zoom buttons; over the
-        table it lies flat above the header. "Add to team…" moves to the end of the bench's row
-        from lg: a portal keeps the editing context, which the bench is outside of.
+        with the notes, if any. Over the tree it stacks, the canvas's zoom lined up below it;
+        over the table it lies flat above the header. "Add to team…" moves to the end of the
+        bench's row from lg: a portal keeps the editing context, which the bench is outside of.
       */}
       <ViewBar
         className={cn("lg:relative lg:z-raised", !(locked || uncovered) && "lg:border-0 lg:p-0")}
       >
         <div
+          ref={setSwitchColumn}
+          // Its end and its top inset are the zoom's too, below it (`zoomBelowSwitch`).
           className={cn(
-            "lg:absolute lg:top-full",
-            // Beside the zoom buttons of TeamCanvas's top-right panel, which React Flow sets 15 px
-            // from the edges and which is 2.5 rem wide: change one and the other follows.
-            view === "table" ? "lg:end-4 lg:mt-2" : "lg:end-[4.25rem] lg:mt-[0.9375rem]",
+            "lg:absolute lg:end-4 lg:top-full lg:mt-2",
+            view !== "table" && "lg:flex lg:flex-col lg:items-end",
           )}
         >
           <ViewSwitch view={view} onViewChange={changeView} stacked={view !== "table"} />
@@ -184,6 +189,7 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
             selected={selected}
             onSelect={setSelection}
             editing={editing}
+            zoomPlacement={large ? zoomBelowSwitch(switchHeight) : null}
           />
         </div>
       )}
@@ -205,6 +211,29 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
       {view === null && <ViewPlaceholder />}
     </div>
   );
+}
+
+/**
+ * Where the canvas's zoom stands from lg (E-08): in the line of the switch's column (`lg:end-4`,
+ * `lg:mt-2`), half a rem below the switch. The zoom stays in the canvas, after the team, so Tab
+ * goes from the switch to the team, then to the zoom.
+ */
+function zoomBelowSwitch(switchHeight: number): CSSProperties {
+  return { margin: 0, right: "1rem", top: `calc(0.5rem + ${switchHeight}px + 0.5rem)` };
+}
+
+/** An element's height in pixels, following it as it changes, as with the reader's font. */
+function useHeight(element: HTMLElement | null): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (!element) return;
+    const measure = () => setHeight(element.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+  return height;
 }
 
 /**

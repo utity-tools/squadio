@@ -120,6 +120,50 @@ describe("TeamViews", () => {
     expect(view).not.toHaveClass("lg:pe-14");
   });
 
+  it("stands the zoom below the view switch, from lg, in one column of tools (E-08)", () => {
+    open("?view=tree");
+    const column = screen.getByRole("radiogroup", { name: "Vista" }).parentElement!;
+    const panel = screen
+      .getByRole("group", { name: "Controles del lienzo" })
+      .closest<HTMLElement>(".react-flow__panel")!;
+    // The zoom's panel takes the column's line and starts below the switch, measured, not guessed.
+    expect(column).toHaveClass("lg:end-4", "lg:flex-col");
+    expect(column.className).not.toMatch(/\[/);
+    expect(panel.style.right).toBe("1rem");
+    expect(panel.style.margin).toBe("0px");
+    expect(panel.style.top).toMatch(/^calc\(/);
+  });
+
+  it("keeps the zoom in the canvas, after the team, so Tab reaches the team first", async () => {
+    const user = userEvent.setup();
+    open("?view=tree");
+    const zoom = screen.getByRole("group", { name: "Controles del lienzo" });
+    expect(tree()).toContainElement(zoom);
+    // Still the canvas's: a drop there is not a drop on the canvas.
+    expect(zoom).toHaveAttribute("data-no-drop");
+
+    option("Árbol").focus();
+    await user.tab();
+    expect(document.activeElement).toHaveAttribute("data-assignment");
+  });
+
+  it("leaves the zoom where React Flow puts it below lg, where the switch is in the bar", () => {
+    open("?view=tree", { wide: false });
+    const panel = screen
+      .getByRole("group", { name: "Controles del lienzo" })
+      .closest<HTMLElement>(".react-flow__panel")!;
+    expect(panel.style.top).toBe("");
+    expect(screen.getByRole("radiogroup", { name: "Vista" }).closest("[data-view-bar]")).not.toBe(
+      null,
+    );
+  });
+
+  it("has no zoom over the table", () => {
+    open("?view=table");
+    expect(screen.queryByRole("group", { name: "Controles del lienzo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Acercar" })).not.toBeInTheDocument();
+  });
+
   it("shows the tree on a wide screen without a view in the URL", () => {
     open("");
 

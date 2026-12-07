@@ -13,7 +13,7 @@ type ViewSwitchProps = {
   /** The view on screen; null while it is not known yet, with no option chosen. */
   view: TeamView | null;
   onViewChange: (view: TeamView) => void;
-  /** Whether the options stand in a column from lg, as beside the canvas's zoom buttons. */
+  /** Whether the options stand in a column from lg, as above the canvas's zoom buttons. */
   stacked?: boolean;
 };
 
