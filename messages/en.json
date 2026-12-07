@@ -1908,7 +1908,8 @@
       "previous": "Previous",
       "next": "Next",
       "previousIssue": "Previous issue",
-      "nextIssue": "Next issue"
+      "nextIssue": "Next issue",
+      "notInFile": "Your file has no such column: add it and upload the file again."
     },
     "issues": {
       "cell-count": "This row has a different number of cells from the header. Fix it in your file.",

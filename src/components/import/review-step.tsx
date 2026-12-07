@@ -228,7 +228,7 @@ export function ReviewStep<K extends ImportKind>({
       <TableRow key={`${row.row}-notes`} className={marker}>
         <TableCell colSpan={fields.length + 1} className="pt-0">
           <ul role="list" className="flex flex-col gap-1 pl-6">
-            {issues.map(({ issue, noteId }) => (
+            {issues.map(({ issue, field, noteId }) => (
               <li
                 key={noteId}
                 {...(noteId === rowNote && {
@@ -251,6 +251,10 @@ export function ReviewStep<K extends ImportKind>({
                     </>
                   )}
                   {describe(issue)}
+                  {/* An error of a column the file lacks has no cell to fix: the file needs it. */}
+                  {status === "error" && issue.column !== null && field === null && (
+                    <> {t("notInFile")}</>
+                  )}
                 </span>
               </li>
             ))}
