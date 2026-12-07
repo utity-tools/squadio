@@ -82,6 +82,9 @@ person, one line each.
 The table has no money column either: per-category cost lives in the summary. Footer row: how many
 people and open roles, and the total of effective hours.
 
+Below 42 rem of its own width each row lays out as a card, with the same keys; the table never
+scrolls sideways.
+
 ### 4. Summary (cost, revenue and margin)
 
 Only rendered with rate access. Without it, its place shows the hours summary (see

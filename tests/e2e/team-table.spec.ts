@@ -100,25 +100,52 @@ test.describe("on a phone", () => {
     await expect(tree(page)).toHaveCount(0);
     await expect(views(page).getByRole("radio", { name: "Tabla" })).toBeChecked();
     expect(errors).toEqual([]);
-    // The table scrolls inside its region; the page itself is no wider than the screen.
+    // Nothing scrolls sideways: neither the page nor the table.
     const size = await page.evaluate(() => {
       const root = document.scrollingElement!;
       return { scrollWidth: root.scrollWidth, clientWidth: root.clientWidth };
     });
     expect(size.scrollWidth).toBeLessThanOrEqual(size.clientWidth);
+    const { scrollWidth, clientWidth } = await scrollWidths(page);
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 
-    // A table wider than the phone scrolls, with edge shadows that scroll away with the content.
-    const scroller = await grid(page)
-      .locator("xpath=..")
-      .evaluate((element) => ({
-        scrolls: element.scrollWidth > element.clientWidth,
-        attachment: getComputedStyle(element).backgroundAttachment,
-        image: getComputedStyle(element).backgroundImage,
-      }));
-    expect(scroller.scrolls).toBe(true);
-    // Covers move with the content; the shadows (and the plain colour below) stay put.
-    expect(scroller.attachment).toMatch(/^local, local, scroll, scroll\b/);
-    expect(scroller.image.match(/radial-gradient/g)).toHaveLength(2);
+    // Each row is a card (E-07): who fills the role on its own line, the figures under it, with
+    // the hours' unit, as the header row is hidden from the eye but still heard.
+    await expect(grid(page).getByRole("columnheader", { name: "Horas efectivas" })).toBeAttached();
+    await expect(grid(page).getByRole("columnheader").first()).not.toBeInViewport();
+    const lead = row(page, "Tech lead");
+    const [team, hours] = await Promise.all([
+      lead.getByRole("gridcell").first().boundingBox(),
+      lead.getByRole("gridcell").nth(3).boundingBox(),
+    ]);
+    expect(hours!.y).toBeGreaterThanOrEqual(team!.y + team!.height - 1);
+    await expect(lead.getByRole("gridcell").nth(3)).toHaveText(/^\d+(,\d+)?\sh$/);
+  });
+
+  test("the cards keep the grid keys", async ({ page }) => {
+    await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+    await tabIntoGrid(page);
+
+    await page.keyboard.press("ArrowDown");
+    await expect(row(page, "Tech lead")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("End");
+    await expect(row(page, "Tech lead").getByRole("gridcell").last()).toBeFocused();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(row(page, "Project manager")).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(bodyRows(page)).toHaveCount(1);
+
+    // The footer's empty cells keep room for the focus ring on a card.
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const empty = footer(page).getByRole("gridcell").first();
+    await expect(empty).toBeFocused();
+    const box = await empty.boundingBox();
+    expect(box!.width).toBeGreaterThan(0);
   });
 
   for (const colorScheme of ["light", "dark"] as const) {
@@ -164,7 +191,7 @@ test("the table lists the guide team with its open role and totals, and no money
   // The effective hours depend on the demo's calendar (docs/domain.md, "Configuration per
   // organization").
   await expect(footer(page).getByRole("rowheader")).toHaveText("3 personas y 1 vacante");
-  await expect(footer(page).getByRole("gridcell").nth(2)).toHaveText(/^\d+(,\d+)?$/);
+  await expect(footer(page).getByRole("gridcell").nth(2)).toHaveText(/^\d+(,\d+)?\sh$/);
   await expect(grid(page)).not.toContainText("€");
 });
 
