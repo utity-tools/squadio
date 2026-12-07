@@ -126,7 +126,7 @@ export const SITE_PAGES = [
       { id: "upload", code: "M-01", state: "available" },
       { id: "import-steps", code: "M-02", state: "available" },
       { id: "map-columns", code: "M-03", state: "available" },
-      { id: "fix", code: "M-04", state: "inDesign" },
+      { id: "fix", code: "M-04", state: "available" },
     ],
   },
   {

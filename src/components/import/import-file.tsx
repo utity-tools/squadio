@@ -59,7 +59,7 @@ type ImportFileProps<K extends ImportKind> = {
 };
 
 /** A primary action that keeps its focus while unavailable: marked, never disabled. */
-function Primary({
+export function Primary({
   unavailable,
   reason,
   onPress,

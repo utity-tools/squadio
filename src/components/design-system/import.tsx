@@ -1,18 +1,16 @@
 "use client";
 
-import { controlClassName } from "@/components/ui/field";
-import { cn } from "@/lib/utils";
-import { CheckIcon, XIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { DecisionBox } from "@/components/ui/decision-box";
 import { ColumnsStep } from "@/components/import/columns-step";
 import { DropBox } from "@/components/import/drop-box";
+import { Primary } from "@/components/import/import-file";
 import { ImportPosition, ImportRail } from "@/components/import/import-rail";
-import { matchColumns } from "@/lib/import/columns";
+import { ReviewStep } from "@/components/import/review-step";
+import { type MatchedRow, matchColumns } from "@/lib/import/columns";
 import { MAX_IMPORT_ROWS, readCsv } from "@/lib/import/csv";
-import { withField } from "@/lib/import/review";
+import { checkPeopleRows } from "@/lib/import/people";
+import { countByStatus, withCell, withField } from "@/lib/import/review";
 import { Doc, Sample } from "./doc";
 
 const useSay = () => useTranslations("DesignSystem.samples.import");
@@ -111,93 +109,72 @@ export function Columns() {
   );
 }
 
-const RAW = [
-  ["Marc Oliva", "Senior Developer", "40"],
-  ["Inés Prado", "Frontend Developer", "400"],
-  ["Pau Vidal", "Junior Developer", "40"],
-] as const;
+const CATEGORIES = ["Senior Developer", "Frontend Developer", "Junior Developer"].map(
+  (name, index) => ({ id: `c-${index}`, name, hasRate: true }),
+);
 
+/** The app's review on three people, one with weekly hours out of range: fixed in its cell. */
 export function Fix() {
-  const t = useSay();
-  const [hours, setHours] = useState("400");
-  const bad = !(Number(hours) > 0 && Number(hours) <= 168);
+  const say = useTranslations("Import");
+  const locale = useLocale();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const planId = useId();
+  const [rows, setRows] = useState<MatchedRow<"people">[]>(() =>
+    [
+      ["Marc Oliva", "Senior Developer", "40"],
+      ["Inés Prado", "Frontend Developer", "400"],
+      ["Pau Vidal", "Junior Developer", "40"],
+    ].map(([name = "", category = "", weeklyHours = ""], index) => ({
+      row: index + 2,
+      cells: { name, category, weeklyHours, area: "" },
+      cellCountMatches: true,
+    })),
+  );
+  const check = checkPeopleRows(rows, {
+    people: [],
+    categories: CATEGORIES,
+    defaultWeeklyHours: 40,
+  });
+  const errors = countByStatus(check.rows).error;
   return (
     <Doc id="fix">
-      <DecisionBox
-        tone={bad ? "blocked" : "ready"}
-        title={bad ? t("oneErrorIn3Rows") : t("threePeopleReady")}
-        detail={bad ? t("nothingIsImportedUntilIt") : t("allOfThemAreImported")}
-        actions={
-          bad ? (
-            <Button size="sm" variant="outline">
-              {t("downloadReport")}
-            </Button>
-          ) : (
-            <Button size="sm">{t("import3People")}</Button>
-          )
+      <ReviewStep
+        kind="people"
+        headingRef={heading}
+        fields={["name", "category", "weeklyHours"]}
+        rows={rows}
+        check={check}
+        describe={(issue) =>
+          // People's issues need none of the template's amounts.
+          say(`issues.${issue.code}`, {
+            locale,
+            column: issue.column ?? "",
+            earlierRow: issue.earlierRow ?? 0,
+            percent: "",
+            amount: "",
+            subject: issue.column === "name" ? "person" : "category",
+          })
         }
+        onFix={(row, field, value) => setRows((now) => withCell(now, row, field, value))}
+        // Here there is no file to report on: the sample stays as it is.
+        onReport={() => {}}
+        planId={planId}
+        plan={
+          check.ok
+            ? say("kinds.people.plan", {
+                creates: check.creates,
+                updates: check.updates,
+                newCategories: check.newCategories.length,
+              })
+            : say("review.blocked", { count: errors })
+        }
+        action={
+          <Primary unavailable={!check.ok} reason={planId} onPress={() => {}}>
+            {say("kinds.people.import", { count: rows.length })}
+          </Primary>
+        }
+        refusal={null}
       />
-      <div className="@container overflow-hidden rounded-lg border">
-        <div>
-          <div
-            aria-hidden
-            className="grid grid-cols-[1rem_minmax(0,1fr)_7rem] gap-4 bg-muted px-4 py-2 text-small font-medium text-muted-foreground @2xl:grid-cols-[1rem_minmax(0,1fr)_minmax(0,1fr)_7rem]"
-          >
-            <span />
-            <span>{t("name")}</span>
-            <span className="@max-2xl:hidden">{t("category")}</span>
-            <span className="px-3 text-end">{t("weeklyHours")}</span>
-          </div>
-          {RAW.map(([name, category, value], index) => {
-            const edit = index === 1;
-            const wrong = edit && bad;
-            return (
-              <div key={name} className={cn("border-t px-4 py-2", wrong && "tint-bad")}>
-                <div className="grid min-h-9 grid-cols-[1rem_minmax(0,1fr)_7rem] items-center gap-4 text-small @2xl:grid-cols-[1rem_minmax(0,1fr)_minmax(0,1fr)_7rem]">
-                  {wrong ? (
-                    <XIcon
-                      role="img"
-                      aria-label={t("error")}
-                      className="size-4 text-status-bad-text"
-                    />
-                  ) : (
-                    <CheckIcon
-                      role="img"
-                      aria-label={t("correct")}
-                      className="size-4 text-status-ok-text"
-                    />
-                  )}
-                  <span>
-                    {name}
-                    <span className="block text-muted-foreground @2xl:hidden">{category}</span>
-                  </span>
-                  <span className="@max-2xl:hidden">{category}</span>
-                  {edit ? (
-                    <input
-                      aria-label={t("weeklyHoursOf", { name })}
-                      aria-invalid={wrong || undefined}
-                      inputMode="decimal"
-                      value={hours}
-                      onChange={(event) => setHours(event.target.value)}
-                      className={controlClassName({ numeric: true })}
-                    />
-                  ) : (
-                    <span className="px-3 text-end tabular-nums">
-                      <span className="sr-only">{t("weeklyHours")}: </span>
-                      {value}
-                    </span>
-                  )}
-                </div>
-                {edit && (
-                  <p role="status" className="min-h-6 ps-8 text-small text-status-bad-text">
-                    {wrong && t("enterMoreThan0And")}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
     </Doc>
   );
 }

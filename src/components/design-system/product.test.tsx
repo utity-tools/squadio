@@ -333,16 +333,19 @@ describe("the other samples", () => {
     expect(category).toHaveAccessibleDescription("Ejemplo: Senior Developer");
   });
 
-  it("accept a corrected cell", async () => {
+  it("draw the real review, a wrong cell fixed where it is", async () => {
     const user = userEvent.setup();
     await renderSite(<Fix />);
-    const cell = screen.getByRole("textbox", { name: "Jornada de Inés Prado" });
+    expect(screen.getByRole("status")).toHaveTextContent("1 fila con error");
+    const cell = screen.getByRole("textbox", { name: "Jornada semanal de la fila 3" });
     expect(cell).toBeInvalid();
-    await user.clear(cell);
-    await user.type(cell, "30");
+    expect(button("Importar 3 personas")).toHaveAttribute("aria-disabled", "true");
 
+    await user.clear(cell);
+    await user.type(cell, "30{Enter}");
     expect(cell).toBeValid();
-    expect(button("Importar 3 personas")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Las 3 filas están listas");
+    expect(button("Importar 3 personas")).toHaveAttribute("aria-disabled", "false");
   });
 
   it("tell each error apart", async () => {
