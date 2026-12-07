@@ -9,7 +9,7 @@ import { expectHydrated } from "./support/hydration";
 import { expect, test } from "./support/signed-in";
 
 // ADR 0016 and boards 10 to 13: a member imports the organization's categories and their costs,
-// then its people, from two CSV files in four steps each, reached from «Categorías y costes», or
+// then its people, from two CSV files in three steps each, reached from «Categorías y costes», or
 // the people file alone from «Personas». The file is read in the browser;
 // the Server Action writes every row or none. Each test signs in an account of its own, in an
 // organization holding a copy of the demo's synthetic rows. Needs the demo organization
@@ -142,8 +142,39 @@ test("a file refused whole says why and stays on the upload", async ({ page, sig
     mimeType: "text/csv",
     buffer: Buffer.from("category"),
   });
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText(/only has its header row/);
+  // M-01: the refusal takes the drop box's place, with what to do and a button to choose another.
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    /^categories\.csv could not be read.*only has its header row/,
+  );
+  await expect(primary(page, "Choose another")).toBeVisible();
   await expect(primary(page, "Continue")).toHaveAttribute("aria-disabled", "true");
+  await expectAccessible(page);
+});
+
+test("the steps are a rail beside the file on a desktop, and one line on a phone", async ({
+  page,
+  signInAs,
+}) => {
+  await signInAs("owner");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/import");
+  await expectHydrated(primary(page, "Continuar"));
+  const rail = page.getByRole("group", { name: "Archivos" });
+  const steps = rail.getByRole("list", { name: "Pasos de la importación: Categorías y costes" });
+  await expect(steps.getByRole("listitem")).toHaveText(["1Archivo", "2Columnas", "3Revisar"]);
+  await expect(steps.locator('[aria-current="step"]')).toHaveText("1Archivo");
+  // Beside the file: the rail's right edge is left of the drop box.
+  const railBox = (await rail.boundingBox())!;
+  const dropBox = (await page
+    .getByText("Arrastra aquí tu CSV de categorías y costes")
+    .boundingBox())!;
+  expect(railBox.x + railBox.width).toBeLessThan(dropBox.x);
+  await expect(page.getByText("Categorías y costes · paso 1 de 3")).toBeHidden();
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(rail).toBeHidden();
+  await expect(page.getByText("Categorías y costes · paso 1 de 3")).toBeVisible();
+  await expectAccessible(page);
 });
 
 test("a viewer is not offered the import", async ({ page, signInAs }) => {
