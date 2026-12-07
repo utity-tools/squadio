@@ -85,6 +85,13 @@ describe("ScenarioCardView", () => {
     expect(details).toHaveTextContent("130 días laborables");
   });
 
+  it("counts the scenario's revisions on its «Historial» tab (E-02)", () => {
+    renderWithIntl(<ScenarioCardView {...guide} historyCount={2} />);
+
+    const tabs = screen.getByRole("tablist", { name: "Ficha del escenario" });
+    expect(within(tabs).getAllByRole("tab")[1]).toHaveTextContent(/^Historial\s*2$/);
+  });
+
   it("leaves the span out of a scenario without a team", () => {
     renderWithIntl(<ScenarioCardView {...guide} span={null} />);
 

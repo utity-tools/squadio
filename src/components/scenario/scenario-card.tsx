@@ -20,6 +20,8 @@ type Slots = {
   result: ReactNode;
   /** The scenario's revisions. */
   history: ReactNode;
+  /** How many revisions it has, counted on the tab (E-02); none is not counted. */
+  historyCount?: number;
 };
 
 export type ScenarioCardViewProps = Slots & Pick<OpenScenario, "project" | "scenario" | "span">;
@@ -37,6 +39,7 @@ export function ScenarioCardView({
   decision,
   result,
   history,
+  historyCount,
 }: ScenarioCardViewProps) {
   const t = useTranslations("ScenarioCard");
   const header = useTranslations("ScenarioHeader");
@@ -91,7 +94,12 @@ export function ScenarioCardView({
         label={t("tabsLabel")}
         tabs={[
           { value: "result", name: t("result"), content: result },
-          { value: "history", name: t("history"), content: history },
+          {
+            value: "history",
+            name: t("history"),
+            count: historyCount || undefined,
+            content: history,
+          },
           { value: "details", name: t("details"), content: details },
         ]}
       />
