@@ -94,6 +94,28 @@ describe("ScenarioShell", () => {
     expect(screen.queryByRole("radiogroup", { name: "Tema" })).not.toBeInTheDocument();
   });
 
+  it("puts the save state between the scenario and the actions, in the room left (E-01)", () => {
+    renderWithIntl(
+      <ScenarioShell
+        header={<h1>Plan A</h1>}
+        status={<p>Guardado</p>}
+        actions={<button type="button">Deshacer</button>}
+        team={null}
+        summary={null}
+      />,
+    );
+
+    const heading = screen.getByRole("heading", { level: 1, name: "Plan A" });
+    const saved = screen.getByText("Guardado");
+    const undo = screen.getByRole("button", { name: "Deshacer" });
+    // Always in this order: the scenario, its saving, then the actions.
+    expect(heading.compareDocumentPosition(saved) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(saved.compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The save state takes the free room, so the actions keep to the bar's end; with a basis of
+    // its own, it goes down a line whole on a narrow bar rather than being squeezed.
+    expect(saved.parentElement).toHaveClass("flex-[1_1_12rem]");
+  });
+
   it("names its regions in the page's locale", () => {
     renderWithIntl(<ScenarioShell header={null} team={null} summary={null} />, { locale: "en" });
 

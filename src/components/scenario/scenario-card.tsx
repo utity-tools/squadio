@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import type { OpenScenario } from "@/lib/scenarios/scenario-view";
 
 import { useScenarioView } from "./scenario-editor";
+import { ScenarioStateChip } from "./scenario-state-chip";
 
 type Slots = {
   /** The organization, as the app's switcher or the demo's name: it reads the request. */
@@ -105,10 +106,15 @@ export function ScenarioCard(slots: Slots) {
 }
 
 /**
- * The scenario's name in the bar, the page's h1: who the actions are about. It is first in the
- * page and always shown, even when the card's panel is hidden.
+ * The scenario's name in the bar, the page's h1: who the actions are about, with its state's chip
+ * beside it (E-01). It is first in the page and always shown, even when the card's panel is hidden.
  */
-export function ScenarioBarName() {
+export function ScenarioBarName({ alternative = false }: { alternative?: boolean }) {
   const { scenario } = useScenarioView();
-  return <h1 className="truncate text-heading font-semibold">{scenario.name}</h1>;
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <h1 className="truncate text-heading font-semibold">{scenario.name}</h1>
+      <ScenarioStateChip chosen={scenario.chosen} alternative={alternative} />
+    </div>
+  );
 }

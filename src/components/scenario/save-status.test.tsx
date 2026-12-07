@@ -108,6 +108,15 @@ describe("SaveStatus", () => {
     expect(indicator()).toHaveFocus();
   });
 
+  it("says a problem in the bad tone, with a warning triangle (E-01)", async () => {
+    const { change, answer } = renderStatus();
+    await change();
+    await answer({ ok: false, reason: "failed" });
+    const problem = status();
+    expect(problem).toHaveClass("text-status-bad-text");
+    expect(problem.querySelector("svg.lucide-triangle-alert")).toBeInTheDocument();
+  });
+
   it("offers a reload when the scenario changed in another tab", async () => {
     const reload = vi.fn();
     vi.stubGlobal("location", { ...window.location, reload });

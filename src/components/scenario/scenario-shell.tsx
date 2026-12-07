@@ -8,6 +8,8 @@ import { BenchDock } from "./bench-dock";
 
 type Slots = {
   header: ReactNode;
+  /** The save state, between the scenario and the actions, in the room they leave (E-01). */
+  status?: ReactNode;
   /**
    * The bar's right-aligned controls: undo, redo, the save state, choosing, and the panel's
    * toggle, which hides the rail and gives its room to the team (ADR 0017).
@@ -23,6 +25,30 @@ type Slots = {
    */
   summaryFocusable?: boolean;
 };
+
+/**
+ * The editor's bar (E-01): always the scenario, its saving, then the actions. The save state takes
+ * the room left, so the actions keep to the end. A named region, not a <header>: the app's top bar
+ * is the page's only banner.
+ */
+export function ScenarioBar({
+  header,
+  status,
+  actions,
+  className,
+}: Pick<Slots, "header" | "status" | "actions"> & { className?: string }) {
+  const t = useTranslations("ScenarioPage");
+  return (
+    <section
+      aria-label={t("details")}
+      className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3", className)}
+    >
+      <div className="min-w-0">{header}</div>
+      <div className="min-w-0 flex-[1_1_12rem]">{status}</div>
+      <div className="ms-auto flex flex-wrap items-center justify-end gap-3">{actions}</div>
+    </section>
+  );
+}
 
 /** The rail's id, which the bar's toggle names as what it shows and hides (ADR 0017). */
 export const SCENARIO_PANEL_ID = "scenario-panel";
@@ -42,6 +68,7 @@ export const SCENARIO_PANEL_ID = "scenario-panel";
  */
 export function ScenarioShell({
   header,
+  status,
   actions,
   bench,
   team,
@@ -52,14 +79,7 @@ export function ScenarioShell({
 
   return (
     <div className="flex flex-1 flex-col md:min-h-0">
-      {/* A named region, not a <header>: the app's top bar is the page's only banner. */}
-      <section
-        aria-label={t("details")}
-        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-3"
-      >
-        <div className="min-w-0">{header}</div>
-        <div className="ms-auto flex flex-wrap items-center justify-end gap-3">{actions}</div>
-      </section>
+      <ScenarioBar header={header} status={status} actions={actions} className="border-b" />
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)] md:min-h-0 md:grid-cols-[minmax(0,1fr)_clamp(17.5rem,22vw,20.625rem)] md:grid-rows-[minmax(0,1fr)] [:root[data-rail=hidden]_&]:md:grid-cols-[minmax(0,1fr)_0]">
         <div
           className={cn(

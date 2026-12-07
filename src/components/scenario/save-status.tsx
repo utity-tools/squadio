@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckIcon, CircleAlertIcon, LoaderCircleIcon } from "lucide-react";
+import { CheckIcon, LoaderCircleIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useStore } from "zustand";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { unsavedSteps as unsavedStepsOf } from "@/lib/scenarios/history";
 import type { SaveStatus as Status } from "@/lib/scenarios/store";
 
@@ -29,8 +30,20 @@ const SHOWN = {
 const ICONS = {
   busy: <LoaderCircleIcon aria-hidden className="size-4 motion-safe:animate-spin" />,
   done: <CheckIcon aria-hidden className="size-4" />,
-  problem: <CircleAlertIcon aria-hidden className="size-4 text-status-bad" />,
+  problem: <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />,
 };
+
+/** What a status says: its icon and its words (E-01). A problem's tone is its line's. */
+export function SaveStateText({ status }: { status: Status }) {
+  const t = useTranslations("SaveStatus");
+  const shown = SHOWN[status];
+  return (
+    <>
+      {ICONS[shown.tone]}
+      {t(shown.message)}
+    </>
+  );
+}
 
 /** The statuses whose pending changes may still be saved. */
 const SAVING: ReadonlySet<Status> = new Set(["waiting", "saving", "failed"]);
@@ -67,12 +80,7 @@ export function SaveStatus({ signUpOpen }: { signUpOpen: boolean }) {
 
   // Before the first change there is nothing to report, yet the region is there to be heard.
   const shown = status === "saved" && !changed ? null : SHOWN[status];
-  const text = shown && (
-    <>
-      {ICONS[shown.tone]}
-      {t(shown.message)}
-    </>
-  );
+  const text = shown && <SaveStateText status={status} />;
   const problem = shown?.tone === "problem";
 
   return (
@@ -82,7 +90,10 @@ export function SaveStatus({ signUpOpen }: { signUpOpen: boolean }) {
       tabIndex={-1}
       className="flex min-w-0 items-center gap-2 text-body text-muted-foreground focus-visible:outline-none"
     >
-      <p role="status" className="flex items-center gap-1.5">
+      <p
+        role="status"
+        className={cn("flex items-center gap-1.5", problem && "text-status-bad-text")}
+      >
         {problem && text}
       </p>
       {!problem && text && <p className="flex items-center gap-1.5">{text}</p>}
