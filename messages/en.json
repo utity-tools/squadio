@@ -983,10 +983,23 @@
   "TeamViews": {
     "label": "View",
     "tree": "Tree",
-    "table": "Table",
+    "table": "Table"
+  },
+  "TeamNotices": {
+    "title": "Team notices",
+    "see": "View",
+    "complete": "Complete",
+    "sentence": "{text}.",
+    "missingRate": "{count, plural, one {{categories} has no cost} other {{categories} have no cost}}: the scenario cannot be chosen.",
+    "missingRateAndSellRate": "{count, plural, one {{categories} has no cost or sell rate} other {{categories} have no cost or sell rate}}: the scenario cannot be chosen.",
+    "missingPrice": "The project has no price: revenue and margin are pending.",
+    "missingPeriod": "The planned period is missing: undated recurring costs have nothing to spread over. Set it on the project or add someone to the team.",
+    "budgetCapExceeded": "Revenue, {revenue}, goes over the cap of {cap}.",
+    "overAllocation": "{others, plural, =0 {{person} goes over 100% in {weeks, plural, one {# week} other {# weeks}}} one {{person} and one other person go over 100% in some week} other {{person} and # other people go over 100% in some week}}.",
+    "outsidePeriod": "{count, plural, one {One assignment falls} other {# assignments fall}} outside the planned period.",
     "locked": {
-      "revision": "Team locked · shows the chosen revision",
-      "viewer": "Read only · you are a viewer"
+      "revision": "Team locked: it shows the chosen revision.",
+      "viewer": "Read only: you are a viewer."
     }
   },
   "PlannedPeriod": {

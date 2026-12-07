@@ -20,7 +20,10 @@ const node = (page: Page, name: string) =>
   tree(page).getByRole("button", { name: new RegExp(`^${name}\\s*,`) });
 const menu = (page: Page) => page.getByRole("menu");
 const dialog = (page: Page) => page.getByRole("dialog");
-const uncovered = (page: Page) => page.getByText(/^El equipo .* del periodo previsto$/);
+/** The team's notices (E-09): how much of the period the team leaves uncovered, what falls out. */
+const notice = (page: Page, kind: string) =>
+  page.getByRole("region", { name: "Avisos del equipo" }).locator(`[data-notice=${kind}]`);
+const uncovered = (page: Page) => notice(page, "uncoveredPeriod");
 
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the team flags what falls outside the planned period, by the keyboard, in the ${colorScheme} theme`, async ({
@@ -33,15 +36,18 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expectHydrated(developer);
 
     // The team ends on 29 September, the period on 31 December.
-    await expect(uncovered(page)).toHaveText("El equipo acaba 93 días antes del periodo previsto");
+    await expect(uncovered(page).locator("p")).toHaveText(
+      "El equipo acaba 93 días antes del periodo previsto.",
+    );
     await expect(developer).not.toContainText("después del periodo previsto");
     await expectNoAxeViolations(page);
 
-    // Tab from the view switch to the row, and edit its end.
-    await page
-      .getByRole("radiogroup", { name: "Vista" })
-      .getByRole("radio", { checked: true })
-      .focus();
+    // Tab from the notices, through the view switch, to the row, and edit its end.
+    await uncovered(page).getByRole("button", { name: "Ver" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("radiogroup", { name: "Vista" }).getByRole("radio", { checked: true }),
+    ).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(developer).toBeFocused();
     await page.keyboard.press("Enter");
@@ -57,11 +63,18 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(dialog(page)).toHaveCount(0);
     await expect(developer).toContainText("Acaba 31 días después del periodo previsto");
     await expect(uncovered(page)).toHaveCount(0);
+    await expect(notice(page, "outsidePeriod").locator("p")).toHaveText(
+      "Una asignación cae fuera del periodo previsto.",
+    );
     await expect(
       page.getByRole("region", { name: "Datos del escenario" }).getByText("Guardado"),
     ).toBeVisible();
     await expectOnCopy(page, FIRST_DRAFT);
     await expectNoAxeViolations(page);
+
+    // The notice's «Ver» shows the assignment: selected and focused.
+    await notice(page, "outsidePeriod").getByRole("button", { name: "Ver" }).click();
+    await expect(developer).toBeFocused();
 
     // The tree's node says it too, with the detail for a screen reader.
     await page
@@ -79,6 +92,6 @@ test("speaks English under /en", async ({ page }) => {
   await page.goto(`/en/scenarios/${FIRST_DRAFT}?view=table`);
 
   await expect(
-    page.getByText("The team ends 93 days before the planned period does"),
+    page.getByText("The team ends 93 days before the planned period does."),
   ).toBeVisible();
 });

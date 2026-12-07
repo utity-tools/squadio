@@ -1,9 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useStore } from "zustand";
 
 import { TeamEditingProvider } from "@/components/team-editing/team-editing";
 import { teamOverAllocation } from "@/lib/load/over-allocation";
+import { ledger } from "@/lib/summary/summary";
 import { categoriesWithoutRate } from "@/lib/team-tree/cards";
 
 import { useScenarioReadOnly, useScenarioStore, useScenarioView } from "./scenario-editor";
@@ -19,7 +21,17 @@ export function LiveScenarioCrumbs() {
   return <ScenarioCrumbs project={project} scenario={scenario} />;
 }
 
-export function LiveScenarioTeam() {
+/**
+ * `projectHref`: where costs, the price and the period are completed, for a member who edits them.
+ * `unchoose`: undoes the choice from the locked notice.
+ */
+export function LiveScenarioTeam({
+  projectHref,
+  unchoose,
+}: {
+  projectHref?: string;
+  unchoose?: ReactNode;
+} = {}) {
   const scenario = useScenarioView();
   // A chosen scenario shows its revision's team, and says so (docs/domain.md, "Choosing a
   // revision").
@@ -47,6 +59,10 @@ export function LiveScenarioTeam() {
         locked={readOnly ? "viewer" : scenario.scenario.chosen ? "revision" : undefined}
         plannedPeriod={scenario.project.plannedPeriod}
         overAllocated={overAllocated}
+        // The money warnings move from the rail to the team's notices (E-09); restricted.
+        warnings={scenario.rateAccess ? ledger(scenario).warnings : []}
+        projectHref={projectHref}
+        unchoose={unchoose}
       />
     </TeamEditingProvider>
   );
@@ -55,7 +71,13 @@ export function LiveScenarioTeam() {
 /** `completeHref`: where a pending result is completed, for a member who can edit it. */
 export function LiveScenarioSummary({ completeHref }: { completeHref?: string }) {
   // The card's «Resultado» tab names the rail on screen; its heading stays for screen readers.
+  // Its warnings are listed with the team's notices (E-09).
   return (
-    <ScenarioSummary scenario={useScenarioView()} heading="hidden" completeHref={completeHref} />
+    <ScenarioSummary
+      scenario={useScenarioView()}
+      heading="hidden"
+      completeHref={completeHref}
+      warnings="elsewhere"
+    />
   );
 }

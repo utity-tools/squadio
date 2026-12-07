@@ -983,10 +983,23 @@
   "TeamViews": {
     "label": "Vista",
     "tree": "Árbol",
-    "table": "Tabla",
+    "table": "Tabla"
+  },
+  "TeamNotices": {
+    "title": "Avisos del equipo",
+    "see": "Ver",
+    "complete": "Completar",
+    "sentence": "{text}.",
+    "missingRate": "{count, plural, one {Falta el coste de {categories}} other {Faltan los costes de {categories}}}: no se puede elegir.",
+    "missingRateAndSellRate": "{count, plural, one {Faltan el coste y la tarifa de venta de {categories}} other {Faltan los costes y las tarifas de venta de {categories}}}: no se puede elegir.",
+    "missingPrice": "Falta el precio del proyecto: los ingresos y el margen quedan pendientes.",
+    "missingPeriod": "Falta el periodo previsto: los costes recurrentes sin fechas no tienen sobre qué repartirse. Fíjalo en el proyecto o añade a alguien al equipo.",
+    "budgetCapExceeded": "Los ingresos, {revenue}, superan el tope de {cap}.",
+    "overAllocation": "{others, plural, =0 {{person} pasa del 100 % en {weeks, plural, one {# semana} other {# semanas}}} one {{person} y otra persona pasan del 100 % en alguna semana} other {{person} y # personas más pasan del 100 % en alguna semana}}.",
+    "outsidePeriod": "{count, plural, one {Una asignación cae} other {# asignaciones caen}} fuera del periodo previsto.",
     "locked": {
-      "revision": "Equipo bloqueado · muestra la revisión elegida",
-      "viewer": "Solo lectura · tu rol es de lector"
+      "revision": "Equipo bloqueado: muestra la revisión elegida.",
+      "viewer": "Solo lectura: tu rol es de lector."
     }
   },
   "PlannedPeriod": {

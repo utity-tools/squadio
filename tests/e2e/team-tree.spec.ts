@@ -127,6 +127,9 @@ test("fitting the view draws the cards at their natural size, never larger", asy
 test("at a larger font the cards grow with it, no row cut and none overlapping", async ({
   page,
 }) => {
+  // Plan A's over-allocation notice sits over the tree (E-09): at 20 px and 720 px high, the four
+  // cards would need less than the canvas's least zoom. A little more height keeps them all in.
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
   await expect(node(page, /^Project manager/)).toBeVisible();
   // As a reader who sets the browser's font to 20 px: the tree follows without a reload.

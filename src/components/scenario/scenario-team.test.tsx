@@ -58,11 +58,41 @@ describe("ScenarioTeam", () => {
 
     expect(
       screen.getByText(
-        "El equipo empieza 3 días después y acaba 93 días antes del periodo previsto",
+        "El equipo empieza 3 días después y acaba 93 días antes del periodo previsto.",
       ),
     ).toBeVisible();
     // Never refused: every assignment lies within the period, so none is flagged.
     expect(screen.queryByText("Fuera del periodo")).not.toBeInTheDocument();
+  });
+
+  it("lists the money warnings with the team's notices, heaviest first (E-09)", () => {
+    renderWithIntl(
+      <ScenarioTeam
+        {...guide}
+        warnings={[
+          { code: "missingPrice" },
+          { code: "missingRate", categories: ["DevOps"], sellRates: false },
+        ]}
+        projectHref="/projects/p1"
+      />,
+    );
+    const notices = screen.getByRole("region", { name: "Avisos del equipo" });
+    expect(
+      within(notices)
+        .getAllByRole("listitem")
+        .map((item) => item.dataset.notice),
+    ).toEqual(["missingRate", "missingPrice"]);
+    expect(within(notices).getAllByRole("link", { name: "Completar" })[0]).toHaveAttribute(
+      "href",
+      "/projects/p1#costs",
+    );
+  });
+
+  it("lists the notices over an empty team too", () => {
+    renderWithIntl(<ScenarioTeam {...guide} team={[]} warnings={[{ code: "missingPeriod" }]} />);
+    expect(screen.getByRole("region", { name: "Avisos del equipo" })).toHaveTextContent(
+      "Falta el periodo previsto",
+    );
   });
 
   it("flags the assignments outside the planned period", () => {

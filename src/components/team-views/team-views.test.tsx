@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { layoutTeam } from "@/lib/layout/compact-layout";
+import type { TeamNotice } from "@/lib/scenarios/team-notices";
 import { assignmentCards } from "@/lib/team-tree/cards";
 import { guideHours, guideSpan, guideTeam } from "@/test/guide-team";
 import { stubHistory, stubScreen } from "@/test/navigation";
@@ -12,7 +13,7 @@ import { stubReactFlowLayout } from "@/test/react-flow";
 import { renderWithIntl } from "@/test/render";
 
 import es from "../../../messages/es.json";
-import { TeamViews } from "./team-views";
+import { TeamViews, TeamViewsSkeleton } from "./team-views";
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
@@ -28,6 +29,8 @@ const data = {
 };
 
 const PATH = "/scenarios/guide";
+
+const LOCKED: TeamNotice = { kind: "locked", tone: "plain", reason: "revision" };
 
 /** Opens the views at `query` on a wide or a narrow screen. */
 function open(query: string, { wide = true, deferred = false } = {}) {
@@ -54,39 +57,61 @@ const bodyRows = () =>
 const lastUrl = (replaceState: ReturnType<typeof stubHistory>) => replaceState.mock.lastCall?.[2];
 
 describe("TeamViews", () => {
-  it("says a chosen scenario's team is locked and shows its chosen revision", () => {
+  it("lists the team's notices in the bar, over the view", () => {
     stubScreen({ wide: true });
     stubHistory(PATH);
-    renderWithIntl(<TeamViews {...data} locked="revision" />);
+    renderWithIntl(<TeamViews {...data} notices={[LOCKED]} />);
 
-    expect(screen.getByText("Equipo bloqueado · muestra la revisión elegida")).toBeVisible();
+    const notices = screen.getByRole("region", { name: "Avisos del equipo" });
+    expect(notices).toHaveTextContent("Equipo bloqueado: muestra la revisión elegida.");
+    expect(notices.closest("[data-view-bar]")).not.toHaveClass("lg:border-0");
+    // A short window never squeezes the bar: its notices would spill over the team.
+    expect(notices.closest("[data-view-bar]")).toHaveClass("shrink-0");
   });
 
-  it("says nothing is locked while the team can be edited", () => {
+  it("lists the notices before the URL is known, «Ver» waiting for the views", () => {
+    renderWithIntl(
+      <TeamViewsSkeleton
+        notices={[{ kind: "outsidePeriod", tone: "warn", count: 1, first: "a" }]}
+      />,
+    );
+    expect(screen.getByRole("region", { name: "Avisos del equipo" })).toHaveTextContent(
+      "Una asignación cae fuera del periodo previsto.",
+    );
+    expect(screen.queryByRole("button", { name: "Ver" })).not.toBeInTheDocument();
+  });
+
+  it("lists nothing, and the bar goes flat from lg, without notices", () => {
     open("");
 
-    expect(screen.queryByText(/Equipo bloqueado/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Avisos del equipo" })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("radiogroup", { name: "Vista" }).closest("[data-view-bar]"),
+    ).toHaveClass("lg:border-0");
   });
 
-  it("says how much of the planned period the team leaves uncovered, in either view", () => {
-    for (const query of ["?view=tree", "?view=table"]) {
-      const { unmount } = (() => {
-        stubScreen({ wide: true });
-        stubHistory(`${PATH}${query}`);
-        return renderWithIntl(
-          <TeamViews {...data} uncovered={{ startsLate: null, endsEarly: 93 }} />,
-        );
-      })();
+  it("selects and focuses the assignment a notice shows, in either view", async () => {
+    const last = data.team.at(-1)!.id;
+    const root = data.team.find(({ reportsTo }) => reportsTo === null)!.id;
+    // In the table its row starts hidden under a collapsed manager, and is revealed.
+    for (const query of ["?view=tree", `?view=table&collapsed=${root}`]) {
+      stubScreen({ wide: true });
+      stubHistory(`${PATH}${query}`);
+      const { unmount } = renderWithIntl(
+        <TeamViews
+          {...data}
+          notices={[{ kind: "outsidePeriod", tone: "warn", count: 1, first: last }]}
+        />,
+      );
 
-      expect(screen.getByText("El equipo acaba 93 días antes del periodo previsto")).toBeVisible();
+      await userEvent.click(screen.getByRole("button", { name: "Ver" }));
+      await vi.waitFor(() =>
+        expect(
+          document.querySelector(`[data-assignment="${last}"], [data-row="${last}"]`),
+        ).toHaveFocus(),
+      );
       unmount();
     }
-  });
-
-  it("says nothing about the period while the team covers it", () => {
-    open("");
-
-    expect(screen.queryByText(/periodo previsto/)).not.toBeInTheDocument();
   });
 
   it("offers the tree and the table as one named radio group", () => {
@@ -103,10 +128,10 @@ describe("TeamViews", () => {
     const { unmount } = (() => {
       stubScreen({ wide: true });
       stubHistory(`${PATH}?view=tree`);
-      return renderWithIntl(<TeamViews {...data} locked="revision" />);
+      return renderWithIntl(<TeamViews {...data} notices={[LOCKED]} />);
     })();
     const group = () => screen.getByRole("radiogroup", { name: "Vista" });
-    // Hung from the bar's foot, so a note that wraps never covers it.
+    // Hung from the bar's foot, so the notices above never cover it.
     expect(group().parentElement).toHaveClass("lg:absolute", "lg:top-full");
     expect(group().closest("[data-view-bar]")).toHaveClass("lg:relative");
     expect(group()).toHaveClass("lg:flex-col");

@@ -1,7 +1,5 @@
 "use client";
 
-import { LockIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -21,12 +19,12 @@ import {
   queryWithView,
   viewInQuery,
 } from "@/lib/team-views/query";
-import type { UncoveredPeriod } from "@/lib/scenarios/period-flags";
+import type { TeamNotice } from "@/lib/scenarios/team-notices";
 import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { treeNavigation } from "@/lib/team-tree/navigation";
 import { cn } from "@/lib/utils";
 
-import { UncoveredPeriodNote } from "./period-flags";
+import { TeamNotices } from "./team-notices";
 import { useLargeScreen } from "./use-large-screen";
 import { useWideScreen } from "./use-wide-screen";
 import { ViewSwitch } from "./view-switch";
@@ -36,11 +34,14 @@ export type TeamViewsProps = {
   nodes: LayoutNode[];
   cards: AssignmentCard[];
   /**
-   * A chosen scenario's team is locked: the bar says so, and that it shows the chosen revision's.
+   * The team's notices (E-09), heaviest first, listed under the bar, over the view: a notice about
+   * people or the period shows its assignment here.
    */
-  locked?: "revision" | "viewer";
-  /** How much of the planned period the team leaves uncovered, if any: flagged, never refused. */
-  uncovered?: UncoveredPeriod | null;
+  notices?: readonly TeamNotice[];
+  /** Where a missing cost, price or period is completed: only for a member who edits them. */
+  projectHref?: string;
+  /** Unchooses the scenario from the locked notice. */
+  unchoose?: ReactNode;
 };
 
 /**
@@ -53,7 +54,14 @@ export type TeamViewsProps = {
  * menu, the bar an "Add to team…" button (from `lg`, the bench's row), and the focus manager's
  * requests select the assignment a step touched and, when asked, focus it.
  */
-export function TeamViews({ team, nodes, cards, locked, uncovered = null }: TeamViewsProps) {
+export function TeamViews({
+  team,
+  nodes,
+  cards,
+  notices = [],
+  projectHref,
+  unchoose,
+}: TeamViewsProps) {
   const query = useSearchParams();
   const ids = team.map(({ id }) => id);
   // The URL only seeds this state. The app router updates `useSearchParams` inside a transition,
@@ -79,6 +87,8 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
   const editing = wide === true ? teamEditing : null;
   const request = teamEditing?.focusRequest ?? null;
   const [handled, setHandled] = useState<number | null>(null);
+  // A notice's «Ver»: the assignment it points at, focused once drawn.
+  const [shown, setShown] = useState<{ id: string; nonce: number } | null>(null);
   // Without a view in the URL the width decides, which the server cannot know: until the client
   // does, a placeholder holds the place, so neither view flashes nor fails to hydrate. The width
   // decides once: zooming in or turning a tablet must not unmount the view that has focus.
@@ -148,6 +158,22 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
     writeQuery(next, nextCollapsed);
   }
 
+  /** Selects an assignment a notice points at, revealing its row in the table, and focuses it. */
+  function show(id: string) {
+    if (!ids.includes(id)) return;
+    setSelection(id);
+    if (view === "table") {
+      const nextCollapsed = revealRow(team, collapsed, id);
+      setCollapsed(nextCollapsed);
+      writeQuery(view, nextCollapsed);
+    }
+    setShown((last) => ({ id, nonce: (last?.nonce ?? 0) + 1 }));
+  }
+
+  useEffect(() => {
+    if (shown) return focusWhenDrawn(views.current, shown.id);
+  }, [shown]);
+
   function changeCollapsed(next: ReadonlySet<string>) {
     setCollapsed(next);
     writeQuery(viewInQuery(new URLSearchParams(window.location.search)), next);
@@ -157,14 +183,21 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
     <div ref={views} className="flex h-full flex-col">
       {/*
         One switch: in the bar below lg. From lg it floats at the top end of the view under the
-        bar, hung from the bar's foot so a note that wraps never covers it, and the bar is left
-        with the notes, if any. Over the tree it stacks, the canvas's zoom lined up below it;
+        bar, hung from the bar's foot so the notices above never cover it, and the bar is left
+        with the team's notices (E-09), if any. Over the tree it stacks, the canvas's zoom lined up below it;
         over the table it lies flat above the header. "Add to team…" moves to the end of the
         bench's row from lg: a portal keeps the editing context, which the bench is outside of.
       */}
       <ViewBar
-        className={cn("lg:relative lg:z-raised", !(locked || uncovered) && "lg:border-0 lg:p-0")}
+        className={cn("lg:relative lg:z-raised", notices.length === 0 && "lg:border-0 lg:p-0")}
       >
+        {/* First, so Tab goes from the notices to the switch, then into the team. */}
+        <TeamNotices
+          notices={notices}
+          projectHref={projectHref}
+          unchoose={unchoose}
+          onShow={show}
+        />
         <div
           ref={setSwitchColumn}
           // Its end and its top inset are the zoom's too, below it (`zoomBelowSwitch`).
@@ -176,8 +209,6 @@ export function TeamViews({ team, nodes, cards, locked, uncovered = null }: Team
           <ViewSwitch view={view} onViewChange={changeView} stacked={view !== "table"} />
         </div>
         {editing && !benchActions && <AddToTeamButton editing={editing} />}
-        {locked && <LockedNote locked={locked} />}
-        {uncovered && <UncoveredPeriodNote uncovered={uncovered} />}
       </ViewBar>
       {editing && benchActions && createPortal(<AddToTeamButton editing={editing} />, benchActions)}
       {view === "tree" && (
@@ -257,26 +288,24 @@ function focusWhenDrawn(views: HTMLElement | null, id: string, done?: () => void
   };
 }
 
-/** The views before the URL is known: the switch's place and a neutral block for either view. */
-export function TeamViewsSkeleton() {
+/**
+ * The views before the URL is known: the notices already, since they need no view, the switch's
+ * place and a neutral block for either view. «Ver» waits for the views.
+ */
+export function TeamViewsSkeleton({
+  notices = [],
+  projectHref,
+  unchoose,
+}: Pick<TeamViewsProps, "notices" | "projectHref" | "unchoose"> = {}) {
   return (
     <div className="flex h-full flex-col">
       {/* From lg the switch floats over the view, and nothing holds its place. */}
-      <ViewBar className="lg:hidden">
-        <div aria-hidden className="h-8 w-44 rounded-md border" />
+      <ViewBar className={notices.length === 0 ? "lg:hidden" : undefined}>
+        <TeamNotices notices={notices} projectHref={projectHref} unchoose={unchoose} />
+        <div aria-hidden className="h-8 w-44 rounded-md border lg:hidden" />
       </ViewBar>
       <ViewPlaceholder />
     </div>
-  );
-}
-
-function LockedNote({ locked }: { locked: NonNullable<TeamViewsProps["locked"]> }) {
-  const t = useTranslations("TeamViews.locked");
-  return (
-    <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
-      <LockIcon aria-hidden className="size-4 shrink-0" />
-      {t(locked)}
-    </p>
   );
 }
 
@@ -284,8 +313,9 @@ function ViewBar({ children, className }: { children: ReactNode; className?: str
   return (
     <div
       data-view-bar=""
+      // Never squeezed by the view below: its notices would spill over the team.
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 border-b bg-background px-4 py-2",
+        "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b bg-background px-4 py-2",
         className,
       )}
     >

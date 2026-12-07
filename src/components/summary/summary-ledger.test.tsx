@@ -389,6 +389,20 @@ describe("SummaryLedger", () => {
     ]);
   });
 
+  it("leaves the warnings to the team's notices, where the editor lists them (E-09)", () => {
+    const ledger: Ledger = {
+      ...complete,
+      warnings: [
+        { code: "budgetCapExceeded", revenueCents: 15_000_000, budgetCapCents: 12_000_000 },
+      ],
+    };
+    renderWithIntl(
+      <SummaryLedger ledger={ledger} team={team} pricingModel="fixed" warnings="elsewhere" />,
+    );
+
+    expect(screen.queryByRole("heading", { name: "Tope de presupuesto superado" })).toBeNull();
+  });
+
   it("warns when revenue goes over the T&M budget cap", () => {
     const ledger: Ledger = {
       ...complete,
