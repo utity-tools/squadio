@@ -545,3 +545,31 @@ and loses (D-14), and fixes the invitation's header and loading card.
   invites, the two rows, the button and the expiry.
 - **The design system draws the real pieces:** the picker on an empty team, whose adds are taken and
   forgotten, and the window after a conflict, whose reload only closes it.
+
+### 2026-12-07: the import's steps, columns and fixes
+
+Slice 21 draws the import as the design system does: the upload (M-01), the steps (M-02), matching
+columns (M-03) and fixing a cell (M-04), in three pull requests.
+
+- **Three steps a file, on a rail beside it:** «Archivo», «Columnas» and «Revisar», ticked once
+  done and the current one ringed. Importing is no longer a step: a file imported has every step
+  ticked. From lg the rail stands beside the file, each file with its status; narrower, one line
+  says the file and «paso 2 de 3» over the step.
+- **One drop box in four states,** of one height, its icon, words and button in the same place:
+  empty, a file dragged over it, the file chosen and the file refused. A refusal says why and what
+  to do inside the box, as an alert, with «Elegir otro»; the file chosen before it goes, so
+  «Continuar» goes on with what the box shows. The button is one button whose words change, so the
+  focus stays on it.
+- **Columns are matched field by field:** each field of Squadio takes a column of the file or «Sin
+  columna», with an example from it. A required field without one says so in its own row, as
+  invalid; a column feeds one field, so taking it for another leaves the first without one. The
+  file's columns no field reads are named under the fields, since they never leave the browser.
+  The «Sugerido» chip goes: the column that names a field is already chosen.
+- **A marked cell is fixed where it is:** it is an input from the start and stays one once right,
+  so nothing swaps under the pointer. Enter keeps a fix and goes on to the next issue, Escape drops
+  it, a blur keeps it. Each row is tinted with its status and its reasons sit under it as text. The
+  verdict is the decision box, holding the error report and the import; the tabs by status and
+  «Anterior» and «Siguiente» stay.
+- **The design system draws the real pieces:** the box's four states, the rail and its line, the
+  column step on a people file whose category waits for a column, and the review of three people
+  with weekly hours out of range, fixed in its cell.
