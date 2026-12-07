@@ -17,6 +17,7 @@ import {
   recordAll,
   redo,
   undo,
+  unsavedSteps,
 } from "./history";
 
 const moveDeveloper: Change = { type: "move", id: seatId(3), reportsTo: seatId(1) };
@@ -88,6 +89,12 @@ describe("history", () => {
     expect(canUndo(saved)).toBe(true);
   });
 
+  it("counts the steps left to save, an undo among them", () => {
+    const history = accepted(undo(recorded(createHistory(team), removeLead), roster));
+    expect(unsavedSteps(history)).toBe(2);
+    expect(unsavedSteps(markSaved(history, history.pending.length))).toBe(0);
+  });
+
   it("records the hours a filling edit copied, so the save does not read the roster", () => {
     const history = recorded(createHistory(team), {
       type: "edit",
@@ -148,6 +155,11 @@ describe("history invariants", () => {
             ok: true,
             team: history.team,
           });
+          // Every change left to save belongs to one unsaved step.
+          expect(history.pendingSteps.reduce((sum, size) => sum + size, 0)).toBe(
+            history.pending.length,
+          );
+          expect(history.pendingSteps.every((size) => size > 0)).toBe(true);
         }
       }),
       RUNS,
@@ -219,6 +231,19 @@ describe("history invariants", () => {
       const redone = accepted(redo(undone, roster));
       expect(redone.team).toEqual(history.team);
       expect(redone.pending.slice(6)).toEqual(adds);
+    });
+
+    it("counts them as one step left to save, until the last of them is saved", () => {
+      const history = recorded(recordedAll(createHistory([]), adds), {
+        type: "move",
+        id: seatId(8),
+        reportsTo: seatId(6),
+      });
+      expect(unsavedSteps(history)).toBe(2);
+      // A save cut short of the example's last add leaves it unsaved, as one step.
+      expect(unsavedSteps(markSaved(history, 2))).toBe(2);
+      expect(unsavedSteps(markSaved(markSaved(history, 2), 1))).toBe(1);
+      expect(unsavedSteps(markSaved(history, 4))).toBe(0);
     });
 
     it("records none of them when one is refused", () => {

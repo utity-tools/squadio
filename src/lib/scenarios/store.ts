@@ -164,6 +164,11 @@ export type ScenarioState = {
   /** The last step refused, for the page to say why; cleared by the next step that works. */
   rejection: StepRejection | null;
   saveStatus: SaveStatus;
+  /**
+   * When the last save of the team's changes in this page landed, or null before the first: what
+   * is safe when saving stops (the design system's D-14).
+   */
+  savedAt: Date | null;
   /** How the last revision ended, or null before the first. */
   revisionNote: RevisionNote | null;
   /** Applies a change; false, with the reason in `rejection`, when it is refused. */
@@ -281,7 +286,8 @@ export function createScenarioStore({ scenarioId, basis, team, version, save }: 
       // Steps taken meanwhile only appended to `pending`, so the first ones are those sent.
       const saved = markSaved(get().history, changes.length);
       written(outcome, saved);
-      set({ saveStatus: saved.pending.length > 0 ? "waiting" : "saved" });
+      // Only a save of the team's changes moves what is safe; a revision or a choice saves none.
+      set({ saveStatus: saved.pending.length > 0 ? "waiting" : "saved", savedAt: new Date() });
       if (saved.pending.length > 0) schedule();
     };
 
@@ -381,6 +387,7 @@ export function createScenarioStore({ scenarioId, basis, team, version, save }: 
       renamed: {},
       rejection: null,
       saveStatus: "saved",
+      savedAt: null,
       revisionNote: null,
       dispatch: (change) => {
         if (refusedBeforeHistory("change")) return false;

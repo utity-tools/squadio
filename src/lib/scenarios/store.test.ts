@@ -258,6 +258,24 @@ describe("saving", () => {
     expect(store.getState().history.pending).toEqual([]);
   });
 
+  it("keeps when the last save landed, none before the first", async () => {
+    const { calls, save } = fakeSave();
+    const store = create(save);
+    expect(store.getState().savedAt).toBeNull();
+    vi.setSystemTime(new Date("2026-12-07T09:42:00.000Z"));
+    store.getState().dispatch(edit(50));
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    expect(store.getState().savedAt).toBeNull();
+    await answer(calls[0], { ok: true, version: 4, scenarioId: seatId(99) });
+    expect(store.getState().savedAt).toEqual(new Date("2026-12-07T09:42:00.800Z"));
+
+    // A save that stops leaves the time of the last one that landed.
+    store.getState().dispatch(edit(60));
+    await vi.advanceTimersByTimeAsync(SAVE_DELAY_MS);
+    await answer(calls[1], { ok: false, reason: "conflict", version: 7 });
+    expect(store.getState().savedAt).toEqual(new Date("2026-12-07T09:42:00.800Z"));
+  });
+
   it("saves one at a time, and then what changed meanwhile", async () => {
     const { calls, save } = fakeSave();
     const store = create(save);
@@ -750,6 +768,12 @@ describe("saving a revision", () => {
       number: 2,
       reused: true,
     });
+  });
+
+  it("leaves when the last team save landed: a revision saves no team change", async () => {
+    const store = create();
+    await store.getState().saveRevision(async () => revision(1));
+    expect(store.getState().savedAt).toBeNull();
   });
 
   it("keeps the last answer for the page to say, telling two equal answers apart", async () => {

@@ -64,6 +64,7 @@ export function renameHistory(history: History, rename: Rename): History {
     })),
     cursor: history.cursor,
     pending: history.pending.map((change) => renameChange(change, rename)),
+    pendingSteps: history.pendingSteps,
   };
 }
 
