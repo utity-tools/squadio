@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   costGuideCase,
   costGuideCaseWithoutRate,
+  costGuideVariant,
   demoCategoryId,
   demoCategoryName,
   guideBench,
@@ -102,6 +103,41 @@ describe("costGuideCaseWithoutRate", () => {
 
   it("refuses a category Plan A does not use", () => {
     expect(() => costGuideCaseWithoutRate("junior")).toThrow();
+  });
+});
+
+describe("costGuideVariant", () => {
+  const planA = costGuideCase().result;
+
+  it("costs Plan A itself when nothing changes", () => {
+    expect(costGuideVariant({})).toEqual(planA);
+  });
+
+  it("costs a later end date at the same price: more cost, less margin", () => {
+    const later = costGuideVariant({ endDate: "2027-10-06" });
+
+    expect(later.revenueCents).toBe(planA.revenueCents);
+    expect(later.totalCostCents).toBeGreaterThan(planA.totalCostCents);
+    expect(later.netMarginCents).toBeLessThan(planA.netMarginCents);
+  });
+
+  it("adds a seat under a lead: its cost joins the staff cost", () => {
+    const withJunior = costGuideVariant({
+      extra: [{ category: "junior", allocation: 100, reportsTo: "senior" }],
+    });
+
+    expect(withJunior.staffCostCents).toBeGreaterThan(planA.staffCostCents);
+    expect(withJunior.netMarginCents).toBeLessThan(planA.netMarginCents);
+  });
+
+  it("swaps a seat for another: Plan B's junior costs less than the frontend developer", () => {
+    const planB = costGuideVariant({
+      without: ["frontend"],
+      extra: [{ category: "junior", allocation: 100, reportsTo: "manager" }],
+    });
+
+    expect(planB.staffCostCents).toBeLessThan(planA.staffCostCents);
+    expect(planB.netMarginCents).toBeGreaterThan(planA.netMarginCents);
   });
 });
 
