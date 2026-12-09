@@ -139,8 +139,22 @@ export type GuideMember = {
   reportsTo: string | null;
 };
 
-/** Plan A as the engine takes it; `unrated` leaves one category without its rate. */
-function costPlanA(unrated?: DemoCategoryKey) {
+/** A seat the landing adds to Plan A: a category, its allocation and its lead. */
+export type GuideExtraSeat = { category: DemoCategoryKey; allocation: number; reportsTo: Seat };
+
+/** How the landing's scenes change Plan A: a later end date, seats taken out, seats added. */
+export type GuideVariant = {
+  endDate?: string;
+  without?: readonly Seat[];
+  extra?: readonly GuideExtraSeat[];
+};
+
+/**
+ * Plan A as the engine takes it; `unrated` leaves one category without its rate, and `variant`
+ * changes the team as a landing scene does.
+ */
+function costPlanA(unrated?: DemoCategoryKey, variant: GuideVariant = {}) {
+  const endDate = variant.endDate ?? GUIDE_SEAT.endDate;
   const input = toEngineInput({
     config: CONSULTANCY_CONFIG,
     costConfig: CONSULTANCY_COST_CONFIG,
@@ -148,13 +162,26 @@ function costPlanA(unrated?: DemoCategoryKey) {
     pricing: { price: GUIDE_PRICE_CENTS, overhead: null, buffer: null },
     // Customer portal has no planned period: the cloud spans the team (rule d).
     plannedPeriod: null,
-    assignments: GUIDE_TEAM.map(({ seat, category, allocation, reportsTo }) => ({
-      ...GUIDE_SEAT,
-      id: GUIDE_IDS[seat],
-      categoryId: demoCategoryId(category),
-      reportsTo: reportsTo && GUIDE_IDS[reportsTo],
-      allocation,
-    })),
+    assignments: [
+      ...GUIDE_TEAM.filter(({ seat }) => !variant.without?.includes(seat)).map(
+        ({ seat, category, allocation, reportsTo }) => ({
+          ...GUIDE_SEAT,
+          endDate,
+          id: GUIDE_IDS[seat],
+          categoryId: demoCategoryId(category),
+          reportsTo: reportsTo && GUIDE_IDS[reportsTo],
+          allocation,
+        }),
+      ),
+      ...(variant.extra ?? []).map(({ category, allocation, reportsTo }, n) => ({
+        ...GUIDE_SEAT,
+        endDate,
+        id: demoId(350 + n),
+        categoryId: demoCategoryId(category),
+        reportsTo: GUIDE_IDS[reportsTo],
+        allocation,
+      })),
+    ],
     extraCosts: [
       {
         id: GUIDE_IDS.cloud,
@@ -222,6 +249,20 @@ export function costGuideCase(): {
       targetMarginBasisPoints: input.targetMargin,
     },
   };
+}
+
+/**
+ * Plan A changed as a landing scene changes it. Every category keeps its rate and the price
+ * stays, so the result is complete and its margin has a % and a status, as Plan A's.
+ */
+export function costGuideVariant(variant: GuideVariant): GuideResult {
+  const { result } = costPlanA(undefined, variant);
+  if (!result.complete) throw new Error("The variant's result is partial");
+  const { marginStatus, netMarginBasisPoints } = result;
+  if (marginStatus === null || netMarginBasisPoints === null) {
+    throw new Error("The variant's margin has no % or status");
+  }
+  return { ...result, marginStatus, netMarginBasisPoints };
 }
 
 /**
