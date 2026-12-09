@@ -5,6 +5,9 @@ import { renderWithIntl } from "@/test/render";
 
 import { Landing } from "./landing";
 
+// next/font runs in Next's build only.
+vi.mock("./landing-font", () => ({ inter: { variable: "font-inter" } }));
+
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
     href,
@@ -18,199 +21,174 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-// The phone menu listens for the window growing to md; jsdom has no matchMedia.
+// jsdom has no matchMedia: the menu listens for lg, and reduced motion is on, so every panel and
+// figure shows its end state, as the page promises (ADR 0018).
 beforeEach(() => {
   vi.stubGlobal(
     "matchMedia",
-    vi.fn(() => ({ matches: false, addEventListener() {}, removeEventListener() {} })),
+    vi.fn((query: string) => ({
+      matches: query.includes("reduce"),
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+    })),
+  );
+  // Motion watches the panels come into view; nothing in jsdom ever does.
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
   );
 });
 
 const GUIDE = "/scenarios/6d656d6f-0000-4000-8000-000000000200";
-const TITLE = "Monta el equipo. Mira el margen. Antes de firmar.";
+const REPOSITORY = "https://github.com/utity-tools/squadio";
 
 describe("Landing", () => {
-  it("says what Squadio is for in its main heading", () => {
-    renderWithIntl(<Landing />);
+  it("says what Squadio is for in its heading, on a stage that is always dark", () => {
+    const { container } = renderWithIntl(<Landing />);
 
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: TITLE,
-      }),
-    ).toBeInTheDocument();
+      screen.getByRole("heading", { level: 1, name: "Toma la decisión correcta antes de firmar" }),
+    ).toBeVisible();
+    expect(container.firstElementChild).toHaveAttribute("data-theme", "dark");
   });
 
-  it("speaks the locale of the page", () => {
-    renderWithIntl(<Landing />, { locale: "en" });
+  it("leads from the header to each section, GitHub, «Entrar» and the demo", () => {
+    renderWithIntl(<Landing />);
+    const header = within(screen.getByRole("banner"));
 
+    const sections = header.getByRole("navigation", { name: "Principal" });
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Build the team. See the margin. Before you sign.",
-      }),
-    ).toBeInTheDocument();
+      within(sections)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["#equipo", "#escenarios", "#plazos", "#permisos", "#novedades", REPOSITORY]);
+    expect(header.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/sign-in");
+    expect(header.getByRole("link", { name: "Probar la demo" })).toHaveAttribute("href", GUIDE);
   });
 
-  it("leads to the demo's guide scenario from the header and from the hero", () => {
+  it("has a section for each anchor the header links, named by its heading", () => {
     renderWithIntl(<Landing />);
 
-    const banner = screen.getByRole("banner");
-    expect(within(banner).getByRole("link", { name: "Probar la demo" })).toHaveAttribute(
-      "href",
-      GUIDE,
-    );
-    const hero = screen.getByRole("region", { name: TITLE });
-    expect(within(hero).getByRole("link", { name: "Probar la demo, sin cuenta" })).toHaveAttribute(
-      "href",
-      GUIDE,
-    );
-  });
-
-  it("offers to sign in", () => {
-    renderWithIntl(<Landing />);
-
-    expect(
-      within(screen.getByRole("banner")).getByRole("link", { name: "Entrar" }),
-    ).toHaveAttribute("href", "/sign-in");
-  });
-
-  it("switches to the other language, named in that language", () => {
-    renderWithIntl(<Landing />);
-
-    const english = within(screen.getByRole("banner")).getByRole("link", {
-      name: /^EN ?· English$/,
-    });
-    expect(english).toHaveAttribute("href", "/en");
-    expect(english).toHaveAttribute("lang", "en");
-    expect(english).toHaveAttribute("hreflang", "en");
-  });
-
-  it("says the demo's data is made up", () => {
-    renderWithIntl(<Landing />);
-
-    expect(screen.getByText(/Datos de ejemplo, todos ficticios/)).toBeInTheDocument();
-  });
-
-  it("leads the logo back to the landing, from the header and the footer", () => {
-    renderWithIntl(<Landing />);
-
-    for (const landmark of ["banner", "contentinfo"]) {
-      expect(
-        within(screen.getByRole(landmark)).getByRole("link", { name: "Squadio, inicio" }),
-      ).toHaveAttribute("href", "/");
+    for (const [id, name] of [
+      ["equipo", "Monta tu squad"],
+      ["escenarios", "Compara y elige"],
+      ["plazos", "Cambia el plazo, mira el margen"],
+      ["permisos", "Comparte el equipo, no las tarifas"],
+      ["novedades", "Novedades"],
+    ]) {
+      expect(screen.getByRole("region", { name })).toHaveAttribute("id", id);
     }
   });
 
-  it("sums the product up in four points", () => {
+  it("draws the editor under the hero with Plan A's margin, from the engine", () => {
     renderWithIntl(<Landing />);
 
-    const points = within(screen.getByRole("region", { name: "En pocas palabras" }));
-    expect(points.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Precio cerrado y tiempo y materiales",
-      "Overhead y buffer en cada cálculo",
-      "Fechas por asignación",
-      "Todo se hace también con teclado",
-    ]);
+    expect(
+      screen.getAllByRole("img", {
+        name: /^Plan A de Customer portal: margen neto 63\.356\s€, 31,7\s%\.$/,
+      })[0],
+    ).toBeInTheDocument();
   });
 
-  it("tells its story in the page's order, after how it works", () => {
+  it("keys a lead's words in the spark, inside its sentence", () => {
     renderWithIntl(<Landing />);
 
-    const titles = screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent);
-    expect(titles).toEqual([
-      "El margen se decide al montar el equipo. Y se descubre al cerrar el mes.",
-      "Prueba equipos antes de comprometerlos.",
-      "Pensado para cómo se prepara de verdad una propuesta.",
-      "Una herramienta, tres miradas.",
-      "Lo que Squadio no hace.",
-      "En qué punto está.",
-      "Deja de descubrir el margen a final de mes.",
-    ]);
-  });
-
-  it("closes with one call, to the demo", () => {
-    renderWithIntl(<Landing />);
-
-    const close = within(
-      screen.getByRole("region", { name: "Deja de descubrir el margen a final de mes." }),
+    expect(
+      screen.getByText(/Forma tu squad para cada proyecto, compara escenarios y elige con/),
+    ).toHaveTextContent(
+      "Forma tu squad para cada proyecto, compara escenarios y elige con el margen delante.",
     );
-    expect(close.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([GUIDE]);
-    expect(close.getByRole("link")).toHaveAccessibleName("Probar la demo, sin cuenta");
   });
 
-  it("ends with a footer that leads to the demo, the code, the decisions and the design system", () => {
+  it("gives the statement's second sentence once, for copying and reading aloud", () => {
     renderWithIntl(<Landing />);
 
+    const sentence = "Construido para validar equipo y alcance antes de firmar el proyecto.";
+    const statement = screen.getByText(/Un simulador de staffing para consultoras\./);
+    expect(statement.textContent?.split(sentence)).toHaveLength(2);
+  });
+
+  it("lists four features under each section", () => {
+    renderWithIntl(<Landing />);
+    const team = within(screen.getByRole("region", { name: "Monta tu squad" }));
+
+    expect(team.getByRole("list", { name: "Funciones" }).querySelectorAll("li").length).toBe(4);
+  });
+
+  it("says which versions shipped, on their release day, and which is in progress", () => {
+    renderWithIntl(<Landing />);
+    const changelog = within(screen.getByRole("region", { name: "Novedades" }));
+    const versions = changelog.getAllByRole("listitem");
+
+    expect(versions).toHaveLength(4);
+    expect(versions[0]).toHaveTextContent(/v0\.7En curso.*Se publica este mes/);
+    expect(versions[1]).toHaveTextContent(/v0\.6Publicada.*Publicada el 26 nov 2026/);
+    expect(changelog.getByRole("link", { name: "Ver todas" })).toHaveAttribute(
+      "href",
+      `${REPOSITORY}/releases`,
+    );
+  });
+
+  it("counts the documented decisions and leads to them", () => {
+    renderWithIntl(<Landing />);
+
+    expect(screen.getByText(/Squadio es un proyecto abierto/)).toHaveTextContent(
+      "Squadio es un proyecto abierto: 18 decisiones documentadas, tests en cada commit.",
+    );
+    expect(screen.getByRole("link", { name: "Leer las decisiones" })).toHaveAttribute(
+      "href",
+      `${REPOSITORY}/tree/main/docs/adr`,
+    );
+  });
+
+  it("closes with the demo and the repository", () => {
+    renderWithIntl(<Landing />);
+    const close = within(
+      screen.getByRole("region", {
+        name: "Creado para estrategas del negocio. Prueba Squadio hoy.",
+      }),
+    );
+
+    expect(close.getByRole("link", { name: "Probar la demo" })).toHaveAttribute("href", GUIDE);
+    expect(close.getByRole("link", { name: "Ver repositorio" })).toHaveAttribute(
+      "href",
+      REPOSITORY,
+    );
+  });
+
+  it("offers the language in the footer, the current one marked, and no theme switch", () => {
+    renderWithIntl(<Landing />);
     const footer = within(screen.getByRole("contentinfo"));
-    expect(footer.getByRole("link", { name: "Probar la demo" })).toHaveAttribute("href", GUIDE);
+
+    const languages = within(footer.getByRole("navigation", { name: "Idioma" }));
+    expect(languages.getByRole("link", { name: "Español" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(languages.getByRole("link", { name: "English" })).toHaveAttribute("href", "/en");
+    expect(footer.queryByRole("radiogroup")).toBeNull();
     expect(footer.getByRole("link", { name: "Código en GitHub" })).toHaveAttribute(
       "href",
-      "https://github.com/utity-tools/squadio",
-    );
-    expect(footer.getByRole("link", { name: "Decisiones (ADR)" })).toHaveAttribute(
-      "href",
-      "https://github.com/utity-tools/squadio/tree/main/docs/adr",
+      REPOSITORY,
     );
     expect(footer.getByRole("link", { name: "Sistema de diseño" })).toHaveAttribute(
       "href",
       "/design-system",
     );
-    expect(footer.getByText(/proyecto de portfolio/)).toBeInTheDocument();
   });
 
-  it("lets the footer choose the language and the theme", () => {
-    renderWithIntl(<Landing />);
+  it("reads in English too", () => {
+    renderWithIntl(<Landing />, { locale: "en" });
 
-    const footer = within(screen.getByRole("contentinfo"));
-    const languages = within(footer.getByRole("navigation", { name: "Idioma" }));
-    expect(languages.getByRole("link", { name: /^es ?· Español$/ })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(languages.getByRole("link", { name: /^en ?· English$/ })).toHaveAttribute("href", "/en");
-    expect(footer.getByRole("radio", { name: "Sistema" })).toBeInTheDocument();
-  });
-
-  it("leads from the header to every section it names, in the page's order", () => {
-    renderWithIntl(<Landing />);
-
-    const nav = within(screen.getByRole("navigation", { name: "Principal" }));
-    const links = nav.getAllByRole("link");
-    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Producto", "#producto"],
-      ["Cómo funciona", "#como"],
-      ["Principios", "#principios"],
-      ["Hoja de ruta", "#hoja"],
-    ]);
-    for (const link of links) {
-      expect(document.getElementById(link.getAttribute("href")?.slice(1) ?? "")).not.toBeNull();
-    }
-  });
-
-  it("announces what is new above the title and leads to the step that shows it", () => {
-    renderWithIntl(<Landing />);
-
-    const hero = within(screen.getByRole("region", { name: TITLE }));
-    const news = hero.getByRole("link", {
-      name: "Nuevo Resultados parciales: si falta un dato, ves qué cifras quedan pendientes",
-    });
-    expect(news).toHaveAttribute("href", "#parciales");
-    expect(document.getElementById("parciales")).toHaveTextContent("Sabe qué falta");
-  });
-
-  it("offers to see how it works next to the hero's call", () => {
-    renderWithIntl(<Landing />);
-
-    const hero = within(screen.getByRole("region", { name: TITLE }));
-    expect(hero.getByRole("link", { name: "Ver cómo funciona" })).toHaveAttribute("href", "#como");
-  });
-
-  it("leads to how it works and to the roadmap from the footer", () => {
-    renderWithIntl(<Landing />);
-
-    const footer = within(screen.getByRole("contentinfo"));
-    expect(footer.getByRole("link", { name: "Cómo funciona" })).toHaveAttribute("href", "#como");
-    expect(footer.getByRole("link", { name: "Hoja de ruta" })).toHaveAttribute("href", "#hoja");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Make the right call before you sign" }),
+    ).toBeVisible();
+    expect(screen.getByRole("region", { name: "Changelog" })).toBeInTheDocument();
   });
 });

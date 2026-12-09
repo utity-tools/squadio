@@ -1,54 +1,36 @@
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { GUIDE_SCENARIO_ID } from "@/lib/demo/demo-ids";
+import { cn } from "@/lib/utils";
 
-import { SectionTitle } from "./landing-section";
+import { PILL } from "./landing-header";
+import { Lines } from "./landing-feature";
+import { DEMO, REPOSITORY, WRAP } from "./landing-links";
 
-/**
- * The landing's last call (design "Landing", final panel): a dark panel with the one way into the
- * demo. The owner dropped the design's «Escríbenos»: there is no address to write to yet.
- */
+/** The closing call: who Squadio is for, the demo and the repository. */
 export function LandingClose() {
   const t = useTranslations("Landing.close");
-  const tHero = useTranslations("Landing.hero");
   return (
-    <section aria-labelledby="close-title" className="mx-auto max-w-[1200px] px-6 pt-18 pb-24">
-      <div className="relative flex flex-wrap items-center justify-between gap-8 overflow-hidden bg-primary p-[clamp(32px,5vw,64px)] text-primary-foreground">
-        <svg
-          aria-hidden
-          viewBox="0 0 168 168"
-          className="absolute -end-10 -bottom-15 size-60 opacity-14"
+    <section
+      aria-labelledby="close-title"
+      className={cn(WRAP, "flex flex-col items-center gap-10 pb-40 text-center")}
+    >
+      <h2
+        id="close-title"
+        className="text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-[1.06] font-[510] tracking-[-0.022em]"
+      >
+        <Lines text={t("title")} />
+      </h2>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href={DEMO} className={cn(PILL, "h-11 px-5 text-[0.875rem]")}>
+          {t("tryDemo")}
+        </Link>
+        <a
+          href={REPOSITORY}
+          className="flex h-11 items-center rounded-full border border-white/8 bg-white/[0.04] px-5 text-[0.875rem] font-[510] hover:bg-white/8"
         >
-          <rect x="44" y="0" width="80" height="80" rx="24" fill="var(--brand)" />
-          <rect x="0" y="88" width="80" height="80" rx="24" fill="var(--brand)" />
-          <rect
-            x="93"
-            y="93"
-            width="70"
-            height="70"
-            rx="19"
-            fill="none"
-            stroke="var(--brand)"
-            strokeWidth="10"
-          />
-        </svg>
-        <div className="relative flex min-w-0 flex-[1_1_420px] flex-col gap-3">
-          <SectionTitle id="close-title">{t("title")}</SectionTitle>
-          <p className="text-lg text-[color-mix(in_oklab,var(--primary-foreground)_72%,var(--primary))]">
-            {t("lead")}
-          </p>
-        </div>
-        <Button
-          asChild
-          size="lg"
-          // The ring sits on the panel, which is light in the dark theme: it takes the panel's
-          // contrasting colour, not --ring.
-          className="relative h-13 bg-primary-foreground px-6 text-base text-primary hover:bg-primary-foreground/90 focus-visible:outline-primary-foreground max-sm:w-full"
-        >
-          <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>{tHero("tryDemo")}</Link>
-        </Button>
+          {t("repository")}
+        </a>
       </div>
     </section>
   );

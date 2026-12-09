@@ -6,6 +6,9 @@ import { renderWithIntl } from "@/test/render";
 
 import { LandingMenu } from "./landing-menu";
 
+// next/font runs in Next's build only.
+vi.mock("./landing-font", () => ({ inter: { variable: "font-inter" } }));
+
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
     href,
@@ -19,8 +22,8 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-// Below md the landing's sections, language and actions move to a ☰ menu (board "MobileLanding",
-// «Menú abierto»): a full-screen panel with big links, the language and the two actions at the end.
+// Below lg the landing's sections and GitHub move to a ☰ menu (ADR 0018): a full-screen panel,
+// as dark as the page, with big links and the two actions at the end. The language is in the footer.
 
 const GUIDE = "/scenarios/6d656d6f-0000-4000-8000-000000000200";
 let medias: { matches: boolean; listeners: Set<() => void> }[] = [];
@@ -51,44 +54,36 @@ async function openMenu() {
 }
 
 describe("LandingMenu", () => {
-  it("is a button shown only below md", () => {
+  it("is a button shown only below lg", () => {
     renderWithIntl(<LandingMenu />);
 
-    expect(screen.getByRole("button", { name: "Abrir el menú" })).toHaveClass("md:hidden");
+    expect(screen.getByRole("button", { name: "Abrir el menú" })).toHaveClass("lg:hidden");
   });
 
-  it("opens on the sections, in the header's order", async () => {
+  it("is dark whatever the theme, as the page is", async () => {
+    await openMenu();
+
+    expect(screen.getByRole("dialog", { name: "Menú" })).toHaveAttribute("data-theme", "dark");
+  });
+
+  it("opens on the sections and GitHub, in the header's order", async () => {
     const { menu } = await openMenu();
 
     const links = within(menu.getByRole("navigation", { name: "Principal" })).getAllByRole("link");
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Producto", "#producto"],
-      ["Cómo funciona", "#como"],
-      ["Principios", "#principios"],
-      ["Hoja de ruta", "#hoja"],
+      ["Equipo", "#equipo"],
+      ["Escenarios", "#escenarios"],
+      ["Plazos", "#plazos"],
+      ["Permisos", "#permisos"],
+      ["Novedades", "#novedades"],
+      ["GitHub", "https://github.com/utity-tools/squadio"],
     ]);
-  });
-
-  it("offers the languages as links, the current one marked", async () => {
-    const { menu } = await openMenu();
-
-    const languages = within(menu.getByRole("navigation", { name: "Idioma" }));
-    expect(languages.getByRole("link", { name: /^es ?· Español$/ })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    const english = languages.getByRole("link", { name: /^en ?· English$/ });
-    expect(english).toHaveAttribute("href", "/en");
-    expect(english).not.toHaveAttribute("aria-current");
   });
 
   it("ends with the demo and «Entrar»", async () => {
     const { menu } = await openMenu();
 
-    expect(menu.getByRole("link", { name: "Probar la demo, sin cuenta" })).toHaveAttribute(
-      "href",
-      GUIDE,
-    );
+    expect(menu.getByRole("link", { name: "Probar la demo" })).toHaveAttribute("href", GUIDE);
     expect(menu.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/sign-in");
   });
 
@@ -104,12 +99,12 @@ describe("LandingMenu", () => {
   it("closes once a section is followed", async () => {
     const { menu } = await openMenu();
 
-    await userEvent.click(menu.getByRole("link", { name: "Hoja de ruta" }));
+    await userEvent.click(menu.getByRole("link", { name: "Novedades" }));
 
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("closes when the window grows to md, where the header shows the sections", async () => {
+  it("closes when the window grows to lg, where the header shows the sections", async () => {
     await openMenu();
 
     act(() => {
