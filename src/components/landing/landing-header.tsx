@@ -1,61 +1,52 @@
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
-import { GUIDE_SCENARIO_ID } from "@/lib/demo/demo-ids";
+import { cn } from "@/lib/utils";
 
+import { DEMO, REPOSITORY, SECTIONS, WRAP } from "./landing-links";
 import { LandingMenu } from "./landing-menu";
-import { SECTIONS } from "./landing-sections";
+
+/** A text link of the bar, and the bar's light button. */
+export const BAR_LINK =
+  "flex h-8 items-center rounded-full px-3 text-small text-stage-muted transition-colors hover:text-stage-ink";
+export const PILL =
+  "flex items-center rounded-full bg-stage-pill font-[510] text-stage transition-colors hover:bg-white";
 
 /**
- * The landing's own bar (design "Landing", header): the logo, the sections from `md`, the switch
- * to the other language, «Entrar» and the demo. It sticks to the top over a blurred background.
- * The sign-in page itself says when sign-up is closed, so «Entrar» is always offered. Below md
- * the bar keeps the logo and the demo, and the rest moves to the ☰ menu (board "MobileLanding").
+ * The landing's bar (ADR 0018): the logo on the left; on the right the sections and GitHub from
+ * lg, a divider, «Entrar» and the demo. It sticks to the top over a blurred stage. Below lg the
+ * sections move to the ☰ menu, and below sm «Entrar» too.
  */
 export function LandingHeader() {
   const t = useTranslations("Landing.header");
-  const locale = useLocale();
-  const other = routing.locales.find((candidate) => candidate !== locale) ?? routing.defaultLocale;
-
   return (
-    <header className="sticky top-0 z-10 border-b bg-background/88 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-3">
-        <Link href="/" aria-label={t("homeLink")} className="rounded-md">
-          <Logo className="[&_svg]:size-6.5 [&>span]:text-xl" />
+    <header className="sticky top-0 z-20 border-b border-white/8 bg-stage/70 backdrop-blur-[1.25rem]">
+      <div className={cn(WRAP, "flex h-[4.5rem] items-center justify-between gap-4")}>
+        <Link href="/" aria-label={t("homeLink")} className="flex items-center rounded-md">
+          <Logo />
         </Link>
-        <nav aria-label={t("nav.label")} className="flex items-center gap-1 max-md:hidden">
-          {SECTIONS.map(({ href, key }) => (
-            <a
-              key={key}
-              href={href}
-              className="rounded-md px-3 py-2.5 text-[15px] text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              {t(`nav.${key}`)}
+        <div className="ms-auto flex items-center">
+          <nav aria-label={t("nav.label")} className="flex items-center max-lg:hidden">
+            {SECTIONS.map(({ key, href }) => (
+              <a key={key} href={href} className={BAR_LINK}>
+                {t(`nav.${key}`)}
+              </a>
+            ))}
+            <a href={REPOSITORY} className={BAR_LINK}>
+              {t("nav.github")}
             </a>
-          ))}
-        </nav>
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Named in its own language too, after the visible code: «EN · English» (WCAG 2.5.3, 3.1.2). */}
-          <Link
-            href="/"
-            locale={other}
-            lang={other}
-            hrefLang={other}
-            className="rounded-md px-3 py-2.5 text-[13px] font-semibold text-muted-foreground hover:bg-accent hover:text-foreground max-md:hidden"
-          >
-            {t("otherLocale.short")}
-            <span className="sr-only"> · {t("otherLocale.name")}</span>
-          </Link>
-          <Button asChild variant="outline" size="lg" className="px-4.5 text-[15px] max-md:hidden">
-            <Link href="/sign-in">{t("signIn")}</Link>
-          </Button>
-          <Button asChild size="lg" className="px-4.5 text-[15px]">
-            <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>{t("tryDemo")}</Link>
-          </Button>
-          <LandingMenu />
+          </nav>
+          <span aria-hidden className="mx-3 h-4 w-px bg-white/10 max-lg:hidden" />
+          <div className="flex items-center gap-2">
+            <Link href="/sign-in" className={cn(BAR_LINK, "max-sm:hidden")}>
+              {t("signIn")}
+            </Link>
+            <Link href={DEMO} className={cn(PILL, "h-8 px-3 text-small")}>
+              {t("tryDemo")}
+            </Link>
+            <LandingMenu />
+          </div>
         </div>
       </div>
     </header>

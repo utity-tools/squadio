@@ -1,75 +1,54 @@
-import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { Link } from "@/i18n/navigation";
-import { GUIDE_SCENARIO_ID } from "@/lib/demo/demo-ids";
+import type { LandingScenes } from "@/lib/landing/scenes";
+import { cn } from "@/lib/utils";
 
-import { SimulatorMock } from "./simulator-mock";
+import { WRAP } from "./landing-links";
+import { HeroFrame } from "./landing-panels";
+import { Key, SparkLead } from "./spark";
 
 /**
- * The landing's first screen (design "Landing", hero): the promise, what Squadio is, the way into
- * the demo and what the demo is, over a dotted background that fades downwards, and the simulator
- * drawn under it. On phones it reads in one column, aligned to the start (board "MobileLanding").
- * The demo link goes to the template: a visitor with a copy is sent on to their copy (ADR 0011).
- * Above the title, the latest news leads to the step of «Cómo funciona» that shows it. The design
- * draws it as a pill; ADR 0014 never rounds chips fully, so it keeps the chips' radius.
+ * The hero (ADR 0018): the heading, the lead with its key words in the spark, the news that leads
+ * to the scenarios, and the editor on its own surface over a grey floor light.
  */
-export function LandingHero() {
+export function LandingHero({ scenes }: { scenes: LandingScenes }) {
   const t = useTranslations("Landing.hero");
-
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(color-mix(in_oklab,var(--border)_90%,transparent)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent_70%)] bg-size-[22px_22px]"
-      />
-      <div className="relative mx-auto flex max-w-[1200px] flex-col items-center gap-5.5 px-6 pt-22 pb-10 text-center max-md:items-start max-md:gap-4 max-md:px-5 max-md:pt-6 max-md:pb-4 max-md:text-start">
-        <a
-          href="#parciales"
-          className="inline-flex max-w-full items-center gap-2 rounded-lg border bg-background py-1.25 ps-1.5 pe-2 text-start text-[13px] text-foreground hover:bg-accent"
-        >
-          <Chip tone="demo">{t("news.label")}</Chip>{" "}
-          <span className="min-w-0">{t("news.text")}</span>
-          <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
-        </a>
+    <section aria-labelledby="landing-title" className="relative">
+      <div className={cn(WRAP, "pt-[clamp(5rem,3rem+8vw,10.5rem)]")}>
         <h1
-          id="hero-title"
-          className="max-w-[980px] text-[clamp(38px,6.2vw,76px)] leading-[1.02] font-extrabold text-balance max-md:leading-[1.05]"
+          id="landing-title"
+          className="text-[clamp(2.5rem,1.6rem+3vw,3.5rem)] leading-[1.1] font-[510] tracking-[-0.022em] text-balance"
         >
-          {t("title")} <span className="text-brand-text">{t("titleEnd")}</span>
+          {t("title")}
         </h1>
-        <p className="max-w-[680px] text-base text-balance text-muted-foreground md:text-xl">
-          {t("lead")}
-        </p>
-        <div className="mt-1.5 flex flex-wrap justify-center gap-3 max-md:mt-0 max-md:w-full max-md:flex-col max-md:gap-2">
-          <Button
-            asChild
-            size="lg"
-            className="h-13 px-6 text-base has-[>svg]:px-6 max-md:h-12 max-md:w-full"
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <SparkLead
+            color="var(--color-stage-muted)"
+            className="max-w-[48ch] text-[0.9375rem] leading-6"
           >
-            <Link href={`/scenarios/${GUIDE_SCENARIO_ID}`}>
-              {t("tryDemo")}
-              <ArrowRightIcon aria-hidden className="size-4.5" />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="lg"
-            className="h-13 px-6 text-base max-md:h-12 max-md:w-full"
+            {t.rich("lead", { key: (chunks) => <Key>{chunks}</Key> })}
+          </SparkLead>
+          <a
+            href="#escenarios"
+            className="inline-flex items-center gap-1.5 text-small text-stage-muted hover:text-stage-ink"
           >
-            <a href="#como">{t("howItWorks")}</a>
-          </Button>
+            <span className="text-stage-ink">{t("new")}</span>
+            {t("newLink")}
+            <ArrowRightIcon aria-hidden className="size-3.5" />
+          </a>
         </div>
-        <p className="text-sm text-balance text-muted-foreground">{t("demoNote")}</p>
       </div>
-      <div
-        id="producto"
-        className="relative mx-auto max-w-[1200px] px-6 pt-6 pb-18 max-md:px-5 max-md:pt-2 max-md:pb-10"
-      >
-        <SimulatorMock />
+      {/* The stage's floor light: grey rising from below the product, ending in a soft edge. */}
+      <div className="relative mt-14">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-2 top-[12%] bottom-0 rounded-b-[1rem] bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,color-mix(in_oklab,var(--color-stage-floor)_55%,transparent),color-mix(in_oklab,var(--color-stage-floor)_14%,transparent)_50%,transparent_80%),linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--color-stage-floor)_8%,transparent))]"
+        />
+        <div className={cn(WRAP, "relative max-w-[92rem] pb-[clamp(4rem,2rem+5vw,7rem)] lg:px-6")}>
+          <HeroFrame scenes={scenes} />
+        </div>
       </div>
     </section>
   );

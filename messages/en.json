@@ -5,238 +5,229 @@
   "Landing": {
     "header": {
       "homeLink": "Squadio, home",
-      "signIn": "Sign in",
-      "tryDemo": "Try the demo",
-      "otherLocale": {
-        "short": "ES",
-        "name": "Español"
-      },
       "nav": {
         "label": "Main",
-        "product": "Product",
-        "how": "How it works",
-        "principles": "Principles",
-        "roadmap": "Roadmap"
+        "team": "Team",
+        "scenarios": "Scenarios",
+        "dates": "Dates",
+        "access": "Access",
+        "changelog": "Changelog",
+        "github": "GitHub"
       },
+      "signIn": "Sign in",
+      "tryDemo": "Try the demo",
       "menu": {
         "open": "Open the menu",
         "close": "Close the menu",
-        "title": "Menu",
-        "language": "Language"
+        "title": "Menu"
       }
     },
     "hero": {
-      "title": "Build the team. See the margin.",
-      "titleEnd": "Before you sign.",
-      "lead": "Squadio is a staffing simulator for consulting firms. Place people and open roles on a project team and watch cost, margin and effective rate change with every move.",
-      "tryDemo": "Try the demo, no account needed",
-      "demoNote": "Sample data, all fictional. Your changes are saved in a copy just for you.",
-      "howItWorks": "See how it works",
-      "news": {
-        "label": "New",
-        "text": "Partial results: if a figure is missing, you see which numbers are pending"
+      "title": "Make the right call before you sign",
+      "lead": "Build your squad for each project, compare scenarios and choose with <key>the margin in front of you</key>.",
+      "new": "New",
+      "newLink": "Revision history"
+    },
+    "stack": {
+      "label": "Built with"
+    },
+    "statement": {
+      "first": "A staffing simulator for consultancies.",
+      "second": "Built to check the team and the scope before you sign the project."
+    },
+    "figures": {
+      "category": {
+        "title": "By category",
+        "text": "Costs go by professional category. The app never stores anyone's salary."
+      },
+      "live": {
+        "title": "Live costing",
+        "text": "One engine, pure and tested, costs every scenario with every change to the team."
+      },
+      "margin": {
+        "title": "Margin over revenue",
+        "text": "The margin always over the price, rounded once, at the end of each line."
       }
     },
-    "mock": {
-      "label": "Simulator view: the team tree and the results, with a net margin of {amount}, {percent}, {status, select, green {on target} amber {below target} other {at a loss}}.",
-      "phoneLabel": "Simulator view on a phone: a net margin of {amount}, {percent}, {status, select, green {on target} amber {below target} other {at a loss}}, and the team.",
-      "crumbs": "Projects › {project} · {client}",
+    "feature": {
+      "tryIt": "Try it in the demo",
+      "list": "Features"
+    },
+    "team": {
+      "title": "Build\nyour squad",
+      "lead": "Drag people from the bench or open roles for the profiles you do not have yet. Every change recalculates <key>the cost, the margin and the effective rate</key> at once.",
+      "items": {
+        "bench": "Bench by category",
+        "open": "Open roles",
+        "hours": "Allocation and hours",
+        "undo": "Undo and redo"
+      }
+    },
+    "scenarios": {
+      "title": "Compare\nand choose",
+      "lead": "Duplicate the scenario, change the team and put them side by side. <key>Choose with the margin in front of you</key> and freeze each version as a revision you can share.",
+      "items": {
+        "three": "Up to three scenarios",
+        "revisions": "Frozen revisions",
+        "link": "A link to review",
+        "alternatives": "Alternatives from a revision"
+      }
+    },
+    "dates": {
+      "title": "Change the dates,\nsee the margin",
+      "lead": "The client asks for one more week at the same price. Simulate a new scenario and <key>get the best option</key>.",
+      "items": {
+        "dates": "Dates per person",
+        "load": "Load week by week",
+        "overAllocation": "Over-allocation warning",
+        "recurring": "Recurring costs"
+      }
+    },
+    "access": {
+      "title": "Share the team,\nnot the rates",
+      "lead": "Costs go by category, never by person. Whoever has no access to rates sees no costs. And if a rate is missing, the figure stays pending, <key>never zero</key>.",
+      "items": {
+        "salaries": "No individual salaries",
+        "database": "Rates protected in the database",
+        "isolated": "Each organization, isolated",
+        "pending": "Pending, never zero"
+      }
+    },
+    "editor": {
+      "label": "Plan A of {project}: net margin {amount}, {percent}.",
+      "projects": "Projects",
       "fixedPrice": "Fixed price",
-      "saved": "Saved",
       "tree": "Tree",
       "table": "Table",
       "bench": "Bench",
-      "benchHint": "Busy today, from the chosen scenarios.",
-      "openRole": "Open role",
-      "seat": "{allocation}% · {hours} h/wk",
-      "dropHere": "Drop here",
-      "reportsTo": "Reporting to {role}",
-      "lineWithPercent": "{line} {percent}",
-      "statusWithTarget": "{status} · {percent}",
-      "scenario": "{scenario} · {project}",
-      "notes": {
-        "drag": "Drag from the bench",
-        "recalculated": "Recalculated on every change",
-        "byCategory": "Cost by category, never by person"
-      }
+      "benchHint": "Occupancy today",
+      "vacant": "Vacant",
+      "seat": "{allocation} % · {hours} h/wk",
+      "drop": "Drop here",
+      "dropLead": "Reports to {lead}",
+      "margin": "Net margin",
+      "statusWithTarget": "{status} · {target}",
+      "staff": "Staff cost",
+      "overhead": "Overhead {percent}",
+      "buffer": "Buffer {percent}",
+      "total": "Total cost",
+      "revenue": "Revenue",
+      "rate": "Effective rate"
     },
-    "problem": {
-      "eyebrow": "The problem",
-      "title": "Margin is decided when you staff the project. You find out at month-end.",
-      "lead": "Every proposal starts with a spreadsheet: roles, rates, hours and a price. Then the team changes and the spreadsheet doesn't. By the time you see the gap, it's too late to fix it.",
-      "files": {
-        "v0": "proposal_v3.xlsx",
-        "v1": "proposal_v4_FINAL.xlsx",
-        "v2": "proposal_v4_FINAL (2).xlsx"
+    "activity": {
+      "title": "Activity · Plan A",
+      "first": {
+        "who": "Laura",
+        "when": "4 min ago",
+        "text": "The client wants more speed on the front end. Shall we add someone?"
       },
-      "pains": {
-        "guesswork": {
-          "title": "Teams staffed on gut feeling",
-          "text": "People are picked without seeing what that mix really costs."
-        },
-        "versions": {
-          "title": "Versions nobody trusts",
-          "text": "Three copies of the same sheet and no way to tell which one is right."
-        },
-        "salaries": {
-          "title": "Salaries in plain sight",
-          "text": "To run the numbers, someone ends up opening the sheet with the salaries."
-        }
-      }
-    },
-    "how": {
-      "eyebrow": "How it works",
-      "title": "Try teams before you commit them.",
-      "steps": {
-        "build": {
-          "title": "Build the team",
-          "text": "Drag people or open roles from the bench, or use “Add to team”. Each assignment has its role, allocation, dates and who it reports to."
-        },
-        "result": {
-          "title": "See the result instantly",
-          "text": "Cost by category, overhead, buffer, revenue and net margin update with every change. Undo and redo, always at hand."
-        },
-        "missing": {
-          "title": "Know what is missing",
-          "text": "If a category has no cost or rate, or the project has no price, Squadio works out everything it can and tells you which figures are pending and why. Never a made-up zero."
-        },
-        "compare": {
-          "title": "Compare scenarios",
-          "text": "Duplicate a scenario, swap a senior for a junior or stretch a phase, and put two or three versions side by side."
-        }
+      "second": {
+        "who": "Marco",
+        "when": "2 min ago",
+        "text": "There is a free junior on the bench. I'll put them under the Tech lead."
       },
-      "soon": "{number} · Coming soon",
-      "visual": {
-        "dropToFill": "Drop to fill the open role",
-        "undo": "Undo",
-        "redo": "Redo",
-        "pending": "Total cost and margin are pending.",
-        "planB": "Plan B",
-        "planC": "Plan C"
-      }
+      "added": "<who>{person}</who> added at {allocation} % · the margin goes from <before>{from}</before> to <after>{to}</after>"
     },
-    "builtFor": {
-      "eyebrow": "Built for consulting firms",
-      "title": "Designed for how proposals are really put together.",
-      "features": {
-        "salaries": {
-          "title": "Numbers without exposing salaries",
-          "text": "Costs are set by category, not by person. People without rate access never receive a single euro: the database doesn't send it."
-        },
-        "pricing": {
-          "title": "Fixed price and T&M",
-          "text": "Fixed-price and time-and-materials projects, with the same logic in the same tool."
-        },
-        "overhead": {
-          "title": "Overhead built in",
-          "text": "The margin you see already accounts for overhead and buffer, using your organization's rates or each project's."
-        },
-        "dates": {
-          "title": "Dates per assignment",
-          "text": "Each person joins and leaves the project when they actually do, with their allocation and effective hours."
-        }
-      }
+    "timeline": {
+      "title": "Calendar",
+      "label": "Calendar of {project}: one more week, from {end} to {later}, at the same price. The net margin goes from {from} to {to}.",
+      "vacant": "Open role",
+      "margin": "Net margin",
+      "end": "End",
+      "price": "Price",
+      "total": "Total cost"
     },
-    "audience": {
-      "eyebrow": "Who it is for",
-      "title": "One tool, three perspectives.",
-      "groups": {
-        "partners": {
-          "title": "Partners and leadership",
-          "text": "Decide which team takes the project and at what price, with the margin in front of them, not at month-end."
-        },
-        "operations": {
-          "title": "Operations",
-          "text": "See who is on which project and how busy they are today, without asking anyone for their spreadsheet."
-        },
-        "managers": {
-          "title": "Project managers",
-          "text": "Build and adjust their team. Without rate access they see roles, hours and dates, never the money."
-        }
+    "compare": {
+      "title": "Compare scenarios",
+      "label": "Plan A: net margin {marginA}, {percentA}. Plan B: net margin {marginB}, {percentB}. Chosen: {chosen}.",
+      "planA": "Plan A",
+      "planB": "Plan B",
+      "teamA": "PM at 50 %, Tech lead, Frontend and DevOps at 50 %",
+      "teamB": "A Junior Developer instead of the Frontend",
+      "chosen": "Chosen",
+      "margin": "Net margin",
+      "total": "Total cost",
+      "versusA": "Against Plan A"
+    },
+    "accessPanel": {
+      "title": "Cost by category",
+      "views": "What each one sees",
+      "rates": "With rates",
+      "hidden": "Without rates",
+      "missing": "A rate missing",
+      "category": "Category",
+      "hours": "Hours",
+      "hoursValue": "{hours, number} h",
+      "cost": "Cost",
+      "hiddenCost": "Hidden",
+      "pending": "Pending",
+      "hiddenNote": "You see the team, the hours and the dates. Costs and the margin never reach your browser.",
+      "total": "Total cost",
+      "margin": "Net margin"
+    },
+    "changelog": {
+      "title": "Changelog",
+      "published": "Released",
+      "inProgress": "In progress",
+      "publishedOn": "Released on {date}",
+      "soon": "Out this month",
+      "all": "See all",
+      "v07": {
+        "title": "A full redesign",
+        "text": "One frame, new lists and states, and the phone version."
+      },
+      "v06": {
+        "title": "Import from CSV",
+        "text": "A template, a preview and an all-or-nothing confirmation."
+      },
+      "v05": {
+        "title": "Revisions and links",
+        "text": "Revisions that never change, a link to review and alternatives."
+      },
+      "v04": {
+        "title": "Compare scenarios",
+        "text": "Two or three scenarios of the same project, side by side."
       }
     },
     "principles": {
-      "eyebrow": "Principles",
-      "title": "What Squadio doesn't do.",
-      "lead": "It is built to prepare proposals, not to watch anyone.",
-      "items": {
-        "salaries": {
-          "title": "Nobody's salary stored",
-          "text": "Costs are by category, never by person."
-        },
-        "judging": {
-          "title": "No judging people",
-          "text": "It analyses team structure and costs. It never suggests who to remove."
-        },
-        "money": {
-          "title": "No money for the wrong eyes",
-          "text": "Without rate access, the database doesn't send costs or margins."
-        },
-        "availability": {
-          "title": "No promises about availability",
-          "text": "Busyness is today's, based on the projects recorded in Squadio."
-        }
-      }
-    },
-    "roadmap": {
-      "eyebrow": "Roadmap",
-      "title": "Where it stands.",
-      "lead": "Every version ships something you can try. Today: the demo with sample data.",
-      "status": {
-        "available": "Available",
-        "inProgress": "In progress",
-        "later": "Later"
+      "privacy": {
+        "quote": "“The app never stores individual salaries. Costs go by category, and whoever has no access to rates sees no costs.”",
+        "label": "Design principle",
+        "source": "ADR 0005 · Rate access in the database"
       },
-      "versions": {
-        "simulate": {
-          "title": "Simulate",
-          "text": "Drag people and open roles, live cost and margin, undo and redo."
-        },
-        "prepare": {
-          "title": "Prepare",
-          "text": "Your organization with its categories, people and projects."
-        },
-        "compare": {
-          "title": "Compare",
-          "text": "Two or three scenarios side by side, and each person's load week by week."
-        },
-        "share": {
-          "title": "Share",
-          "text": "Revisions that never change and a link so someone else can choose."
-        }
-      }
-    },
-    "points": {
-      "label": "At a glance",
-      "items": {
-        "pricing": "Fixed price and time and materials",
-        "overhead": "Overhead and buffer in every figure",
-        "dates": "Dates per assignment",
-        "keyboard": "Everything works with the keyboard too"
-      }
+      "pending": {
+        "quote": "“If a rate is missing, the figure stays pending. Never zero.”",
+        "label": "Cost model",
+        "source": "docs/domain.md"
+      },
+      "open": "Squadio is an open project: <strong>{count} decisions</strong> documented, tests on every commit.",
+      "read": "Read the decisions"
     },
     "close": {
-      "title": "Stop finding out your margin at month-end.",
-      "lead": "Try it now with a sample project. No account, no real data."
+      "title": "Made for business strategists.\nTry Squadio today.",
+      "tryDemo": "Try the demo",
+      "repository": "See the repository"
     },
     "footer": {
-      "homeLink": "Squadio, home",
-      "tagline": "Teams and margin, in one place.",
       "label": "Footer",
       "product": "Product",
-      "project": "Project",
+      "demo": "Demo",
       "tryDemo": "Try the demo",
-      "code": "Code on GitHub",
-      "decisions": "Decisions (ADRs)",
+      "signIn": "Sign in",
+      "project": "Project",
+      "plan": "Plan",
+      "decisions": "Decisions",
+      "resources": "Resources",
+      "costModel": "Cost model",
+      "glossary": "Glossary",
       "designSystem": "Design system",
-      "note": "squadio · portfolio project · the demo's data is fictional",
+      "code": "Code",
+      "github": "Code on GitHub",
       "language": "Language",
       "languages": {
         "es": "Español",
         "en": "English"
-      },
-      "how": "How it works",
-      "roadmap": "Roadmap"
+      }
     }
   },
   "Dashboard": {
@@ -1529,6 +1520,7 @@
       "result": "Result",
       "categories": "Staff cost by category",
       "hours": "Hours",
+      "hoursValue": "{hours, number} h",
       "people": "People",
       "openRoles": "Open roles by category"
     },

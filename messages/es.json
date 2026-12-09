@@ -5,238 +5,229 @@
   "Landing": {
     "header": {
       "homeLink": "Squadio, inicio",
-      "signIn": "Entrar",
-      "tryDemo": "Probar la demo",
-      "otherLocale": {
-        "short": "EN",
-        "name": "English"
-      },
       "nav": {
         "label": "Principal",
-        "product": "Producto",
-        "how": "Cómo funciona",
-        "principles": "Principios",
-        "roadmap": "Hoja de ruta"
+        "team": "Equipo",
+        "scenarios": "Escenarios",
+        "dates": "Plazos",
+        "access": "Permisos",
+        "changelog": "Novedades",
+        "github": "GitHub"
       },
+      "signIn": "Entrar",
+      "tryDemo": "Probar la demo",
       "menu": {
         "open": "Abrir el menú",
         "close": "Cerrar el menú",
-        "title": "Menú",
-        "language": "Idioma"
+        "title": "Menú"
       }
     },
     "hero": {
-      "title": "Monta el equipo. Mira el margen.",
-      "titleEnd": "Antes de firmar.",
-      "lead": "Squadio es un simulador de staffing para consultoras. Coloca personas y vacantes en el equipo de un proyecto y ve cómo cambian el coste, el margen y la tarifa efectiva con cada movimiento.",
-      "tryDemo": "Probar la demo, sin cuenta",
-      "demoNote": "Datos de ejemplo, todos ficticios. Tus cambios se guardan en una copia solo para ti.",
-      "howItWorks": "Ver cómo funciona",
-      "news": {
-        "label": "Nuevo",
-        "text": "Resultados parciales: si falta un dato, ves qué cifras quedan pendientes"
+      "title": "Toma la decisión correcta antes de firmar",
+      "lead": "Forma tu squad para cada proyecto, compara escenarios y elige con <key>el margen delante</key>.",
+      "new": "Nuevo",
+      "newLink": "Historial de revisiones"
+    },
+    "stack": {
+      "label": "Construido con"
+    },
+    "statement": {
+      "first": "Un simulador de staffing para consultoras.",
+      "second": "Construido para validar equipo y alcance antes de firmar el proyecto."
+    },
+    "figures": {
+      "category": {
+        "title": "Por categoría",
+        "text": "Los costes van por categoría profesional. La app nunca guarda el salario de nadie."
+      },
+      "live": {
+        "title": "Cálculo en vivo",
+        "text": "Un solo motor, puro y probado, calcula cada escenario con cada cambio del equipo."
+      },
+      "margin": {
+        "title": "Margen sobre ingresos",
+        "text": "El margen siempre sobre el precio, redondeado una vez, al final de cada línea."
       }
     },
-    "mock": {
-      "label": "Vista del simulador: el árbol del equipo y la cuenta de resultados, con un margen neto de {amount}, el {percent}, {status, select, green {en objetivo} amber {bajo objetivo} other {en pérdidas}}.",
-      "phoneLabel": "Vista del simulador en el móvil: margen neto de {amount}, el {percent}, {status, select, green {en objetivo} amber {bajo objetivo} other {en pérdidas}}, y el equipo.",
-      "crumbs": "Proyectos › {project} · {client}",
+    "feature": {
+      "tryIt": "Pruébalo en la demo",
+      "list": "Funciones"
+    },
+    "team": {
+      "title": "Monta\ntu squad",
+      "lead": "Arrastra personas del banquillo o abre huecos para los perfiles que aún no tienes. Cada cambio recalcula al momento <key>el coste, el margen y la tarifa efectiva</key>.",
+      "items": {
+        "bench": "Banquillo por categoría",
+        "open": "Huecos por cubrir",
+        "hours": "Dedicación y horas",
+        "undo": "Deshacer y rehacer"
+      }
+    },
+    "scenarios": {
+      "title": "Compara\ny elige",
+      "lead": "Duplica el escenario, cambia el equipo y ponlos lado a lado. <key>Elige con el margen delante</key> y congela cada versión como una revisión única que puedes compartir.",
+      "items": {
+        "three": "Hasta tres escenarios",
+        "revisions": "Revisiones congeladas",
+        "link": "Enlace para revisar",
+        "alternatives": "Alternativas desde una revisión"
+      }
+    },
+    "dates": {
+      "title": "Cambia el plazo,\nmira el margen",
+      "lead": "El cliente pide una semana más al mismo precio. Simula un nuevo escenario y <key>obtén la mejor opción</key>.",
+      "items": {
+        "dates": "Fechas por persona",
+        "load": "Carga semana a semana",
+        "overAllocation": "Aviso de sobreasignación",
+        "recurring": "Gastos recurrentes"
+      }
+    },
+    "access": {
+      "title": "Comparte el equipo,\nno las tarifas",
+      "lead": "Los costes van por categoría, nunca por persona. Quien no tiene acceso a tarifas no ve costes. Y si falta una tarifa, la cifra queda pendiente, <key>nunca a cero</key>.",
+      "items": {
+        "salaries": "Sin salarios individuales",
+        "database": "Tarifas protegidas en la base de datos",
+        "isolated": "Cada organización, aislada",
+        "pending": "Pendiente, nunca a cero"
+      }
+    },
+    "editor": {
+      "label": "Plan A de {project}: margen neto {amount}, {percent}.",
+      "projects": "Proyectos",
       "fixedPrice": "Precio cerrado",
-      "saved": "Guardado",
       "tree": "Árbol",
       "table": "Tabla",
       "bench": "Banquillo",
-      "benchHint": "Ocupación a hoy, según los escenarios elegidos.",
-      "openRole": "Vacante",
+      "benchHint": "Ocupación a hoy",
+      "vacant": "Vacante",
       "seat": "{allocation} % · {hours} h/sem",
-      "dropHere": "Soltar aquí",
-      "reportsTo": "A cargo de {role}",
-      "lineWithPercent": "{line} {percent}",
-      "statusWithTarget": "{status} · {percent}",
-      "scenario": "{scenario} · {project}",
-      "notes": {
-        "drag": "Arrastra desde el banquillo",
-        "recalculated": "Se recalcula en cada cambio",
-        "byCategory": "Coste por categoría, nunca por persona"
-      }
+      "drop": "Soltar aquí",
+      "dropLead": "A cargo de {lead}",
+      "margin": "Margen neto",
+      "statusWithTarget": "{status} · {target}",
+      "staff": "Coste de personal",
+      "overhead": "Overhead {percent}",
+      "buffer": "Buffer {percent}",
+      "total": "Coste total",
+      "revenue": "Ingresos",
+      "rate": "Tarifa efectiva"
     },
-    "problem": {
-      "eyebrow": "El problema",
-      "title": "El margen se decide al montar el equipo. Y se descubre al cerrar el mes.",
-      "lead": "Cada propuesta empieza con una hoja de cálculo: perfiles, tarifas, horas y un precio. Luego el equipo cambia y la hoja no. Cuando ves el desvío, ya no hay margen para corregirlo.",
-      "files": {
-        "v0": "propuesta_v3.xlsx",
-        "v1": "propuesta_v4_FINAL.xlsx",
-        "v2": "propuesta_v4_FINAL (2).xlsx"
+    "activity": {
+      "title": "Actividad · Plan A",
+      "first": {
+        "who": "Laura",
+        "when": "hace 4 min",
+        "text": "El cliente quiere más velocidad en el front. ¿Metemos a alguien?"
       },
-      "pains": {
-        "guesswork": {
-          "title": "Equipos montados a ojo",
-          "text": "Se elige a la gente sin ver qué coste real tiene esa combinación."
-        },
-        "versions": {
-          "title": "Versiones en las que nadie confía",
-          "text": "Tres copias de la misma hoja y ninguna seguridad de cuál es la buena."
-        },
-        "salaries": {
-          "title": "Sueldos a la vista",
-          "text": "Para hacer números, alguien acaba abriendo la hoja con los salarios."
-        }
-      }
-    },
-    "how": {
-      "eyebrow": "Cómo funciona",
-      "title": "Prueba equipos antes de comprometerlos.",
-      "steps": {
-        "build": {
-          "title": "Monta el equipo",
-          "text": "Arrastra personas o vacantes desde el banquillo, o usa «Añadir al equipo». Cada asignación tiene su rol, su dedicación, sus fechas y de quién depende."
-        },
-        "result": {
-          "title": "Mira el resultado al momento",
-          "text": "Coste por categoría, overhead, buffer, ingresos y margen neto se recalculan con cada cambio. Deshacer y rehacer, siempre a mano."
-        },
-        "missing": {
-          "title": "Sabe qué falta",
-          "text": "Si a una categoría le falta el coste o la tarifa, o al proyecto el precio, Squadio calcula todo lo que puede y te dice qué cifras quedan pendientes y por qué. Nunca un cero inventado."
-        },
-        "compare": {
-          "title": "Compara escenarios",
-          "text": "Duplica un escenario, cambia un senior por un junior o alarga una fase, y pon dos o tres versiones lado a lado."
-        }
+      "second": {
+        "who": "Marco",
+        "when": "hace 2 min",
+        "text": "Hay un junior libre en el banquillo. Lo pongo bajo el Tech lead."
       },
-      "soon": "{number} · Próximamente",
-      "visual": {
-        "dropToFill": "Soltar para cubrir la vacante",
-        "undo": "Deshacer",
-        "redo": "Rehacer",
-        "pending": "Coste total y margen quedan pendientes.",
-        "planB": "Plan B",
-        "planC": "Plan C"
-      }
+      "added": "<who>{person}</who> añadido al {allocation} % · el margen pasa de <before>{from}</before> a <after>{to}</after>"
     },
-    "builtFor": {
-      "eyebrow": "Hecho para consultoras",
-      "title": "Pensado para cómo se prepara de verdad una propuesta.",
-      "features": {
-        "salaries": {
-          "title": "Números sin exponer sueldos",
-          "text": "Los costes van por categoría, no por persona. Quien no tiene acceso a tarifas no recibe ni un euro: la base de datos no se los envía."
-        },
-        "pricing": {
-          "title": "Precio cerrado y T&M",
-          "text": "Proyectos a precio cerrado o por tiempo y materiales, con la misma lógica y en la misma herramienta."
-        },
-        "overhead": {
-          "title": "Overhead incluido",
-          "text": "El margen que ves ya descuenta overhead y buffer, con los porcentajes de tu organización o los de cada proyecto."
-        },
-        "dates": {
-          "title": "Fechas por asignación",
-          "text": "Cada persona entra y sale del proyecto cuando le toca, con su dedicación y sus horas efectivas."
-        }
-      }
+    "timeline": {
+      "title": "Calendario",
+      "label": "Calendario de {project}: una semana más, del {end} al {later}, al mismo precio. El margen neto pasa de {from} a {to}.",
+      "vacant": "Hueco",
+      "margin": "Margen neto",
+      "end": "Fin",
+      "price": "Precio",
+      "total": "Coste total"
     },
-    "audience": {
-      "eyebrow": "Para quién",
-      "title": "Una herramienta, tres miradas.",
-      "groups": {
-        "partners": {
-          "title": "Socios y dirección",
-          "text": "Deciden qué equipo se lleva el proyecto y a qué precio, con el margen delante y no al cierre del mes."
-        },
-        "operations": {
-          "title": "Operaciones",
-          "text": "Ven quién está en qué proyecto y cuánto está ocupado hoy, sin pedir a nadie su hoja."
-        },
-        "managers": {
-          "title": "Project managers",
-          "text": "Montan y ajustan su equipo. Sin acceso a tarifas ven roles, horas y fechas, nunca el dinero."
-        }
+    "compare": {
+      "title": "Comparar escenarios",
+      "label": "Plan A: margen neto {marginA}, {percentA}. Plan B: margen neto {marginB}, {percentB}. Elegido: {chosen}.",
+      "planA": "Plan A",
+      "planB": "Plan B",
+      "teamA": "PM al 50 %, Tech lead, Frontend y DevOps al 50 %",
+      "teamB": "Un Junior Developer en lugar del Frontend",
+      "chosen": "Elegido",
+      "margin": "Margen neto",
+      "total": "Coste total",
+      "versusA": "Frente a Plan A"
+    },
+    "accessPanel": {
+      "title": "Coste por categoría",
+      "views": "Qué ve cada uno",
+      "rates": "Con tarifas",
+      "hidden": "Sin tarifas",
+      "missing": "Falta una tarifa",
+      "category": "Categoría",
+      "hours": "Horas",
+      "hoursValue": "{hours, number} h",
+      "cost": "Coste",
+      "hiddenCost": "Oculto",
+      "pending": "Pendiente",
+      "hiddenNote": "Ves el equipo, las horas y las fechas. Los costes y el margen no llegan a tu navegador.",
+      "total": "Coste total",
+      "margin": "Margen neto"
+    },
+    "changelog": {
+      "title": "Novedades",
+      "published": "Publicada",
+      "inProgress": "En curso",
+      "publishedOn": "Publicada el {date}",
+      "soon": "Se publica este mes",
+      "all": "Ver todas",
+      "v07": {
+        "title": "Rediseño completo",
+        "text": "Un solo marco, listas y estados nuevos, y la versión para móvil."
+      },
+      "v06": {
+        "title": "Importar desde CSV",
+        "text": "Una plantilla, una vista previa y una confirmación de todo o nada."
+      },
+      "v05": {
+        "title": "Revisiones y enlaces",
+        "text": "Revisiones que no cambian, un enlace para revisar y alternativas."
+      },
+      "v04": {
+        "title": "Comparar escenarios",
+        "text": "Dos o tres escenarios del mismo proyecto, lado a lado."
       }
     },
     "principles": {
-      "eyebrow": "Principios",
-      "title": "Lo que Squadio no hace.",
-      "lead": "Está pensado para preparar propuestas, no para vigilar a nadie.",
-      "items": {
-        "salaries": {
-          "title": "No guarda salarios de nadie",
-          "text": "Los costes van por categoría, nunca por persona."
-        },
-        "judging": {
-          "title": "No juzga a las personas",
-          "text": "Analiza la estructura del equipo y sus costes. Nunca sugiere a quién quitar."
-        },
-        "money": {
-          "title": "No enseña dinero a quien no debe",
-          "text": "Sin acceso a tarifas, la base de datos no envía costes ni márgenes."
-        },
-        "availability": {
-          "title": "No promete disponibilidad",
-          "text": "La ocupación es la de hoy, según los proyectos registrados en Squadio."
-        }
-      }
-    },
-    "roadmap": {
-      "eyebrow": "Hoja de ruta",
-      "title": "En qué punto está.",
-      "lead": "Cada versión entrega algo que se puede probar. Hoy, la demo con datos de ejemplo.",
-      "status": {
-        "available": "Disponible",
-        "inProgress": "En curso",
-        "later": "Después"
+      "privacy": {
+        "quote": "“La app nunca guarda salarios individuales. Los costes van por categoría, y quien no tiene acceso a tarifas no ve costes.”",
+        "label": "Principio de diseño",
+        "source": "ADR 0005 · Acceso a tarifas en la base de datos"
       },
-      "versions": {
-        "simulate": {
-          "title": "Simular",
-          "text": "Arrastra personas y vacantes, coste y margen en vivo, deshacer y rehacer."
-        },
-        "prepare": {
-          "title": "Preparar",
-          "text": "Tu organización con sus categorías, personas y proyectos."
-        },
-        "compare": {
-          "title": "Comparar",
-          "text": "Dos o tres escenarios lado a lado y la carga de cada persona por semana."
-        },
-        "share": {
-          "title": "Compartir",
-          "text": "Revisiones que no cambian y un enlace para que otra persona elija."
-        }
-      }
-    },
-    "points": {
-      "label": "En pocas palabras",
-      "items": {
-        "pricing": "Precio cerrado y tiempo y materiales",
-        "overhead": "Overhead y buffer en cada cálculo",
-        "dates": "Fechas por asignación",
-        "keyboard": "Todo se hace también con teclado"
-      }
+      "pending": {
+        "quote": "“Si falta una tarifa, la cifra queda pendiente. Nunca a cero.”",
+        "label": "Modelo de costes",
+        "source": "docs/domain.md"
+      },
+      "open": "Squadio es un proyecto abierto: <strong>{count} decisiones</strong> documentadas, tests en cada commit.",
+      "read": "Leer las decisiones"
     },
     "close": {
-      "title": "Deja de descubrir el margen a final de mes.",
-      "lead": "Pruébalo ahora con un proyecto de ejemplo. Sin cuenta y sin datos reales."
+      "title": "Creado para estrategas del negocio.\nPrueba Squadio hoy.",
+      "tryDemo": "Probar la demo",
+      "repository": "Ver repositorio"
     },
     "footer": {
-      "homeLink": "Squadio, inicio",
-      "tagline": "Equipos y margen, en el mismo sitio.",
       "label": "Pie",
       "product": "Producto",
-      "project": "Proyecto",
+      "demo": "Demo",
       "tryDemo": "Probar la demo",
-      "code": "Código en GitHub",
-      "decisions": "Decisiones (ADR)",
+      "signIn": "Entrar",
+      "project": "Proyecto",
+      "plan": "Plan",
+      "decisions": "Decisiones",
+      "resources": "Recursos",
+      "costModel": "Modelo de costes",
+      "glossary": "Glosario",
       "designSystem": "Sistema de diseño",
-      "note": "squadio · proyecto de portfolio · datos de la demo ficticios",
+      "code": "Código",
+      "github": "Código en GitHub",
       "language": "Idioma",
       "languages": {
         "es": "Español",
         "en": "English"
-      },
-      "how": "Cómo funciona",
-      "roadmap": "Hoja de ruta"
+      }
     }
   },
   "Dashboard": {
@@ -1529,6 +1520,7 @@
       "result": "Resultado",
       "categories": "Coste de personal por categoría",
       "hours": "Horas",
+      "hoursValue": "{hours, number} h",
       "people": "Personas",
       "openRoles": "Vacantes por categoría"
     },
