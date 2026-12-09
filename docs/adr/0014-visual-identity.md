@@ -84,3 +84,7 @@ these tokens.
 - **2026-11-30, [ADR 0017's amendment](0017-visual-identity-v07.md#amendments):** text, measures,
   layers and touch targets follow one scale; panels have no shadow; `--input` reaches 3:1 and
   `--status-bad` is the only red.
+- **2026-12-09, the final logo:** the placeholder's three squares give way to the owner's soft
+  S-arrow, drawn in `Logo` in `--brand`, with a drawing hinted to each pixel grid it is shown on
+  (16, 24, and 48 px and up). The tab icon (`src/app/icon.svg`, and `favicon.ico` rendered from it)
+  is the white mark on a `#4E6FF3` rounded square. `--brand` and its pairs do not change.

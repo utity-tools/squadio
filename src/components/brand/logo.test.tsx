@@ -3,24 +3,29 @@ import { describe, expect, it } from "vitest";
 
 import { Logo } from "./logo";
 
-// The placeholder brand (ADR 0014, "Marca (provisional)"): three squares, two filled in --brand
-// and the third outlined in --brand too, as every board draws it, and the word in Plus Jakarta
-// Sans 800 at -0.04em. The logo is decoration: the link around it names it.
+// The final mark (ADR 0014, amended 2026-12-09): the soft S-arrow in --brand, each drawing hinted
+// to the pixel grid it is shown on (16, 24 or 48 px and up), and the word in Plus Jakarta Sans 800 at -0.04em. The logo is decoration: the link around it names it.
 
 describe("Logo", () => {
-  it("draws the three-square mark in the brand tokens, hidden from assistive technology", () => {
+  it("draws the soft S-arrow in --brand, hidden from assistive technology", () => {
     const { container } = render(<Logo />);
 
     const mark = container.querySelector("svg");
     expect(mark).toHaveAttribute("aria-hidden", "true");
-    const squares = [...container.querySelectorAll("rect")];
-    expect(squares).toHaveLength(3);
-    expect(squares.map((square) => square.getAttribute("fill"))).toEqual([
-      "var(--brand)",
-      "var(--brand)",
-      "none",
-    ]);
-    expect(squares[2]).toHaveAttribute("stroke", "var(--brand)");
+    expect(mark).toHaveAttribute("viewBox", "0 0 24 24");
+    const paths = [...container.querySelectorAll("path")];
+    expect(paths).toHaveLength(1);
+    expect(paths[0]).toHaveAttribute("fill", "var(--brand)");
+  });
+
+  it("draws the mark hinted for its size", () => {
+    const small = render(<Logo size={16} />).container.querySelector("svg");
+    const large = render(<Logo size="large" />).container.querySelector("svg");
+
+    expect(small).toHaveAttribute("viewBox", "0 0 16 16");
+    expect(small).toHaveClass("size-4");
+    expect(large).toHaveAttribute("viewBox", "0 0 96 96");
+    expect(large).toHaveClass("size-12");
   });
 
   it("sets the word in the heading face, weight 800, letter-spacing -0.04em", () => {

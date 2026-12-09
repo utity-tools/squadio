@@ -3,30 +3,40 @@ import { cn } from "@/lib/utils";
 type LogoProps = {
   /** The word next to the mark; off, the mark stands alone; "from-sm", only from `sm` up. */
   wordmark?: boolean | "from-sm";
+  /** Which drawing of the mark: each is hinted to its pixel grid; "large" above 48 px. */
+  size?: 16 | 24 | "large";
   className?: string;
 };
 
 /**
- * The placeholder brand (ADR 0014, "Marca (provisional)"), until the final logo arrives: three
- * squares, two filled in --brand and the third outlined in it, as the boards draw it, and
- * "squadio" in the heading face. It is decoration: the link around it gives the name.
+ * The brand's final mark (ADR 0014, amended 2026-12-09): the soft S-arrow, in --brand, in the
+ * drawing hinted for its size, and "squadio" in the heading face. It is decoration: the link
+ * around it gives the name.
  */
-export function Logo({ wordmark = true, className }: LogoProps) {
+const MARKS = {
+  16: {
+    viewBox: "0 0 16 16",
+    size: "size-4",
+    d: "M0 5.482C0 5.187 0.167 4.917 0.431 4.784L7.651 1.174C7.871 1.065 8.129 1.065 8.349 1.174L15.569 4.784C15.833 4.917 16 5.187 16 5.482L16 6.299C16 6.621 15.661 6.83 15.373 6.686L8.228 3.114C8.084 3.042 7.916 3.042 7.772 3.114L3.282 5.359C3.109 5.445 3 5.622 3 5.815L3 7.042C3 7.252 3.222 7.389 3.41 7.295L7.651 5.174C7.871 5.065 8.129 5.065 8.349 5.174L15.569 8.784C15.833 8.917 16 9.187 16 9.482L16 14.299C16 14.621 15.661 14.83 15.373 14.686L8.228 11.114C8.084 11.042 7.916 11.042 7.772 11.114L0.627 14.686C0.339 14.83 0 14.621 0 14.299L0 13.482C0 13.187 0.167 12.917 0.431 12.784L7.651 9.174C7.871 9.065 8.129 9.065 8.349 9.174L12.59 11.295C12.778 11.389 13 11.252 13 11.042L13 9.815C13 9.622 12.891 9.445 12.718 9.359L8.228 7.114C8.084 7.042 7.916 7.042 7.772 7.114L0.627 10.686C0.339 10.83 0 10.621 0 10.299Z",
+  },
+  24: {
+    viewBox: "0 0 24 24",
+    size: "size-6",
+    d: "M2 7.723C2 7.28 2.25 6.875 2.647 6.677L11.477 2.262C11.806 2.097 12.194 2.097 12.523 2.262L21.353 6.677C21.75 6.875 22 7.28 22 7.723L22 9.948C22 10.431 21.491 10.746 21.059 10.53L12.342 6.171C12.127 6.063 11.873 6.063 11.658 6.171L6.423 8.789C6.164 8.918 6 9.183 6 9.473L6 10.312C6 10.628 6.332 10.834 6.615 10.692L11.477 8.262C11.806 8.097 12.194 8.097 12.523 8.262L21.353 12.677C21.75 12.875 22 13.28 22 13.723L22 21.948C22 22.431 21.491 22.746 21.059 22.53L12.342 18.171C12.127 18.063 11.873 18.063 11.658 18.171L2.941 22.53C2.509 22.746 2 22.431 2 21.948L2 19.723C2 19.28 2.25 18.875 2.647 18.677L11.477 14.262C11.806 14.097 12.194 14.097 12.523 14.262L17.385 16.692C17.668 16.834 18 16.628 18 16.312L18 15.473C18 15.183 17.836 14.918 17.577 14.789L12.342 12.171C12.127 12.063 11.873 12.063 11.658 12.171L2.941 16.53C2.509 16.746 2 16.431 2 15.948Z",
+  },
+  large: {
+    viewBox: "0 0 96 96",
+    size: "size-12",
+    d: "M8 25.892C8 24.12 9.002 22.499 10.587 21.706L45.907 4.046C47.225 3.388 48.775 3.388 50.093 4.046L85.413 21.706C86.998 22.499 88 24.12 88 25.892L88 36.793C88 38.726 85.966 39.983 84.237 39.119L49.368 21.684C48.507 21.253 47.493 21.253 46.632 21.684L25.692 32.154C24.655 32.673 24 33.732 24 34.891L24 38.249C24 39.513 25.33 40.335 26.46 39.77L45.907 30.046C47.225 29.388 48.775 29.388 50.093 30.046L85.413 47.706C86.998 48.499 88 50.12 88 51.892L88 88.793C88 90.726 85.966 91.983 84.237 91.119L49.368 73.684C48.507 73.253 47.493 73.253 46.632 73.684L11.763 91.119C10.034 91.983 8 90.726 8 88.793L8 77.892C8 76.12 9.002 74.499 10.587 73.706L45.907 56.046C47.225 55.388 48.775 55.388 50.093 56.046L69.54 65.77C70.67 66.335 72 65.513 72 64.249L72 60.891C72 59.732 71.345 58.673 70.308 58.154L49.368 47.684C48.507 47.253 47.493 47.253 46.632 47.684L11.763 65.119C10.034 65.983 8 64.726 8 62.793Z",
+  },
+} as const;
+
+export function Logo({ wordmark = true, size = 24, className }: LogoProps) {
+  const mark = MARKS[size];
   return (
     <span className={cn("inline-flex items-center gap-2 text-foreground", className)}>
-      <svg aria-hidden="true" viewBox="0 0 168 168" className="size-6 shrink-0">
-        <rect x="44" y="0" width="80" height="80" rx="24" fill="var(--brand)" />
-        <rect x="0" y="88" width="80" height="80" rx="24" fill="var(--brand)" />
-        <rect
-          x="93"
-          y="93"
-          width="70"
-          height="70"
-          rx="19"
-          fill="none"
-          stroke="var(--brand)"
-          strokeWidth="10"
-        />
+      <svg aria-hidden="true" viewBox={mark.viewBox} className={cn(mark.size, "shrink-0")}>
+        <path fill="var(--brand)" d={mark.d} />
       </svg>
       {wordmark && (
         <span
