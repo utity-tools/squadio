@@ -20,7 +20,7 @@ function tokens(selector: string): Record<string, string> {
   );
 }
 
-const themes = { light: tokens(":root"), dark: tokens(':root[data-theme="dark"]') };
+const themes = { light: tokens(":root"), dark: tokens('[data-theme="dark"]') };
 
 const statuses = ["status-ok", "status-warn", "status-bad"];
 const surfaces = ["background", "card"];

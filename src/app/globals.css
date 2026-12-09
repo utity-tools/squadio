@@ -89,7 +89,9 @@
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-:root[data-theme="dark"] {
+/* The dark theme, on <html>, or on a part of the page that is always dark: the landing (ADR 0018). */
+:root[data-theme="dark"],
+[data-theme="dark"] {
   color-scheme: dark;
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
@@ -140,10 +142,36 @@
   --highlight: inset 0 1px 0 0 oklch(1 0 0 / 6%);
 }
 
+/*
+ * The landing's stage (ADR 0018), always dark: a near-black floor, a lifted surface, four greys of
+ * text (each 4.5:1 on both but "unlit", the statement's words not yet lit) and the spark, the
+ * brand's periwinkle running to violet and a pale pink. landing-tokens.test.ts checks the pairs.
+ */
+@theme {
+  --color-stage: oklch(0.139 0.003 246.3);
+  --color-stage-raised: oklch(0.172 0.003 248);
+  --color-stage-ink: oklch(0.978 0.001 197.1);
+  --color-stage-body: oklch(0.874 0.015 260.7);
+  --color-stage-muted: oklch(0.649 0.015 262.4);
+  --color-stage-faint: oklch(0.598 0.014 259.8);
+  --color-stage-unlit: oklch(0.375 0.011 264.4);
+  --color-stage-pill: oklch(0.922 0.001 286.4);
+  --color-stage-floor: oklch(0.689 0.016 264.5);
+  --color-spark-from: oklch(0.68 0.169 274.7);
+  --color-spark-via: oklch(0.709 0.159 293.5);
+  --color-spark-to: oklch(0.833 0.132 321.4);
+  --color-spark-tint: oklch(0.811 0.101 293.6);
+  --color-principle-from: oklch(0.923 0.037 277.3);
+  --color-principle-via: oklch(0.936 0.029 298.9);
+  --color-principle-to: oklch(0.957 0.017 308.3);
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-plus-jakarta-sans);
+  /* The landing's face (ADR 0018), loaded by its page only, at weight 510. */
+  --font-landing: var(--font-inter);
   /* The type scale (v0.7 system): seven roles and no other size, none under 12 px. Geist but for headings. */
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.34;
@@ -278,6 +306,13 @@
 
   body {
     @apply bg-background font-sans text-foreground;
+  }
+
+  /* Behind the landing, always dark (ADR 0018), the page and its overscroll are its stage too. */
+  :root:has([data-landing]),
+  :root:has([data-landing]) body {
+    color-scheme: dark;
+    background-color: var(--color-stage);
   }
 
   /* Headings in Plus Jakarta Sans (ADR 0014), a touch tighter; their classes set size and weight. */
