@@ -497,7 +497,9 @@ on a scenario only once.
 
 The demo seed keeps the guide case's fixed 2027 dates, so its figures here, in the README, in the
 tests and on the landing, which costs Plan A from the same data (`src/lib/demo/guide-case.ts`), never
-change. Its two ongoing projects, whose chosen scenarios give the bench its occupancy,
+change. The landing's scenes cost changes to Plan A the same way (`costGuideVariant`): one more week
+at the same price, a junior added under the tech lead, and Plan B, a junior instead of the frontend
+developer. Its two ongoing projects, whose chosen scenarios give the bench its occupancy,
 are anchored instead to the day the seed runs, in `Europe/Madrid`:
 
 - **Delivery plan:** from the first working day of the month 8 months back to the last working day

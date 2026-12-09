@@ -19,7 +19,7 @@ function tokens(selector: string): Record<string, string> {
 }
 
 const light = tokens(":root");
-const dark = { ...light, ...tokens(':root[data-theme="dark"]') };
+const dark = { ...light, ...tokens('[data-theme="dark"]') };
 
 /** The value a declaration of globals.css gives a token. */
 const declared = (name: string) => new RegExp(`--${name}:\\s*([^;]+);`).exec(css)?.[1];
