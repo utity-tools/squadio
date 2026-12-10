@@ -21,4 +21,4 @@ export const releaseStatus = ({ published }: Pick<Release, "published">) =>
   published === null ? "inProgress" : "published";
 
 /** The decisions in docs/adr, which the principles count; a test keeps it in step. */
-export const DOCUMENTED_DECISIONS = 18;
+export const DOCUMENTED_DECISIONS = 19;

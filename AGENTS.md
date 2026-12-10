@@ -80,6 +80,8 @@ of a pull request on a runner of its own.
 ### Code
 
 - Server Components by default; `"use client"` only for interactivity.
+- Mobile first: base styles are the phone's, and a component lays itself out by its own width with
+  `@container`, never by hiding a copy at one screen width ([ADR 0019](docs/adr/0019-mobile-first-and-container-queries.md)).
 - Mutations go through Server Actions; validate every input with Zod. No `any`.
 - Read env vars only from `@/env` (server) or `@/env.client` (client); ESLint enforces it.
 - Business logic lives in `src/lib/<domain>`: small, pure, unit-tested. Not in components, routes
