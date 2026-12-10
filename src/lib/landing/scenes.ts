@@ -1,17 +1,15 @@
-import { isDetermined } from "@/lib/costing/calculate-scenario";
 import {
   GUIDE_PROJECT,
   GUIDE_SEAT,
   type GuideMember,
   type GuideResult,
   costGuideCase,
-  costGuideCaseWithoutRate,
   costGuideVariant,
   demoCategoryName,
   guideBench,
 } from "@/lib/demo/guide-case";
 
-// The figures the landing's product panels draw: the demo's Plan A and the changes each scene
+// The figures the landing draws and its pictures were rendered with: the demo's Plan A and the changes each scene
 // makes to it, costed by the engine on the server and handed to the client as plain numbers.
 
 /** A result's lines as a panel draws them, in cents and basis points. */
@@ -40,11 +38,8 @@ export type LandingScenes = {
   week: { start: string; end: string; later: string; figures: SceneFigures };
   /** The compare scene: Plan B swaps the frontend developer for a junior. */
   planB: SceneFigures;
-  /** The plan with the larger net margin, which the compare scene marks as chosen. */
-  chosen: "planA" | "planB";
-  /** The access scene: Plan A's cost by category, with every rate and without DevOps's. */
-  byCategory: { name: string; hours: number; cost: number; costWithoutRate: number | null }[];
-  withoutRate: { total: number | null; margin: number | null };
+  /** Plan A's hours and cost by category: one seat each, as the share scene lists them. */
+  byCategory: { name: string; hours: number; cost: number }[];
   settings: { overheadBasisPoints: number; bufferBasisPoints: number; targetBasisPoints: number };
 };
 
@@ -66,10 +61,6 @@ function figures(result: GuideResult): SceneFigures {
   };
 }
 
-/** An amount of a partial result, or null where it is pending. */
-const amount = <T>(line: T | Parameters<typeof isDetermined>[0]): number | null =>
-  isDetermined(line) && typeof line === "number" ? line : null;
-
 export function landingScenes(): LandingScenes {
   const { team, result, settings } = costGuideCase();
   const bench = guideBench([
@@ -79,7 +70,6 @@ export function landingScenes(): LandingScenes {
   ]);
   const person = bench[0]?.people[0];
   if (!person) throw new Error("The demo's bench has no junior");
-  const partial = costGuideCaseWithoutRate("devops");
   const planA = figures(result);
   const planB = figures(
     costGuideVariant({
@@ -110,16 +100,11 @@ export function landingScenes(): LandingScenes {
       figures: figures(costGuideVariant({ endDate: LATER_END })),
     },
     planB,
-    chosen: planB.margin > planA.margin ? "planB" : "planA",
     byCategory: result.staffCostByCategory.map(({ categoryId, effectiveHours, costCents }) => ({
       name: demoCategoryName(categoryId),
       hours: effectiveHours,
       cost: costCents,
-      costWithoutRate: amount(
-        partial.staffCostByCategory.find((c) => c.categoryId === categoryId)?.costCents ?? null,
-      ),
     })),
-    withoutRate: { total: amount(partial.totalCostCents), margin: amount(partial.netMarginCents) },
     settings: {
       overheadBasisPoints: settings.overheadBasisPoints,
       bufferBasisPoints: settings.bufferBasisPoints,

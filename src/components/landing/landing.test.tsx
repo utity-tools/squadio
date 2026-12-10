@@ -96,6 +96,49 @@ describe("Landing", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a plate of the product in each feature, named with the figures it shows", () => {
+    renderWithIntl(<Landing />);
+
+    for (const [section, plate, name] of [
+      [
+        "Monta tu squad",
+        "squad",
+        /^Equipo de Customer portal: .* margen neto sigue en 63\.356\s€, 31,7\s%\.$/,
+      ],
+      [
+        "Compara y elige",
+        "compare",
+        /^Plan A: margen neto 63\.356\s€, 31,7\s%\. Plan B: margen neto 76\.078\s€, 38\s%\. Plan C: margen neto 38\.514\s€, 19,3\s%\. Elegido: Plan B\.$/,
+      ],
+      [
+        "Cambia el plazo, mira el margen",
+        "dates",
+        /^Calendario de Customer portal: una semana más, del 29 sept al 6 oct, al mismo precio\. El margen neto pasa de 31,7\s% a 58\.103\s€, 29,1\s%\.$/,
+      ],
+      ["Comparte el equipo, no las tarifas", "share", /^Equipo de Customer portal sin acceso/],
+    ] as const) {
+      const image = within(screen.getByRole("region", { name: section })).getByRole("img", {
+        name,
+      });
+      expect(decodeURIComponent(image.getAttribute("src") ?? "")).toContain(
+        `/landing/${plate}-v1.es.png`,
+      );
+      expect(image).toHaveAttribute("loading", "lazy");
+    }
+  });
+
+  it("shows the plates in English on /en", () => {
+    renderWithIntl(<Landing />, { locale: "en" });
+
+    const plate = within(screen.getByRole("region", { name: "Compare and choose" })).getByRole(
+      "img",
+      { name: /Chosen: Plan B\.$/ },
+    );
+    expect(decodeURIComponent(plate.getAttribute("src") ?? "")).toContain(
+      "/landing/compare-v1.en.png",
+    );
+  });
+
   it("keys a lead's words in the spark, inside its sentence", () => {
     renderWithIntl(<Landing />);
 

@@ -10,7 +10,7 @@ import { LandingFigures } from "./landing-figures";
 import { LandingFooter } from "./landing-footer";
 import { LandingHeader } from "./landing-header";
 import { LandingHero } from "./landing-hero";
-import { AccessPanel, ComparePanel, TeamPanel, TimelinePanel } from "./landing-panels";
+import { LandingPlate } from "./landing-plate";
 import { LandingPrinciples } from "./landing-principles";
 import { LandingStack } from "./landing-stack";
 import { LandingStatement } from "./landing-statement";
@@ -84,16 +84,16 @@ export function Landing() {
         <LandingStatement />
         <LandingFigures />
         <LandingFeature id="equipo" {...features.team}>
-          <TeamPanel scenes={scenes} />
+          <LandingPlate name="squad" project={scenes.project.name} />
         </LandingFeature>
         <LandingFeature id="escenarios" {...features.scenarios}>
-          <ComparePanel scenes={scenes} />
+          <LandingPlate name="compare" project={scenes.project.name} />
         </LandingFeature>
         <LandingFeature id="plazos" {...features.dates}>
-          <TimelinePanel scenes={scenes} />
+          <LandingPlate name="dates" project={scenes.project.name} />
         </LandingFeature>
         <LandingFeature id="permisos" {...features.access}>
-          <AccessPanel scenes={scenes} />
+          <LandingPlate name="share" project={scenes.project.name} />
         </LandingFeature>
         <LandingChangelog />
         <LandingPrinciples />

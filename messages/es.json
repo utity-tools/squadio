@@ -114,57 +114,6 @@
       "revenue": "Ingresos",
       "rate": "Tarifa efectiva"
     },
-    "activity": {
-      "title": "Actividad · Plan A",
-      "first": {
-        "who": "Laura",
-        "when": "hace 4 min",
-        "text": "El cliente quiere más velocidad en el front. ¿Metemos a alguien?"
-      },
-      "second": {
-        "who": "Marco",
-        "when": "hace 2 min",
-        "text": "Hay un junior libre en el banquillo. Lo pongo bajo el Tech lead."
-      },
-      "added": "<who>{person}</who> añadido al {allocation} % · el margen pasa de <before>{from}</before> a <after>{to}</after>"
-    },
-    "timeline": {
-      "title": "Calendario",
-      "label": "Calendario de {project}: una semana más, del {end} al {later}, al mismo precio. El margen neto pasa de {from} a {to}.",
-      "vacant": "Hueco",
-      "margin": "Margen neto",
-      "end": "Fin",
-      "price": "Precio",
-      "total": "Coste total"
-    },
-    "compare": {
-      "title": "Comparar escenarios",
-      "label": "Plan A: margen neto {marginA}, {percentA}. Plan B: margen neto {marginB}, {percentB}. Elegido: {chosen}.",
-      "planA": "Plan A",
-      "planB": "Plan B",
-      "teamA": "PM al 50 %, Tech lead, Frontend y DevOps al 50 %",
-      "teamB": "Un Junior Developer en lugar del Frontend",
-      "chosen": "Elegido",
-      "margin": "Margen neto",
-      "total": "Coste total",
-      "versusA": "Frente a Plan A"
-    },
-    "accessPanel": {
-      "title": "Coste por categoría",
-      "views": "Qué ve cada uno",
-      "rates": "Con tarifas",
-      "hidden": "Sin tarifas",
-      "missing": "Falta una tarifa",
-      "category": "Categoría",
-      "hours": "Horas",
-      "hoursValue": "{hours, number} h",
-      "cost": "Coste",
-      "hiddenCost": "Oculto",
-      "pending": "Pendiente",
-      "hiddenNote": "Ves el equipo, las horas y las fechas. Los costes y el margen no llegan a tu navegador.",
-      "total": "Coste total",
-      "margin": "Margen neto"
-    },
     "changelog": {
       "title": "Novedades",
       "published": "Publicada",
@@ -228,6 +177,15 @@
         "es": "Español",
         "en": "English"
       }
+    },
+    "plates": {
+      "squad": "Equipo de {project}: una persona del banquillo cubre el hueco de DevOps. Los costes van por categoría, así que el margen neto sigue en {amount}, {percent}.",
+      "compare": "Plan A: margen neto {marginA}, {percentA}. Plan B: margen neto {marginB}, {percentB}. Plan C: margen neto {marginC}, {percentC}. Elegido: {chosen}.",
+      "dates": "Calendario de {project}: una semana más, del {end} al {later}, al mismo precio. El margen neto pasa de {from} a {amount}, {percent}.",
+      "share": "Equipo de {project} sin acceso a tarifas: personas, roles y horas, sin costes ni márgenes.",
+      "planA": "Plan A",
+      "planB": "Plan B",
+      "planC": "Plan C"
     }
   },
   "Dashboard": {

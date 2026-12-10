@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import type { LandingScenes } from "@/lib/landing/scenes";
 import { cn } from "@/lib/utils";
 
+import { LandingEditor } from "./landing-editor";
 import { WRAP } from "./landing-links";
-import { HeroFrame } from "./landing-panels";
 import { Key, SparkLead } from "./spark";
 
 /**
@@ -47,7 +47,14 @@ export function LandingHero({ scenes }: { scenes: LandingScenes }) {
           className="pointer-events-none absolute inset-x-2 top-[12%] bottom-0 rounded-b-[1rem] bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,color-mix(in_oklab,var(--color-stage-floor)_55%,transparent),color-mix(in_oklab,var(--color-stage-floor)_14%,transparent)_50%,transparent_80%),linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--color-stage-floor)_8%,transparent))]"
         />
         <div className={cn(WRAP, "relative max-w-[92rem] pb-[clamp(4rem,2rem+5vw,7rem)] lg:px-6")}>
-          <HeroFrame scenes={scenes} />
+          <div className="rounded-2xl border border-white/8 bg-stage-raised p-2 shadow-[0_2.5rem_6rem_-1rem_rgb(0_0_0/80%)]">
+            <LandingEditor
+              scenes={scenes}
+              figures={scenes.planA}
+              assemble
+              className="rounded-lg border-white/8"
+            />
+          </div>
         </div>
       </div>
     </section>
