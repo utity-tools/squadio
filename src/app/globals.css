@@ -143,6 +143,16 @@
 }
 
 /*
+ * Behind the landing and the sign-in page, always dark (ADR 0018), the page and its overscroll are
+ * their stage too. Outside any layer, as :root's own color-scheme is, or that one would win.
+ */
+:root:has([data-landing], [data-stage]),
+:root:has([data-landing], [data-stage]) body {
+  color-scheme: dark;
+  background-color: var(--color-stage);
+}
+
+/*
  * The landing's stage (ADR 0018), always dark: a near-black floor, a lifted surface, four greys of
  * text (each 4.5:1 on both but "unlit", the statement's words not yet lit) and the spark, the
  * brand's periwinkle running to violet and a pale pink. landing-tokens.test.ts checks the pairs.
@@ -306,14 +316,6 @@
 
   body {
     @apply bg-background font-sans text-foreground;
-  }
-
-  /* Behind the landing and the sign-in page, always dark (ADR 0018), the page and its overscroll
-     are their stage too. */
-  :root:has([data-landing], [data-stage]),
-  :root:has([data-landing], [data-stage]) body {
-    color-scheme: dark;
-    background-color: var(--color-stage);
   }
 
   /* Headings in Plus Jakarta Sans (ADR 0014), a touch tighter; their classes set size and weight. */

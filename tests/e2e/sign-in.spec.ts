@@ -82,6 +82,8 @@ for (const { path, title, lead } of [
     await page.goto(path);
 
     await expect(page.locator("[data-theme=dark]").first()).toBeVisible();
+    // Behind the frame, the page and its overscroll are dark too, scrollbars included.
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
     const main = page.getByRole("main");
     await expect(main.getByText(title)).toBeVisible();
     await expect(main.getByText(lead)).toBeVisible();
