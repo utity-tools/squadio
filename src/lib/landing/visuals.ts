@@ -101,7 +101,9 @@ export function shownBy(scenes: LandingScenes): Rendered {
   };
 }
 
-export type PlateName = "squad" | "compare" | "dates" | "share";
+/** The feature plates, in the page's order. */
+export const PLATE_NAMES = ["squad", "compare", "dates", "share"] as const;
+export type PlateName = (typeof PLATE_NAMES)[number];
 
 /** A plate's file in public/landing, in the page's language; its name changes with each render. */
 export const plateSrc = (name: PlateName, locale: string) =>
