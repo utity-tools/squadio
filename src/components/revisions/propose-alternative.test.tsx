@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -94,8 +94,9 @@ describe("ProposeAlternative", () => {
     await user.click(within(dialog).getByRole("button", { name: "Proponer alternativa" }));
     expect(send).toHaveBeenCalledWith({ revisionId: REVISION, locale: "es" });
     expect(push).toHaveBeenCalledWith(`/scenarios/${ALTERNATIVE}`);
-    // Closed with the move: going back to the revision does not find it open.
-    expect(screen.queryByRole("dialog")).toBeNull();
+    // Closed with the move: going back to the revision does not find it open. It closes in the
+    // move's transition, which React may commit a moment after the click.
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("cancelled, sends nothing and gives the focus back to the button", async () => {
