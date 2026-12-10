@@ -74,3 +74,29 @@ the footer.
 - `globals.css` gains the stage's tokens; a component that needs a new grey adds a token and its
   contrast check, not a literal.
 - Copy changes go through the `Landing` messages in Spanish and English.
+
+## Amendments
+
+- **2026-12-10: the sign-in page over a background film.** The owner approved «Rol cubierto», a
+  9.5-second film of the scenario editor: a collaborator drags Sara Molina from the bench onto the
+  open DevOps role and the decision turns from «Falta cubrir 1 vacante» to «Listo para elegir». The
+  sign-in page now plays it behind its card, as decoration that goes with the page and never
+  competes with it, and the landing may use it later.
+  - **Dark only, like the landing.** The sign-in page sets `data-theme="dark"` on its root; the
+    brand's words sit in the film's empty top left, the card floats on the right in glass
+    (`StandaloneCard surface="glass"`), clear of the film's gesture and decision box.
+  - **Static files in `public/film`.** Next.js serves `public/` as it is, outside the locale proxy.
+    Each cut gets new names (`rol-cubierto-v2.*`), so `next.config.ts` caches them for a year as
+    immutable.
+  - **AV1 first, H.264 second.** AV1 is 0.57 MB; the 1.7 MB H.264 fallback is kept because Safari
+    plays AV1 only with a hardware decoder (Apple M3, iPhone 15 Pro and later). A browser fetches
+    only the first source it can play.
+  - **Once, then still.** `BackgroundFilm` plays muted and inline, without controls or loop, and
+    holds on its last frame. The first frame shows while it loads and the film fades in over one
+    second once it plays, so a blocked autoplay keeps the poster. A visitor who asks for reduced
+    motion gets the last frame and no video. A phone (under 48 rem) gets neither film nor poster:
+    the video is never in the server's HTML, and the poster's `<picture>` gives a phone a
+    transparent pixel.
+  - **The posters are plain images.** They must match the film's pixels at the fade-in, so they are
+    not re-encoded by the image optimizer, and a `<picture>` chooses between them before any script
+    runs.
