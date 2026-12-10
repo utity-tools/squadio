@@ -26,7 +26,8 @@
       "title": "Make the right call before you sign",
       "lead": "Build your squad for each project, compare scenarios and choose with <key>the margin in front of you</key>.",
       "new": "New",
-      "newLink": "Revision history"
+      "newLink": "Revision history",
+      "film": "Plan A of {project}: net margin {amount}, {percent}."
     },
     "stack": {
       "label": "Built with"
@@ -92,27 +93,6 @@
         "isolated": "Each organization, isolated",
         "pending": "Pending, never zero"
       }
-    },
-    "editor": {
-      "label": "Plan A of {project}: net margin {amount}, {percent}.",
-      "projects": "Projects",
-      "fixedPrice": "Fixed price",
-      "tree": "Tree",
-      "table": "Table",
-      "bench": "Bench",
-      "benchHint": "Occupancy today",
-      "vacant": "Vacant",
-      "seat": "{allocation} % · {hours} h/wk",
-      "drop": "Drop here",
-      "dropLead": "Reports to {lead}",
-      "margin": "Net margin",
-      "statusWithTarget": "{status} · {target}",
-      "staff": "Staff cost",
-      "overhead": "Overhead {percent}",
-      "buffer": "Buffer {percent}",
-      "total": "Total cost",
-      "revenue": "Revenue",
-      "rate": "Effective rate"
     },
     "changelog": {
       "title": "Changelog",

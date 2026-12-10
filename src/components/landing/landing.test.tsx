@@ -86,19 +86,19 @@ describe("Landing", () => {
     }
   });
 
-  it("draws Plan A under the hero twice: the film for a desktop, the editor for a phone", () => {
+  it("sets the hero over the film of Plan A, on every screen", () => {
     renderWithIntl(<Landing />);
     const hero = within(
       screen.getByRole("region", { name: "Toma la decisión correcta antes de firmar" }),
     );
 
-    const [film, editor] = hero.getAllByRole("img", {
+    const film = hero.getByRole("img", {
       name: /^Plan A de Customer portal: margen neto 63\.356\s€, 31,7\s%\.$/,
     });
-    expect(film).toHaveClass("hidden", "md:block");
-    expect(editor?.closest(".md\\:hidden")).not.toBeNull();
+    // A phone gets the film too: no source hands it an empty frame.
+    expect(film.querySelector("source[media='(max-width: 47.999rem)']")).toBeNull();
     // With reduced motion, the film's last frame, in the page's language.
-    expect(film?.querySelector("source[media='(prefers-reduced-motion: reduce)']")).toHaveAttribute(
+    expect(film.querySelector("source[media='(prefers-reduced-motion: reduce)']")).toHaveAttribute(
       "srcset",
       "/film/live-figures-v1.es-last.jpg",
     );

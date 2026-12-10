@@ -26,7 +26,8 @@
       "title": "Toma la decisión correcta antes de firmar",
       "lead": "Forma tu squad para cada proyecto, compara escenarios y elige con <key>el margen delante</key>.",
       "new": "Nuevo",
-      "newLink": "Historial de revisiones"
+      "newLink": "Historial de revisiones",
+      "film": "Plan A de {project}: margen neto {amount}, {percent}."
     },
     "stack": {
       "label": "Construido con"
@@ -92,27 +93,6 @@
         "isolated": "Cada organización, aislada",
         "pending": "Pendiente, nunca a cero"
       }
-    },
-    "editor": {
-      "label": "Plan A de {project}: margen neto {amount}, {percent}.",
-      "projects": "Proyectos",
-      "fixedPrice": "Precio cerrado",
-      "tree": "Árbol",
-      "table": "Tabla",
-      "bench": "Banquillo",
-      "benchHint": "Ocupación a hoy",
-      "vacant": "Vacante",
-      "seat": "{allocation} % · {hours} h/sem",
-      "drop": "Soltar aquí",
-      "dropLead": "A cargo de {lead}",
-      "margin": "Margen neto",
-      "statusWithTarget": "{status} · {target}",
-      "staff": "Coste de personal",
-      "overhead": "Overhead {percent}",
-      "buffer": "Buffer {percent}",
-      "total": "Coste total",
-      "revenue": "Ingresos",
-      "rate": "Tarifa efectiva"
     },
     "changelog": {
       "title": "Novedades",

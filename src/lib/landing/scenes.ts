@@ -1,18 +1,16 @@
 import {
   GUIDE_PROJECT,
   GUIDE_SEAT,
-  type GuideMember,
   type GuideResult,
   costGuideCase,
   costGuideVariant,
   demoCategoryName,
-  guideBench,
 } from "@/lib/demo/guide-case";
 
-// The figures the landing draws and its pictures were rendered with: the demo's Plan A and the changes each scene
-// makes to it, costed by the engine on the server and handed to the client as plain numbers.
+// The figures the landing's pictures were rendered with: the demo's Plan A and the changes each
+// scene makes to it, costed by the engine (docs/domain.md).
 
-/** A result's lines as a panel draws them, in cents and basis points. */
+/** A result's lines as a picture shows them, in cents and basis points. */
 export type SceneFigures = {
   staff: number;
   cloud: number;
@@ -28,11 +26,8 @@ export type SceneFigures = {
 
 export type LandingScenes = {
   project: { name: string; client: string };
-  team: GuideMember[];
-  bench: { category: string; people: string[] }[];
-  /** The person the team scene adds from the bench, and the seat it fills. */
-  added: { person: string; role: string; lead: string; allocation: number; weeklyHours: number };
   planA: SceneFigures;
+  /** Plan C: Plan A plus a junior at 100 % under the tech lead. */
   withJunior: SceneFigures;
   /** The dates scene: the same team and price, one week longer. */
   week: { start: string; end: string; later: string; figures: SceneFigures };
@@ -40,7 +35,6 @@ export type LandingScenes = {
   planB: SceneFigures;
   /** Plan A's hours and cost by category: one seat each, as the share scene lists them. */
   byCategory: { name: string; hours: number; cost: number }[];
-  settings: { overheadBasisPoints: number; bufferBasisPoints: number; targetBasisPoints: number };
 };
 
 /** The extra week the dates scene asks for. */
@@ -62,14 +56,7 @@ function figures(result: GuideResult): SceneFigures {
 }
 
 export function landingScenes(): LandingScenes {
-  const { team, result, settings } = costGuideCase();
-  const bench = guideBench([
-    ["junior", 2],
-    ["devops", 1],
-    ["senior", 1],
-  ]);
-  const person = bench[0]?.people[0];
-  if (!person) throw new Error("The demo's bench has no junior");
+  const { result } = costGuideCase();
   const planA = figures(result);
   const planB = figures(
     costGuideVariant({
@@ -80,15 +67,6 @@ export function landingScenes(): LandingScenes {
 
   return {
     project: GUIDE_PROJECT,
-    team,
-    bench,
-    added: {
-      person,
-      role: "Junior developer",
-      lead: "Tech lead",
-      allocation: 100,
-      weeklyHours: GUIDE_SEAT.weeklyHours,
-    },
     planA,
     withJunior: figures(
       costGuideVariant({ extra: [{ category: "junior", allocation: 100, reportsTo: "senior" }] }),
@@ -105,19 +83,5 @@ export function landingScenes(): LandingScenes {
       hours: effectiveHours,
       cost: costCents,
     })),
-    settings: {
-      overheadBasisPoints: settings.overheadBasisPoints,
-      bufferBasisPoints: settings.bufferBasisPoints,
-      targetBasisPoints: settings.targetMarginBasisPoints,
-    },
   };
 }
-
-/** What the editor draws of the scenes: only this reaches the browser. */
-export type EditorScenes = Pick<LandingScenes, "project" | "team" | "bench" | "settings"> & {
-  added: Pick<LandingScenes["added"], "lead">;
-};
-
-/** The editor's part of the scenes, picked on the server before it goes to the client. */
-export const editorScenes = ({ project, team, bench, settings, added }: LandingScenes) =>
-  ({ project, team, bench, settings, added: { lead: added.lead } }) satisfies EditorScenes;
