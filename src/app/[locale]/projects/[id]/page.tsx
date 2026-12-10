@@ -9,10 +9,10 @@ import { CategoryCosts } from "@/components/projects/category-costs";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { NewScenarioButton } from "@/components/projects/new-scenario-button";
 import { ProjectActivity } from "@/components/projects/project-activity";
-import { ProjectHeader } from "@/components/projects/project-page";
+import { ProjectDetails } from "@/components/projects/project-page";
 import { ProjectScenarios } from "@/components/projects/project-scenarios";
 import { AppPage } from "@/components/shell/app-page";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
+import { PageBar } from "@/components/shell/page-bar";
 import { loadCategoryCosts } from "@/db/categories";
 import { db } from "@/db/client";
 import { copyProjectLink } from "@/db/copy-link";
@@ -88,6 +88,7 @@ export default async function ProjectPage({
 
   const { project, categories } = loaded;
   const t = await getTranslations("Projects");
+  const details = await getTranslations("Project");
   // Rates are restricted: without rate access there is no card at all (ADR 0005). Writing one is
   // only for a signed-in member; a visitor's copy and the demo read them.
   const [costs, activity] = await Promise.all([
@@ -98,15 +99,17 @@ export default async function ProjectPage({
   const access = accessOf(query.access);
   const accessQuery = access === undefined ? "" : `?access=${encodeURIComponent(access)}`;
   return (
-    <AppPage
-      current="inside-projects"
-      crumbs={
-        <Breadcrumbs items={[{ label: t("title"), href: "/projects" }, { label: project.name }]} />
-      }
-    >
-      <ProjectHeader
-        project={project}
-        action={
+    <AppPage current="inside-projects">
+      <PageBar
+        crumbs={[{ label: t("title"), href: "/projects" }, { label: project.name }]}
+        title={project.name}
+        subtitle={
+          <>
+            <span className="sr-only">{details("client")}: </span>
+            {project.client}
+          </>
+        }
+        actions={
           // The form also writes the price, so editing needs rate access, as creating does.
           member && project.price ? (
             <NewProjectSheet
@@ -133,6 +136,7 @@ export default async function ProjectPage({
           ) : null
         }
       />
+      <ProjectDetails project={project} />
       {/* The activity keeps to its own column, so a long one pushes nothing down; below xl, last. */}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">

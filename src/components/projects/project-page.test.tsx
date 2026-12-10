@@ -5,9 +5,9 @@ import type { PortfolioProject } from "@/lib/portfolio/portfolio";
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
-import { ProjectHeader } from "./project-page";
+import { ProjectDetails } from "./project-page";
 
-// The project page's header (board 06), with the planned period and the description. Synthetic names
+// The project's details under its page bar (board 06), with the planned period and the description. Synthetic names
 // and figures.
 
 const portal: PortfolioProject = {
@@ -27,26 +27,26 @@ const withoutRates: PortfolioProject = { ...portal, price: null };
 const periodOf = (term: string) => screen.getByText(term, { selector: "dt" }).nextElementSibling!;
 const plain = (element: Element) => element.textContent?.replace(/[  ]/g, " ") ?? "";
 
-describe("ProjectHeader", () => {
-  it("names the project, its client, pricing model and price", () => {
-    renderWithIntl(<ProjectHeader project={portal} />);
+describe("ProjectDetails", () => {
+  it("names the pricing model and price, and leaves the name and client to the page bar", () => {
+    renderWithIntl(<ProjectDetails project={portal} />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Customer portal" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     const details = plain(document.body);
-    expect(details).toContain("Demo Client");
+    expect(details).not.toContain("Demo Client");
     expect(screen.getByText("Precio cerrado")).toHaveAttribute("data-slot", "chip");
     expect(details).toContain("200.000 €");
   });
 
   it("names a time-and-materials budget cap, or says there is none", () => {
     const { unmount } = renderWithIntl(
-      <ProjectHeader project={{ ...portal, pricingModel: "time_and_materials" }} />,
+      <ProjectDetails project={{ ...portal, pricingModel: "time_and_materials" }} />,
     );
     expect(plain(document.body)).toContain("Tope de 200.000 €");
     unmount();
 
     renderWithIntl(
-      <ProjectHeader
+      <ProjectDetails
         project={{ ...portal, pricingModel: "time_and_materials", price: { cents: null } }}
       />,
     );
@@ -54,7 +54,7 @@ describe("ProjectHeader", () => {
   });
 
   it("says a fixed price is missing", () => {
-    renderWithIntl(<ProjectHeader project={{ ...portal, price: { cents: null } }} />);
+    renderWithIntl(<ProjectDetails project={{ ...portal, price: { cents: null } }} />);
 
     expect(screen.getByText("Falta el precio")).toHaveAttribute("data-tone", "pending");
   });
@@ -65,7 +65,7 @@ describe("ProjectHeader", () => {
       plannedPeriod: { start: "2027-04-01", end: "2027-09-30" },
       description: "A portal for the bank's clients.\nPhase one.",
     };
-    renderWithIntl(<ProjectHeader project={planned} />);
+    renderWithIntl(<ProjectDetails project={planned} />);
 
     expect(plain(periodOf("Periodo previsto"))).toBe("1 abr – 30 sept 2027");
     const description = screen.getByText(/A portal for the bank's clients/);
@@ -76,14 +76,14 @@ describe("ProjectHeader", () => {
   });
 
   it("shows neither without a planned period or a description", () => {
-    renderWithIntl(<ProjectHeader project={portal} />);
+    renderWithIntl(<ProjectDetails project={portal} />);
 
     expect(screen.queryByText("Periodo previsto")).toBeNull();
   });
 
   it("speaks English under /en", () => {
     renderWithIntl(
-      <ProjectHeader
+      <ProjectDetails
         project={{ ...portal, plannedPeriod: { start: "2027-04-01", end: "2027-09-30" } }}
       />,
       { locale: "en" },
@@ -93,14 +93,14 @@ describe("ProjectHeader", () => {
   });
 
   it("shows no price without rate access", () => {
-    renderWithIntl(<ProjectHeader project={withoutRates} />);
+    renderWithIntl(<ProjectDetails project={withoutRates} />);
 
     expect(plain(document.body)).not.toMatch(/€|Precio:|Falta/);
     expect(screen.getByText("Precio cerrado")).toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {
-    renderWithIntl(<ProjectHeader project={portal} />);
+    renderWithIntl(<ProjectDetails project={portal} />);
 
     await expectNoAxeViolations();
   });
