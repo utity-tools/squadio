@@ -100,3 +100,30 @@ the footer.
   - **The posters are plain images.** They must match the film's pixels at the fade-in, so they are
     not re-encoded by the image optimizer, and a `<picture>` chooses between them before any script
     runs.
+- **2026-12-10: pictures of the product, rendered from the engine.** The owner approved a hero film,
+  «Cifras vivas» (10 s: a collaborator removes Plan C's extra junior and the margin climbs past the
+  target to Plan A's breakdown), and
+  a still plate for each feature, in the same style as «Rol cubierto». They replace the animated
+  panels: the hero's editor and the four feature panels.
+  - **Figures still come from the engine.** A picture's figures are pixels, so they are rendered
+    from `landingScenes()`: the hero and the squad plate show Plan A, the compare plate Plans A, B
+    and C (Plan A plus a junior) with the larger margin chosen, the dates plate the week later, and
+    the share plate each seat's hours without money. `src/lib/landing/visuals.ts` records the
+    figures each picture was rendered with, and a test compares them with the engine: when one
+    changes, the pictures are rendered again, under new names, before the record changes. The first
+    renders, made from a design-system fixture, were discarded because their figures were not the
+    demo's.
+  - **The words carry the figures.** Each picture has an accessible name, through next-intl, built
+    from the same figures by the page, so a screen reader and a search engine get what the pixels
+    show.
+  - **The hero over the film.** The film fills the hero on every screen and plays once with
+    `BackgroundFilm`, which plays on phones too when a page asks (`phones`), since here it is the
+    page's main picture. The heading, the lead and the news sit over its empty lower part, centred
+    on a phone and low on the left on a desktop, over a shade that keeps them legible. Its first
+    frame is the page's largest paint and the only picture fetched early. The live editor and the
+    grey floor light under it are gone.
+  - **Plates through `next/image`.** Unlike the film's posters, the plates (3200 × 1800 PNG, one per
+    language) go through the image optimizer, as AVIF or WebP sized to the screen, and load lazily
+    below the fold. Their names are versioned (`<plate>-v1.<locale>.png`).
+  - **Motion.** The plates are still, so the rule on motion with an end now covers the statement
+    and the film; the access panel's tabs go with the panels.
