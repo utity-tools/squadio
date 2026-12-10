@@ -23,7 +23,23 @@ export default defineConfig({
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // ADR 0019: every spec runs at a desk; those tagged `@phone` also run on a phone, and those
+  // tagged `@phone-only` run there alone. The phone has touch, so the browser reports a coarse
+  // pointer and `pointer-coarse:` styles apply, as on a real one.
+  projects: [
+    { name: "chromium", grepInvert: /@phone-only/, use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "phone",
+      grep: /@phone/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 375, height: 812 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+  ],
   webServer: externalUrl
     ? undefined
     : {
