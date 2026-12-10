@@ -27,7 +27,7 @@ test("the sign-in page stands outside the app's frame, and its logo leads home",
   await expect(page.getByRole("navigation")).toHaveCount(0);
   // The card offers the demo while sign-up is off, so the line below has nothing to add.
   await expect(page.getByText("¿Solo quieres mirar?")).toHaveCount(0);
-  await expect(page.locator("[data-slot=standalone-footer]")).toBeHidden();
+  await expect(page.locator("[data-slot=sign-in-note]")).toBeHidden();
 
   await page.getByRole("link", { name: "Squadio" }).click();
 
@@ -50,13 +50,86 @@ test("Better Auth answers under /api/auth, outside the locales", async ({ reques
 });
 
 for (const path of ["/sign-in", "/en/sign-in"]) {
-  test(`${path} has no detectable accessibility violations`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  for (const [screen, size] of [
+    ["desktop", { width: 1280, height: 720 }],
+    ["phone", { width: 390, height: 844 }],
+  ] as const) {
+    test(`${path} has no detectable accessibility violations on a ${screen}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-    await expectNoAxeViolations(page);
+      await expectNoAxeViolations(page);
+    });
+  }
+}
+
+// The page is always dark, over the background film (ADR 0018, amended 2026-12-10): the brand's
+// words on the left, the card on the right, the film behind both, as decoration.
+for (const { path, title, lead } of [
+  {
+    path: "/sign-in",
+    title: "Toma la decisión correcta antes de firmar",
+    lead: /Un simulador de staffing para consultoras/,
+  },
+  {
+    path: "/en/sign-in",
+    title: "Make the right call before you sign",
+    lead: /A staffing simulator for consultancies/,
+  },
+]) {
+  test(`${path} sets the brand's words beside the card, over the film`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page.locator("[data-theme=dark]").first()).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main.getByText(title)).toBeVisible();
+    await expect(main.getByText(lead)).toBeVisible();
+    await expect(page.getByRole("contentinfo").getByText("© 2026 Squadio")).toBeVisible();
+    // The film plays once, muted and inline, and stays out of the accessibility tree.
+    const film = page.locator("video");
+    await expect(film).toHaveJSProperty("muted", true);
+    await expect(film).toHaveJSProperty("loop", false);
+    await expect(film).toHaveJSProperty("controls", false);
+    await expect(film.locator("xpath=ancestor::*[@aria-hidden='true']")).toHaveCount(1);
+    // The card sits on the right, clear of the brand's words, and both are centred on the page.
+    const card = (await page.locator("[data-slot=sign-in-card]").boundingBox())!;
+    const words = (await page.locator("[data-slot=sign-in-words]").boundingBox())!;
+    expect(card.x).toBeGreaterThan(words.x + words.width);
+    const middle = page.viewportSize()!.height / 2;
+    expect(Math.abs(card.y + card.height / 2 - middle)).toBeLessThan(16);
+    expect(Math.abs(words.y + words.height / 2 - middle)).toBeLessThan(16);
   });
 }
+
+test("on a phone the sign-in page fetches neither the film nor its poster", async ({ page }) => {
+  const films: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.startsWith("/film/")) films.push(request.url());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/sign-in");
+  await expect(page.getByRole("heading", { level: 1, name: "Entrar en Squadio" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.locator("video")).toHaveCount(0);
+  expect(films).toEqual([]);
+});
+
+test("with reduced motion the sign-in page shows the film's last frame, still", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  await page.goto("/sign-in");
+  await expect(page.getByRole("heading", { level: 1, name: "Entrar en Squadio" })).toBeVisible();
+
+  await expect(page.locator("video")).toHaveCount(0);
+  await expect
+    .poll(() => page.locator("picture img").evaluate((image: HTMLImageElement) => image.currentSrc))
+    .toMatch(/\/film\/rol-cubierto-v2-last\.jpg$/);
+});
 
 // The background film (ADR 0018) is a static file: its name changes with each cut, so it can be
 // cached for good.
