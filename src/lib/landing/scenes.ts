@@ -112,3 +112,12 @@ export function landingScenes(): LandingScenes {
     },
   };
 }
+
+/** What the editor draws of the scenes: only this reaches the browser. */
+export type EditorScenes = Pick<LandingScenes, "project" | "team" | "bench" | "settings"> & {
+  added: Pick<LandingScenes["added"], "lead">;
+};
+
+/** The editor's part of the scenes, picked on the server before it goes to the client. */
+export const editorScenes = ({ project, team, bench, settings, added }: LandingScenes) =>
+  ({ project, team, bench, settings, added: { lead: added.lead } }) satisfies EditorScenes;

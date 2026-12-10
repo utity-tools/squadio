@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { costGuideCase } from "@/lib/demo/guide-case";
 
-import { landingScenes } from "./scenes";
+import { editorScenes, landingScenes } from "./scenes";
 
 // The landing's product panels draw the demo's Plan A and the changes each scene makes to it,
 // costed by the engine: none of these figures is typed by hand (docs/domain.md).
@@ -68,5 +68,11 @@ describe("landingScenes", () => {
       bufferBasisPoints: 1000,
       targetBasisPoints: 2500,
     });
+  });
+
+  it("hands the editor only what it draws", () => {
+    const editor = editorScenes(scenes);
+    expect(Object.keys(editor).sort()).toEqual(["added", "bench", "project", "settings", "team"]);
+    expect(editor.added).toEqual({ lead: "Tech lead" });
   });
 });
