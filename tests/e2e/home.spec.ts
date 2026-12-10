@@ -33,6 +33,8 @@ test("the landing is dark in the light theme too", async ({ page }) => {
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("[data-landing]")).toHaveCSS("color-scheme", "dark");
+  // Its overscroll and scrollbars too, though the preference stays light.
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
 });
 
 test("the header stays on top and leads to the demo from the keyboard", async ({ page }) => {
