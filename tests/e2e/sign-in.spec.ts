@@ -57,3 +57,18 @@ for (const path of ["/sign-in", "/en/sign-in"]) {
     await expectNoAxeViolations(page);
   });
 }
+
+// The background film (ADR 0018) is a static file: its name changes with each cut, so it can be
+// cached for good.
+test("the background film is served as a video cached for good", async ({ request }) => {
+  for (const file of ["rol-cubierto-v2.av1.mp4", "rol-cubierto-v2.h264.mp4"]) {
+    const response = await request.get(`/film/${file}`);
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("video/mp4");
+    expect(response.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+    // Safari asks for a video in ranges and plays nothing without them.
+    const range = await request.get(`/film/${file}`, { headers: { Range: "bytes=0-1" } });
+    expect(range.status()).toBe(206);
+  }
+});
