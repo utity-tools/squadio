@@ -24,8 +24,10 @@ beforeEach(() => {
     "matchMedia",
     vi.fn((query: string) => ({
       get matches() {
-        // The film plays on a wide screen to a visitor who does not ask for reduced motion.
-        return query.includes("min-width") ? wide && !reduce : false;
+        // The film plays on a wide screen, or any screen if the page asks, to a visitor who does
+        // not ask for reduced motion.
+        if (query.includes("min-width")) return wide && !reduce;
+        return query.includes("no-preference") ? !reduce : false;
       },
       addEventListener: (_: string, listener: () => void) => listeners.add(listener),
       removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
@@ -33,8 +35,8 @@ beforeEach(() => {
   );
 });
 
-function renderFilm() {
-  const { container } = render(<BackgroundFilm film={ROLE_COVERED} />);
+function renderFilm({ phones = false } = {}) {
+  const { container } = render(<BackgroundFilm film={ROLE_COVERED} phones={phones} />);
   return {
     root: container.firstElementChild as HTMLElement,
     video: () => container.querySelector("video"),
@@ -93,6 +95,14 @@ describe("BackgroundFilm", () => {
 
     expect(video()).toBeNull();
     expect(poster()).not.toBeNull();
+  });
+
+  it("plays on a narrow screen too when the page asks, with its first frame as the poster", () => {
+    wide = false;
+    const { video, poster } = renderFilm({ phones: true });
+
+    expect(video()).not.toBeNull();
+    expect(poster()?.querySelector("source[media='(max-width: 47.999rem)']")).toBeNull();
   });
 
   it("shows the poster and no film to a visitor who asks for reduced motion", () => {

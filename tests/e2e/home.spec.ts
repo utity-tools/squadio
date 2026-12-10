@@ -56,7 +56,7 @@ for (const [device, viewport] of [
   ["a desktop", { width: 1280, height: 800 }],
   ["a phone", { width: 390, height: 844 }],
 ] as const) {
-  test(`on ${device}, the editor under the hero shows Plan A's margin`, async ({ page }) => {
+  test(`on ${device}, the film behind the hero is named with Plan A's margin`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
 
@@ -100,16 +100,21 @@ test("the news under the title leads to the scenarios", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Compara y elige" })).toBeInViewport();
 });
 
-test("on a desktop, the hero plays «Cifras vivas» in the page's language", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/en");
-  const hero = page.getByRole("region", { name: "Make the right call before you sign" });
+for (const [device, viewport] of [
+  ["a desktop", { width: 1280, height: 800 }],
+  ["a phone", { width: 390, height: 844 }],
+] as const) {
+  test(`on ${device}, the hero plays «Cifras vivas» in the page's language`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/en");
+    const hero = page.getByRole("region", { name: "Make the right call before you sign" });
 
-  await expect(hero.locator("video source").first()).toHaveAttribute(
-    "src",
-    "/film/live-figures-v1.en.av1.mp4",
-  );
-});
+    await expect(hero.locator("video source").first()).toHaveAttribute(
+      "src",
+      "/film/live-figures-v1.en.av1.mp4",
+    );
+  });
+}
 
 test("with reduced motion, the hero holds the film's last frame and nothing moves", async ({
   page,

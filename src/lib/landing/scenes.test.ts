@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { costGuideCase } from "@/lib/demo/guide-case";
 
-import { editorScenes, landingScenes } from "./scenes";
+import { landingScenes } from "./scenes";
 
 // The landing's product panels draw the demo's Plan A and the changes each scene makes to it,
 // costed by the engine: none of these figures is typed by hand (docs/domain.md).
@@ -26,14 +26,7 @@ describe("landingScenes", () => {
     });
   });
 
-  it("adds a junior from the bench under the tech lead, and the margin falls", () => {
-    expect(scenes.added).toEqual({
-      person: scenes.bench[0]?.people[0],
-      role: "Junior developer",
-      lead: "Tech lead",
-      allocation: 100,
-      weeklyHours: 40,
-    });
+  it("adds a junior under the tech lead for Plan C, and the margin falls", () => {
     expect(scenes.withJunior.margin).toBeLessThan(scenes.planA.margin);
     expect(scenes.withJunior.revenue).toBe(scenes.planA.revenue);
   });
@@ -60,19 +53,5 @@ describe("landingScenes", () => {
       "Frontend Developer",
       "DevOps Engineer",
     ]);
-  });
-
-  it("gives the target margin and the settings the ledger names", () => {
-    expect(scenes.settings).toEqual({
-      overheadBasisPoints: 1500,
-      bufferBasisPoints: 1000,
-      targetBasisPoints: 2500,
-    });
-  });
-
-  it("hands the editor only what it draws", () => {
-    const editor = editorScenes(scenes);
-    expect(Object.keys(editor).sort()).toEqual(["added", "bench", "project", "settings", "team"]);
-    expect(editor.added).toEqual({ lead: "Tech lead" });
   });
 });
