@@ -128,37 +128,42 @@ test("speaks English under /en", async ({ page }) => {
   );
 });
 
-test("on a phone the ☰ menu offers Proyectos, marked, and the list fits the width", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/projects");
+test(
+  "on a phone the ☰ menu offers Proyectos, marked, and the list fits the width",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto("/projects");
 
-  const open = page.getByRole("button", { name: "Abrir el menú" });
-  await expectHydrated(open);
-  await open.click();
-  const panel = page.getByRole("dialog", { name: "Menú" });
-  await expect(panel.getByRole("link", { name: "Proyectos" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await page.keyboard.press("Escape");
+    const open = page.getByRole("button", { name: "Abrir el menú" });
+    await expectHydrated(open);
+    await open.click();
+    const panel = page.getByRole("dialog", { name: "Menú" });
+    await expect(panel.getByRole("link", { name: "Proyectos" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await page.keyboard.press("Escape");
 
-  // One row per project: the page never scrolls sideways.
-  await expect(list(page)).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-});
+    // One row per project: the page never scrolls sideways.
+    await expect(list(page)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      page.viewportSize()?.width,
+    );
+  },
+);
 
 for (const colorScheme of ["light", "dark"] as const) {
   for (const access of ["", "?access=none"]) {
-    test(`the list has no accessibility violations in the ${colorScheme} theme${access && " without rate access"}`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme });
-      await page.goto(`/projects${access}`);
-      await expect(list(page)).toBeVisible();
+    test(
+      `the list has no accessibility violations in the ${colorScheme} theme${access && " without rate access"}`,
+      { tag: "@phone" },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        await page.goto(`/projects${access}`);
+        await expect(list(page)).toBeVisible();
 
-      await expectNoAxeViolations(page);
-    });
+        await expectNoAxeViolations(page);
+      },
+    );
   }
 }
