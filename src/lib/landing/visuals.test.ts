@@ -14,7 +14,9 @@ describe("the landing's pictures", () => {
     expect(shownBy(scenes)).toEqual(RENDERED);
   });
 
-  it("end the hero film on Plan A, on target", () => {
+  it("start the hero film on Plan C, below target, and end it on Plan A, on target", () => {
+    expect(RENDERED.hero.from).toEqual(RENDERED.compare.planC);
+    expect(RENDERED.hero.from.status).toBe("amber");
     expect(RENDERED.hero).toMatchObject({
       revenue: 20_000_000,
       margin: 6_335_605,

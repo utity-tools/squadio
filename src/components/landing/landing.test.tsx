@@ -86,14 +86,22 @@ describe("Landing", () => {
     }
   });
 
-  it("draws the editor under the hero with Plan A's margin, from the engine", () => {
+  it("draws Plan A under the hero twice: the film for a desktop, the editor for a phone", () => {
     renderWithIntl(<Landing />);
+    const hero = within(
+      screen.getByRole("region", { name: "Toma la decisión correcta antes de firmar" }),
+    );
 
-    expect(
-      screen.getAllByRole("img", {
-        name: /^Plan A de Customer portal: margen neto 63\.356\s€, 31,7\s%\.$/,
-      })[0],
-    ).toBeInTheDocument();
+    const [film, editor] = hero.getAllByRole("img", {
+      name: /^Plan A de Customer portal: margen neto 63\.356\s€, 31,7\s%\.$/,
+    });
+    expect(film).toHaveClass("hidden", "md:block");
+    expect(editor?.closest(".md\\:hidden")).not.toBeNull();
+    // With reduced motion, the film's last frame, in the page's language.
+    expect(film?.querySelector("source[media='(prefers-reduced-motion: reduce)']")).toHaveAttribute(
+      "srcset",
+      "/film/live-figures-v1.es-last.jpg",
+    );
   });
 
   it("shows a plate of the product in each feature, named with the figures it shows", () => {
@@ -127,7 +135,7 @@ describe("Landing", () => {
     }
   });
 
-  it("shows the plates in English on /en", () => {
+  it("shows the plates and the film in English on /en", () => {
     renderWithIntl(<Landing />, { locale: "en" });
 
     const plate = within(screen.getByRole("region", { name: "Compare and choose" })).getByRole(
@@ -137,6 +145,9 @@ describe("Landing", () => {
     expect(decodeURIComponent(plate.getAttribute("src") ?? "")).toContain(
       "/landing/compare-v1.en.png",
     );
+    expect(
+      document.querySelector("source[srcset='/film/live-figures-v1.en-last.jpg']"),
+    ).not.toBeNull();
   });
 
   it("keys a lead's words in the spark, inside its sentence", () => {

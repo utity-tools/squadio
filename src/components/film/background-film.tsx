@@ -4,29 +4,12 @@ import { useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 
+import type { Film } from "./films";
+
 // A background film (ADR 0018): decoration behind a page, which goes with it and never competes
 // with it. It plays once and holds on its last frame. Its poster shows while it loads, and it fades
 // in once it plays. Phones get neither (their pages have no room to show it), and visitors who ask
-// for reduced motion get the last frame, still. The film's files live in public/film.
-
-export type Film = {
-  /** AV1, small; most browsers play it. */
-  av1: { src: string; codecs: string };
-  /** H.264, for browsers without AV1, such as Safari on a Mac without an AV1 decoder. */
-  h264: { src: string; codecs: string };
-  /** The first frame: shown while the film loads, so the fade-in has no jump. */
-  first: string;
-  /** The last frame: what the film holds on, shown alone with reduced motion. */
-  last: string;
-};
-
-/** «Rol cubierto»: Sara Molina covers the open DevOps role and the decision turns ready. */
-export const ROL_CUBIERTO: Film = {
-  av1: { src: "/film/rol-cubierto-v2.av1.mp4", codecs: "av01.0.09M.10" },
-  h264: { src: "/film/rol-cubierto-v2.h264.mp4", codecs: "avc1.640032" },
-  first: "/film/rol-cubierto-v2-first.jpg",
-  last: "/film/rol-cubierto-v2-last.jpg",
-};
+// for reduced motion get the last frame, still. The films themselves are in films.ts.
 
 /** Below the md breakpoint (48rem) there is no film. Kept in step with the poster's sources. */
 const PLAYS = "(min-width: 48rem) and (prefers-reduced-motion: no-preference)";

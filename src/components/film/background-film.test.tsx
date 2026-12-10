@@ -1,7 +1,8 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BackgroundFilm, ROL_CUBIERTO } from "./background-film";
+import { BackgroundFilm } from "./background-film";
+import { ROLE_COVERED } from "./films";
 
 // jsdom has no matchMedia: each test says whether the screen is wide and whether the visitor asks
 // for reduced motion, and can change it while the film is on screen.
@@ -33,7 +34,7 @@ beforeEach(() => {
 });
 
 function renderFilm() {
-  const { container } = render(<BackgroundFilm film={ROL_CUBIERTO} />);
+  const { container } = render(<BackgroundFilm film={ROLE_COVERED} />);
   return {
     root: container.firstElementChild as HTMLElement,
     video: () => container.querySelector("video"),

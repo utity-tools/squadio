@@ -14,8 +14,8 @@ type Shown = Pick<
 type Margin = Pick<SceneFigures, "margin" | "marginBasisPoints" | "status">;
 
 export type Rendered = {
-  /** The film's last frame: Plan A's breakdown. */
-  hero: Shown;
+  /** The film: Plan C loses its extra junior and becomes Plan A, whose breakdown it ends on. */
+  hero: Shown & { from: Margin };
   /** A person from the bench covers the open DevOps role: costs go by category, so Plan A holds. */
   squad: Margin & { rate: number | null };
   /** Plan A, Plan B (a junior for the frontend) and Plan C (Plan A plus a junior), one chosen. */
@@ -38,6 +38,7 @@ export const RENDERED: Rendered = {
     marginBasisPoints: 3168,
     status: "green",
     rate: 8404,
+    from: { margin: 3_851_374, marginBasisPoints: 1926, status: "amber" },
   },
   squad: { margin: 6_335_605, marginBasisPoints: 3168, status: "green", rate: 8404 },
   compare: {
@@ -80,6 +81,7 @@ export function shownBy(scenes: LandingScenes): Rendered {
       marginBasisPoints: planA.marginBasisPoints,
       status: planA.status,
       rate: planA.rate,
+      from: margin(withJunior),
     },
     squad: { ...margin(planA), rate: planA.rate },
     compare: {
