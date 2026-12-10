@@ -100,10 +100,30 @@ test("the news under the title leads to the scenarios", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Compara y elige" })).toBeInViewport();
 });
 
-test("with reduced motion, the statement shows at once", async ({ page }) => {
+test("on a desktop, the hero plays «Cifras vivas» in the page's language", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/en");
+  const hero = page.getByRole("region", { name: "Make the right call before you sign" });
+
+  await expect(hero.locator("video source").first()).toHaveAttribute(
+    "src",
+    "/film/live-figures-v1.en.av1.mp4",
+  );
+});
+
+test("with reduced motion, the hero holds the film's last frame and nothing moves", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const hero = page.getByRole("region", { name: TITLE });
 
+  await expect(hero.locator("picture img")).toHaveJSProperty("complete", true);
+  expect(
+    await hero.locator("picture img").evaluate((img: HTMLImageElement) => img.currentSrc),
+  ).toMatch(/\/film\/live-figures-v1\.es-last\.jpg$/);
+  await expect(hero.locator("video")).toHaveCount(0);
   const statement = page.getByText(/Un simulador de staffing para consultoras/);
   await expect(statement.locator("[data-word]")).toHaveCount(0);
 });

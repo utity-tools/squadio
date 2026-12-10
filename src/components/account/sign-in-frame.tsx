@@ -2,7 +2,8 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
-import { BackgroundFilm, ROL_CUBIERTO } from "@/components/film/background-film";
+import { BackgroundFilm } from "@/components/film/background-film";
+import { ROLE_COVERED } from "@/components/film/films";
 import { Link } from "@/i18n/navigation";
 
 // The sign-in page's frame (ADR 0018, amended 2026-12-10): always dark, over the «Rol cubierto»
@@ -28,7 +29,7 @@ export function SignInFrame({ children, note }: SignInFrameProps) {
       className="relative isolate flex min-h-dvh flex-1 flex-col bg-stage text-foreground"
     >
       {/* Anchored top right, so the film's decision box stays in view however the screen crops. */}
-      <BackgroundFilm film={ROL_CUBIERTO} className="object-right-top" />
+      <BackgroundFilm film={ROLE_COVERED} className="object-right-top" />
       {/* The floor darkens in the top left and along the bottom, where the words sit. */}
       <div
         aria-hidden="true"
