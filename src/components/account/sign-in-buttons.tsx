@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { authClient } from "@/auth/client";
+import { GitHubMark, GoogleMark } from "@/components/account/provider-marks";
 import { Button } from "@/components/ui/button";
 
 type Provider = "github" | "google";
@@ -51,6 +52,7 @@ export function SignInButtons({ callbackPath, errorPath }: SignInButtonsProps) {
         className="aria-disabled:opacity-50"
         onClick={() => signIn("github")}
       >
+        <GitHubMark />
         {t("github")}
       </Button>
       <Button
@@ -60,6 +62,7 @@ export function SignInButtons({ callbackPath, errorPath }: SignInButtonsProps) {
         className="aria-disabled:opacity-50"
         onClick={() => signIn("google")}
       >
+        <GoogleMark />
         {t("google")}
       </Button>
       {failed && (

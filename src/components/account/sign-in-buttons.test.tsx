@@ -24,6 +24,21 @@ describe("SignInButtons", () => {
     expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeEnabled();
   });
 
+  it("leads each button with its provider's mark, which adds nothing to its name", () => {
+    renderWithIntl(<SignInButtons {...paths} />);
+
+    for (const [name, mark] of [
+      ["Continuar con GitHub", "github"],
+      ["Continuar con Google", "google"],
+    ]) {
+      const button = screen.getByRole("button", { name });
+      const svg = button.querySelector("svg");
+      expect(svg).toHaveAttribute("data-mark", mark);
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(button.firstElementChild).toBe(svg);
+    }
+  });
+
   it.each([
     ["GitHub", "github"],
     ["Google", "google"],
