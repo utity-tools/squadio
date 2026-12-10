@@ -193,7 +193,7 @@ describe("Landing", () => {
     renderWithIntl(<Landing />);
 
     expect(screen.getByText(/Squadio es un proyecto abierto/)).toHaveTextContent(
-      "Squadio es un proyecto abierto: 18 decisiones documentadas, tests en cada commit.",
+      "Squadio es un proyecto abierto: 19 decisiones documentadas, tests en cada commit.",
     );
     expect(screen.getByRole("link", { name: "Leer las decisiones" })).toHaveAttribute(
       "href",
