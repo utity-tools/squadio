@@ -33,8 +33,10 @@ test("the projects list leads to a project's page, under Proyectos in the trail"
 
   await expect(page).toHaveURL(`/projects/${PORTAL}`);
   await expect(page.getByRole("heading", { level: 1, name: "Customer portal" })).toBeVisible();
-  // From lg the trail sits above the page, not in a top bar (ADR 0017).
-  const trail = page.getByRole("navigation", { name: "Ruta de navegación" });
+  // With room, the page bar holds the whole trail above the title (ADR 0019).
+  const trail = page.getByRole("main").getByRole("navigation", { name: "Ruta de navegación" });
+  const title = page.getByRole("heading", { level: 1, name: "Customer portal" });
+  expect((await trail.boundingBox())!.y).toBeLessThan((await title.boundingBox())!.y);
   await expect(trail.getByRole("link", { name: "Proyectos" })).toHaveAttribute("href", "/projects");
   await expect(trail.getByText("Customer portal")).toHaveAttribute("aria-current", "page");
   // Inside Proyectos, not its page: the section is current, not the page.
@@ -198,8 +200,39 @@ test("speaks English under /en", async ({ page }) => {
   await expect(page.getByRole("main").getByText("Fixed price", { exact: true })).toBeVisible();
 });
 
-test("on a phone the page never scrolls sideways", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test(
+  "on a phone the page bar leads back to Proyectos, beside the project's name",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto(`/projects/${PORTAL}`);
+
+    const bar = page.getByRole("main").locator("header");
+    const title = bar.getByRole("heading", { level: 1, name: "Customer portal" });
+    await expect(title).toBeVisible();
+    // The client, named as such for a screen reader.
+    await expect(bar.locator("p")).toHaveText("Cliente: Demo Client");
+    await expect(bar.locator("p")).toBeVisible();
+    // The trail narrows to the way back: «‹», 44 px under a finger, named after the parent.
+    const trail = bar.getByRole("navigation", { name: "Ruta de navegación" });
+    const back = trail.getByRole("link", { name: "Proyectos" });
+    await expect(back).toBeVisible();
+    expect(await back.boundingBox()).toMatchObject({ width: 44, height: 44 });
+    await expect(trail.getByText("Customer portal")).toBeHidden();
+    // One row: the way back beside the title.
+    const [backBox, titleBox] = [await back.boundingBox(), await title.boundingBox()];
+    expect(backBox!.x + backBox!.width).toBeLessThanOrEqual(titleBox!.x);
+    expect(titleBox!.y).toBeLessThan(backBox!.y + backBox!.height);
+    // The page names itself once: the app's bar above holds no trail.
+    await expect(
+      page.getByRole("banner").getByRole("navigation", { name: "Ruta de navegación" }),
+    ).toHaveCount(0);
+
+    await back.click();
+    await expect(page).toHaveURL("/projects");
+  },
+);
+
+test("on a phone the page never scrolls sideways", { tag: "@phone-only" }, async ({ page }) => {
   for (const project of [PORTAL, MOBILE]) {
     await page.goto(`/projects/${project}`);
     await expect(rows(page).first()).toBeVisible();
@@ -213,18 +246,20 @@ test("on a phone the page never scrolls sideways", async ({ page }) => {
 
 for (const colorScheme of ["light", "dark"] as const) {
   for (const access of ["", "?access=none"]) {
-    test(`the project page has no accessibility violations in the ${colorScheme} theme${access && " without rate access"}`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme });
-      for (const project of [PORTAL, MOBILE]) {
-        await page.goto(`/projects/${project}${access}`);
-        await expect(scenarios(page)).toBeVisible();
-        // Without rate access there are no costs to open.
-        if (access === "") await costsFold(page).click();
+    test(
+      `the project page has no accessibility violations in the ${colorScheme} theme${access && " without rate access"}`,
+      { tag: "@phone" },
+      async ({ page }) => {
+        await page.emulateMedia({ colorScheme });
+        for (const project of [PORTAL, MOBILE]) {
+          await page.goto(`/projects/${project}${access}`);
+          await expect(scenarios(page)).toBeVisible();
+          // Without rate access there are no costs to open.
+          if (access === "") await costsFold(page).click();
 
-        await expectNoAxeViolations(page);
-      }
-    });
+          await expectNoAxeViolations(page);
+        }
+      },
+    );
   }
 }

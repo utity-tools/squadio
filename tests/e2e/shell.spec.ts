@@ -161,7 +161,8 @@ test("a name too long for the trail is cut, above the page and in the bar's way 
 }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto(`/projects/${PORTAL}`);
-  const trail = page.getByRole("navigation", { name: "Ruta de navegación" });
+  // The project page's own bar (ADR 0019).
+  const trail = page.getByRole("main").getByRole("navigation", { name: "Ruta de navegación" });
   const current = trail.locator("[aria-current=page]");
   await expect(current).toHaveText("Customer portal");
   const oneLine = (await trail.boundingBox())!.height;
