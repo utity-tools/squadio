@@ -1203,7 +1203,12 @@
     "tryDemo": "Probar la demo",
     "signedIn": "Ya has entrado como {name}.",
     "organization": "Ir a tu organización",
-    "note": "¿Solo quieres mirar? <demo>Prueba la demo</demo>, sin cuenta."
+    "note": "¿Solo quieres mirar? <demo>Prueba la demo</demo>, sin cuenta.",
+    "brand": {
+      "title": "Toma la decisión correcta antes de firmar",
+      "lead": "Un simulador de staffing para consultoras: monta el squad y mira el coste, el margen y la tarifa efectiva al momento.",
+      "copyright": "© 2026 Squadio"
+    }
   },
   "Organization": {
     "title": "Tu organización",

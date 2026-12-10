@@ -90,4 +90,17 @@ describe("Standalone", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
     expect(screen.getByText("Read on the server.")).toBeVisible();
   });
+
+  it("draws a solid card unless a page asks for glass, which lets its film show through", () => {
+    const { rerender } = renderWithIntl(<StandaloneCard title="Sign in" />);
+    const card = () =>
+      screen.getByRole("heading", { name: "Sign in" }).parentElement!.parentElement!;
+
+    expect(card()).toHaveClass("bg-card");
+
+    rerender(<StandaloneCard title="Sign in" surface="glass" />);
+
+    expect(card()).toHaveClass("bg-card/75", "backdrop-blur-xl");
+    expect(card()).not.toHaveClass("bg-card");
+  });
 });

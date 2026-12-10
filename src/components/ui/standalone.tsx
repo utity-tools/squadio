@@ -68,14 +68,32 @@ type StandaloneCardProps = {
   level?: 1 | 2 | 3;
   /** What it asks or says, under the title; a part read later can stream into it. */
   description?: ReactNode;
+  /** `glass` lets a page's background film show through, blurred (the sign-in page). */
+  surface?: "solid" | "glass";
   children?: ReactNode;
 };
 
+const SURFACES = {
+  solid: "bg-card",
+  glass: "bg-card/75 shadow-(--elevation-lg) backdrop-blur-xl",
+} as const;
+
 /** The card: the page's title, centred, and what to do below it. */
-export function StandaloneCard({ title, level = 1, description, children }: StandaloneCardProps) {
+export function StandaloneCard({
+  title,
+  level = 1,
+  description,
+  surface = "solid",
+  children,
+}: StandaloneCardProps) {
   const Title = `h${level}` as const;
   return (
-    <div className="flex flex-col gap-6 rounded-xl border bg-card px-6 py-8 text-card-foreground">
+    <div
+      className={cn(
+        "flex flex-col gap-6 rounded-xl border px-6 py-8 text-card-foreground",
+        SURFACES[surface],
+      )}
+    >
       <div className="flex flex-col items-center gap-2 text-center">
         <Title className="font-heading text-page font-semibold text-balance">{title}</Title>
         {description && (

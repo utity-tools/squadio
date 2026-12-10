@@ -1203,7 +1203,12 @@
     "tryDemo": "Try the demo",
     "signedIn": "You're signed in as {name}.",
     "organization": "Go to your organization",
-    "note": "Just looking? <demo>Try the demo</demo>, no account needed."
+    "note": "Just looking? <demo>Try the demo</demo>, no account needed.",
+    "brand": {
+      "title": "Make the right call before you sign",
+      "lead": "A staffing simulator for consultancies: build the squad and see cost, margin and effective rate as you go.",
+      "copyright": "© 2026 Squadio"
+    }
   },
   "Organization": {
     "title": "Your organization",

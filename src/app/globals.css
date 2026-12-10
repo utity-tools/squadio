@@ -308,9 +308,10 @@
     @apply bg-background font-sans text-foreground;
   }
 
-  /* Behind the landing, always dark (ADR 0018), the page and its overscroll are its stage too. */
-  :root:has([data-landing]),
-  :root:has([data-landing]) body {
+  /* Behind the landing and the sign-in page, always dark (ADR 0018), the page and its overscroll
+     are their stage too. */
+  :root:has([data-landing], [data-stage]),
+  :root:has([data-landing], [data-stage]) body {
     color-scheme: dark;
     background-color: var(--color-stage);
   }
