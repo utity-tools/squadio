@@ -114,57 +114,6 @@
       "revenue": "Revenue",
       "rate": "Effective rate"
     },
-    "activity": {
-      "title": "Activity · Plan A",
-      "first": {
-        "who": "Laura",
-        "when": "4 min ago",
-        "text": "The client wants more speed on the front end. Shall we add someone?"
-      },
-      "second": {
-        "who": "Marco",
-        "when": "2 min ago",
-        "text": "There is a free junior on the bench. I'll put them under the Tech lead."
-      },
-      "added": "<who>{person}</who> added at {allocation} % · the margin goes from <before>{from}</before> to <after>{to}</after>"
-    },
-    "timeline": {
-      "title": "Calendar",
-      "label": "Calendar of {project}: one more week, from {end} to {later}, at the same price. The net margin goes from {from} to {to}.",
-      "vacant": "Open role",
-      "margin": "Net margin",
-      "end": "End",
-      "price": "Price",
-      "total": "Total cost"
-    },
-    "compare": {
-      "title": "Compare scenarios",
-      "label": "Plan A: net margin {marginA}, {percentA}. Plan B: net margin {marginB}, {percentB}. Chosen: {chosen}.",
-      "planA": "Plan A",
-      "planB": "Plan B",
-      "teamA": "PM at 50 %, Tech lead, Frontend and DevOps at 50 %",
-      "teamB": "A Junior Developer instead of the Frontend",
-      "chosen": "Chosen",
-      "margin": "Net margin",
-      "total": "Total cost",
-      "versusA": "Against Plan A"
-    },
-    "accessPanel": {
-      "title": "Cost by category",
-      "views": "What each one sees",
-      "rates": "With rates",
-      "hidden": "Without rates",
-      "missing": "A rate missing",
-      "category": "Category",
-      "hours": "Hours",
-      "hoursValue": "{hours, number} h",
-      "cost": "Cost",
-      "hiddenCost": "Hidden",
-      "pending": "Pending",
-      "hiddenNote": "You see the team, the hours and the dates. Costs and the margin never reach your browser.",
-      "total": "Total cost",
-      "margin": "Net margin"
-    },
     "changelog": {
       "title": "Changelog",
       "published": "Released",
@@ -228,6 +177,15 @@
         "es": "Español",
         "en": "English"
       }
+    },
+    "plates": {
+      "squad": "Team of {project}: someone from the bench covers the open DevOps role. Costs go by category, so the net margin stays at {amount}, {percent}.",
+      "compare": "Plan A: net margin {marginA}, {percentA}. Plan B: net margin {marginB}, {percentB}. Plan C: net margin {marginC}, {percentC}. Chosen: {chosen}.",
+      "dates": "Calendar of {project}: one more week, from {end} to {later}, at the same price. The net margin goes from {from} to {amount}, {percent}.",
+      "share": "Team of {project} without rate access: people, roles and hours, no costs or margins.",
+      "planA": "Plan A",
+      "planB": "Plan B",
+      "planC": "Plan C"
     }
   },
   "Dashboard": {

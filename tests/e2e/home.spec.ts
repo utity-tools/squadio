@@ -100,35 +100,38 @@ test("the news under the title leads to the scenarios", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Compara y elige" })).toBeInViewport();
 });
 
-test("with reduced motion, every panel shows its end at once", async ({ page }) => {
+test("with reduced motion, the statement shows at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
 
-  await expect(page.getByRole("img", { name: /Elegido: Plan B\.$/ })).toBeAttached();
-  const team = page.getByRole("region", { name: "Monta tu squad" });
-  await expect(team.getByText(/añadido al 100 %/)).toHaveCSS("opacity", "1");
   const statement = page.getByText(/Un simulador de staffing para consultoras/);
   await expect(statement.locator("[data-word]")).toHaveCount(0);
 });
 
-test("the access panel's tabs answer the keyboard", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#permisos");
-  const tabs = page.getByRole("tablist", { name: "Qué ve cada uno" });
+for (const [device, viewport] of [
+  ["a desktop", { width: 1280, height: 800 }],
+  ["a phone", { width: 390, height: 844 }],
+] as const) {
+  test(`on ${device}, each feature shows its plate, optimized, in the page's language`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/en#escenarios");
 
-  // Until the page hydrates a key does nothing: try from «Con tarifas» until it answers.
-  await expect(async () => {
-    await tabs.getByRole("tab", { name: "Con tarifas" }).click();
-    await page.keyboard.press("ArrowRight");
-    await expect(tabs.getByRole("tab", { name: "Sin tarifas" })).toBeFocused({ timeout: 500 });
-  }).toPass();
-  await expect(tabs.getByRole("tab", { name: "Sin tarifas" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tabpanel", { name: "Falta una tarifa" })).toContainText("Pendiente");
-});
+    const plate = page
+      .getByRole("region", { name: "Compare and choose" })
+      .getByRole("img", { name: /Plan B: net margin €76,078, 38%\. .* Chosen: Plan B\.$/ });
+    await expect(plate).toBeVisible();
+    await expect(plate).toHaveJSProperty("complete", true);
+    const source = await plate.evaluate((img: HTMLImageElement) => ({
+      src: decodeURIComponent(img.currentSrc),
+      width: img.naturalWidth,
+    }));
+    expect(source.src).toContain("/_next/image?url=/landing/compare-v1.en.png");
+    // Sized to the screen, never the 3200-pixel original.
+    expect(source.width).toBeLessThan(3200);
+  });
+}
 
 test("on a phone, the menu leads to a section and closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -201,7 +204,7 @@ test("«Entrar» leads to the sign-in page, which says sign-up is closed", async
 });
 
 // The landing is dark only (ADR 0018): checked in the dark, on a desktop and a phone, in both
-// languages, scrolled to the end so every panel has played.
+// languages, scrolled to the end so every plate has loaded.
 for (const [device, viewport] of [
   ["a desktop", { width: 1280, height: 800 }],
   ["a phone", { width: 390, height: 844 }],

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -24,20 +24,12 @@ const BENCH_FILL = [20, 60, 0, 50];
 type EditorProps = {
   scenes: LandingScenes;
   figures: SceneFigures;
-  /** The team scene's junior sits under the tech lead. */
-  added?: boolean;
   /** The hero builds the team and counts the margin up from 0 on mount. */
   assemble?: boolean;
   className?: string;
 };
 
-export function LandingEditor({
-  scenes,
-  figures,
-  added = false,
-  assemble = false,
-  className,
-}: EditorProps) {
+export function LandingEditor({ scenes, figures, assemble = false, className }: EditorProps) {
   const t = useTranslations("Landing.editor");
   const format = useSummaryFormat();
   const [manager, ...reports] = scenes.team;
@@ -57,7 +49,7 @@ export function LandingEditor({
     >
       <TopBar scenes={scenes} />
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[12.5rem_minmax(0,1fr)_17rem]">
-        <Bench scenes={scenes} hideFirst={added} />
+        <Bench scenes={scenes} />
         <div className="relative flex flex-col items-center bg-muted bg-[radial-gradient(color-mix(in_oklab,var(--muted-foreground)_22%,transparent)_0.0625rem,transparent_0.0625rem)] bg-size-[1rem_1rem] p-4 max-md:gap-2 md:px-5 md:pt-7 md:pb-10">
           {manager && (
             <Node member={manager} index={0} assemble={assemble} className="w-full md:w-48" />
@@ -75,44 +67,12 @@ export function LandingEditor({
           <div className="flex w-full max-w-[36rem] flex-col">
             <Line className="ms-[16.6%] h-4" index={5} assemble={assemble} />
             <div className="relative w-full md:w-1/3">
-              <AnimatePresence initial={false} mode="popLayout">
-                {added ? (
-                  <motion.div
-                    key="junior"
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.94 }}
-                    transition={{ duration: 0.24, ease: EASE }}
-                  >
-                    <Node
-                      member={{
-                        id: "added",
-                        projectRole: scenes.added.role,
-                        person: scenes.added.person,
-                        allocation: scenes.added.allocation,
-                        weeklyHours: scenes.added.weeklyHours,
-                        reportsTo: null,
-                      }}
-                      index={5}
-                      highlight
-                      className="w-full"
-                    />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="slot"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="flex flex-col gap-0.5 rounded-lg border border-dashed border-brand bg-[color-mix(in_oklab,var(--brand)_6%,var(--card))] px-3 py-2.5"
-                  >
-                    <span className="text-caption font-semibold text-brand-text">{t("drop")}</span>
-                    <span className="text-caption text-muted-foreground">
-                      {t("dropLead", { lead: scenes.added.lead })}
-                    </span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div className="flex flex-col gap-0.5 rounded-lg border border-dashed border-brand bg-[color-mix(in_oklab,var(--brand)_6%,var(--card))] px-3 py-2.5">
+                <span className="text-caption font-semibold text-brand-text">{t("drop")}</span>
+                <span className="text-caption text-muted-foreground">
+                  {t("dropLead", { lead: scenes.added.lead })}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -150,7 +110,7 @@ function TopBar({ scenes }: { scenes: LandingScenes }) {
   );
 }
 
-function Bench({ scenes, hideFirst }: { scenes: LandingScenes; hideFirst: boolean }) {
+function Bench({ scenes }: { scenes: LandingScenes }) {
   const t = useTranslations("Landing.editor");
   let card = 0;
   return (
@@ -165,10 +125,7 @@ function Bench({ scenes, hideFirst }: { scenes: LandingScenes; hideFirst: boolea
             return (
               <div
                 key={name}
-                className={cn(
-                  "flex flex-col gap-1.5 rounded-lg border bg-card px-2.5 py-2 text-caption shadow-xs",
-                  n === 0 && hideFirst && "opacity-0",
-                )}
+                className="flex flex-col gap-1.5 rounded-lg border bg-card px-2.5 py-2 text-caption shadow-xs"
               >
                 <span className="truncate font-medium">{name}</span>
                 <span className="h-1 overflow-hidden rounded-full bg-muted">
@@ -190,13 +147,11 @@ function Node({
   member,
   index,
   assemble = false,
-  highlight = false,
   className,
 }: {
   member: GuideMember;
   index: number;
   assemble?: boolean;
-  highlight?: boolean;
   className?: string;
 }) {
   const t = useTranslations("Landing.editor");
@@ -207,8 +162,6 @@ function Node({
         className={cn(
           "flex min-w-0 flex-col gap-0.5 rounded-lg border bg-card px-3 py-2.5 shadow-xs",
           open && "border-[0.09375rem] border-dashed border-muted-foreground shadow-none",
-          highlight &&
-            "border-brand shadow-[0_0_0_0.1875rem_color-mix(in_oklab,var(--brand)_22%,transparent)]",
         )}
       >
         <span className="truncate text-small font-semibold">{member.projectRole}</span>

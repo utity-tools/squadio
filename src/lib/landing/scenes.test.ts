@@ -48,10 +48,10 @@ describe("landingScenes", () => {
 
   it("compares Plan A with a Plan B that swaps the frontend developer for a junior", () => {
     expect(scenes.planB.total).toBeLessThan(scenes.planA.total);
-    expect(scenes.chosen).toBe("planB");
+    expect(scenes.planB.margin).toBeGreaterThan(scenes.planA.margin);
   });
 
-  it("costs each category, and without DevOps's rate leaves only DevOps pending", () => {
+  it("costs each category of Plan A, one seat each", () => {
     const total = scenes.byCategory.reduce((sum, { cost }) => sum + cost, 0);
     expect(total).toBe(planA.staffCostCents);
     expect(scenes.byCategory.map(({ name }) => name)).toEqual([
@@ -60,9 +60,6 @@ describe("landingScenes", () => {
       "Frontend Developer",
       "DevOps Engineer",
     ]);
-    const pending = scenes.byCategory.filter(({ costWithoutRate }) => costWithoutRate === null);
-    expect(pending.map(({ name }) => name)).toEqual(["DevOps Engineer"]);
-    expect(scenes.withoutRate).toEqual({ total: null, margin: null });
   });
 
   it("gives the target margin and the settings the ledger names", () => {

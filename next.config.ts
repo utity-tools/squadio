@@ -10,13 +10,19 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  // The background films in public/film change name with each cut, so a browser keeps them.
+  // The landing's plates (ADR 0018): AVIF where the browser takes it, else WebP, from public/landing.
+  images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75],
+    localPatterns: [{ pathname: "/landing/**", search: "" }],
+  },
+  // The films in public/film and the plates in public/landing change name with each render, so a
+  // browser keeps them.
   async headers() {
+    const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
     return [
-      {
-        source: "/film/:file*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
+      { source: "/film/:file*", headers: immutable },
+      { source: "/landing/:file*", headers: immutable },
     ];
   },
   turbopack: {
