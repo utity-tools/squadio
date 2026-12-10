@@ -9,20 +9,20 @@ import { Logo } from "@/components/brand/logo";
 import { STATUS_TONE, useSummaryFormat } from "@/components/summary/summary-format";
 import { Chip } from "@/components/ui/chip";
 import { GUIDE_CLOUD, type GuideMember } from "@/lib/demo/guide-case";
-import type { LandingScenes, SceneFigures } from "@/lib/landing/scenes";
+import type { EditorScenes, SceneFigures } from "@/lib/landing/scenes";
 import { cn } from "@/lib/utils";
 
 import { EASE, Ticker, useReducedMotion } from "./landing-motion";
 
 // The scenario editor drawn with the app's tokens at the landing's size, from the demo's Plan A.
-// It is a picture (role="img"), named by its figures at their end; the scenes move it. Names,
-// roles and categories are the demo's data, in English as the editor shows them.
+// It is a picture (role="img"), named by its figures. Names, roles and categories are the demo's
+// data, in English as the editor shows them.
 
 /** How busy each bench card looks: an illustration, not the demo's occupancy, which moves. */
 const BENCH_FILL = [20, 60, 0, 50];
 
 type EditorProps = {
-  scenes: LandingScenes;
+  scenes: EditorScenes;
   figures: SceneFigures;
   /** The hero builds the team and counts the margin up from 0 on mount. */
   assemble?: boolean;
@@ -82,7 +82,7 @@ export function LandingEditor({ scenes, figures, assemble = false, className }: 
   );
 }
 
-function TopBar({ scenes }: { scenes: LandingScenes }) {
+function TopBar({ scenes }: { scenes: EditorScenes }) {
   const t = useTranslations("Landing.editor");
   return (
     <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
@@ -110,7 +110,7 @@ function TopBar({ scenes }: { scenes: LandingScenes }) {
   );
 }
 
-function Bench({ scenes }: { scenes: LandingScenes }) {
+function Bench({ scenes }: { scenes: EditorScenes }) {
   const t = useTranslations("Landing.editor");
   let card = 0;
   return (
@@ -234,7 +234,7 @@ function Ledger({
   figures,
   assemble,
 }: {
-  scenes: LandingScenes;
+  scenes: EditorScenes;
   figures: SceneFigures;
   assemble: boolean;
 }) {

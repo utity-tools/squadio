@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BackgroundFilm } from "@/components/film/background-film";
 import { liveFiguresFilm } from "@/components/film/films";
 import { useSummaryFormat } from "@/components/summary/summary-format";
-import type { LandingScenes } from "@/lib/landing/scenes";
+import { type LandingScenes, editorScenes } from "@/lib/landing/scenes";
 import { RENDERED } from "@/lib/landing/visuals";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +59,7 @@ export function LandingHero({ scenes }: { scenes: LandingScenes }) {
           <HeroFilm project={scenes.project.name} />
           <div className={cn(FRAME, "md:hidden")}>
             <LandingEditor
-              scenes={scenes}
+              scenes={editorScenes(scenes)}
               figures={scenes.planA}
               assemble
               className="rounded-lg border-white/8"
