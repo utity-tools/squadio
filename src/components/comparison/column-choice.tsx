@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, createContext, use, useEffect, useId, useRef, useState } from "react";
 
 import { Swap } from "@/components/decisions/choice-sides";
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
@@ -42,15 +42,49 @@ export type ColumnChoiceActions = {
   send: (request: ColumnChoiceRequest) => Promise<ColumnChoiceAnswer>;
 };
 
-/**
- * The scenario a choice was just made for, until the page shows it chosen. Kept outside any
- * component: the page loads again once the choice is made, and a visitor's first choice moves it to
- * their copy's comparison, a page of its own, so the column that asked is gone by then.
- */
-let pendingChoice: { id: string; at: number } | null = null;
+/** The scenario a choice was just made for, and when, until the page shows it chosen. */
+type Pending = { id: string; at: number } | null;
+
+/** The pending choice and its setter. */
+type PendingColumnChoice = readonly [Pending, (pending: Pending) => void];
 
 /** How long a choice waits for the page to show it: after that, a later visit is not told of it. */
 const PENDING_MS = 10_000;
+
+const PendingColumnChoiceContext = createContext<PendingColumnChoice | null>(null);
+
+/**
+ * Holds the choice just made above the comparison page, in the projects' layout: the page loads
+ * again once the choice is made, and a visitor's first choice moves it to their copy's comparison,
+ * a page of its own, so the column that asked is gone by then. State, not a ref, so the page may
+ * show the choice before or after the answer arrives.
+ */
+export function ColumnChoiceProvider({ children }: { children: ReactNode }) {
+  const [pending, setPending] = useState<Pending>(null);
+  return (
+    <PendingColumnChoiceContext value={[pending, setPending]}>
+      {children}
+    </PendingColumnChoiceContext>
+  );
+}
+
+/**
+ * The comparison's own holder where nothing holds the choice above it (a view rendered alone): the
+ * layout's otherwise, which outlives the page.
+ */
+export function ColumnChoiceScope({ children }: { children: ReactNode }) {
+  return use(PendingColumnChoiceContext) ? (
+    children
+  ) : (
+    <ColumnChoiceProvider>{children}</ColumnChoiceProvider>
+  );
+}
+
+function usePendingColumnChoice(): PendingColumnChoice {
+  const pending = use(PendingColumnChoiceContext);
+  if (!pending) throw new Error("A column's choice needs a ColumnChoiceScope above it");
+  return pending;
+}
 
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
@@ -93,6 +127,7 @@ export function ColumnChoice({
   const format = useFormatter();
   const leavingSide = useLeavingSide();
   const emptyId = useId();
+  const [, setPending] = usePendingColumnChoice();
   const [ownOpen, setOwnOpen] = useState(false);
   const open = controlledOpen ?? ownOpen;
   const setOpen = (next: boolean) => {
@@ -128,7 +163,7 @@ export function ColumnChoice({
     setBusy(true);
     // Set before sending: the action refreshes the page, which may show the choice before the
     // answer arrives here.
-    pendingChoice = { id: column.id, at: Date.now() };
+    setPending({ id: column.id, at: Date.now() });
     let answer: ColumnChoiceAnswer;
     try {
       answer = await send({ scenarioId: column.id, baseVersion: column.version, chosen: true });
@@ -137,13 +172,15 @@ export function ColumnChoice({
     }
     setBusy(false);
     if (answer.ok) {
-      // A visitor's first choice moves the comparison to their copy, with the copy's ids.
-      pendingChoice = { id: answer.renamed?.[column.id] ?? column.id, at: Date.now() };
+      // A visitor's first choice moves the comparison to their copy, with the copy's ids. The same
+      // id again would tell of a choice the page may have shown already.
+      const copy = answer.renamed?.[column.id];
+      if (copy !== undefined && copy !== column.id) setPending({ id: copy, at: Date.now() });
       made.current = true;
       setOpen(false);
       return;
     }
-    pendingChoice = null;
+    setPending(null);
     setRefusal((last) => ({
       reason: choiceRefusalOf(answer.reason),
       attempt: (last?.attempt ?? 0) + 1,
@@ -246,15 +283,15 @@ export function ChoiceAnnouncer({ columns }: { columns: readonly ComparisonColum
   const t = useTranslations("ScenarioChoice");
   const status = useRef<HTMLParagraphElement>(null);
   const chosen = columns.find((column) => column.chosen);
+  const [pending, setPending] = usePendingColumnChoice();
 
   useEffect(() => {
-    if (!chosen || !pendingChoice || pendingChoice.id !== chosen.id) return;
-    const fresh = Date.now() - pendingChoice.at < PENDING_MS;
-    pendingChoice = null;
-    if (!fresh) return;
+    if (!chosen || pending?.id !== chosen.id) return;
+    setPending(null);
+    if (Date.now() - pending.at >= PENDING_MS) return;
     focusFirst([columnHeadId(chosen.id)]);
     if (status.current) status.current.textContent = t("chosen", { name: chosen.name });
-  }, [chosen, t]);
+  }, [chosen, pending, setPending, t]);
 
   return <p ref={status} role="status" className="sr-only" />;
 }
