@@ -18,7 +18,12 @@ import { renderWithIntl } from "@/test/render";
 
 import es from "../../../messages/es.json";
 
-import { ColumnChoice, type ColumnChoiceActions } from "./column-choice";
+import {
+  ColumnChoice,
+  type ColumnChoiceActions,
+  ColumnChoiceProvider,
+  ColumnChoiceScope,
+} from "./column-choice";
 import { ComparisonView } from "./comparison-view";
 
 vi.mock("@/i18n/navigation", () => ({
@@ -65,7 +70,8 @@ function renderView(comparison: Comparison, offered: ColumnChoiceActions | null 
   const view = render(<ComparisonView comparison={comparison} choice={offered ?? undefined} />, {
     wrapper: ({ children }: { children: ReactNode }) => (
       <NextIntlClientProvider locale="es" messages={es} timeZone="Europe/Madrid">
-        {children}
+        {/* As the projects' layout holds it, above the page. */}
+        <ColumnChoiceProvider>{children}</ColumnChoiceProvider>
       </NextIntlClientProvider>
     ),
   });
@@ -204,10 +210,69 @@ describe("ComparisonView: choosing a column", () => {
       compared("copy-A", planView("Plan A", PLAN_A, { otherChosen: "Plan B" })),
       compared("copy-B", planView("Plan B", PLAN_B, { chosen: true }), 1, 2),
     ]);
-    await act(async () => rerender(<ComparisonView comparison={copy} choice={choice} />));
+    // The copy's comparison is a page of its own: the view mounts again under the layout.
+    await act(async () =>
+      rerender(<ComparisonView key="copy" comparison={copy} choice={choice} />),
+    );
 
     expect(head(0)).toHaveFocus();
     expect(screen.getByRole("status")).toHaveTextContent("Se ha elegido «Plan B».");
+  });
+
+  it("tells of a choice once: the page loading again later says nothing", async () => {
+    const { choice, rerender, user } = renderView(
+      compareScenarios([
+        compared("A", planView("Plan A", PLAN_A)),
+        compared("B", planView("Plan B", PLAN_B)),
+      ]),
+    );
+    await user.click(chooseIn(1) as HTMLElement);
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
+    );
+    const after = () =>
+      compareScenarios([
+        compared("A", planView("Plan A", PLAN_A, { otherChosen: "Plan B" }), null, 1),
+        compared("B", planView("Plan B", PLAN_B, { chosen: true }), 1, 2),
+      ]);
+    await act(async () => rerender(<ComparisonView comparison={after()} choice={choice} />));
+    expect(head(0)).toHaveFocus();
+
+    await user.tab();
+    await act(async () =>
+      rerender(<ComparisonView key="later" comparison={after()} choice={choice} />),
+    );
+
+    expect(head(0)).not.toHaveFocus();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("says it once when the page shows the choice before the answer arrives", async () => {
+    let answer: (value: { ok: true }) => void = () => {};
+    const { choice, rerender, user } = renderView(
+      compareScenarios([
+        compared("A", planView("Plan A", PLAN_A)),
+        compared("B", planView("Plan B", PLAN_B)),
+      ]),
+      actions({ send: vi.fn(() => new Promise<{ ok: true }>((resolve) => (answer = resolve))) }),
+    );
+    await user.click(chooseIn(1) as HTMLElement);
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
+    );
+
+    // The action refreshes the page, which shows the choice before its answer arrives.
+    const after = compareScenarios([
+      compared("A", planView("Plan A", PLAN_A, { otherChosen: "Plan B" }), null, 1),
+      compared("B", planView("Plan B", PLAN_B, { chosen: true }), 1, 2),
+    ]);
+    await act(async () => rerender(<ComparisonView comparison={after} choice={choice} />));
+    expect(head(0)).toHaveFocus();
+    await user.tab();
+
+    await act(async () => answer({ ok: true }));
+
+    expect(head(0)).not.toHaveFocus();
   });
 
   it("tells nothing of a choice the page took too long to show", async () => {
@@ -229,6 +294,30 @@ describe("ComparisonView: choosing a column", () => {
     ]);
     await act(async () => rerender(<ComparisonView comparison={after} choice={choice} />));
     later.mockRestore();
+
+    expect(head(0)).not.toHaveFocus();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("forgets a refused choice, even if the column is chosen elsewhere", async () => {
+    const { choice, rerender, user } = renderView(
+      compareScenarios([
+        compared("A", planView("Plan A", PLAN_A)),
+        compared("B", planView("Plan B", PLAN_B)),
+      ]),
+      actions({ send: vi.fn(async () => ({ ok: false as const, reason: "conflict" })) }),
+    );
+    await user.click(chooseIn(1) as HTMLElement);
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
+    );
+    await user.keyboard("{Escape}");
+
+    const elsewhere = compareScenarios([
+      compared("A", planView("Plan A", PLAN_A, { otherChosen: "Plan B" }), null, 1),
+      compared("B", planView("Plan B", PLAN_B, { chosen: true }), 1, 2),
+    ]);
+    await act(async () => rerender(<ComparisonView comparison={elsewhere} choice={choice} />));
 
     expect(head(0)).not.toHaveFocus();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
@@ -300,7 +389,11 @@ describe("ColumnChoice opened from outside", () => {
   });
 
   function renderWithOutside(offered: ColumnChoiceActions) {
-    renderWithIntl(<Outside actions={offered} />);
+    renderWithIntl(
+      <ColumnChoiceScope>
+        <Outside actions={offered} />
+      </ColumnChoiceScope>,
+    );
     return { user: userEvent.setup() };
   }
 });
