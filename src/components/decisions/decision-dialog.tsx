@@ -26,7 +26,8 @@ export type DecisionDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** The decision is on its way: nothing closes the dialog and the verb says so. */
   busy: boolean;
-  trigger: ReactNode;
+  /** What opens it; none where something else does, a menu's item. */
+  trigger?: ReactNode;
   title: string;
   description: string;
   /** What the decision swaps and what to know, between the description and the verb. */
@@ -74,7 +75,7 @@ export function DecisionDialog({
   const cancel = useRef<HTMLButtonElement>(null);
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger !== undefined && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
         aria-busy={busy}
         onCloseAutoFocus={onCloseAutoFocus}

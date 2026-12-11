@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { type Comparison, compareScenarios } from "@/lib/comparison/compare";
@@ -18,7 +18,7 @@ import { renderWithIntl } from "@/test/render";
 
 import es from "../../../messages/es.json";
 
-import type { ColumnChoiceActions } from "./column-choice";
+import { ColumnChoice, type ColumnChoiceActions } from "./column-choice";
 import { ComparisonView } from "./comparison-view";
 
 vi.mock("@/i18n/navigation", () => ({
@@ -244,4 +244,63 @@ describe("ComparisonView: choosing a column", () => {
       screen.getByRole("dialog", { name: "Choose “Plan B” for Customer portal?" }),
     ).toBeVisible();
   });
+});
+
+describe("ColumnChoice opened from outside", () => {
+  // Where the column's actions live behind its ⋯ (CP-06), the menu opens the dialog: the column
+  // draws no «Elegir» of its own.
+  function Outside({ actions: offered }: { actions: ColumnChoiceActions }) {
+    const comparison = compareScenarios(guidePlans());
+    const column = comparison.columns[1];
+    const choice = comparison.rateAccess ? comparison.money.choices[1] : undefined;
+    const [open, setOpen] = useState(false);
+    const opener = useRef<HTMLButtonElement>(null);
+    if (!column || !choice) throw new Error("Plan B is compared with rate access");
+    return (
+      <>
+        <button ref={opener} type="button" onClick={() => setOpen(true)}>
+          Acciones de Plan B
+        </button>
+        <ColumnChoice
+          column={column}
+          choice={choice}
+          projectName="Customer portal"
+          open={open}
+          onOpenChange={setOpen}
+          withButton={false}
+          returnFocus={() => opener.current}
+          {...offered}
+        />
+      </>
+    );
+  }
+
+  it("draws no «Elegir» and opens the same dialog when told to", async () => {
+    const offered = actions();
+    const { user } = renderWithOutside(offered);
+    expect(screen.queryByRole("button", { name: /^Elegir/ })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Acciones de Plan B" }));
+
+    expect(
+      screen.getByRole("dialog", { name: "¿Elegir «Plan B» para Customer portal?" }),
+    ).toBeVisible();
+    expect(offered.preview).toHaveBeenCalledWith({ scenarioId: "B" });
+  });
+
+  it("closes through its owner, and the focus goes back to what opened it", async () => {
+    const { user } = renderWithOutside(actions());
+    const opener = screen.getByRole("button", { name: "Acciones de Plan B" });
+    await user.click(opener);
+
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
+  function renderWithOutside(offered: ColumnChoiceActions) {
+    renderWithIntl(<Outside actions={offered} />);
+    return { user: userEvent.setup() };
+  }
 });

@@ -59,6 +59,16 @@ export type ColumnChoiceProps = ColumnChoiceActions & {
   /** What choosing it shows: its net margin and its categories without a rate. */
   choice: Choice;
   projectName: string;
+  /**
+   * Controlled, where something else opens the dialog too: the column's ⋯ (CP-06). Uncontrolled
+   * otherwise.
+   */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Whether the column draws its own «Elegir»; not where a menu's item opens the dialog. */
+  withButton?: boolean;
+  /** Without its own button: what gets the focus back when the dialog closes, the ⋯. */
+  returnFocus?: () => HTMLElement | null;
 };
 
 /**
@@ -67,13 +77,29 @@ export type ColumnChoiceProps = ColumnChoiceActions & {
  * says what choosing does. A team with a category without a rate says why and offers no verb; a
  * team of no one cannot be chosen. A refusal is said in the dialog, which stays open.
  */
-export function ColumnChoice({ column, choice, projectName, preview, send }: ColumnChoiceProps) {
+export function ColumnChoice({
+  column,
+  choice,
+  projectName,
+  preview,
+  send,
+  open: controlledOpen,
+  onOpenChange,
+  withButton = true,
+  returnFocus,
+}: ColumnChoiceProps) {
   const t = useTranslations("ScenarioChoice");
   const comparison = useTranslations("Comparison");
   const format = useFormatter();
   const leavingSide = useLeavingSide();
   const emptyId = useId();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    // Controlled while its owner passes `open`: then only the owner keeps it.
+    if (controlledOpen === undefined) setOwnOpen(next);
+    onOpenChange?.(next);
+  };
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState<ScenarioPreviewAnswer | null>(null);
   const [refusal, setRefusal] = useState<{ reason: ChoiceRefusal; attempt: number } | null>(null);
@@ -137,17 +163,19 @@ export function ColumnChoice({ column, choice, projectName, preview, send }: Col
         }}
         busy={busy}
         trigger={
-          <Button
-            type="button"
-            size="sm"
-            aria-disabled={empty || undefined}
-            aria-describedby={empty ? emptyId : undefined}
-            // Focusable while it cannot act, so its reason is heard.
-            onClick={(event) => empty && event.preventDefault()}
-            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-          >
-            {comparison.rich("choose", { name, hidden })}
-          </Button>
+          withButton ? (
+            <Button
+              type="button"
+              size="sm"
+              aria-disabled={empty || undefined}
+              aria-describedby={empty ? emptyId : undefined}
+              // Focusable while it cannot act, so its reason is heard.
+              onClick={(event) => empty && event.preventDefault()}
+              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            >
+              {comparison.rich("choose", { name, hidden })}
+            </Button>
+          ) : undefined
         }
         title={t(blocked ? "choose.blockedTitle" : "choose.title", { name, project: projectName })}
         description={
@@ -178,9 +206,16 @@ export function ColumnChoice({ column, choice, projectName, preview, send }: Col
         cancelLabel={t("cancel")}
         closeLabel={t("close")}
         onCloseAutoFocus={(event) => {
-          if (!made.current) return;
-          made.current = false;
+          if (made.current) {
+            made.current = false;
+            event.preventDefault();
+            return;
+          }
+          // Radix gives the focus back to its trigger, which a dialog opened from a menu lacks.
+          const owner = returnFocus?.();
+          if (!owner) return;
           event.preventDefault();
+          owner.focus();
         }}
       >
         {!blocked && (
