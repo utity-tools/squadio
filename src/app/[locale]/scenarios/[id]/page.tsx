@@ -41,6 +41,7 @@ import { currentAccessContext, currentMember } from "@/db/request-access";
 import { memberPageContext } from "@/db/scenario-writes";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
+import { abilitiesOf } from "@/lib/access/abilities";
 import { madridToday } from "@/lib/bench/occupancy";
 import { revisionMargins } from "@/lib/revisions/revision-margins";
 
@@ -70,7 +71,8 @@ export default async function ScenarioPage({
   // the demo template (ADR 0011); `?access=none` shows the page without rate access (ADR 0005,
   // amendment of 2026-10-21).
   const query = await searchParams;
-  const memberContext = await memberPageContext(db, await currentMember(), id, query);
+  const member = await currentMember();
+  const memberContext = await memberPageContext(db, member, id, query);
   const context = memberContext ?? (await currentAccessContext(query));
   // The bench says how busy people are today in Madrid (docs/domain.md): a value of the request,
   // never of a prerender.
@@ -96,10 +98,10 @@ export default async function ScenarioPage({
   const accessQuery =
     typeof query.access === "string" ? `?access=${encodeURIComponent(query.access)}` : "";
   // A viewer reads the team and edits nothing (ADR 0015): no controls, and the team is locked.
-  const readOnly = context.readOnly === true;
+  const can = abilitiesOf(context, memberContext && (member?.capabilities ?? null));
+  const readOnly = !can.edit;
   // Costs, the price and the period are completed on the project, by a member who edits.
-  const projectHref =
-    memberContext && !readOnly ? `/projects/${scenario.project.id}${accessQuery}` : undefined;
+  const projectHref = can.change ? `/projects/${scenario.project.id}${accessQuery}` : undefined;
 
   return (
     <ScenarioEditor

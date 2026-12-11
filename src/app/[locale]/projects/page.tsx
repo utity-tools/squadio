@@ -13,6 +13,7 @@ import { loadPortfolio } from "@/db/load-portfolio";
 import { currentOrganizationAccess } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
+import { abilitiesOf } from "@/lib/access/abilities";
 import { madridToday } from "@/lib/bench/occupancy";
 
 import { createNewProject } from "./actions";
@@ -47,7 +48,7 @@ async function ProjectsContent({
   // Creating a project writes its price, so only a member with rate access may (ADR 0005); a
   // visitor's copy and the demo never offer it.
   // A viewer edits nothing (ADR 0015).
-  const canCreate = access.member && access.context.rateAccess && access.context.readOnly !== true;
+  const canCreate = abilitiesOf(access.context, access.member).writeMoney;
   const t = await getTranslations("Projects");
   if (portfolio.projects.length === 0) {
     return (

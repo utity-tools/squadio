@@ -11,6 +11,7 @@ import { loadPeople } from "@/db/people";
 import { currentOrganizationAccess } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { redirect } from "@/i18n/navigation";
+import { abilitiesOf } from "@/lib/access/abilities";
 import { madridToday } from "@/lib/bench/occupancy";
 
 import { savePerson } from "./actions";
@@ -45,7 +46,7 @@ async function PeopleContent({
   // Writing a person moves rule j's count, so only a member with rate access may (docs/domain.md,
   // Person); a visitor's copy and the demo never offer it.
   // A viewer edits nothing (ADR 0015).
-  const canWrite = access.member && access.context.rateAccess && access.context.readOnly !== true;
+  const canWrite = abilitiesOf(access.context, access.member).writeMoney;
   // The list draws its own title, with the count and the actions at its right (ADR 0017).
   return <PeopleList {...list} action={canWrite ? savePerson : null} />;
 }

@@ -16,6 +16,7 @@ import { memberProjectContext } from "@/db/project-context";
 import { currentAccessContext, currentMember } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { Link, redirect } from "@/i18n/navigation";
+import { abilitiesOf } from "@/lib/access/abilities";
 import { madridToday } from "@/lib/bench/occupancy";
 import { copyComparisonHref } from "@/lib/visitors/copy-url";
 
@@ -78,10 +79,7 @@ export default async function ComparePage({
   // «Elegir» writes a choice: rate access, a page that is not read-only and, for a member, a role
   // that chooses (docs/domain.md, "Choosing a scenario"; ADR 0015). The scenario page's Server
   // Actions check all of it again, and read the role inside the transaction.
-  const canChoose =
-    context.rateAccess &&
-    context.readOnly !== true &&
-    (!member || !memberContext || member.capabilities.choose);
+  const canChoose = abilitiesOf(context, memberContext && (member?.capabilities ?? null)).choose;
   const projectHref = `/projects/${project.id}${accessSuffix}`;
 
   return (
