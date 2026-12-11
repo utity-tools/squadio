@@ -149,9 +149,51 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  # Compared screenshots (ADR 0019): the same script a developer runs, `pnpm test:visual`, so the
+  # browser runs in the same Linux image here and on a laptop, and the pictures match pixel for
+  # pixel. It builds and serves the app on the runner itself. The required `e2e` check waits for it.
+  visual:
+    name: Compared screenshots
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_OWNER_URL: postgres://squadio_owner:squadio_owner_dev@127.0.0.1:5434/squadio_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose up -d --wait
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      - run: pnpm test:visual
+        env:
+          BETTER_AUTH_SECRET: synthetic-test-auth-secret-0123456789abcdef
+          OAUTH_PROXY_SECRET: synthetic-test-proxy-secret-0123456789abcdef
+          GITHUB_CLIENT_ID: synthetic-test-github-client-id
+          GITHUB_CLIENT_SECRET: synthetic-test-github-client-secret
+          GOOGLE_CLIENT_ID: synthetic-test-google-client-id
+          GOOGLE_CLIENT_SECRET: synthetic-test-google-client-secret
+      # The expected, actual and diff pictures of each screen that moved.
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   e2e:
     name: E2E tests on a production build
-    needs: [changes, e2e-shard]
+    needs: [changes, e2e-shard, visual]
     # A skipped shard (a docs-only pull request) counts as passed, as the job did when it skipped;
     # a failed change detection does not, or every shard would skip and pass.
     if: ${{ always() }}
@@ -161,10 +203,12 @@ jobs:
       - env:
           DETECTION: ${{ needs.changes.result }}
           SHARDS: ${{ needs.e2e-shard.result }}
+          VISUAL: ${{ needs.visual.result }}
         run: |
-          echo "Change detection: $DETECTION, E2E shards: $SHARDS"
+          echo "Change detection: $DETECTION, E2E shards: $SHARDS, screenshots: $VISUAL"
           [ "$DETECTION" = success ]
           [ "$SHARDS" = success ] || [ "$SHARDS" = skipped ]
+          [ "$VISUAL" = success ] || [ "$VISUAL" = skipped ]
 
   # Rebase merge puts every commit on main, so each one must be green on its own. The checks job
   # already covers the last commit; the ruleset requires branches to be up to date with main.

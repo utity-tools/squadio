@@ -17,6 +17,8 @@
     "test:e2e": "playwright test",
     "test:e2e:prod": "next build && E2E_PROD=1 playwright test",
     "test:e2e:linux": "scripts/e2e-linux.sh",
+    "test:visual": "E2E_PLATFORM=linux/amd64 scripts/e2e-linux.sh --config playwright.visual.config.ts",
+    "test:visual:update": "E2E_PLATFORM=linux/amd64 scripts/e2e-linux.sh --config playwright.visual.config.ts --update-snapshots",
     "screenshots": "scripts/e2e-linux.sh --config scripts/readme-screenshots.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
