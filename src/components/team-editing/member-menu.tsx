@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  ArrowRightLeftIcon,
-  EllipsisIcon,
-  PencilIcon,
-  Trash2Icon,
-  UserPlusIcon,
-} from "lucide-react";
+import { ArrowRightLeftIcon, PencilIcon, Trash2Icon, UserPlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
+import { ActionsMenuTrigger } from "@/components/ui/actions-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,18 +58,12 @@ export function MemberMenu({
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenuTrigger asChild>
         {trigger === "button" ? (
-          <button
-            type="button"
+          <ActionsMenuTrigger
+            label={t("actions", { name })}
             tabIndex={-1}
-            aria-label={t("actions", { name })}
             onPointerDown={onTriggerPress}
-            className={cn(
-              "inline-flex size-6 items-center justify-center rounded-md border bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
-              className,
-            )}
-          >
-            <EllipsisIcon aria-hidden className="size-4" />
-          </button>
+            className={cn("size-6", className)}
+          />
         ) : (
           <span aria-hidden className={cn("pointer-events-none size-0", className)} />
         )}
