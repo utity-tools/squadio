@@ -33,6 +33,7 @@ describe("process.env restriction", () => {
     "next.config.ts",
     "drizzle.config.ts",
     "playwright.config.ts",
+    "playwright.visual.config.ts",
     "tests/db/example.ts",
     ".claude/hooks/example.ts",
   ])("allows reads in %s", async (filePath) => {

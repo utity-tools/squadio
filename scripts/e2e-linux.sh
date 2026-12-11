@@ -10,6 +10,9 @@
 set -euo pipefail
 
 port="${E2E_PORT:-3100}"
+# The image's architecture: the compared screenshots force CI's, `linux/amd64`, since Chromium draws
+# text a little differently on arm64. Empty, Docker picks this machine's.
+platform="${E2E_PLATFORM:-}"
 # Signed-in tests write to the database themselves (ADR 0012, amendment of 2026-11-23), so the
 # container joins Docker Compose's network, where Postgres is `db`.
 network="squadio_default"
@@ -63,12 +66,12 @@ forward(5434, 5432, 'db');"
 
 # The tests load the server's environment files themselves; exported values win, as on the host.
 # Their DATABASE_URL must use port 5434, docker-compose.yml's, the one the container forwards.
-docker run --rm --ipc=host \
+docker run --rm --ipc=host ${platform:+--platform "$platform"} \
   --network "$network" \
   --add-host=host.docker.internal:host-gateway \
   --volume "$PWD:/work" --workdir /work \
   --env E2E_BASE_URL="http://localhost:${port}" \
-  --env DATABASE_URL --env BETTER_AUTH_SECRET \
+  --env DATABASE_URL --env BETTER_AUTH_SECRET --env CI \
   "$image" \
   sh -c 'node -e "$1" & shift; sleep 1; exec node node_modules/@playwright/test/cli.js test "$@"' \
   forward "$forward" "$@"

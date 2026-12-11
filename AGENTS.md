@@ -44,6 +44,8 @@ See [ADR 0001](docs/adr/0001-stack-and-workflow.md) for why.
 | E2E tests (dev server)                 | `pnpm test:e2e`                     |
 | E2E tests (production build, as in CI) | `pnpm test:e2e:prod`                |
 | E2E tests in CI's Linux browser        | `pnpm test:e2e:linux`               |
+| Compared screenshots (Linux, Docker)   | `pnpm test:visual`                  |
+| Take new compared screenshots          | `pnpm test:visual:update`           |
 | Retake the README's screenshots        | `pnpm screenshots`                  |
 | Generate a migration                   | `pnpm db:generate`                  |
 | Apply migrations (as the owner role)   | `pnpm db:migrate`                   |
@@ -59,6 +61,12 @@ which lays out fonts, handles keys and times focus differently from macOS. It ta
 arguments as `playwright test`. Do not also run `pnpm test:e2e` (macOS, dev server): it adds nothing
 the Linux run and CI do not cover. CI runs the whole suite, in three shards, and checks every commit
 of a pull request on a runner of its own.
+
+Key screens are compared with pictures in `tests/visual/__screenshots__`, at 375 and 1280 px, in
+each theme they have, in the same Linux image (`amd64`) locally and in CI ([ADR 0019](docs/adr/0019-mobile-first-and-container-queries.md)). Run `pnpm test:visual` before pushing a change
+to how pages look. When pixels move on purpose, take new pictures with `pnpm test:visual:update` and
+commit them with the change, so the pull request shows old and new side by side. A layout is proved
+by a picture, not by asserting Tailwind classes in jsdom, which has no CSS.
 
 ## Workflow (mandatory)
 
