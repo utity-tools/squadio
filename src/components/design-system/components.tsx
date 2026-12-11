@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
 import { useSummaryFormat } from "@/components/summary/summary-format";
+import { ActionsMenu } from "@/components/ui/actions-menu";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
@@ -78,6 +79,10 @@ export function Buttons() {
             <DropdownMenuItem>{t("rename")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <ActionsMenu label={t("actions")}>
+          <DropdownMenuItem>{t("duplicate")}</DropdownMenuItem>
+          <DropdownMenuItem>{t("rename")}</DropdownMenuItem>
+        </ActionsMenu>
         <Segmented defaultValue="tree" aria-label={t("view")}>
           <SegmentedItem value="tree">{t("tree")}</SegmentedItem>
           <SegmentedItem value="table">{t("table")}</SegmentedItem>
