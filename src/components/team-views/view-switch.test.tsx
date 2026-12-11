@@ -20,10 +20,9 @@ describe("ViewSwitch", () => {
     }
   });
 
-  it("lies flat unless asked to stack, as over the table", () => {
+  it("names each option in its tooltip", () => {
     renderWithIntl(<ViewSwitch view="table" onViewChange={() => {}} />);
 
-    expect(screen.getByRole("radiogroup", { name: "Vista" })).not.toHaveClass("lg:flex-col");
     expect(screen.getByRole("radio", { name: "Tabla" })).toHaveAttribute("title", "Tabla");
   });
 

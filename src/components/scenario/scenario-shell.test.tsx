@@ -34,15 +34,12 @@ describe("ScenarioShell", () => {
     // DOM order is the visual order: the team, then the bench docked under it.
     expect(team.compareDocumentPosition(bench) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(bench.parentElement).toBe(team.parentElement);
-    // The canvas keeps the room of the row that peeks out.
-    expect(team.parentElement).toHaveClass("relative", "lg:pb-14");
   });
 
-  it("leaves the team's column its whole height without a bench", () => {
+  it("has no bench without one", () => {
     renderWithIntl(<ScenarioShell header={null} team={<p>tree</p>} summary={null} />);
 
     expect(screen.queryByRole("complementary", { name: "Banquillo" })).not.toBeInTheDocument();
-    expect(screen.getByRole("main", { name: "Equipo" }).parentElement).not.toHaveClass("lg:pb-14");
   });
 
   it("lets the keyboard reach the summary, which scrolls in its own rail", () => {

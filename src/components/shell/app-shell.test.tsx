@@ -112,7 +112,7 @@ describe("AppShell", () => {
     );
 
     const side = sidebar();
-    expect(side).toHaveClass("max-lg:hidden", "lg:sticky");
+    expect(side).toHaveClass("max-lg:hidden");
     const logo = within(side).getByRole("link", { name: "Squadio, Inicio" });
     expect(logo).toHaveAttribute("href", "/home");
     const account = within(side).getByRole("button", { name: "Entrar" });

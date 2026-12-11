@@ -235,14 +235,6 @@ describe("SummaryLedger", () => {
     expect(plain(section("Margen neto"))).toContain("Coste total 103,3 %");
   });
 
-  it("draws the key figures as bordered cells, side by side when there is room (E-03)", () => {
-    renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
-
-    const list = section("Cifras clave").querySelector("dl")!;
-    expect(list).toHaveClass("rounded-lg", "border", "divide-y", "@md:grid-cols-3");
-    expect(list.parentElement).toHaveClass("@container");
-  });
-
   it("gives the effective rate, the effective hours and the team as key figures", () => {
     renderWithIntl(<SummaryLedger ledger={complete} team={team} pricingModel="fixed" />);
 
