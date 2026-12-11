@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 
 import { currentSession } from "@/auth/session";
+import type { Capabilities } from "@/lib/membership/capabilities";
 import { firstWriteOf } from "@/lib/visitors/first-write";
 import { VISITOR_COOKIE } from "@/lib/visitors/token";
 
@@ -64,8 +65,8 @@ export type OrganizationAccess = {
   context: AccessContext;
   /** A member's organization's name; null for a visitor, whose page names the demo. */
   name: string | null;
-  /** Whether a signed-in member acts, who may change the organization's own data (ADR 0012). */
-  member: boolean;
+  /** The capabilities of the signed-in member who acts; null for a visitor (ADR 0012). */
+  member: Capabilities | null;
 };
 
 /**
@@ -79,7 +80,7 @@ export async function currentOrganizationAccess(
 ): Promise<OrganizationAccess | null> {
   const session = await currentSession();
   if (!session) {
-    return { context: await currentAccessContext(searchParams), name: null, member: false };
+    return { context: await currentAccessContext(searchParams), name: null, member: null };
   }
   const member = await memberOf(db, session);
   if (!member) return null;
@@ -90,6 +91,6 @@ export async function currentOrganizationAccess(
   return {
     context: memberAccessContext(member, searchParams),
     name: row?.name ?? null,
-    member: true,
+    member: member.capabilities,
   };
 }

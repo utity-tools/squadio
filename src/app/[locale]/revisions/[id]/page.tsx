@@ -31,6 +31,7 @@ import { loadRevisions } from "@/db/load-revisions";
 import { currentAccessContext, currentMember } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { Link, redirect } from "@/i18n/navigation";
+import { abilitiesOf } from "@/lib/access/abilities";
 import { revisionMargins } from "@/lib/revisions/revision-margins";
 import { revisionView } from "@/lib/revisions/revision-view";
 
@@ -79,10 +80,9 @@ export default async function RevisionPage({
   const { scenario } = revision;
   // «Proponer alternativa» copies the revision's money, so it needs rate access, and it writes a
   // team: a viewer, or a page with `?access=none`, is not offered it (ADR 0005, ADR 0015).
-  const canPropose = context.rateAccess && context.readOnly !== true;
   // «Elegir esta revisión» writes a choice, which needs rate access too (docs/domain.md, "Choosing
   // a revision"); the server checks both again and reads the role inside the transaction.
-  const canChoose = canPropose && (!member || !asMember || member.capabilities.choose);
+  const can = abilitiesOf(context, asMember ? (member?.capabilities ?? null) : null);
 
   // Nobody signs in to the demo or a visitor's copy, so its revisions are visitors'.
   const anonymous = asMember ? "formerMember" : "visitor";
@@ -96,9 +96,9 @@ export default async function RevisionPage({
     loadRevisions(db, context, revision.scenarioId),
     loadAlternativeOrigin(db, context, revision.scenarioId),
     loadRevisionResults(db, context, revision.scenarioId),
-    canPropose ? loadAlternativeName(db, context, revision.id, suffixOf) : null,
+    can.propose ? loadAlternativeName(db, context, revision.id, suffixOf) : null,
   ]);
-  const choose = canChoose
+  const choose = can.choose
     ? {
         baseVersion: scenario.version,
         access: access === "none" ? ("none" as const) : undefined,
@@ -151,7 +151,7 @@ export default async function RevisionPage({
                 <span className="lg:sr-only">{t("openScenario")}</span>
               </Link>
             </Button>
-            {canPropose && (
+            {can.propose && (
               <ProposeAlternative
                 revisionId={revision.id}
                 send={proposeAlternative}

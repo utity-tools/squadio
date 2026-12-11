@@ -22,6 +22,7 @@ import { memberProjectContext } from "@/db/project-context";
 import { currentAccessContext, currentMember } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
 import { getPathname, redirect } from "@/i18n/navigation";
+import { abilitiesOf } from "@/lib/access/abilities";
 import { madridToday } from "@/lib/bench/occupancy";
 
 import { duplicateScenario } from "../../scenarios/[id]/actions";
@@ -34,7 +35,8 @@ import { createNewScenario, editProject, saveCategory } from "./actions";
  */
 const projectOfRequest = cache(async (id: string, access: string | undefined) => {
   const query = access === undefined ? {} : { access };
-  const memberContext = await memberProjectContext(db, await currentMember(), id, query);
+  const member = await currentMember();
+  const memberContext = await memberProjectContext(db, member, id, query);
   const context = memberContext ?? (await currentAccessContext(query));
   // Its scenarios are costed with today's calendar year when they have no team: a value of the
   // request, never of a prerender.
@@ -45,7 +47,7 @@ const projectOfRequest = cache(async (id: string, access: string | undefined) =>
     anonymous: memberContext ? ("formerMember" as const) : ("visitor" as const),
     // Who may change the project: a member of its organization who edits, never a viewer
     // (ADR 0015), a visitor's copy or the demo.
-    member: memberContext !== null && memberContext.readOnly !== true,
+    member: abilitiesOf(context, memberContext && (member?.capabilities ?? null)).change,
     loaded: await loadProject(db, context, id, madridToday(new Date())),
   };
 });
