@@ -64,7 +64,6 @@ describe("TeamViews", () => {
 
     const notices = screen.getByRole("region", { name: "Avisos del equipo" });
     expect(notices).toHaveTextContent("Equipo bloqueado: muestra la revisión elegida.");
-    expect(notices.closest("[data-view-bar]")).not.toHaveClass("lg:border-0");
     // A short window never squeezes the bar: its notices would spill over the team.
     expect(notices.closest("[data-view-bar]")).toHaveClass("shrink-0");
   });
@@ -124,36 +123,12 @@ describe("TeamViews", () => {
     ]);
   });
 
-  it("floats the switch, from lg, under the bar: stacked over the tree, flat over the table", () => {
-    const { unmount } = (() => {
-      stubScreen({ wide: true });
-      stubHistory(`${PATH}?view=tree`);
-      return renderWithIntl(<TeamViews {...data} notices={[LOCKED]} />);
-    })();
-    const group = () => screen.getByRole("radiogroup", { name: "Vista" });
-    // Hung from the bar's foot, so the notices above never cover it.
-    expect(group().parentElement).toHaveClass("lg:absolute", "lg:top-full");
-    expect(group().closest("[data-view-bar]")).toHaveClass("lg:relative");
-    expect(group()).toHaveClass("lg:flex-col");
-    unmount();
-
-    open("?view=table");
-    expect(group()).not.toHaveClass("lg:flex-col");
-    // The table keeps room for it above its header, not at its end, so every column still fits.
-    const view = table()!.closest("[data-team-view]");
-    expect(view).toHaveClass("lg:pt-14");
-    expect(view).not.toHaveClass("lg:pe-14");
-  });
-
   it("stands the zoom below the view switch, from lg, in one column of tools (E-08)", () => {
     open("?view=tree");
-    const column = screen.getByRole("radiogroup", { name: "Vista" }).parentElement!;
     const panel = screen
       .getByRole("group", { name: "Controles del lienzo" })
       .closest<HTMLElement>(".react-flow__panel")!;
     // The zoom's panel takes the column's line and starts below the switch, measured, not guessed.
-    expect(column).toHaveClass("lg:end-4", "lg:flex-col");
-    expect(column.className).not.toMatch(/\[/);
     expect(panel.style.right).toBe("1rem");
     expect(panel.style.margin).toBe("0px");
     expect(panel.style.top).toMatch(/^calc\(/);

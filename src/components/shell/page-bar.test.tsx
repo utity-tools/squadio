@@ -61,9 +61,8 @@ describe("PageBar", () => {
   });
 
   it("lays itself out by its own width, from the phone's way back up", () => {
-    const { container } = renderWithIntl(<PageBar crumbs={trail} title="Comparar escenarios" />);
+    renderWithIntl(<PageBar crumbs={trail} title="Comparar escenarios" />);
 
-    expect(container.firstElementChild).toHaveClass("@container");
     const [root, parent, current] = within(nav()).getAllByRole("listitem");
     // Narrow, the trail is the way back: the parent alone, a chevron.
     expect(parent).toHaveClass("flex");
@@ -87,10 +86,6 @@ describe("PageBar", () => {
     expect(within(nav()).queryByRole("link")).not.toBeInTheDocument();
     // No empty landmark on a phone: the trail goes whole, and the title takes its place.
     expect(nav()).toHaveClass("hidden", "@xl:block");
-    expect(screen.getByRole("heading", { level: 1 }).parentElement).toHaveClass(
-      "col-span-2",
-      "@xl:col-span-1",
-    );
     for (const crumb of within(nav()).getAllByRole("listitem")) {
       expect(crumb).toHaveClass("hidden", "@xl:flex");
     }

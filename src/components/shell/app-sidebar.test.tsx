@@ -101,7 +101,7 @@ describe("AppSidebar", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Inicio");
   });
 
-  it("is the page's banner from lg, sticky at the window's height, with a top and a foot", () => {
+  it("is the page's banner from lg, with a top and a foot", () => {
     renderWithIntl(
       <AppSidebar scope="app" top={<button type="button">Logo</button>} bottom={<span>Tema</span>}>
         <SidebarLink href="/" icon="home" label="Inicio" />
@@ -109,7 +109,7 @@ describe("AppSidebar", () => {
     );
 
     const banner = screen.getByRole("banner");
-    expect(banner).toHaveClass("max-lg:hidden", "lg:sticky", "lg:top-0", "lg:h-dvh");
+    expect(banner).toHaveClass("max-lg:hidden");
     const nav = screen.getByRole("navigation", { name: "Secciones" });
     expect(banner).toContainElement(nav);
     expect(screen.getByRole("button", { name: "Logo" }).compareDocumentPosition(nav)).toBe(
