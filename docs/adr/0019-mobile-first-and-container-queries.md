@@ -71,3 +71,12 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
   `@container`, so its place on the page does not change it.
 - Specs that set a phone viewport by hand (`setViewportSize`) move to the `phone` project as their
   pages are rebuilt.
+
+## Amendments
+
+- **2026-12-11:** a layout is proved by a picture. Key screens are compared with screenshots at 375
+  and 1280 px, light and dark, taken by `pnpm test:visual` in CI's Linux image, forced to `amd64` so
+  a picture taken on a laptop matches CI's. Only screens whose dates are fixed are pictured, and what
+  follows the seed's day is masked. Assertions of responsive layout classes in jsdom, which has no
+  CSS, give way to them; visibility classes stay, since they decide what a screen reader hears. The
+  audit that led here is in [docs/audits/2026-12-front.md](../audits/2026-12-front.md).
