@@ -2,9 +2,10 @@
 
 import { ArrowRightIcon, GitBranchIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { useActionRequest } from "@/components/decisions/use-action-request";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { useRouter } from "@/i18n/navigation";
@@ -67,43 +68,31 @@ export function ProposeAlternative({
   const locale = useLocale();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [opening, startOpening] = useTransition();
-  const [refusal, setRefusal] = useState<{ reason: Refusal; attempt: number } | null>(null);
-  const busy = sending || opening;
+  const { busy, refusal, run, refuse, forget } = useActionRequest<Refusal>();
 
-  const propose = async () => {
-    if (busy) return;
-    setSending(true);
-    let answer: ProposalAnswer;
-    try {
-      answer = await send({ revisionId, locale });
-    } catch {
-      answer = { ok: false, reason: "failed" };
-    }
-    if (answer.ok) {
-      const alternative = answer.scenarioId;
-      // Busy until the alternative's page replaces this one, as «Duplicar» does. It closes with
-      // the move, so going back finds the revision's page without it: the router keeps its state.
-      startOpening(() => {
-        setSending(false);
-        setOpen(false);
-        router.push(`/scenarios/${alternative}`);
-      });
-      return;
-    }
-    setSending(false);
-    setRefusal((last) => ({
-      reason: refusalOf(answer.reason),
-      attempt: (last?.attempt ?? 0) + 1,
-    }));
-  };
+  const propose = () =>
+    run(
+      () => send({ revisionId, locale }),
+      (): ProposalAnswer => ({ ok: false, reason: "failed" }),
+      (answer) => {
+        if (!answer.ok) {
+          refuse(refusalOf(answer.reason));
+          return;
+        }
+        // Busy until the alternative's page replaces this one, as «Duplicar» does. It closes with
+        // the move, so going back finds the revision's page without it: the router keeps its state.
+        return () => {
+          setOpen(false);
+          router.push(`/scenarios/${answer.scenarioId}`);
+        };
+      },
+    );
 
   return (
     <DecisionDialog
       open={open}
       onOpenChange={(next) => {
-        if (next) setRefusal(null);
+        if (next) forget();
         setOpen(next);
       }}
       busy={busy}

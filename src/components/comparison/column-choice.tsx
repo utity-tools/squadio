@@ -6,6 +6,7 @@ import { type ReactNode, createContext, use, useEffect, useId, useRef, useState 
 import { Swap } from "@/components/decisions/choice-sides";
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
 import { focusFirst } from "@/components/decisions/focus";
+import { useActionRequest } from "@/components/decisions/use-action-request";
 import {
   type ChoiceRefusal,
   ChoiceConsequences,
@@ -135,9 +136,8 @@ export function ColumnChoice({
     if (controlledOpen === undefined) setOwnOpen(next);
     onOpenChange?.(next);
   };
-  const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState<ScenarioPreviewAnswer | null>(null);
-  const [refusal, setRefusal] = useState<{ reason: ChoiceRefusal; attempt: number } | null>(null);
+  const { busy, refusal, run, refuse, forget } = useActionRequest<ChoiceRefusal>();
   // A choice made closes the dialog without giving the focus back: it goes to the column's head.
   const made = useRef(false);
   const { name, otherChosen } = column;
@@ -158,33 +158,28 @@ export function ColumnChoice({
     };
   }, [readsLeaving, preview, column.id]);
 
-  const confirm = async () => {
+  const confirm = () => {
     if (busy) return;
-    setBusy(true);
     // Set before sending: the action refreshes the page, which may show the choice before the
     // answer arrives here.
     setPending({ id: column.id, at: Date.now() });
-    let answer: ColumnChoiceAnswer;
-    try {
-      answer = await send({ scenarioId: column.id, baseVersion: column.version, chosen: true });
-    } catch {
-      answer = { ok: false, reason: "failed" };
-    }
-    setBusy(false);
-    if (answer.ok) {
-      // A visitor's first choice moves the comparison to their copy, with the copy's ids. The same
-      // id again would tell of a choice the page may have shown already.
-      const copy = answer.renamed?.[column.id];
-      if (copy !== undefined && copy !== column.id) setPending({ id: copy, at: Date.now() });
-      made.current = true;
-      setOpen(false);
-      return;
-    }
-    setPending(null);
-    setRefusal((last) => ({
-      reason: choiceRefusalOf(answer.reason),
-      attempt: (last?.attempt ?? 0) + 1,
-    }));
+    run(
+      () => send({ scenarioId: column.id, baseVersion: column.version, chosen: true }),
+      (): ColumnChoiceAnswer => ({ ok: false, reason: "failed" }),
+      (answer) => {
+        if (answer.ok) {
+          // A visitor's first choice moves the comparison to their copy, with the copy's ids. The
+          // same id again would tell of a choice the page may have shown already.
+          const copy = answer.renamed?.[column.id];
+          if (copy !== undefined && copy !== column.id) setPending({ id: copy, at: Date.now() });
+          made.current = true;
+          setOpen(false);
+          return;
+        }
+        setPending(null);
+        refuse(choiceRefusalOf(answer.reason));
+      },
+    );
   };
 
   return (
@@ -194,7 +189,7 @@ export function ColumnChoice({
         onOpenChange={(next) => {
           setOpen(next);
           if (!next) {
-            setRefusal(null);
+            forget();
             setLeaving(null);
           }
         }}

@@ -2,9 +2,10 @@
 
 import { CopyIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useRef, useState, useTransition } from "react";
+import { useId, useRef } from "react";
 import { useStore } from "zustand";
 
+import { useActionRequest } from "@/components/decisions/use-action-request";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 
@@ -71,36 +72,27 @@ export function DuplicateButton({
   const t = useTranslations("DuplicateScenario");
   const locale = useLocale();
   const router = useRouter();
-  const [sending, setSending] = useState(false);
-  const [opening, startOpening] = useTransition();
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const { busy, refusal, run, refuse, forget } = useActionRequest<Refusal>();
   const button = useRef<HTMLButtonElement>(null);
   const hintId = useId();
-  const busy = sending || opening;
   const unavailable = busy || waiting !== null;
 
-  const duplicate = async () => {
+  const duplicate = () => {
     if (unavailable) return;
-    setSending(true);
-    setRefusal(null);
-    let answer: DuplicateAnswer;
-    try {
-      answer = await send({ scenarioId, locale });
-    } catch {
-      answer = { ok: false, reason: "failed" };
-    }
-    if (answer.ok) {
-      const copy = answer.scenarioId;
-      // Busy until the copy's page replaces this one, then ready: the router keeps this page, with
-      // its state, and shows it again when one comes back.
-      startOpening(() => {
-        setSending(false);
-        router.push(`/scenarios/${copy}`);
-      });
-      return;
-    }
-    setSending(false);
-    setRefusal(refusalOf(answer.reason));
+    forget();
+    run(
+      () => send({ scenarioId, locale }),
+      (): DuplicateAnswer => ({ ok: false, reason: "failed" }),
+      (answer) => {
+        if (!answer.ok) {
+          refuse(refusalOf(answer.reason));
+          return;
+        }
+        // Busy until the copy's page replaces this one, then ready: the router keeps this page,
+        // with its state, and shows it again when one comes back.
+        return () => router.push(`/scenarios/${answer.scenarioId}`);
+      },
+    );
   };
 
   return (
@@ -131,15 +123,15 @@ export function DuplicateButton({
         (inBar ? (
           <BarRefusal
             onDismiss={() => {
-              setRefusal(null);
+              forget();
               button.current?.focus();
             }}
           >
-            {t(`errors.${refusal}`)}
+            {t(`errors.${refusal.reason}`)}
           </BarRefusal>
         ) : (
           <span role="alert" className="max-w-64 text-right text-small text-status-bad-text">
-            {t(`errors.${refusal}`)}
+            {t(`errors.${refusal.reason}`)}
           </span>
         ))}
     </span>

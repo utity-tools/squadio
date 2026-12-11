@@ -8,6 +8,7 @@ import { type Side, Swap } from "@/components/decisions/choice-sides";
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
 import { focusFirst } from "@/components/decisions/focus";
 import { StaysAndChanges } from "@/components/decisions/stays-and-changes";
+import { useActionRequest } from "@/components/decisions/use-action-request";
 import { Button } from "@/components/ui/button";
 import type { ChoiceRequest, SaveStatus } from "@/lib/scenarios/store";
 import { ledger } from "@/lib/summary/summary";
@@ -90,8 +91,7 @@ export function ScenarioChoice({
   const noteId = useId();
   const emptyId = useId();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [refusal, setRefusal] = useState<{ reason: ChoiceRefusal; attempt: number } | null>(null);
+  const { busy, refusal, run, refuse, forget } = useActionRequest<ChoiceRefusal>();
   const [leaving, setLeaving] = useState<ScenarioPreviewAnswer | null>(null);
   const missingNames = useMissingRates();
   const { name, chosen, otherChosen } = view.scenario;
@@ -130,25 +130,26 @@ export function ScenarioChoice({
   const waiting = WAITING[saveStatus] ?? (unsaved ? "unsaved" : null);
   const ready = !waiting && !busy;
 
-  const confirm = async () => {
+  const confirm = () => {
     if (!ready) return;
-    setBusy(true);
     pendingChoiceRef.current = !chosen;
-    const answer = await store.getState().setChoice(!chosen, send);
-    setBusy(false);
-    if (answer.ok) {
-      made.current = true;
-      setRefusal(null);
-      // The next opening reads the revision that leaves again: this one has just changed.
-      setLeaving(null);
-      setOpen(false);
-      return;
-    }
-    pendingChoiceRef.current = null;
-    setRefusal((last) => ({
-      reason: choiceRefusalOf(answer.reason),
-      attempt: (last?.attempt ?? 0) + 1,
-    }));
+    run(
+      // The store answers for a request that never did, and says why it refused.
+      () => store.getState().setChoice(!chosen, send),
+      () => ({ ok: false as const, reason: "failed" }),
+      (answer) => {
+        if (answer.ok) {
+          made.current = true;
+          forget();
+          // The next opening reads the revision that leaves again: this one has just changed.
+          setLeaving(null);
+          setOpen(false);
+          return;
+        }
+        pendingChoiceRef.current = null;
+        refuse(choiceRefusalOf(answer.reason));
+      },
+    );
   };
 
   return (
@@ -159,7 +160,7 @@ export function ScenarioChoice({
         onOpenChange={(next) => {
           setOpen(next);
           if (!next) {
-            setRefusal(null);
+            forget();
             setLeaving(null);
           }
         }}

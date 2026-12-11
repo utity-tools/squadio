@@ -8,6 +8,7 @@ import { useStore } from "zustand";
 import { type Side, Swap } from "@/components/decisions/choice-sides";
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
 import { focusFirst } from "@/components/decisions/focus";
+import { useActionRequest } from "@/components/decisions/use-action-request";
 import { HISTORY_ID } from "@/components/revisions/history-id";
 import { Button } from "@/components/ui/button";
 import { type ChoiceSide, sideMargin } from "@/lib/revisions/choice-side";
@@ -85,14 +86,15 @@ export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRev
   const note = useStore(store, (state) => state.revisionNote);
   const status = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const [checking, setChecking] = useState(false);
-  const [busy, setBusy] = useState(false);
+  // Reading the latest revision, then saving one: each busy on its own.
+  const reading = useActionRequest<never>();
+  const checking = reading.busy;
+  const { busy, refusal, run, refuse, forget } = useActionRequest<Refusal>();
   const [open, setOpen] = useState(false);
   const [sides, setSides] = useState<{ latest: ChoiceSide | null; next: number }>({
     latest: null,
     next: 1,
   });
-  const [refusal, setRefusal] = useState<{ reason: Refusal; attempt: number } | null>(null);
   // A revision saved closes the dialog without giving the focus back: the box moves it on.
   const saved = useRef(false);
 
@@ -122,67 +124,60 @@ export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRev
   if (!view.rateAccess) return null;
 
   /** Reads the latest revision, then says nothing changed or asks to confirm. */
-  const check = async () => {
+  const check = () => {
     if (checking || busy) return;
-    setChecking(true);
-    let answer: RevisionPreviewAnswer;
-    try {
-      answer = await preview({ scenarioId: store.getState().scenarioId });
-    } catch {
-      answer = { ok: false, reason: "failed" };
-    }
-    setChecking(false);
-    const { noteRevision, history } = store.getState();
-    if (!answer.ok) {
-      // A preview that failed could not tell; one refused names why.
-      const reason = refusalOf(answer.reason);
-      noteRevision({ ok: false, reason: reason === "failed" ? "check-failed" : reason });
-      return;
-    }
-    // Edits waiting to be saved differ from what the server compared.
-    // The latest revision is the one before the next.
-    if (answer.same && history.pending.length === 0) {
-      noteRevision({ ok: true, number: answer.next - 1, reused: true });
-      return;
-    }
-    setSides({ latest: answer.latest, next: answer.next });
-    setRefusal(null);
-    setOpen(true);
+    reading.run(
+      () => preview({ scenarioId: store.getState().scenarioId }),
+      (): RevisionPreviewAnswer => ({ ok: false, reason: "failed" }),
+      (answer) => {
+        const { noteRevision, history } = store.getState();
+        if (!answer.ok) {
+          // A preview that failed could not tell; one refused names why.
+          const reason = refusalOf(answer.reason);
+          noteRevision({ ok: false, reason: reason === "failed" ? "check-failed" : reason });
+          return;
+        }
+        // Edits waiting to be saved differ from what the server compared.
+        // The latest revision is the one before the next.
+        if (answer.same && history.pending.length === 0) {
+          noteRevision({ ok: true, number: answer.next - 1, reused: true });
+          return;
+        }
+        setSides({ latest: answer.latest, next: answer.next });
+        forget();
+        setOpen(true);
+      },
+    );
   };
 
-  const save = async () => {
-    if (busy) return;
-    setBusy(true);
-    let answer;
-    try {
-      answer = await store.getState().saveRevision(send, { noteRefusal: false });
-    } finally {
-      setBusy(false);
-    }
-    if (!answer.ok) {
-      // A refusal that stopped saving, such as a copy that is gone, is the page's window to say:
-      // said here too, two dialogs would stack.
-      if (interrupts(store.getState().saveStatus)) {
+  const save = () =>
+    run(
+      // The store answers for a request that never did, and says why it refused.
+      () => store.getState().saveRevision(send, { noteRefusal: false }),
+      () => ({ ok: false as const, reason: "failed" }),
+      (answer) => {
+        if (!answer.ok) {
+          // A refusal that stopped saving, such as a copy that is gone, is the page's window to
+          // say: said here too, two dialogs would stack.
+          if (interrupts(store.getState().saveStatus)) {
+            setOpen(false);
+            return;
+          }
+          refuse(refusalOf(answer.reason));
+          return;
+        }
+        saved.current = variant === "box";
         setOpen(false);
-        return;
-      }
-      setRefusal((last) => ({
-        reason: refusalOf(answer.reason),
-        attempt: (last?.attempt ?? 0) + 1,
-      }));
-      return;
-    }
-    setOpen(false);
-    if (variant !== "box") return;
-    // The box goes once the history shows the revision: the focus follows it there, frame by
-    // frame until the page draws it, for a second at most.
-    saved.current = true;
-    let frames = 60;
-    const follow = () => {
-      if (!focusFirst([HISTORY_ID]) && --frames > 0) requestAnimationFrame(follow);
-    };
-    follow();
-  };
+        if (variant !== "box") return;
+        // The box goes once the history shows the revision: the focus follows it there, frame
+        // by frame until the page draws it, for a second at most.
+        let frames = 60;
+        const follow = () => {
+          if (!focusFirst([HISTORY_ID]) && --frames > 0) requestAnimationFrame(follow);
+        };
+        follow();
+      },
+    );
 
   const { latest, next } = sides;
   const label = t(checking ? "checking" : busy ? "busy" : "button");
@@ -218,7 +213,7 @@ export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRev
       open={open}
       onOpenChange={(opening) => {
         // The trigger reads the latest revision first: the dialog opens only when it asks.
-        if (opening) void check();
+        if (opening) check();
         else setOpen(false);
       }}
       busy={busy}
@@ -236,7 +231,7 @@ export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRev
         label: t("confirm.title", { number: next }),
         busyLabel: t("busy"),
         ready: true,
-        onConfirm: () => void save(),
+        onConfirm: save,
       }}
       cancelLabel={t("confirm.cancel")}
       closeLabel={t("confirm.close")}
