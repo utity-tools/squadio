@@ -113,7 +113,6 @@ export default async function ScenarioPage({
       <AppShell
         scope="editor"
         card
-        current="inside-projects"
         organization={
           <Suspense>
             <CurrentOrganization />

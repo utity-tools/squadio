@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ImportFlow } from "@/components/import/import-flow";
-import { AppPage } from "@/components/shell/app-page";
 import { PageBar } from "@/components/shell/page-bar";
+import { PageMain } from "@/components/shell/page-main";
 import { buttonVariants } from "@/components/ui/button";
 import { memberEditContext, memberOf } from "@/db/access";
 import { db } from "@/db/client";
@@ -28,11 +28,11 @@ export default async function ImportPage({ searchParams }: PageProps<"/[locale]/
   await assertLocale();
   const t = await getTranslations("Import");
   return (
-    <AppPage>
+    <PageMain>
       <Suspense fallback={<PageBar crumbs={[{ label: t("crumb") }]} title={t("title")} />}>
         <ImportContent searchParams={searchParams} />
       </Suspense>
-    </AppPage>
+    </PageMain>
   );
 }
 

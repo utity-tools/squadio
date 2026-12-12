@@ -128,7 +128,7 @@ export async function createNewScenario(
     if (!member) return { error: "no-organization" };
     if (!member.capabilities.edit) return { error: "read-only" };
     // `next-intl/server` reads the route's locale, which an action cannot: the form's is used.
-    const messages = (await import(`../../../../../messages/${locale}.json`)).default;
+    const messages = (await import(`../../../../../../messages/${locale}.json`)).default;
     const t = createTranslator({ locale, messages, namespace: "Project" });
     const result = await createScenario(
       db,

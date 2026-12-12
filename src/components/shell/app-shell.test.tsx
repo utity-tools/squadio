@@ -1,10 +1,12 @@
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { stubSegments } from "@/test/navigation";
 import { renderWithIntl } from "@/test/render";
 
 import { AppShell } from "./app-shell";
 
+vi.mock("next/navigation", () => import("@/test/navigation"));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
@@ -27,6 +29,7 @@ let wide = false;
 const medias: { query: string; matches: boolean; listeners: Set<() => void> }[] = [];
 
 beforeEach(() => {
+  stubSegments();
   wide = false;
   medias.length = 0;
   vi.stubGlobal(
@@ -84,8 +87,9 @@ describe("AppShell", () => {
   });
 
   it("names no page in the top bar: an app page names itself in its own bar", () => {
+    stubSegments("projects");
     renderWithIntl(
-      <AppShell scope="app" current="projects">
+      <AppShell scope="app">
         <main />
       </AppShell>,
     );
@@ -226,8 +230,9 @@ describe("AppShell", () => {
   });
 
   it("always offers Inicio, Proyectos and Personas, then the sections the page adds", () => {
+    stubSegments("home");
     renderWithIntl(
-      <AppShell scope="app" current="home" sections={<li>Organización</li>}>
+      <AppShell scope="app" sections={<li>Organización</li>}>
         <main />
       </AppShell>,
     );
@@ -246,8 +251,9 @@ describe("AppShell", () => {
   });
 
   it("marks Personas as the current page on the people list", () => {
+    stubSegments("people");
     renderWithIntl(
-      <AppShell scope="app" current="people">
+      <AppShell scope="app">
         <main />
       </AppShell>,
     );
@@ -259,8 +265,9 @@ describe("AppShell", () => {
   });
 
   it("marks Proyectos, with lucide's folder, as the current page on the projects list", () => {
+    stubSegments("projects");
     renderWithIntl(
-      <AppShell scope="app" current="projects">
+      <AppShell scope="app">
         <main />
       </AppShell>,
     );
@@ -272,9 +279,13 @@ describe("AppShell", () => {
     expect(within(nav).getByRole("link", { name: "Inicio" })).not.toHaveAttribute("aria-current");
   });
 
-  it("marks Proyectos as the section, not the page, inside a project and in the editor", () => {
+  it.each([
+    ["inside a project", "app"],
+    ["in the editor", "editor"],
+  ] as const)("marks Proyectos as the section, not the page, %s", (_, scope) => {
+    if (scope === "app") stubSegments("projects", "p1");
     renderWithIntl(
-      <AppShell scope="editor" current="inside-projects">
+      <AppShell scope={scope}>
         <main />
       </AppShell>,
     );

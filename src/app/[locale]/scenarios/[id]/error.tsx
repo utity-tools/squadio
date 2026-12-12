@@ -8,7 +8,7 @@ import { PageError } from "@/components/shell/page-error";
 // can also open.
 export default function ScenarioError({ error, retry }: { error: unknown; retry: () => void }) {
   return (
-    <AppShell scope="editor" current="inside-projects">
+    <AppShell scope="editor">
       <PageError error={error} retry={retry} of="scenario" exit="start" />
     </AppShell>
   );

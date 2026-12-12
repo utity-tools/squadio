@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useId, useState, useTransition } from "react";
 
-import type { SaveCategoryState } from "@/app/[locale]/projects/[id]/actions";
+import type { SaveCategoryState } from "@/app/[locale]/(app)/projects/[id]/actions";
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

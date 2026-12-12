@@ -64,7 +64,7 @@ describe("proposeAlternative", () => {
   it("makes the project's pages load again, so going back to one lists the alternative", async () => {
     mocks.deriveAlternativeFor.mockResolvedValue({ ok: true, version: 1, scenarioId: alternative });
     await proposeAlternative({ revisionId, locale: "es" });
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/[locale]/projects/[id]", "page");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/projects/[id]", "page");
 
     mocks.revalidatePath.mockReset();
     mocks.deriveAlternativeFor.mockResolvedValue({ ok: false, reason: "no-rate-access" });

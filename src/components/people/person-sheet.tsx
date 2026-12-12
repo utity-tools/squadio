@@ -4,7 +4,7 @@ import { PencilIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState, useTransition } from "react";
 
-import type { SavePersonState } from "@/app/[locale]/people/actions";
+import type { SavePersonState } from "@/app/[locale]/(app)/people/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
 import { Field, controlClassName } from "@/components/ui/field";

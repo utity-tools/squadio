@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
-import { AppPage } from "@/components/shell/app-page";
+import { PageMain } from "@/components/shell/page-main";
 import { db } from "@/db/client";
 import { loadPortfolio } from "@/db/load-portfolio";
 import { currentOrganizationAccess } from "@/db/request-access";
@@ -25,11 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage({ searchParams }: PageProps<"/[locale]/home">) {
   await assertLocale();
   return (
-    <AppPage current="home">
+    <PageMain>
       <Suspense>
         <DashboardContent searchParams={searchParams} />
       </Suspense>
-    </AppPage>
+    </PageMain>
   );
 }
 

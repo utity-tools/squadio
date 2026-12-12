@@ -33,6 +33,14 @@ export function redirect(href: string): never {
 }
 export const permanentRedirect = redirect;
 
+let segments: string[] = [];
+export const useSelectedLayoutSegments = () => segments;
+
+/** Puts the page at the route of these segments, below the layout that asks. */
+export function stubSegments(...next: string[]) {
+  segments = next;
+}
+
 export function useSearchParams() {
   const search = useSyncExternalStore(
     subscribe,

@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, startTransition, useActionState, useId } from "react";
 
-import type { CreateScenarioState } from "@/app/[locale]/projects/[id]/actions";
+import type { CreateScenarioState } from "@/app/[locale]/(app)/projects/[id]/actions";
 import { Button } from "@/components/ui/button";
 import { answered } from "@/lib/actions/answered";
 

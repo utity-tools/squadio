@@ -141,6 +141,16 @@ describe("AppMenu", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("closes when the browser goes back, since the frame outlives the page", async () => {
+    renderMenu();
+    await userEvent.click(screen.getByRole("button", { name: "Abrir el menú" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.popState(window);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("closes for a piece that leads to another page, as the organization switched", async () => {
     function Switch() {
       const close = useCloseMenu();

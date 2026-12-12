@@ -5,7 +5,7 @@ import { AppShell } from "@/components/shell/app-shell";
 // arrive with the page.
 export default function Loading() {
   return (
-    <AppShell scope="editor" current="inside-projects" account={null}>
+    <AppShell scope="editor" account={null}>
       <ScenarioShellSkeleton bench={false} />
     </AppShell>
   );

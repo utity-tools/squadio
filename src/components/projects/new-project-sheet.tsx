@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState, useTransition } from "react";
 
-import type { ProjectFormState } from "@/app/[locale]/projects/actions";
+import type { ProjectFormState } from "@/app/[locale]/(app)/projects/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, controlClassName } from "@/components/ui/field";

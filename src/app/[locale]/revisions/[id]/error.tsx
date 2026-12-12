@@ -7,7 +7,7 @@ import { PageError } from "@/components/shell/page-error";
 // page, which the demo's visitors can also open.
 export default function RevisionError({ error, retry }: { error: unknown; retry: () => void }) {
   return (
-    <AppShell scope="editor" current="inside-projects">
+    <AppShell scope="editor">
       <PageError error={error} retry={retry} exit="start" />
     </AppShell>
   );

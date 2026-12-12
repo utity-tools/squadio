@@ -53,7 +53,7 @@ describe("Server Actions", () => {
   it("are found", () => {
     expect(serverActionFiles()).toEqual(
       expect.arrayContaining([
-        path.join("app", "[locale]", "organization", "actions.ts"),
+        path.join("app", "[locale]", "(app)", "organization", "actions.ts"),
         path.join("app", "[locale]", "scenarios", "[id]", "actions.ts"),
         path.join("components", "shell", "actions.ts"),
       ]),

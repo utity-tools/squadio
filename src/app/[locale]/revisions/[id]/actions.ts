@@ -59,7 +59,7 @@ export async function proposeAlternative(input: unknown): Promise<ProposeAlterna
     });
     // The router keeps the project's page it left and would show it again, without the
     // alternative, on the way back.
-    if (result.ok) revalidatePath("/[locale]/projects/[id]", "page");
+    if (result.ok) revalidatePath("/[locale]/(app)/projects/[id]", "page");
     return result;
   } catch (error) {
     console.error(`proposeAlternative failed: ${describe(error)}`);
@@ -122,7 +122,7 @@ export async function chooseRevision(input: unknown): Promise<ChooseRevisionResu
     if (result.ok) {
       // The scenario's and project's pages left in the router show the choice made elsewhere.
       revalidatePath("/[locale]/scenarios/[id]", "page");
-      revalidatePath("/[locale]/projects/[id]", "page");
+      revalidatePath("/[locale]/(app)/projects/[id]", "page");
       refresh();
     }
     return result;

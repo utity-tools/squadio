@@ -6,8 +6,8 @@ import { Suspense } from "react";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { ProjectsEmpty } from "@/components/projects/projects-empty";
 import { ProjectsList } from "@/components/projects/projects-list";
-import { AppPage } from "@/components/shell/app-page";
 import { PageBar } from "@/components/shell/page-bar";
+import { PageMain } from "@/components/shell/page-main";
 import { db } from "@/db/client";
 import { loadPortfolio } from "@/db/load-portfolio";
 import { currentOrganizationAccess } from "@/db/request-access";
@@ -28,11 +28,11 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/[locale
   await assertLocale();
   const t = await getTranslations("Projects");
   return (
-    <AppPage current="projects">
+    <PageMain>
       <Suspense fallback={<PageBar crumbs={[{ label: t("title") }]} title={t("title")} />}>
         <ProjectsContent searchParams={searchParams} />
       </Suspense>
-    </AppPage>
+    </PageMain>
   );
 }
 

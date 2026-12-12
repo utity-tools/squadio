@@ -8,10 +8,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stubScreen } from "@/test/navigation";
 import { renderWithIntl } from "@/test/render";
 
-import ImportError from "./[locale]/import/error";
+import AppError from "./[locale]/(app)/error";
 import InvitationError from "./[locale]/invitations/[id]/error";
-import OrganizationError from "./[locale]/organization/error";
-import PeopleError from "./[locale]/people/error";
 import RevisionError from "./[locale]/revisions/[id]/error";
 
 // A page that cannot be read keeps the app's frame, or stands alone where its page does, with a
@@ -57,17 +55,15 @@ describe("error pages", () => {
       (page) => !OUTSIDE_THE_FRAME.some((outside) => outside.test(page)),
     );
 
-    expect(framed).toContain("organization/members");
+    expect(framed).toContain("(app)/organization/members");
     expect(framed.filter((page) => !hasErrorPage(page))).toEqual([]);
   });
 });
 
 describe.each([
-  { name: "PeopleError", ErrorPage: PeopleError, exit: "home", section: "Personas" },
-  { name: "ImportError", ErrorPage: ImportError, exit: "home", section: null },
-  { name: "OrganizationError", ErrorPage: OrganizationError, exit: "home", section: null },
-  { name: "RevisionError", ErrorPage: RevisionError, exit: "start", section: "inside-projects" },
-])("$name", ({ ErrorPage, exit, section }) => {
+  { name: "AppError", ErrorPage: AppError, exit: "Ir a Inicio", href: "/home" },
+  { name: "RevisionError", ErrorPage: RevisionError, exit: "Volver al inicio", href: "/" },
+])("$name", ({ ErrorPage, exit, href }) => {
   it("says the page could not be opened, without the error's details", () => {
     renderWithIntl(<ErrorPage error={new Error("secret detail")} retry={() => {}} />);
 
@@ -77,28 +73,10 @@ describe.each([
     expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument();
   });
 
-  it("keeps the app's frame, with its section marked and a way out", () => {
-    const { container } = renderWithIntl(<ErrorPage error={new Error("down")} retry={() => {}} />);
+  it("offers a way out", () => {
+    renderWithIntl(<ErrorPage error={new Error("down")} retry={() => {}} />);
 
-    // Both banners are in jsdom's document: the top bar below lg, the sidebar from lg (ADR 0017).
-    const banners = screen.getAllByRole("banner");
-    expect(banners).toHaveLength(2);
-    for (const banner of banners) {
-      expect(within(banner).getByRole("link", { name: "Squadio, Inicio" })).toBeInTheDocument();
-    }
-    expect(
-      screen.getByRole("link", { name: exit === "home" ? "Ir a Inicio" : "Volver al inicio" }),
-    ).toHaveAttribute("href", exit === "home" ? "/home" : "/");
-    const marked = [...container.querySelectorAll("[aria-current]")];
-    if (section === null) expect(marked).toEqual([]);
-    else if (section === "inside-projects") {
-      // Its section is marked without being the current page.
-      for (const link of marked) expect(link).toHaveAttribute("aria-current", "true");
-      expect(marked[0]).toHaveTextContent("Proyectos");
-    } else {
-      expect(marked[0]).toHaveTextContent(section);
-      expect(marked[0]).toHaveAttribute("aria-current", "page");
-    }
+    expect(screen.getByRole("link", { name: exit })).toHaveAttribute("href", href);
   });
 
   it("tries again on request", async () => {
@@ -108,6 +86,26 @@ describe.each([
     await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
 
     expect(retry).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the frame around a page's error", () => {
+  it("is the layout's for the pages about the organization, so the page draws none", () => {
+    renderWithIntl(<AppError error={new Error("down")} retry={() => {}} />);
+
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+  });
+
+  it("is the page's own for a revision, with Proyectos marked as its section", () => {
+    renderWithIntl(<RevisionError error={new Error("down")} retry={() => {}} />);
+
+    // Both banners are in jsdom's document: the top bar below lg, the sidebar from lg (ADR 0017).
+    const banners = screen.getAllByRole("banner");
+    expect(banners).toHaveLength(2);
+    for (const banner of banners) {
+      expect(within(banner).getByRole("link", { name: "Squadio, Inicio" })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("link", { name: "Proyectos" })).toHaveAttribute("aria-current", "true");
   });
 });
 

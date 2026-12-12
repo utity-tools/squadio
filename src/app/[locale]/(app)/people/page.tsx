@@ -4,8 +4,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PeopleList } from "@/components/people/people-list";
-import { AppPage } from "@/components/shell/app-page";
 import { PageBar } from "@/components/shell/page-bar";
+import { PageMain } from "@/components/shell/page-main";
 import { db } from "@/db/client";
 import { loadPeople } from "@/db/people";
 import { currentOrganizationAccess } from "@/db/request-access";
@@ -26,11 +26,11 @@ export default async function PeoplePage({ searchParams }: PageProps<"/[locale]/
   await assertLocale();
   const t = await getTranslations("People");
   return (
-    <AppPage current="people">
+    <PageMain>
       <Suspense fallback={<PageBar crumbs={[{ label: t("title") }]} title={t("title")} />}>
         <PeopleContent searchParams={searchParams} />
       </Suspense>
-    </AppPage>
+    </PageMain>
   );
 }
 
