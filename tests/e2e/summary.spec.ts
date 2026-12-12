@@ -1,6 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
+import { expectHydrated } from "./support/hydration";
 import { openBreakdown } from "./support/summary";
 
 // Needs the demo organization: `pnpm db:migrate` and `pnpm db:seed` (CI does both). Plan A is the
@@ -294,3 +295,25 @@ test("at a window 1000 px wide the rail shows every amount, nothing cut off", as
     );
   expect(lines.filter((line) => !line.endsWith(" 1"))).toEqual([]);
 });
+
+test(
+  "on a phone a tap opens a definition, and a tap elsewhere closes it",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+    const info = rail(page).getByRole("button", { name: "Qué es: Tarifa efectiva" });
+    await expectHydrated(info);
+
+    await info.tap();
+    const tip = page.getByRole("tooltip");
+    await expect(tip).toBeVisible();
+    // Whole on the screen, whatever the figure's place.
+    const box = (await page.locator("[data-side]", { hasText: "Tarifa efectiva" }).boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await expectNoAxeViolations(page);
+
+    await rail(page).getByText("Horas efectivas", { exact: true }).first().tap();
+    await expect(tip).toHaveCount(0);
+  },
+);
