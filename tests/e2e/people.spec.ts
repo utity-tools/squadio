@@ -97,6 +97,21 @@ test("marks Personas in the sidebar and speaks English under /en", async ({ page
   ).toContainText("Small category");
 });
 
+test("rings the menu's row that has the keyboard's focus", async ({ page }) => {
+  await page.goto("/people");
+  const order = page.getByRole("button", { name: /^Orden/ });
+  await expectHydrated(order);
+  await order.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+
+  const row = page.locator("[role=menuitemradio]:focus");
+  await expect(row).toHaveCSS("outline-style", "solid");
+  await expect(row).toHaveCSS("outline-width", "2px");
+  await expect(row).toHaveCSS("outline-offset", "-2px");
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the page has no accessibility violations in the ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
