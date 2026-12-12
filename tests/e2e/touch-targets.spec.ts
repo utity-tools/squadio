@@ -1,49 +1,109 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 import { expectHydrated } from "./support/hydration";
+import { test as signedIn } from "./support/signed-in";
+import { openBreakdown } from "./support/summary";
 
-// Under a finger every button, field and segment is at least 44 px (ADR 0017), and the room they
-// take does not push the page sideways. Needs the demo organization.
+// Under a finger whatever can be pressed takes 44 px (ADR 0017), by its box or by a hit area around
+// it, and the room that takes does not push the page sideways. Needs the demo organization.
 
 const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const controls = [
-  '[data-slot="button"]:not([data-variant="link"])',
-  '[data-slot="segmented-item"]',
-  "select",
-  'input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"])',
-].join(", ");
 
 test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+signedIn.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+/**
+ * The controls a finger would miss. Each is pressed 21 px above, below, left and right of its
+ * centre: what answers must be the control itself, so a hit area that a neighbour covers or a box
+ * cuts off counts as small. Out of it: links in a sentence, which WCAG 2.5.8 leaves out too, and
+ * React Flow's own link and canvas, drawn at their own zoom.
+ */
+const smallTargets = (page: Page, inside = "body") =>
+  page.locator(inside).evaluate((root) => {
+    const controls = root.querySelectorAll<HTMLElement>(
+      "a[href], button, input:not([type=hidden], [type=file]), select, textarea, summary",
+    );
+    const small: string[] = [];
+    for (const control of controls) {
+      const target = control.closest("label") ?? control;
+      const inText = control.tagName === "A" && control.closest("p, [data-in-text]") !== null;
+      if (inText || control.closest(".react-flow") || control.closest(".sr-only")) continue;
+      if (!control.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      target.scrollIntoView({ block: "center", behavior: "instant" });
+      const box = target.getBoundingClientRect();
+      // Clipped to a pixel until the focus shows it, as the skip link.
+      if (box.width < 2) continue;
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const missed = [
+        [x, y - 21],
+        [x, y + 21],
+        [x - 21, y],
+        [x + 21, y],
+      ].some(([left, top]) => !target.contains(document.elementFromPoint(left!, top!)));
+      if (missed) {
+        const name = control.getAttribute("aria-label") ?? control.textContent;
+        small.push(`${name.trim()} ${Math.round(box.width)}x${Math.round(box.height)}`);
+      }
+    }
+    return small;
+  });
+
+const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 for (const path of [
+  "/sign-in",
   "/home",
   "/projects",
   `/projects/${demoId(100)}`,
+  `/projects/${demoId(100)}/compare?s=${demoId(200)}&s=${demoId(201)}`,
   "/people",
-  `/scenarios/${demoId(200)}`,
+  `/scenarios/${demoId(200)}?view=table`,
+  `/scenarios/${demoId(200)}?view=tree`,
 ]) {
   test(`gives every control of ${path} 44 px`, async ({ page }) => {
     await page.goto(path);
-    await expectHydrated(page.getByRole("button").first());
+    await expectHydrated(page.getByRole("link").first());
 
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
-    // The canvas draws at its own zoom: its nodes are not laid out in the page's pixels.
-    const small = await page.locator(controls).evaluateAll((elements) =>
-      elements
-        .filter((element) => element.checkVisibility() && !element.closest(".react-flow"))
-        .map((element) => ({
-          name: element.getAttribute("aria-label") ?? element.textContent,
-          height: element.getBoundingClientRect().height,
-        }))
-        .filter(({ height }) => height < 43.5),
-    );
-
-    expect(small).toEqual([]);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-    ).toBeLessThanOrEqual(0);
+    expect(await smallTargets(page)).toEqual([]);
+    if (!path.includes("/compare")) expect(await sideways(page)).toBeLessThanOrEqual(0);
   });
 }
+
+signedIn("gives every control an owner has 44 px", async ({ page, signInAs }) => {
+  await signInAs("owner");
+  for (const path of [
+    "/home",
+    "/projects",
+    "/people",
+    "/import",
+    "/organization",
+    "/organization/members",
+  ]) {
+    await page.goto(path);
+    await expectHydrated(page.getByRole("button").first());
+    expect(await smallTargets(page), path).toEqual([]);
+    expect(await sideways(page), path).toBeLessThanOrEqual(0);
+  }
+
+  await page.goto("/people");
+  const add = page.getByRole("button", { name: "Añadir persona" });
+  await expectHydrated(add);
+  await add.click();
+  // Still, once it has slid in.
+  await page
+    .getByRole("dialog")
+    .evaluate((sheet) => Promise.all(sheet.getAnimations().map((each) => each.finished)));
+  expect(await smallTargets(page, "[role=dialog]")).toEqual([]);
+});
+
+test("gives a statement's every definition 44 px of its own", async ({ page }) => {
+  await page.goto(`/scenarios/${demoId(200)}`);
+  await openBreakdown(page);
+  expect(await smallTargets(page)).toEqual([]);
+});
 
 test("gives a menu's items 44 px", async ({ page }) => {
   await page.goto("/people");
