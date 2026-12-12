@@ -110,7 +110,6 @@ export default async function RevisionPage({
   return (
     <AppShell
       scope="editor"
-      card
       organization={
         <Suspense>
           <CurrentOrganization />

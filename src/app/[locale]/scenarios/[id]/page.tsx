@@ -112,7 +112,6 @@ export default async function ScenarioPage({
     >
       <AppShell
         scope="editor"
-        card
         organization={
           <Suspense>
             <CurrentOrganization />
