@@ -470,10 +470,11 @@ function ResultLine({ line, pricingModel }: { line: LedgerLine; pricingModel: Pr
         line.key === "directMargin" && "text-muted-foreground",
       )}
     >
+      {/* Under a finger a row is as tall as its "i" needs, so one never covers the next. */}
       <th
         scope="row"
         aria-labelledby={[subtotal && tagId, nameId, hint && hintId].filter(Boolean).join(" ")}
-        className="py-2 pe-3 text-start align-baseline font-[inherit]"
+        className="py-2 pe-3 text-start align-baseline font-[inherit] pointer-coarse:py-3.25"
       >
         {/*
           The name never breaks: its "i" and its words stay on one line. A subtotal's tag sits on
@@ -506,7 +507,7 @@ function ResultLine({ line, pricingModel }: { line: LedgerLine; pricingModel: Pr
       {/* A figure never splits across lines. A subtotal's amount sits by its name, under the tag. */}
       <td
         className={cn(
-          "py-2 text-end whitespace-nowrap tabular-nums",
+          "py-2 text-end whitespace-nowrap tabular-nums pointer-coarse:py-3.25",
           subtotal ? "align-bottom" : "align-baseline",
         )}
       >

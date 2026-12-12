@@ -504,7 +504,11 @@ function AssignmentNode({ data: { card, selected, onPath, tabbable } }: NodeProp
           }
           trigger="button"
           onTriggerPress={() => select(card.id)}
-          className={cn("absolute end-3 top-3", dragging && "invisible")}
+          // Its own size under a finger too: the card zooms, and at 44 px it would cover the grip.
+          className={cn(
+            "absolute end-3 top-3 pointer-coarse:min-h-0 pointer-coarse:min-w-0",
+            dragging && "invisible",
+          )}
         />
       )}
     </>

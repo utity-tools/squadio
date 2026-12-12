@@ -259,24 +259,25 @@ function PersonFormBody({
           )}
         </Field>
 
-        <div className="flex items-start gap-2">
+        {/* The whole row ticks it; the words under its name only describe it. */}
+        <label className="flex items-start gap-2 pointer-coarse:min-h-11">
           <Checkbox
-            id={activeId}
+            aria-labelledby={`${activeId}-label`}
             name="active"
             checked={active}
             onChange={(event) => setActive(event.target.checked)}
             aria-describedby={`${activeId}-help`}
             className="mt-0.5"
           />
-          <div className="flex flex-col gap-0.5">
-            <label htmlFor={activeId} className="text-body font-medium">
+          <span className="flex flex-col gap-0.5">
+            <span id={`${activeId}-label`} className="text-body font-medium">
               {t("active")}
-            </label>
-            <p id={`${activeId}-help`} className="text-small text-muted-foreground">
+            </span>
+            <span id={`${activeId}-help`} className="text-small text-muted-foreground">
               {t("activeHelp")}
-            </p>
-          </div>
-        </div>
+            </span>
+          </span>
+        </label>
 
         {state.error && (
           <p role="alert" className="text-small text-status-bad-text">

@@ -12,7 +12,6 @@ import { useActionRequest } from "@/components/decisions/use-action-request";
 import { Button } from "@/components/ui/button";
 import type { ChoiceRequest, SaveStatus } from "@/lib/scenarios/store";
 import { ledger } from "@/lib/summary/summary";
-import { cn } from "@/lib/utils";
 
 import {
   type ChoiceRefusal,
@@ -174,10 +173,7 @@ export function ScenarioChoice({
             aria-describedby={empty ? emptyId : undefined}
             // Focusable while it cannot act, so its reason is heard.
             onClick={(event) => empty && event.preventDefault()}
-            className={cn(
-              "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
-              placement === "notice" && "pointer-coarse:min-h-11",
-            )}
+            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
             {t(`${action}.button`)}
           </Button>

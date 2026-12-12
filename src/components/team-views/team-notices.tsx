@@ -54,12 +54,7 @@ export function TeamNotices({ notices, projectHref, unchoose, onShow, name }: Te
       case "uncoveredPeriod":
         return (
           onShow && (
-            <Button
-              size="xs"
-              variant="outline"
-              className="pointer-coarse:min-h-11"
-              onClick={() => onShow(notice.first)}
-            >
+            <Button size="xs" variant="outline" onClick={() => onShow(notice.first)}>
               {t("see")}
             </Button>
           )
@@ -105,7 +100,7 @@ export function TeamNotices({ notices, projectHref, unchoose, onShow, name }: Te
 function CompleteLink({ href }: { href: string }) {
   const t = useTranslations("TeamNotices");
   return (
-    <Button asChild size="xs" variant="outline" className="pointer-coarse:min-h-11">
+    <Button asChild size="xs" variant="outline">
       <Link href={href}>{t("complete")}</Link>
     </Button>
   );

@@ -53,6 +53,28 @@ describe("Button", () => {
     expect(screen.getByRole("button")).toHaveClass(height, "rounded-md");
   });
 
+  it.each(["default", "destructive", "danger", "outline", "secondary", "ghost"] as const)(
+    "makes a %s button 44 px under a finger, whatever its size",
+    (variant) => {
+      render(
+        <Button variant={variant} size="xs">
+          x
+        </Button>,
+      );
+
+      expect(screen.getByRole("button")).toHaveClass(
+        "pointer-coarse:min-h-11",
+        "pointer-coarse:min-w-11",
+      );
+    },
+  );
+
+  it("leaves a link inside a text the size of its words", () => {
+    render(<Button variant="link">x</Button>);
+
+    expect(screen.getByRole("button")).not.toHaveClass("pointer-coarse:min-h-11");
+  });
+
   it("presses in 120 ms with the snappy curve, and not at all for reduced motion", () => {
     render(<Button>x</Button>);
 
