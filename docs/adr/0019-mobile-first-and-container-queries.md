@@ -80,3 +80,8 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
   follows the seed's day is masked. Assertions of responsive layout classes in jsdom, which has no
   CSS, give way to them; visibility classes stay, since they decide what a screen reader hears. The
   audit that led here is in [docs/audits/2026-12-front.md](../audits/2026-12-front.md).
+- **2026-12-12:** the app's pages share one frame, mounted by the layout of the `(app)` route group,
+  and each names itself in `PageBar` inside it: the top bar below `lg` titles no page. The sidebar
+  marks the section from the route. The layout is above every `error.tsx`, so a corner of the frame
+  that reads the request and fails leaves itself out (`FrameCorner`), and the page says what failed.
+  The editor keeps its own frame and trail until its bar is rebuilt.
