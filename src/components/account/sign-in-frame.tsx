@@ -44,7 +44,7 @@ export function SignInFrame({ children, note }: SignInFrameProps) {
           brand's words and the card, side by side in the middle one, sit on the page's middle. */}
       <div className="relative flex flex-1 flex-col gap-12 px-6 py-8 md:px-12 lg:grid lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:grid-rows-[2rem_1fr_2rem] lg:gap-x-16 lg:gap-y-0 lg:px-16 lg:py-12">
         <header className="flex items-center lg:col-span-2">
-          <Link href="/" aria-label={home("logo")} className="flex w-fit rounded-md">
+          <Link href="/" aria-label={home("logo")} className="tap-area flex w-fit rounded-md">
             {/* A touch larger than the app's, as the page's one mark. */}
             <Logo className="[&>span]:text-title [&>svg]:size-7" />
           </Link>

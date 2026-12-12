@@ -198,10 +198,11 @@ function ScenarioRow({
           <Icon aria-hidden className="size-4 text-muted-foreground" />
         )}
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          {/* Under a finger the name is 44 px, half of what it grows over the card's padding. */}
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pointer-coarse:-mt-3">
             <Link
               href={`/scenarios/${scenario.id}${shared.query}`}
-              className="text-body font-semibold wrap-anywhere underline-offset-2 hover:underline"
+              className="text-body font-semibold wrap-anywhere underline-offset-2 hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
             >
               {scenario.name}
             </Link>{" "}

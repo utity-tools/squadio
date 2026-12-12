@@ -41,7 +41,7 @@ export function Standalone({ footer, width = "standalone", inline, children }: S
         <Logo />
       ) : (
         <header>
-          <Link href="/" aria-label={t("logo")} className="flex rounded-md">
+          <Link href="/" aria-label={t("logo")} className="tap-area flex rounded-md">
             <Logo />
           </Link>
         </header>

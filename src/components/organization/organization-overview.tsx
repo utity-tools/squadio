@@ -63,7 +63,7 @@ export function OrganizationOverview({ name, example, projects }: OrganizationOv
                       <li key={scenario.id} className="text-body">
                         <Link
                           href={`/scenarios/${scenario.id}`}
-                          className="underline underline-offset-4 hover:text-foreground"
+                          className="underline underline-offset-4 hover:text-foreground pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:items-center"
                         >
                           {scenario.name}
                         </Link>
