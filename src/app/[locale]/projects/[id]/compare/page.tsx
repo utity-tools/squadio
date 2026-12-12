@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { ComparisonView } from "@/components/comparison/comparison-view";
 import { AppPage } from "@/components/shell/app-page";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
+import { PageBar } from "@/components/shell/page-bar";
 import { StatePanel } from "@/components/ui/state-panel";
 import { db } from "@/db/client";
 import { copyProjectLink } from "@/db/copy-link";
@@ -83,28 +83,16 @@ export default async function ComparePage({
   const projectHref = `/projects/${project.id}${accessSuffix}`;
 
   return (
-    <AppPage
-      current="inside-projects"
-      crumbs={
-        <Breadcrumbs
-          items={[
-            { label: projects("title"), href: "/projects" },
-            { label: project.name, href: projectHref },
-            { label: t("title") },
-          ]}
-        />
-      }
-    >
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-page font-semibold wrap-anywhere">
-          {t("heading", { project: project.name })}
-        </h1>
-        {comparison && (
-          <p className="max-w-prose text-body text-muted-foreground">
-            {t("intro", { baseline: comparison.columns[0]?.name ?? "" })}
-          </p>
-        )}
-      </div>
+    <AppPage current="inside-projects">
+      <PageBar
+        crumbs={[
+          { label: projects("title"), href: "/projects" },
+          { label: project.name, href: projectHref },
+          { label: t("title") },
+        ]}
+        title={t("heading", { project: project.name })}
+        subtitle={comparison && t("intro", { baseline: comparison.columns[0]?.name ?? "" })}
+      />
       {comparison ? (
         <ComparisonView
           comparison={comparison}

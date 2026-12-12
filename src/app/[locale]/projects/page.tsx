@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { connection } from "next/server";
-import { type ReactNode, Suspense } from "react";
+import { Suspense } from "react";
 
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { ProjectsEmpty } from "@/components/projects/projects-empty";
 import { ProjectsList } from "@/components/projects/projects-list";
 import { AppPage } from "@/components/shell/app-page";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
+import { PageBar } from "@/components/shell/page-bar";
 import { db } from "@/db/client";
 import { loadPortfolio } from "@/db/load-portfolio";
 import { currentOrganizationAccess } from "@/db/request-access";
@@ -28,8 +28,8 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/[locale
   await assertLocale();
   const t = await getTranslations("Projects");
   return (
-    <AppPage current="projects" crumbs={<Breadcrumbs items={[{ label: t("title") }]} />}>
-      <Suspense fallback={<Title>{t("title")}</Title>}>
+    <AppPage current="projects">
+      <Suspense fallback={<PageBar crumbs={[{ label: t("title") }]} title={t("title")} />}>
         <ProjectsContent searchParams={searchParams} />
       </Suspense>
     </AppPage>
@@ -53,7 +53,7 @@ async function ProjectsContent({
   if (portfolio.projects.length === 0) {
     return (
       <>
-        <Title>{t("title")}</Title>
+        <PageBar crumbs={[{ label: t("title") }]} title={t("title")} />
         <ProjectsEmpty
           action={canCreate ? <NewProjectSheet action={createNewProject} trigger="create" /> : null}
         />
@@ -63,15 +63,12 @@ async function ProjectsContent({
   // ADR 0017, GitHub's issues: the title with the main action at its right, then the list.
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Title>{t("title")}</Title>
-        {canCreate && <NewProjectSheet action={createNewProject} trigger="new" />}
-      </div>
+      <PageBar
+        crumbs={[{ label: t("title") }]}
+        title={t("title")}
+        actions={canCreate && <NewProjectSheet action={createNewProject} trigger="new" />}
+      />
       <ProjectsList portfolio={portfolio} label={t("title")} />
     </>
   );
-}
-
-function Title({ children }: { children: ReactNode }) {
-  return <h1 className="text-page font-semibold">{children}</h1>;
 }

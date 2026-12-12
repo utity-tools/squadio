@@ -7,7 +7,7 @@ import { CurrentAccount } from "@/components/account/current-account";
 import { InvitationsPanel } from "@/components/members/invitations-panel";
 import { MembersList } from "@/components/members/members-list";
 import { AppShell } from "@/components/shell/app-shell";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
+import { PageBar } from "@/components/shell/page-bar";
 import { CurrentOrganization } from "@/components/shell/current-organization";
 import { OrganizationLink } from "@/components/shell/organization-link";
 import { memberOf } from "@/db/access";
@@ -35,8 +35,6 @@ export async function generateMetadata(): Promise<Metadata> {
 // roles and removes members (slice 4c).
 export default async function MembersPage() {
   await assertLocale();
-  const t = await getTranslations("Members");
-  const organization = await getTranslations("Organization");
   return (
     <AppShell
       scope="app"
@@ -44,11 +42,6 @@ export default async function MembersPage() {
         <Suspense>
           <CurrentOrganization />
         </Suspense>
-      }
-      crumbs={
-        <Breadcrumbs
-          items={[{ label: organization("title"), href: "/organization" }, { label: t("title") }]}
-        />
       }
       account={
         <Suspense>
@@ -80,10 +73,14 @@ async function MembersContent() {
   if (!member) return null;
 
   const t = await getTranslations("Members");
+  const organization = await getTranslations("Organization");
   const page = await loadMembers(db, member);
   return (
     <div className="flex w-full max-w-settings flex-col gap-8">
-      <h1 className="text-page font-semibold">{t("title")}</h1>
+      <PageBar
+        crumbs={[{ label: organization("title"), href: "/organization" }, { label: t("title") }]}
+        title={t("title")}
+      />
       <MembersList
         members={page.members}
         manage={

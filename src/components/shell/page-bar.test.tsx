@@ -100,6 +100,20 @@ describe("PageBar", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Proyectos" })).toBeInTheDocument();
   });
 
+  it("puts under the title the actions that would leave it too little room", () => {
+    renderWithIntl(
+      <PageBar
+        crumbs={[{ label: "Personas" }]}
+        title="Personas"
+        actions={<button type="button">Importar</button>}
+      />,
+    );
+
+    const actions = screen.getByRole("button", { name: "Importar" }).parentElement!;
+    expect(actions.parentElement).toHaveClass("flex-wrap");
+    expect(actions.previousElementSibling).toHaveClass("flex-[1_1_10rem]");
+  });
+
   it("has no accessibility violations", async () => {
     renderWithIntl(
       <main>

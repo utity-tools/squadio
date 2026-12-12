@@ -112,8 +112,9 @@ for (const [path, name] of [
     await signInAs("owner");
     await page.goto(path);
     await expect(page.getByRole("button", { name })).toBeVisible();
-    const heading = page.getByRole("main").getByRole("heading", { level: 1 });
-    expect((await heading.boundingBox())!.x).toBe(16);
+    // The page's own bar: the way back, where there is one, then the title (ADR 0019).
+    const bar = page.getByRole("main").locator("header").first();
+    expect((await bar.boundingBox())!.x).toBe(16);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
     ).toBeLessThanOrEqual(0);

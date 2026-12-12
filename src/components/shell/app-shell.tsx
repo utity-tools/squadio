@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 
 import { AppMenu } from "./app-menu";
 import { AppSidebar, SidebarLink } from "./app-sidebar";
-import { Breadcrumbs } from "./breadcrumbs";
 import { ConnectionBanner } from "./connection-banner";
 import type { SidebarScope } from "./sidebar-state";
 import { TopBarRow } from "./top-bar";
@@ -22,8 +21,8 @@ type AppShellProps = {
    */
   organization?: ReactNode;
   /**
-   * The trail, as `Breadcrumbs`. A section's own page may leave it out: the bar below lg is then
-   * titled with the section.
+   * The editor's trail, as `Breadcrumbs`. An app page has none here: its own bar names it and leads
+   * back (`PageBar`, ADR 0019).
    */
   crumbs?: ReactNode;
   /**
@@ -50,7 +49,7 @@ type AppShellProps = {
  * The app's frame, one for every page (ADR 0017). From lg there is no top bar: the sidebar is the
  * banner, with the logo on top and the organization and the account, which holds the theme, at its
  * foot, and the trail sits above the page when it has two crumbs or more (one would repeat the heading).
- * Below lg (boards 28–30) a 56 px top bar holds the logo and the way back, or the page's title, and
+ * Below lg (boards 28–30) a 56 px top bar holds the logo, the editor's way back, and
  * its ☰ menu the sections, the organization, the theme and the account. In the editor, from `md`, the frame holds to the
  * window's height, so the canvas fits it. There a band atop the page says when the connection is
  * down (Errors board, section 5): the editor is the only page that saves.
@@ -102,12 +101,7 @@ export function AppShell({
               <Logo wordmark="from-sm" />
             </Link>
           }
-          trail={
-            crumbs ??
-            (current && current !== "inside-projects" && (
-              <Breadcrumbs items={[{ label: t(current) }]} />
-            ))
-          }
+          trail={crumbs}
           menu={<AppMenu organization={organization} sections={nav} account={account} />}
         />
       </header>

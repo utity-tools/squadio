@@ -205,7 +205,6 @@ export function ImportFile<K extends ImportKind>({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-page font-semibold">{t("title")}</h1>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="lg:w-60 lg:shrink-0">
           <div className="max-lg:hidden">

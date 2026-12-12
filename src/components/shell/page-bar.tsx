@@ -23,7 +23,8 @@ type PageBarProps = {
  * The one bar that names a page (ADR 0019, rule 5), laid out by its own width, not the screen's.
  * Narrow, as on a phone, it is one row: «‹» back to the parent, the title with its subtitle, and the
  * actions. From `@xl` the whole trail stands above the title, as on a desk (design system, N-02).
- * The trail narrows to the parent alone: the parent's page leads to the rest.
+ * The trail narrows to the parent alone: the parent's page leads to the rest. Actions that leave the
+ * title less than 10rem go under it.
  */
 export function PageBar({ crumbs, title, subtitle, actions, className }: PageBarProps) {
   const t = useTranslations("Shell");
@@ -33,12 +34,12 @@ export function PageBar({ crumbs, title, subtitle, actions, className }: PageBar
 
   return (
     <header className={cn("@container", className)}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 @xl:grid-cols-[minmax(0,1fr)_auto] @xl:gap-x-3">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 @xl:grid-cols-1">
         {current > 0 && (
           // With nowhere to go back to, a phone's bar has no trail at all, not an empty one.
           <nav
             aria-label={t("breadcrumb")}
-            className={cn("min-w-0 @xl:col-span-full", parent < 0 && "hidden @xl:block")}
+            className={cn("min-w-0", parent < 0 && "hidden @xl:block")}
           >
             <ol className="flex min-w-0 items-center gap-1 text-small text-muted-foreground">
               {crumbs.map((crumb, index) => (
@@ -91,12 +92,27 @@ export function PageBar({ crumbs, title, subtitle, actions, className }: PageBar
           </nav>
         )}
         <div
-          className={cn("flex min-w-0 flex-col gap-0.5", parent < 0 && "col-span-2 @xl:col-span-1")}
+          className={cn(
+            "flex min-w-0 flex-wrap justify-between gap-x-3 gap-y-3 @xl:items-center",
+            parent < 0 ? "col-span-2 items-center @xl:col-span-1" : "items-start",
+          )}
         >
-          <h1 className="text-title font-semibold wrap-anywhere @xl:text-page">{title}</h1>
-          {subtitle && <p className="text-body wrap-anywhere text-muted-foreground">{subtitle}</p>}
+          <div
+            className={cn(
+              "flex min-w-0 flex-[1_1_10rem] flex-col gap-0.5",
+              // «‹» is taller than the title's first line: this centres one on the other.
+              parent >= 0 && "pt-1 @xl:pt-0 pointer-coarse:pt-2 @xl:pointer-coarse:pt-0",
+            )}
+          >
+            <h1 className="text-title font-semibold wrap-anywhere @xl:text-page">{title}</h1>
+            {subtitle && (
+              <p className="max-w-prose text-body wrap-anywhere text-muted-foreground">
+                {subtitle}
+              </p>
+            )}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
     </header>
   );
