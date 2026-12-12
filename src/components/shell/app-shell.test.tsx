@@ -16,9 +16,8 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 // One frame (ADR 0017). From lg there is no top bar: the sidebar is the page's banner, with the
-// logo on top and the organization, the theme and the account at its foot, and the trail sits
-// above the page when it has two crumbs or more. Below lg the 56 px top bar holds the logo, the
-// trail and the ☰ menu, which holds the rest (boards 28–30).
+// logo on top and the organization, the theme and the account at its foot. Below lg the 56 px top bar
+// holds the logo, the editor's way back and the ☰ menu, which holds the rest (boards 28–30).
 // jsdom applies no media queries, so both banners are in the document: each test looks in one.
 
 const topBar = () => screen.getAllByRole("banner")[0] as HTMLElement;
@@ -151,28 +150,10 @@ describe("AppShell", () => {
     expect(within(sidebar()).queryByRole("radiogroup")).not.toBeInTheDocument();
   });
 
-  it("shows an app page's trail above it from lg, when the trail has two crumbs or more", () => {
-    renderWithIntl(
-      <AppShell scope="app" crumbs={<nav aria-label="Ruta de navegación">Plan A</nav>}>
-        <main>Contenido</main>
-      </AppShell>,
-    );
-
-    const trails = screen.getAllByRole("navigation", { name: "Ruta de navegación" });
-    expect(trails).toHaveLength(2);
-    const above = trails[1]!.parentElement;
-    expect(topBar()).not.toContainElement(above);
-    expect(above).toHaveClass("max-lg:hidden", "[&:not(:has(li+li))]:hidden");
-    expect(
-      above!.compareDocumentPosition(screen.getByRole("main")) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it("leaves the trail and organization to a page with its own card, as the editor, from lg", () => {
+  it("leaves the trail and organization to the scenario's card, in the editor from lg", () => {
     renderWithIntl(
       <AppShell
         scope="editor"
-        card
         organization={<span>Consultora Norte</span>}
         crumbs={<nav aria-label="Ruta de navegación">Plan A</nav>}
       >

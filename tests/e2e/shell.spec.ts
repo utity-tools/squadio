@@ -132,7 +132,7 @@ for (const viewport of [
   { name: "a phone", width: 390, height: 844 },
   { name: "an iPad held upright", width: 820, height: 1180 },
 ]) {
-  test(`on ${viewport.name} a section's page is titled in a 56 px bar, without its organization`, async ({
+  test(`on ${viewport.name} a section's page names itself once, under a 56 px bar without its organization`, async ({
     page,
     signInAs,
   }) => {
@@ -141,20 +141,46 @@ for (const viewport of [
     for (const [path, title] of [
       ["/home", "Inicio"],
       ["/projects", "Proyectos"],
-      ["/organization", "Tu organización"],
+      ["/organization/members", "Miembros"],
     ] as const) {
       await page.goto(path);
       const bar = page.getByRole("banner");
-      const name = bar.getByRole("navigation", { name: "Ruta de navegación" }).getByText(title);
-      await expect(name).toBeVisible();
-      // On one line.
-      expect((await name.boundingBox())!.height).toBeLessThan(24);
+      await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expect(bar.getByRole("navigation", { name: "Ruta de navegación" })).toHaveCount(0);
       expect((await bar.boundingBox())?.height).toBe(56);
       // The organization's button is the sidebar's, hidden here, and the menu's.
       await expect(bar.getByRole("button", { name: /^Organización: / })).toHaveCount(0);
     }
   });
 }
+
+test("the frame stays put from one section to another, and marks where it is", async ({ page }) => {
+  await page.goto("/home");
+  const sections = sidebarOf(page);
+  await expectHydrated(page.getByRole("button", { name: "Plegar la barra lateral" }));
+  // The same element, not another one like it: the pages share the layout's frame.
+  await sections.evaluate((element) => element.setAttribute("data-kept", ""));
+
+  await sections.getByRole("link", { name: "Proyectos" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Proyectos" })).toBeVisible();
+  await expect(sections).toHaveAttribute("data-kept", "");
+  await expect(sections.getByRole("link", { name: "Proyectos" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(sections.getByRole("link", { name: "Inicio" })).not.toHaveAttribute("aria-current");
+
+  await page
+    .getByRole("list", { name: "Proyectos" })
+    .getByRole("link", { name: "Customer portal" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "Customer portal" })).toBeVisible();
+  await expect(sections).toHaveAttribute("data-kept", "");
+  await expect(sections.getByRole("link", { name: "Proyectos" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
 
 test("a name too long for the trail is cut, above the page and in the bar's way back", async ({
   page,

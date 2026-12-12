@@ -33,22 +33,18 @@ type AppShellProps = {
   account?: ReactNode;
   /** Sections after Inicio, Proyectos and Personas, as `SectionLink`s: only those whose page exists. */
   sections?: ReactNode;
-  /**
-   * The page names its organization and its place in a card of its own from lg, as the scenario
-   * editor does (ADR 0017): the sidebar and the trail above the page leave them out there.
-   */
-  card?: boolean;
   children: ReactNode;
 };
 
 /**
- * The app's frame, one for every page (ADR 0017). From lg there is no top bar: the sidebar is the
- * banner, with the logo on top and the organization and the account, which holds the theme, at its
- * foot, and the trail sits above the page when it has two crumbs or more (one would repeat the heading).
- * Below lg (boards 28–30) a 56 px top bar holds the logo, the editor's way back, and
- * its ☰ menu the sections, the organization, the theme and the account. In the editor, from `md`, the frame holds to the
- * window's height, so the canvas fits it. There a band atop the page says when the connection is
- * down (Errors board, section 5): the editor is the only page that saves.
+ * The app's frame, one for every page (ADR 0017): the layout's for the app's pages, the page's own
+ * for the editor. From lg there is no top bar: the sidebar is the banner, with the logo on top and
+ * the organization and the account, which holds the theme, at its foot; the editor names its
+ * organization in the scenario's card instead. Below lg (boards 28–30) a 56 px top bar holds the
+ * logo and the editor's way back, and its ☰ menu the sections, the organization, the theme and the
+ * account. In the editor, from `md`, the frame holds to the window's height, so the canvas fits it.
+ * There a band atop the page says when the connection is down (Errors board, section 5): the editor
+ * is the only page that saves.
  */
 export function AppShell({
   scope,
@@ -56,7 +52,6 @@ export function AppShell({
   crumbs,
   account,
   sections,
-  card = false,
   children,
 }: AppShellProps) {
   const t = useTranslations("Shell");
@@ -112,7 +107,7 @@ export function AppShell({
           }
           bottom={
             <>
-              {!card && organization}
+              {scope === "app" && organization}
               {/* Its row is kept while the account streams in, so the foot does not jump. */}
               <div className="flex min-h-9 w-full flex-col items-start gap-2 pointer-coarse:min-h-11">
                 {account === undefined ? <SidebarTheme /> : account}
@@ -125,16 +120,6 @@ export function AppShell({
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {/* In the page's column, so the sidebar keeps the window's height whatever it takes. */}
           {scope === "editor" && <ConnectionBanner />}
-          {crumbs && !card && (
-            <div
-              className={cn(
-                "max-lg:hidden [&:not(:has(li+li))]:hidden",
-                scope === "editor" ? "border-b px-4 py-2" : "px-8 pt-6",
-              )}
-            >
-              {crumbs}
-            </div>
-          )}
           {children}
         </div>
       </div>
