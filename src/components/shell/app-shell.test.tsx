@@ -83,21 +83,17 @@ describe("AppShell", () => {
     expect(screen.getByRole("main")).toHaveTextContent("Contenido");
   });
 
-  it.each([
-    ["home", "Inicio"],
-    ["projects", "Proyectos"],
-    ["people", "Personas"],
-  ] as const)("titles the bar with the section when %s has no trail", (current, title) => {
+  it("names no page in the top bar: an app page names itself in its own bar", () => {
     renderWithIntl(
-      <AppShell scope="app" current={current}>
+      <AppShell scope="app" current="projects">
         <main />
       </AppShell>,
     );
 
-    const trail = within(topBar()).getByRole("navigation", { name: "Ruta de navegación" });
-    expect(within(trail).getByText(title)).toHaveAttribute("aria-current", "page");
-    // Above the page it would repeat the heading.
-    expect(screen.getAllByRole("navigation", { name: "Ruta de navegación" })).toEqual([trail]);
+    expect(
+      screen.queryByRole("navigation", { name: "Ruta de navegación" }),
+    ).not.toBeInTheDocument();
+    expect(within(topBar()).queryByText("Proyectos")).not.toBeInTheDocument();
   });
 
   it("makes the sidebar the banner from lg: the logo on top, the rest at its foot", () => {

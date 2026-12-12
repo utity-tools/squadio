@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { PeopleList } from "@/components/people/people-list";
 import { AppPage } from "@/components/shell/app-page";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
+import { PageBar } from "@/components/shell/page-bar";
 import { db } from "@/db/client";
 import { loadPeople } from "@/db/people";
 import { currentOrganizationAccess } from "@/db/request-access";
@@ -26,8 +26,8 @@ export default async function PeoplePage({ searchParams }: PageProps<"/[locale]/
   await assertLocale();
   const t = await getTranslations("People");
   return (
-    <AppPage current="people" crumbs={<Breadcrumbs items={[{ label: t("title") }]} />}>
-      <Suspense fallback={<h1 className="text-page font-semibold">{t("title")}</h1>}>
+    <AppPage current="people">
+      <Suspense fallback={<PageBar crumbs={[{ label: t("title") }]} title={t("title")} />}>
         <PeopleContent searchParams={searchParams} />
       </Suspense>
     </AppPage>
@@ -47,6 +47,6 @@ async function PeopleContent({
   // Person); a visitor's copy and the demo never offer it.
   // A viewer edits nothing (ADR 0015).
   const canWrite = abilitiesOf(access.context, access.member).writeMoney;
-  // The list draws its own title, with the count and the actions at its right (ADR 0017).
+  // The list draws its own bar, with the count and the actions at its right (ADR 0017).
   return <PeopleList {...list} action={canWrite ? savePerson : null} />;
 }

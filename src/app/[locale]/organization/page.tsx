@@ -13,7 +13,7 @@ import { StartOrganization } from "@/components/organization/start-organization"
 import { AppShell } from "@/components/shell/app-shell";
 import { chooseOrganization } from "@/components/shell/actions";
 import { CurrentOrganization } from "@/components/shell/current-organization";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
+import { PageBar } from "@/components/shell/page-bar";
 import { OrganizationLink } from "@/components/shell/organization-link";
 import { type Member, memberOf, visitorOrganization } from "@/db/access";
 import { db } from "@/db/client";
@@ -36,7 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
 // names it.
 export default async function OrganizationPage() {
   await assertLocale();
-  const t = await getTranslations("Organization");
   return (
     <AppShell
       scope="app"
@@ -45,7 +44,6 @@ export default async function OrganizationPage() {
           <CurrentOrganization />
         </Suspense>
       }
-      crumbs={<Breadcrumbs items={[{ label: t("title") }]} />}
       account={
         <Suspense>
           <CurrentAccount />
@@ -112,10 +110,12 @@ async function OrganizationContent() {
   return (
     // One left-aligned column, as GitHub's «Create a new repository» (ADR 0017).
     <div className="flex w-full max-w-form flex-col gap-6">
-      <div className="flex flex-col gap-1 border-b pb-6">
-        <h1 className="text-page font-semibold">{t("startHeading")}</h1>
-        <p className="text-muted-foreground">{t("startIntro")}</p>
-      </div>
+      <PageBar
+        crumbs={[{ label: t("title") }]}
+        title={t("startHeading")}
+        subtitle={t("startIntro")}
+        className="border-b pb-6"
+      />
       <StartOrganization canAdopt={canAdopt} action={startOrganization} />
       {/* Leaving is a quiet way out, not a red box beside the form. */}
       <details className="border-t pt-6 text-small text-muted-foreground">

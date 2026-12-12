@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { ImportFlow } from "@/components/import/import-flow";
 import { AppPage } from "@/components/shell/app-page";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
+import { PageBar } from "@/components/shell/page-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { memberEditContext, memberOf } from "@/db/access";
 import { db } from "@/db/client";
@@ -28,8 +28,8 @@ export default async function ImportPage({ searchParams }: PageProps<"/[locale]/
   await assertLocale();
   const t = await getTranslations("Import");
   return (
-    <AppPage crumbs={<Breadcrumbs items={[{ label: t("crumb") }]} />}>
-      <Suspense fallback={<h1 className="text-page font-semibold">{t("title")}</h1>}>
+    <AppPage>
+      <Suspense fallback={<PageBar crumbs={[{ label: t("crumb") }]} title={t("title")} />}>
         <ImportContent searchParams={searchParams} />
       </Suspense>
     </AppPage>
@@ -53,26 +53,36 @@ async function ImportContent({
     loadImportablePeople(db, context),
   ]);
   if (categories === null || people === null) return <Unavailable />;
+  const t = await getTranslations("Import");
   return (
-    <ImportFlow
-      start={file === "people" ? "people" : "categories"}
-      categories={categories}
-      people={people}
-      importCategories={importCategoriesFile}
-      importPeople={importPeopleFile}
-    />
+    <>
+      <PageBar crumbs={[{ label: t("crumb") }]} title={t("title")} />
+      <ImportFlow
+        start={file === "people" ? "people" : "categories"}
+        categories={categories}
+        people={people}
+        importCategories={importCategoriesFile}
+        importPeople={importPeopleFile}
+      />
+    </>
   );
 }
 
 async function Unavailable() {
   const t = await getTranslations("Import");
   return (
-    <section className="flex max-w-xl flex-col items-start gap-3">
-      <h1 className="text-page font-semibold">{t("unavailable.heading")}</h1>
-      <p className="text-muted-foreground">{t("unavailable.body")}</p>
-      <Link href="/home" className={buttonVariants({ variant: "outline" })}>
+    <>
+      <PageBar
+        crumbs={[{ label: t("crumb") }]}
+        title={t("unavailable.heading")}
+        subtitle={t("unavailable.body")}
+      />
+      <Link
+        href="/home"
+        className={buttonVariants({ variant: "outline", className: "self-start" })}
+      >
         {t("unavailable.home")}
       </Link>
-    </section>
+    </>
   );
 }

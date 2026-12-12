@@ -4,6 +4,7 @@ import { ArrowUpDownIcon, UploadIcon, ListFilterIcon, UserIcon } from "lucide-re
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback } from "react";
 
+import { PageBar } from "@/components/shell/page-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import {
@@ -95,30 +96,33 @@ export function PeopleList({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="flex items-baseline gap-2 text-page font-semibold">
+      <PageBar
+        crumbs={[{ label: t("title") }]}
+        title={
+          <span className="flex flex-wrap items-baseline gap-x-2">
             {t("title")}
             <span className="text-heading font-normal text-muted-foreground">
               {t("count", { count: people.length })}
             </span>
-          </h1>
-          <p className="text-body text-muted-foreground">{t("description")}</p>
-        </div>
-        {action && (
-          <div className="flex flex-wrap items-center gap-2">
-            {/* ADR 0016: or bring them all from a spreadsheet; it creates a missing category. */}
-            <Link
-              href={{ pathname: "/import", query: { file: "people" } }}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <UploadIcon aria-hidden="true" />
-              {t("import")}
-            </Link>
-            {canAdd && sheet()}
-          </div>
-        )}
-      </div>
+          </span>
+        }
+        subtitle={t("description")}
+        actions={
+          action && (
+            <>
+              {/* ADR 0016: or bring them all from a spreadsheet; it creates a missing category. */}
+              <Link
+                href={{ pathname: "/import", query: { file: "people" } }}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <UploadIcon aria-hidden="true" />
+                {t("import")}
+              </Link>
+              {canAdd && sheet()}
+            </>
+          )
+        }
+      />
 
       {people.length === 0 ? (
         <StatePanel

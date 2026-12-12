@@ -6,7 +6,7 @@ import { ShellPlacement } from "./placement";
 
 type TopBarRowProps = {
   logo: ReactNode;
-  /** The way back or the page's title, as `Breadcrumbs`. */
+  /** The way back, as `Breadcrumbs`; an app page's is in its own bar. */
   trail?: ReactNode;
   /** The ☰ button. */
   menu: ReactNode;
@@ -18,7 +18,7 @@ export function TopBarRow({ logo, trail, menu, className }: TopBarRowProps) {
   return (
     <div className={cn("flex min-h-14 items-center gap-3 bg-background py-1 ps-4 pe-2", className)}>
       {logo}
-      <span aria-hidden className="h-6 w-px bg-border max-sm:hidden" />
+      {trail && <span aria-hidden className="h-6 w-px bg-border max-sm:hidden" />}
       <div className="min-w-0 flex-1">
         <ShellPlacement value="bar">{trail}</ShellPlacement>
       </div>

@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 
+import { PageBar } from "@/components/shell/page-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { SettingsRow, SettingsSection } from "@/components/ui/settings";
 import { Link } from "@/i18n/navigation";
@@ -24,7 +25,7 @@ export function OrganizationOverview({ name, example, projects }: OrganizationOv
   const members = useTranslations("Members");
   return (
     <>
-      <h1 className="text-page font-semibold wrap-anywhere">{name}</h1>
+      <PageBar crumbs={[{ label: t("title") }]} title={name} />
       {example && (
         <p className="rounded-lg border border-amber-500/60 bg-amber-500/10 px-4 py-3 text-body text-foreground">
           {t("exampleBanner")}
