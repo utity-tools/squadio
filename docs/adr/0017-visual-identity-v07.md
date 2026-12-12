@@ -136,6 +136,8 @@ follow in slices 12 to 24, and the landing keeps its own sizes until its redesig
   `z-overlay` (covers the page), and no other.
 - **Touch:** under a coarse pointer buttons, fields, segments and a menu's items are at least 44 px
   tall, and buttons and segments as wide. The canvas's nodes, which zoom, do not count.
+  _(2026-12-12: so are links outside a sentence, by their box or by a hit area around it,
+  `tap-area`, and a tap opens a definition.)_
 - **Voice:** what failed is told without blame or "we": «No se ha podido… Vuelve a intentarlo.» and
   "… could not be… Try again."
 
