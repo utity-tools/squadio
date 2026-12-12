@@ -32,18 +32,21 @@ export function AppMenu({ organization, sections, account }: AppMenuProps) {
   const t = useTranslations("Shell");
   const [open, setOpen] = useState(false);
 
-  // The panel closes when it leaves view: the window grows to lg, where the sidebar is back, or
-  // the page is hidden, as Next.js keeps a page it leaves (a link, or the redirect after switching
-  // organizations) with its state, and runs its effects' clean-up.
+  // The panel closes when it leaves view: the window grows to lg, where the sidebar is back; the
+  // browser goes back or forward, under a layout's frame that stays; or the frame is hidden, as
+  // Next.js keeps a page it leaves with its state, and runs its effects' clean-up.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 64rem)");
     const closeWhenWide = () => {
       if (wide.matches) setOpen(false);
     };
+    const close = () => setOpen(false);
     wide.addEventListener("change", closeWhenWide);
+    window.addEventListener("popstate", close);
     return () => {
       wide.removeEventListener("change", closeWhenWide);
-      setOpen(false);
+      window.removeEventListener("popstate", close);
+      close();
     };
   }, []);
 

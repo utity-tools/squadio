@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { AppMenu } from "./app-menu";
 import { AppSidebar, SidebarLink } from "./app-sidebar";
 import { ConnectionBanner } from "./connection-banner";
+import { SectionLink } from "./section-link";
 import type { SidebarScope } from "./sidebar-state";
 import { TopBarRow } from "./top-bar";
 
@@ -30,12 +31,7 @@ type AppShellProps = {
    * loads, to keep its place empty; without one, the sidebar's foot offers the theme.
    */
   account?: ReactNode;
-  /**
-   * The section the page belongs to: Inicio, Proyectos, Personas, or a page inside Proyectos (a
-   * project, the editor), whose section is marked without being the current page.
-   */
-  current?: "home" | "projects" | "inside-projects" | "people";
-  /** Sections after Inicio, Proyectos and Personas, as `SidebarLink`s: only those whose page exists. */
+  /** Sections after Inicio, Proyectos and Personas, as `SectionLink`s: only those whose page exists. */
   sections?: ReactNode;
   /**
    * The page names its organization and its place in a card of its own from lg, as the scenario
@@ -59,7 +55,6 @@ export function AppShell({
   organization,
   crumbs,
   account,
-  current,
   sections,
   card = false,
   children,
@@ -67,19 +62,20 @@ export function AppShell({
   const t = useTranslations("Shell");
   const nav = (
     <>
-      <SidebarLink href="/home" icon="home" label={t("home")} current={current === "home"} />
-      <SidebarLink
-        href="/projects"
-        icon="projects"
-        label={t("projects")}
-        current={current === "projects" || (current === "inside-projects" && "section")}
-      />
-      <SidebarLink
-        href="/people"
-        icon="people"
-        label={t("people")}
-        current={current === "people"}
-      />
+      {scope === "editor" ? (
+        <>
+          <SidebarLink href="/home" icon="home" label={t("home")} />
+          {/* The editor's scenario lives under a project: in the section, not its page. */}
+          <SidebarLink href="/projects" icon="projects" label={t("projects")} current="section" />
+          <SidebarLink href="/people" icon="people" label={t("people")} />
+        </>
+      ) : (
+        <>
+          <SectionLink section="home" label={t("home")} />
+          <SectionLink section="projects" label={t("projects")} />
+          <SectionLink section="people" label={t("people")} />
+        </>
+      )}
       {sections}
     </>
   );

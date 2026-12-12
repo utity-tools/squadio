@@ -11,8 +11,8 @@ import { NewScenarioButton } from "@/components/projects/new-scenario-button";
 import { ProjectActivity } from "@/components/projects/project-activity";
 import { ProjectDetails } from "@/components/projects/project-page";
 import { ProjectScenarios } from "@/components/projects/project-scenarios";
-import { AppPage } from "@/components/shell/app-page";
 import { PageBar } from "@/components/shell/page-bar";
+import { PageMain } from "@/components/shell/page-main";
 import { loadCategoryCosts } from "@/db/categories";
 import { db } from "@/db/client";
 import { copyProjectLink } from "@/db/copy-link";
@@ -25,7 +25,7 @@ import { getPathname, redirect } from "@/i18n/navigation";
 import { abilitiesOf } from "@/lib/access/abilities";
 import { madridToday } from "@/lib/bench/occupancy";
 
-import { duplicateScenario } from "../../scenarios/[id]/actions";
+import { duplicateScenario } from "../../../scenarios/[id]/actions";
 import { createNewScenario, editProject, saveCategory } from "./actions";
 
 /**
@@ -101,7 +101,7 @@ export default async function ProjectPage({
   const access = accessOf(query.access);
   const accessQuery = access === undefined ? "" : `?access=${encodeURIComponent(access)}`;
   return (
-    <AppPage current="inside-projects">
+    <PageMain>
       <PageBar
         crumbs={[{ label: t("title"), href: "/projects" }, { label: project.name }]}
         title={project.name}
@@ -178,6 +178,6 @@ export default async function ProjectPage({
           <ProjectActivity activity={activity} anonymous={anonymous} query={accessQuery} />
         </div>
       </div>
-    </AppPage>
+    </PageMain>
   );
 }

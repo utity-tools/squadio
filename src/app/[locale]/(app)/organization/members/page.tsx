@@ -3,13 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { currentSession, signUpOpen } from "@/auth/session";
-import { CurrentAccount } from "@/components/account/current-account";
 import { InvitationsPanel } from "@/components/members/invitations-panel";
 import { MembersList } from "@/components/members/members-list";
-import { AppShell } from "@/components/shell/app-shell";
 import { PageBar } from "@/components/shell/page-bar";
-import { CurrentOrganization } from "@/components/shell/current-organization";
-import { OrganizationLink } from "@/components/shell/organization-link";
+import { PageMain } from "@/components/shell/page-main";
 import { memberOf } from "@/db/access";
 import { db } from "@/db/client";
 import { loadMembers } from "@/db/members";
@@ -36,30 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MembersPage() {
   await assertLocale();
   return (
-    <AppShell
-      scope="app"
-      organization={
-        <Suspense>
-          <CurrentOrganization />
-        </Suspense>
-      }
-      account={
-        <Suspense>
-          <CurrentAccount />
-        </Suspense>
-      }
-      sections={
-        <Suspense>
-          <OrganizationLink current />
-        </Suspense>
-      }
-    >
-      <main className="flex flex-1 flex-col items-center gap-6 p-8 max-sm:px-4 max-sm:py-6">
-        <Suspense>
-          <MembersContent />
-        </Suspense>
-      </main>
-    </AppShell>
+    <PageMain centered>
+      <Suspense>
+        <MembersContent />
+      </Suspense>
+    </PageMain>
   );
 }
 

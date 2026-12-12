@@ -5,16 +5,13 @@ import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
 import { currentSession } from "@/auth/session";
-import { CurrentAccount } from "@/components/account/current-account";
 import { DangerZone } from "@/components/organization/danger-zone";
 import { OrganizationOverview } from "@/components/organization/organization-overview";
 import { OwnOrganizations } from "@/components/organization/own-organizations";
 import { StartOrganization } from "@/components/organization/start-organization";
-import { AppShell } from "@/components/shell/app-shell";
 import { chooseOrganization } from "@/components/shell/actions";
-import { CurrentOrganization } from "@/components/shell/current-organization";
 import { PageBar } from "@/components/shell/page-bar";
-import { OrganizationLink } from "@/components/shell/organization-link";
+import { PageMain } from "@/components/shell/page-main";
 import { type Member, memberOf, visitorOrganization } from "@/db/access";
 import { db } from "@/db/client";
 import { countOrganization } from "@/db/organization-counts";
@@ -37,30 +34,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OrganizationPage() {
   await assertLocale();
   return (
-    <AppShell
-      scope="app"
-      organization={
-        <Suspense>
-          <CurrentOrganization />
-        </Suspense>
-      }
-      account={
-        <Suspense>
-          <CurrentAccount />
-        </Suspense>
-      }
-      sections={
-        <Suspense>
-          <OrganizationLink current />
-        </Suspense>
-      }
-    >
-      <main className="flex flex-1 flex-col items-center gap-6 p-8 max-sm:px-4 max-sm:py-6">
-        <Suspense>
-          <OrganizationContent />
-        </Suspense>
-      </main>
-    </AppShell>
+    <PageMain centered>
+      <Suspense>
+        <OrganizationContent />
+      </Suspense>
+    </PageMain>
   );
 }
 

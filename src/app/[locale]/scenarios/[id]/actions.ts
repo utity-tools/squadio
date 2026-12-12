@@ -165,7 +165,7 @@ export async function duplicateScenario(input: unknown): Promise<DuplicateScenar
     });
     // The router keeps the project's page it left and would show it again, without the copy, on
     // the way back.
-    if (result.ok) revalidatePath("/[locale]/projects/[id]", "page");
+    if (result.ok) revalidatePath("/[locale]/(app)/projects/[id]", "page");
     return result;
   } catch (error) {
     console.error(`duplicateScenario failed: ${describe(error)}`);

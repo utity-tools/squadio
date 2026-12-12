@@ -229,7 +229,7 @@ describe("duplicateScenario", () => {
     // The router keeps a page it leaves and shows it again on the way back, unless revalidated.
     mocks.duplicateScenarioFor.mockResolvedValue({ ok: true, version: 1, scenarioId: copy });
     await duplicateScenario({ scenarioId, locale: "es" });
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/[locale]/projects/[id]", "page");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/[locale]/(app)/projects/[id]", "page");
 
     mocks.revalidatePath.mockReset();
     mocks.duplicateScenarioFor.mockResolvedValue({ ok: false, reason: "too-many" });

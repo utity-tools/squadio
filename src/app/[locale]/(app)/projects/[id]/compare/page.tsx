@@ -5,8 +5,8 @@ import { connection } from "next/server";
 import { z } from "zod";
 
 import { ComparisonView } from "@/components/comparison/comparison-view";
-import { AppPage } from "@/components/shell/app-page";
 import { PageBar } from "@/components/shell/page-bar";
+import { PageMain } from "@/components/shell/page-main";
 import { StatePanel } from "@/components/ui/state-panel";
 import { db } from "@/db/client";
 import { copyProjectLink } from "@/db/copy-link";
@@ -20,7 +20,7 @@ import { abilitiesOf } from "@/lib/access/abilities";
 import { madridToday } from "@/lib/bench/occupancy";
 import { copyComparisonHref } from "@/lib/visitors/copy-url";
 
-import { previewScenarioChoice, setScenarioChoice } from "../../../scenarios/[id]/actions";
+import { previewScenarioChoice, setScenarioChoice } from "../../../../scenarios/[id]/actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Comparison");
@@ -83,7 +83,7 @@ export default async function ComparePage({
   const projectHref = `/projects/${project.id}${accessSuffix}`;
 
   return (
-    <AppPage current="inside-projects">
+    <PageMain>
       <PageBar
         crumbs={[
           { label: projects("title"), href: "/projects" },
@@ -114,6 +114,6 @@ export default async function ComparePage({
           }
         />
       )}
-    </AppPage>
+    </PageMain>
   );
 }

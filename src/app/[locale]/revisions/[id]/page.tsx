@@ -111,7 +111,6 @@ export default async function RevisionPage({
     <AppShell
       scope="editor"
       card
-      current="inside-projects"
       organization={
         <Suspense>
           <CurrentOrganization />

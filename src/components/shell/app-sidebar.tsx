@@ -147,8 +147,8 @@ type SidebarLinkProps = {
   label: string;
   /**
    * The page is this section (`true`, `aria-current="page"`), or a page inside it (`"section"`,
-   * `aria-current="true"`): a project, or the editor, in Proyectos. The page says so rather than the
-   * URL: reading the URL in a client component would keep every page from prerendering.
+   * `aria-current="true"`): a project, or the editor, in Proyectos. In the app's layout the route
+   * says so (`SectionLink`).
    */
   current?: boolean | "section";
 };
