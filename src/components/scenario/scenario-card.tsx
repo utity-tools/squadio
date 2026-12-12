@@ -78,7 +78,7 @@ export function ScenarioCardView({
         )}
         <Link
           href={`/projects/${project.id}`}
-          className="w-fit text-small text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          className="tap-area w-fit text-small text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
         >
           {project.name}
         </Link>

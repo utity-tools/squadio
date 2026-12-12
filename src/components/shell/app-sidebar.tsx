@@ -124,7 +124,7 @@ function FoldButton({ controls, onFold }: { controls: string; onFold: (folded: b
         aria-expanded={!folded}
         aria-controls={controls}
         aria-label={folded ? t("unfold") : t("fold")}
-        className="w-full justify-start gap-2 overflow-hidden border-0 text-muted-foreground has-[>svg]:px-3 pointer-coarse:min-h-11"
+        className="w-full justify-start gap-2 overflow-hidden border-0 text-muted-foreground has-[>svg]:px-3"
         onClick={() => onFold(!folded)}
       >
         {folded ? (

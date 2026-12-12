@@ -184,7 +184,7 @@ export function UploadStep({
           <Button
             type="button"
             variant="link"
-            className="h-auto p-0 text-body text-brand-text underline"
+            className="h-auto p-0 text-body text-brand-text underline pointer-coarse:min-h-11"
             onClick={() => downloadCsv(t(`kinds.${kind}.templateFile`), template)}
           >
             <DownloadIcon aria-hidden="true" />

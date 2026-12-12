@@ -520,7 +520,7 @@ export function Notices() {
         projectHref="/design-system/editor"
         onShow={() => {}}
         unchoose={
-          <Button size="xs" variant="outline" className="pointer-coarse:min-h-11">
+          <Button size="xs" variant="outline">
             {t("undoTheChoice")}
           </Button>
         }

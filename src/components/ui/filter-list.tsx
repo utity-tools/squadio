@@ -61,7 +61,7 @@ export const LIST_HEADER =
 
 /** A tab of the box's header: the active one in bold. */
 export const LIST_TAB =
-  "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-body text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground motion-reduce:transition-none";
+  "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-body text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy hover:text-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground motion-reduce:transition-none pointer-coarse:min-h-11";
 
 type FilterListProps<T extends string> = {
   /** Names the search field, and is its placeholder. */

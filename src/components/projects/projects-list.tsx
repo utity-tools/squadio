@@ -78,7 +78,7 @@ export function ProjectRow({
         <div className="flex min-w-0 flex-col gap-0.5">
           <Link
             href={`/projects/${project.id}`}
-            className="w-fit font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline"
+            className="tap-area w-fit font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline"
           >
             {project.name}
           </Link>

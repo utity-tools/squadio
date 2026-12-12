@@ -3,9 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 
@@ -50,5 +55,34 @@ describe("DropdownMenu", () => {
     render(<Menu />);
 
     expect(screen.getByText("Asignación")).toHaveClass("text-caption", "uppercase");
+  });
+
+  it("shows the app's focus ring on every kind of row, inside its edge, and 44 px to a finger", () => {
+    render(
+      <DropdownMenu open>
+        <DropdownMenuTrigger>⋯</DropdownMenuTrigger>
+        <DropdownMenuContent aria-label="Acciones">
+          <DropdownMenuItem>Editar…</DropdownMenuItem>
+          <DropdownMenuCheckboxItem>Con tarifas</DropdownMenuCheckboxItem>
+          <DropdownMenuRadioGroup>
+            <DropdownMenuRadioItem value="name">Nombre</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>Mover a</DropdownMenuSubTrigger>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+
+    for (const [role, name] of [
+      ["menuitem", "Editar…"],
+      ["menuitemcheckbox", "Con tarifas"],
+      ["menuitemradio", "Nombre"],
+      ["menuitem", "Mover a"],
+    ] as const) {
+      const row = screen.getByRole(role, { name });
+      expect(row).toHaveClass("-outline-offset-2", "pointer-coarse:min-h-11");
+      expect(row).not.toHaveClass("outline-hidden");
+    }
   });
 });

@@ -87,7 +87,7 @@ export function AppShell({
             <Link
               href="/home"
               aria-label={t("homeLink")}
-              className="-mx-2 flex min-h-11 items-center rounded-md px-2"
+              className="-mx-2 flex min-h-11 min-w-11 items-center rounded-md px-2"
             >
               <Logo wordmark="from-sm" />
             </Link>

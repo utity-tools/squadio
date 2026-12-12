@@ -75,7 +75,7 @@ export function AccountStatusView({ account, signUp }: AccountStatusViewProps) {
           <Button
             asChild
             variant="outline"
-            className="w-full justify-start gap-2 overflow-hidden has-[>svg]:px-3 pointer-coarse:min-h-11"
+            className="w-full justify-start gap-2 overflow-hidden has-[>svg]:px-3"
           >
             <Link href="/sign-in">
               <LogInIcon aria-hidden />
@@ -155,7 +155,7 @@ export function AccountMenuView({ account, signOut, pending, failed }: AccountMe
             <Button
               variant="ghost"
               aria-busy={pending}
-              className="w-full justify-start gap-2 overflow-hidden border-0 px-2 pointer-coarse:min-h-11"
+              className="w-full justify-start gap-2 overflow-hidden border-0 px-2"
             >
               {/* Named by its text, not aria-label: an aria-label must include the visible text,
                   and the initials are not words. */}
