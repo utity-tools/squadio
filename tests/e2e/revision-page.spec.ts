@@ -3,7 +3,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
-import { confirmRevision } from "./support/revision";
+import { saveRevision, scenarioActions } from "./support/scenario-actions";
 import {
   historySteps,
   historyTimeline,
@@ -25,8 +25,6 @@ const DELIVERY_REVISION = demoId(500);
 const details = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
 const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
 const team = (page: Page) => page.getByRole("main", { name: "Equipo" });
-const saveButton = (page: Page) =>
-  details(page).getByRole("button", { name: /^Guardar revisión$|^Guardando revisión…$/ });
 const outcome = (page: Page) =>
   details(page)
     .getByRole("status")
@@ -80,7 +78,7 @@ test("the demo's revision opens from the scenario's history, read only, with its
   await expect(rail(page).getByRole("heading", { level: 2, name: "Resultado" })).toHaveClass(
     /\bsr-only\b/,
   );
-  await expect(page.getByRole("button", { name: "Guardar revisión" })).toHaveCount(0);
+  await expect(scenarioActions(page)).toHaveCount(0);
   await expectAccessible(page);
 
   // The card's history marks this revision.
@@ -110,8 +108,7 @@ test("without rate access the revision shows its team and hours, and no money", 
 
 test("an older revision says a newer one exists and links to it", async ({ page }) => {
   await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
-  await expectHydrated(saveButton(page));
-  await confirmRevision(page, saveButton(page), 1);
+  await saveRevision(page, 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
   await expect(outcome(page)).toHaveText("Revisión 1 guardada");
   const copy = new URL(page.url()).pathname;
@@ -128,7 +125,6 @@ test("an older revision says a newer one exists and links to it", async ({ page 
 
   // Revision 2: the team changes, so the latest is no longer revision 1.
   await page.goto(`${copy}?view=tree`);
-  await expectHydrated(saveButton(page));
   const tree = page.getByRole("application", { name: "Árbol del equipo" });
   await tree.getByRole("button", { name: /^Tech lead\s*,/ }).focus();
   await page.keyboard.press("Enter");
@@ -139,7 +135,7 @@ test("an older revision says a newer one exists and links to it", async ({ page 
   await expect(removeItem).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tree.getByRole("button", { name: /^Tech lead\s*,/ })).toHaveCount(0);
-  await confirmRevision(page, saveButton(page), 2);
+  await saveRevision(page, 2);
   await expect(outcome(page)).toHaveText("Revisión 2 guardada");
 
   await page.goto(firstHref ?? "/");
@@ -185,8 +181,7 @@ test("a visitor with a copy who opens the demo's revision is led to their copy o
   page,
 }) => {
   await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
-  await expectHydrated(saveButton(page));
-  await confirmRevision(page, saveButton(page), 1);
+  await saveRevision(page, 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
 
   await page.goto(`/revisions/${DELIVERY_REVISION}`);

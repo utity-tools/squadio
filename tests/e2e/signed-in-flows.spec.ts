@@ -4,7 +4,7 @@ import { copyId } from "@/lib/visitors/copy-id";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
-import { confirmRevision } from "./support/revision";
+import { chooseAction, saveRevision } from "./support/scenario-actions";
 import { historySteps, openHistory } from "./support/scenario-card";
 import { expect, test } from "./support/signed-in";
 
@@ -259,15 +259,11 @@ test("a member duplicates their scenario and saves a revision of the copy", asyn
 }) => {
   const { organizationId } = await signInAs("member");
   await page.goto(`/scenarios/${copyId(GUIDE_SCENARIO, organizationId)}`);
-  const duplicate = banner(page).getByRole("button", { name: "Duplicar" });
-  await expectHydrated(duplicate);
-  await duplicate.click();
+  await chooseAction(page, "Duplicar");
 
   const heading = page.getByRole("heading", { level: 1, name: "Plan A (copia)" });
   await expect(heading).toBeVisible();
-  const save = banner(page).getByRole("button", { name: "Guardar revisión" });
-  await expectHydrated(save);
-  await confirmRevision(page, save, 1);
+  await saveRevision(page, 1);
 
   await expect(banner(page).getByRole("status").filter({ hasText: "Revisión" })).toHaveText(
     "Revisión 1 guardada",

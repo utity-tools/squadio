@@ -12,8 +12,8 @@ import { AlternativeOrigin } from "@/components/revisions/alternative-origin";
 import { HistoryTimeline } from "@/components/revisions/history-timeline";
 import { HistoryControls } from "@/components/scenario/history-controls";
 import { SaveStatus } from "@/components/scenario/save-status";
+import { ScenarioActions } from "@/components/scenario/scenario-actions";
 import { ScenarioAnnouncer } from "@/components/scenario/scenario-announcer";
-import { ScenarioDuplicate } from "@/components/scenario/duplicate-scenario";
 import { ScenarioChoice } from "@/components/scenario/scenario-choice";
 import { CompareWithOrigin } from "@/components/scenario/compare-with-origin";
 import { ScenarioDecision } from "@/components/scenario/scenario-decision";
@@ -141,8 +141,10 @@ export default async function ScenarioPage({
               <>
                 <HistoryControls />
                 <DecisionStatus />
-                <ScenarioDuplicate send={duplicateScenario} />
-                <ScenarioRevision send={saveRevision} preview={previewRevision} />
+                <ScenarioActions
+                  duplicate={duplicateScenario}
+                  revision={{ send: saveRevision, preview: previewRevision }}
+                />
                 <RailToggle />
               </>
             )
@@ -216,13 +218,7 @@ export default async function ScenarioPage({
                   // An empty history starts with a revision, which copies money (ADR 0005).
                   emptyAction={
                     context.rateAccess &&
-                    !readOnly && (
-                      <ScenarioRevision
-                        send={saveRevision}
-                        preview={previewRevision}
-                        variant="box"
-                      />
-                    )
+                    !readOnly && <ScenarioRevision send={saveRevision} preview={previewRevision} />
                   }
                 />
               }

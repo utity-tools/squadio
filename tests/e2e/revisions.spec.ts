@@ -4,6 +4,7 @@ import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
 import { confirmRevision, revisionDialog } from "./support/revision";
+import { chooseAction, saveRevision, scenarioActions } from "./support/scenario-actions";
 import { historySteps, historyTimeline, openHistory } from "./support/scenario-card";
 
 // docs/domain.md, "Revisions", and ADR 0013: «Guardar revisión» saves a revision of the scenario
@@ -18,8 +19,6 @@ const DELIVERY_SCENARIO = demoId(205);
 
 const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
 const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
-const saveButton = (page: Page) =>
-  banner(page).getByRole("button", { name: /^Guardar revisión$|^Guardando revisión…$/ });
 const outcome = (page: Page) =>
   banner(page)
     .getByRole("status")
@@ -61,7 +60,12 @@ test("a visitor saves revision 1 of the demo in their copy, and saving again reu
   // The empty history offers to save the first one, in its own box.
   await expect(rail(page).getByRole("button", { name: "Guardar revisión" })).toBeVisible();
 
-  await saveButton(page).focus();
+  await scenarioActions(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Duplicar" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  // The menu moves the focus a moment after the key.
+  await expect(page.getByRole("menuitem", { name: "Guardar revisión" })).toBeFocused();
   await page.keyboard.press("Enter");
   // It asks first: the first revision, with the result the page shows and no latest beside it.
   const dialog = revisionDialog(page, 1);
@@ -86,8 +90,7 @@ test("a visitor saves revision 1 of the demo in their copy, and saving again reu
   await expect(lines(page).first()).toContainText("Última");
 
   // Nothing changed since: it says so, and asks nothing.
-  await expectHydrated(saveButton(page));
-  await saveButton(page).click();
+  await chooseAction(page, "Guardar revisión");
   await expect(outcome(page)).toHaveText("Sin cambios desde la revisión 1");
   await expect(revisionDialog(page)).toHaveCount(0);
   await expect(lines(page)).toHaveCount(1);
@@ -102,7 +105,7 @@ test("a visitor saves revision 1 of the demo in their copy, and saving again reu
 test("saving right after an edit saves the edit first, and makes revision 2", async ({ page }) => {
   await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
   await expectHydrated(node(page, "Project manager"));
-  await confirmRevision(page, saveButton(page), 1);
+  await saveRevision(page, 1);
   await expectOnCopy(page, GUIDE_SCENARIO);
   await openHistory(page);
   await expect(lines(page)).toHaveCount(1);
@@ -110,7 +113,7 @@ test("saving right after an edit saves the edit first, and makes revision 2", as
 
   // No waiting for the autosave: the revision saves the edit first.
   await remove(page, "Tech lead");
-  await saveButton(page).click();
+  await chooseAction(page, "Guardar revisión");
   // The latest revision, with its stored margin, next to the one it would make.
   const dialog = revisionDialog(page, 2);
   await expect(dialog.getByText("Última", { exact: true }).locator("..")).toContainText(
@@ -141,7 +144,8 @@ test("saving the first revision from the empty history moves the focus to the hi
   await openHistory(page);
   const start = rail(page).getByRole("button", { name: "Guardar revisión" });
   await expectHydrated(start);
-  await confirmRevision(page, start, 1);
+  await start.click();
+  await confirmRevision(page, 1);
 
   // The first write made the visitor's copy: the page moved there, with the revision listed.
   await expectOnCopy(page, GUIDE_SCENARIO);
@@ -155,7 +159,7 @@ test("without rate access nothing offers to save a revision, and the history is 
   page,
 }) => {
   await openScenario(page, DELIVERY_SCENARIO, "?access=none");
-  await expect(saveButton(page)).toHaveCount(0);
+  await expect(scenarioActions(page)).toHaveCount(0);
   await openHistory(page);
   await expect(lines(page)).toHaveCount(1);
   // Who, why and when only: no figures without rate access.

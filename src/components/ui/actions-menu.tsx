@@ -1,7 +1,7 @@
 "use client";
 
 import { EllipsisIcon } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -43,6 +43,8 @@ export type ActionsMenuProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   align?: ComponentProps<typeof DropdownMenuContent>["align"];
+  /** The ⋯ button, which a dialog an item opened gives the focus back to. */
+  triggerRef?: Ref<HTMLButtonElement>;
   className?: string;
 };
 
@@ -53,12 +55,13 @@ export function ActionsMenu({
   open,
   onOpenChange,
   align = "end",
+  triggerRef,
   className,
 }: ActionsMenuProps) {
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
-        <ActionsMenuTrigger label={label} className={className} />
+        <ActionsMenuTrigger ref={triggerRef} label={label} className={className} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} aria-label={label} aria-labelledby={undefined}>
         {children}

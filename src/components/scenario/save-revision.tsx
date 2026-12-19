@@ -2,8 +2,7 @@
 
 import { BookmarkPlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { useStore } from "zustand";
+import { useRef, useState } from "react";
 
 import { type Side, Swap } from "@/components/decisions/choice-sides";
 import { DecisionDialog } from "@/components/decisions/decision-dialog";
@@ -15,7 +14,6 @@ import { type ChoiceSide, sideMargin } from "@/lib/revisions/choice-side";
 import type { RevisionRequest } from "@/lib/scenarios/store";
 import { ledger } from "@/lib/summary/summary";
 
-import { BarRefusal } from "./bar-refusal";
 import { interrupts } from "./save-stopped-dialog";
 import { useScenarioStore, useScenarioView } from "./scenario-editor";
 
@@ -34,11 +32,8 @@ const REFUSALS = [
 
 type Refusal = (typeof REFUSALS)[number] | "failed";
 
-const refusalOf = (reason: string): Refusal =>
+export const refusalOf = (reason: string): Refusal =>
   REFUSALS.find((known) => known === reason) ?? "failed";
-
-/** How long the status region stays empty before it says the answer. */
-const ANNOUNCE_DELAY_MS = 100;
 
 /** What reading a revision's preview sends: the scenario the page holds now. */
 export type RevisionPreviewRequest = { scenarioId: string };
@@ -56,36 +51,23 @@ export type ScenarioRevisionProps = {
   send: (request: RevisionRequest) => Promise<unknown>;
   /** The Server Action that reads the latest revision before asking; a fake in tests. */
   preview: (request: RevisionPreviewRequest) => Promise<RevisionPreviewAnswer>;
-  /**
-   * Where it stands: the bar, an icon from lg; or the box that starts an empty history (the design
-   * system's D-07), a named outline button.
-   */
-  variant?: "bar" | "box";
 };
 
-/** How long a success note floats under the button; a refusal stays until it is dismissed. */
-const NOTE_MS = 5000;
-
 /**
- * «Guardar revisión» in the scenario's header (docs/domain.md, "When one is made", and the design
- * system's D-05): with rate access only, since a revision holds the scenario's money (ADR 0005).
- * It first reads the latest revision: when the scenario as saved holds the same and no edit waits,
- * it says so and asks nothing; otherwise it asks to confirm, with the latest revision next to the
- * one it would make. Confirmed, it saves the changes left first, then says which revision it saved,
- * or which one it used again; the card's Historial tab lists it once the page loads again. The
- * answer is the store's, so the copy's page says it after a visitor's first revision moved the page
- * there; a refusal to save is said in the dialog, which stays open, unless it stopped saving and
- * the page's window says it. In the bar it is an icon from lg (ADR 0017), and its answer floats
- * under it, so the bar never moves: a success for a moment, a refusal until the next action or
- * until it is dismissed.
+ * Saving a revision (docs/domain.md, "When one is made", and the design system's D-05), for the
+ * control that starts it and its `RevisionDialog`. It first reads the latest revision: when the
+ * scenario as saved holds the same and no edit waits, it says so and asks nothing; otherwise it
+ * asks to confirm, with the latest revision next to the one it would make. Confirmed, it saves the
+ * changes left first. The answer is the store's, so the copy's page says it after a visitor's first
+ * revision moved the page there; a refusal to save is said in the dialog, which stays open, unless
+ * it stopped saving and the page's window says it.
  */
-export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRevisionProps) {
-  const t = useTranslations("SaveRevision");
+export function useSaveRevision({
+  send,
+  preview,
+  onSaved,
+}: ScenarioRevisionProps & { onSaved?: () => void }) {
   const store = useScenarioStore();
-  const view = useScenarioView();
-  const note = useStore(store, (state) => state.revisionNote);
-  const status = useRef<HTMLSpanElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
   // Reading the latest revision, then saving one: each busy on its own.
   const reading = useActionRequest<never>();
   const checking = reading.busy;
@@ -95,33 +77,6 @@ export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRev
     latest: null,
     next: 1,
   });
-  // A revision saved closes the dialog without giving the focus back: the box moves it on.
-  const saved = useRef(false);
-
-  // Cleared, then written a moment later: a region the move just mounted is on the page, empty,
-  // before it speaks, and the same answer twice is heard twice.
-  useEffect(() => {
-    const region = status.current;
-    if (!region) return;
-    region.textContent = "";
-    const answer = note?.answer;
-    if (!answer?.ok) return;
-    const text = t(answer.reused ? "reused" : "saved", { number: answer.number });
-    const timer = setTimeout(() => {
-      region.textContent = text;
-    }, ANNOUNCE_DELAY_MS);
-    const gone = setTimeout(() => {
-      region.textContent = "";
-    }, ANNOUNCE_DELAY_MS + NOTE_MS);
-    return () => {
-      clearTimeout(timer);
-      clearTimeout(gone);
-    };
-  }, [note, t]);
-  // A refusal stays until it is dismissed, or until the next step clears the store's note.
-  const [dismissedSeq, setDismissedSeq] = useState<number | null>(null);
-
-  if (!view.rateAccess) return null;
 
   /** Reads the latest revision, then says nothing changed or asks to confirm. */
   const check = () => {
@@ -166,58 +121,30 @@ export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRev
           refuse(refusalOf(answer.reason));
           return;
         }
-        saved.current = variant === "box";
         setOpen(false);
-        if (variant !== "box") return;
-        // The box goes once the history shows the revision: the focus follows it there, frame
-        // by frame until the page draws it, for a second at most.
-        let frames = 60;
-        const follow = () => {
-          if (!focusFirst([HISTORY_ID]) && --frames > 0) requestAnimationFrame(follow);
-        };
-        follow();
+        onSaved?.();
       },
     );
 
-  const { latest, next } = sides;
-  const label = t(checking ? "checking" : busy ? "busy" : "button");
-  const trigger =
-    variant === "box" ? (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        aria-disabled={checking || undefined}
-        className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-      >
-        <BookmarkPlusIcon aria-hidden="true" />
-        <span>{label}</span>
-      </Button>
-    ) : (
-      <Button
-        ref={button}
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-disabled={checking || undefined}
-        title={label}
-        className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-      >
-        <BookmarkPlusIcon aria-hidden="true" />
-        <span className="lg:sr-only">{label}</span>
-      </Button>
-    );
+  return { open, close: () => setOpen(false), checking, busy, refusal, sides, check, save };
+}
 
-  const dialog = (
+/** The confirmation of a revision, which the control's `check` opens. */
+export function RevisionDialog({
+  revision: { open, close, busy, refusal, sides, save },
+  onCloseAutoFocus,
+}: {
+  revision: ReturnType<typeof useSaveRevision>;
+  /** Where the focus goes once it closes: no trigger of its own takes it back. */
+  onCloseAutoFocus: () => void;
+}) {
+  const t = useTranslations("SaveRevision");
+  const { latest, next } = sides;
+  return (
     <DecisionDialog
       open={open}
-      onOpenChange={(opening) => {
-        // The trigger reads the latest revision first: the dialog opens only when it asks.
-        if (opening) check();
-        else setOpen(false);
-      }}
+      onOpenChange={(opening) => !opening && close()}
       busy={busy}
-      trigger={trigger}
       title={t("confirm.title", { number: next })}
       description={t("confirm.description")}
       refusal={
@@ -236,39 +163,66 @@ export function ScenarioRevision({ send, preview, variant = "bar" }: ScenarioRev
       cancelLabel={t("confirm.cancel")}
       closeLabel={t("confirm.close")}
       onCloseAutoFocus={(event) => {
-        if (!saved.current) return;
-        saved.current = false;
         event.preventDefault();
+        onCloseAutoFocus();
       }}
     >
       {open && <Sides latest={latest} next={next} />}
     </DecisionDialog>
   );
+}
 
-  // The bar's button, on the same page, says the answer: said here too, it would be heard twice.
-  if (variant === "box") return dialog;
+/**
+ * «Guardar revisión» in the box that starts an empty history (the design system's D-07): with rate
+ * access only, since a revision holds the scenario's money (ADR 0005). Its answer is said by the
+ * bar's ⋯ (`ScenarioActions`), on the same page: said here too, it would be heard twice.
+ */
+export function ScenarioRevision({ send, preview }: ScenarioRevisionProps) {
+  const t = useTranslations("SaveRevision");
+  const view = useScenarioView();
+  const button = useRef<HTMLButtonElement>(null);
+  // A revision saved closes the dialog without giving the focus back: the box moves it on.
+  const saved = useRef(false);
+  const revision = useSaveRevision({
+    send,
+    preview,
+    onSaved: () => {
+      saved.current = true;
+      // The box goes once the history shows the revision: the focus follows it there, frame
+      // by frame until the page draws it, for a second at most.
+      let frames = 60;
+      const follow = () => {
+        if (!focusFirst([HISTORY_ID]) && --frames > 0) requestAnimationFrame(follow);
+      };
+      follow();
+    },
+  });
+  if (!view.rateAccess) return null;
+  const { checking, busy, check } = revision;
 
   return (
-    <span className="relative inline-flex">
-      {dialog}
-      <span
-        ref={status}
-        role="status"
-        className="absolute end-0 top-full z-popover mt-2 w-max max-w-64 rounded-md border bg-popover px-3 py-1.5 text-start text-small text-muted-foreground shadow-md empty:hidden"
+    <>
+      <Button
+        ref={button}
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-haspopup="dialog"
+        aria-disabled={checking || undefined}
+        onClick={check}
+        className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+      >
+        <BookmarkPlusIcon aria-hidden="true" />
+        <span>{t(checking ? "checking" : busy ? "busy" : "button")}</span>
+      </Button>
+      <RevisionDialog
+        revision={revision}
+        onCloseAutoFocus={() => {
+          if (!saved.current) button.current?.focus();
+          saved.current = false;
+        }}
       />
-      {note && !note.answer.ok && dismissedSeq !== note.seq && (
-        // Its own element for each answer, so the same refusal twice is said twice.
-        <BarRefusal
-          key={note.seq}
-          onDismiss={() => {
-            setDismissedSeq(note.seq);
-            button.current?.focus();
-          }}
-        >
-          {t(`refused.${refusalOf(note.answer.reason)}`)}
-        </BarRefusal>
-      )}
-    </span>
+    </>
   );
 }
 
