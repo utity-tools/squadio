@@ -2,6 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import {
+  BookmarkPlusIcon,
+  CopyIcon,
   EllipsisIcon,
   GripVerticalIcon,
   NetworkIcon,
@@ -13,9 +15,11 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ActionsMenu } from "@/components/ui/actions-menu";
 import { Button } from "@/components/ui/button";
 import { DecisionBox } from "@/components/ui/decision-box";
 import { Chip } from "@/components/ui/chip";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
 import {
   TREE_CARD_SIZE,
@@ -31,7 +35,6 @@ import { TeamNotices } from "@/components/team-views/team-notices";
 import type { TeamNotice } from "@/lib/scenarios/team-notices";
 import { SummaryHeadline, SummaryLedger } from "@/components/summary/summary-ledger";
 import type { Amount, Ledger } from "@/lib/summary/summary";
-import { DuplicateButton } from "@/components/scenario/duplicate-scenario";
 import { HistoryControls } from "@/components/scenario/history-controls";
 import { SaveStateText } from "@/components/scenario/save-status";
 import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
@@ -46,11 +49,11 @@ const useSay = () => useTranslations("DesignSystem.samples.editor");
 /** The save states the sample steps through, as the bar's status says them. */
 const SAVES = ["saved", "saving", "failed"] as const;
 
-/** The sample duplicates nothing: a click says, as the app would, that it could not. */
-const failNothing = async () => ({ ok: false as const, reason: "failed" });
-
 export function Bar() {
   const t = useSay();
+  const card = useTranslations("ScenarioCard");
+  const duplicate = useTranslations("DuplicateScenario");
+  const revision = useTranslations("SaveRevision");
   const [state, setState] = useState<(typeof SAVES)[number]>("saved");
   return (
     <Doc id="editor-bar">
@@ -97,7 +100,16 @@ export function Bar() {
             actions={
               <>
                 <HistoryControls />
-                <DuplicateButton scenarioId="bar-sample" send={failNothing} inBar />
+                <ActionsMenu label={card("actions", { name: "Plan A" })}>
+                  <DropdownMenuItem>
+                    <CopyIcon aria-hidden />
+                    {duplicate("button")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <BookmarkPlusIcon aria-hidden />
+                    {revision("button")}
+                  </DropdownMenuItem>
+                </ActionsMenu>
               </>
             }
           />

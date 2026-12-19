@@ -250,14 +250,7 @@ function useMargin(scenario: PortfolioScenario, { project, categories }: Shared)
 
 function Duplicate({ scenario, shared }: { scenario: PortfolioScenario; shared: Shared }) {
   if (!shared.duplicate) return null;
-  return (
-    <DuplicateButton
-      scenarioId={scenario.id}
-      name={scenario.name}
-      send={shared.duplicate}
-      iconOnly
-    />
-  );
+  return <DuplicateButton scenarioId={scenario.id} name={scenario.name} send={shared.duplicate} />;
 }
 
 /** The team's size and its effective hours. */

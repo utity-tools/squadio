@@ -2,6 +2,7 @@ import { type Page, expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { scenarioActions } from "./support/scenario-actions";
 import { decisionBox } from "./support/scenario-card";
 
 // docs/domain.md, "Duplicating a scenario": «Duplicar» makes a draft copy of a scenario, with its
@@ -16,7 +17,6 @@ const GUIDE_SCENARIO = demoId(200);
 
 const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
 const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
-const duplicateButton = (page: Page) => banner(page).getByRole("button", { name: "Duplicar" });
 
 /** The figures the card's result shows, which a copy shares with its original. */
 const figuresOf = async (page: Page) => {
@@ -45,7 +45,10 @@ test("duplicating the guide scenario from its header opens a draft with the same
     await expectNoAxeViolations(page);
   }
 
-  await duplicateButton(page).focus();
+  await scenarioActions(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Duplicar" })).toBeFocused();
+  await expectNoAxeViolations(page, '[role="menu"]');
   await page.keyboard.press("Enter");
 
   await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia)" })).toBeVisible();
@@ -103,7 +106,7 @@ test("duplicating from the project's page names the copy after the ones it has",
 
 test("without rate access nothing offers to duplicate", async ({ page }) => {
   await openScenario(page, GUIDE_SCENARIO, "?access=none");
-  await expect(duplicateButton(page)).toHaveCount(0);
+  await expect(scenarioActions(page)).toHaveCount(0);
 
   await page.goto(`/projects/${PORTAL}?access=none`);
   await expect(page.getByRole("region", { name: "Escenarios" })).toBeVisible();
