@@ -14,6 +14,14 @@ type PageBarProps = {
   title: ReactNode;
   /** A line under the title, such as the project a page belongs to. */
   subtitle?: ReactNode;
+  /** What says where the page's thing stands, beside its name: a state's chip. */
+  mark?: ReactNode;
+  /** What the page is doing, as its saving: after the name, or under it where it does not fit. */
+  status?: ReactNode;
+  /** An id for the h1, which then takes the focus from a script. */
+  titleId?: string;
+  /** A tool's bar, as the editor's: the name is one size smaller, and leaves its room to the tool. */
+  dense?: boolean;
   /** The page's own actions, at the bar's end. */
   actions?: ReactNode;
   className?: string;
@@ -26,15 +34,43 @@ type PageBarProps = {
  * The trail narrows to the parent alone: the parent's page leads to the rest. Actions that leave the
  * title less than 10rem go under it.
  */
-export function PageBar({ crumbs, title, subtitle, actions, className }: PageBarProps) {
+export function PageBar({
+  crumbs,
+  title,
+  subtitle,
+  mark,
+  status,
+  titleId,
+  dense = false,
+  actions,
+  className,
+}: PageBarProps) {
   const t = useTranslations("Shell");
   const current = crumbs.length - 1;
   // The way back: the parent, when it has a page to go back to.
   const parent = crumbs[current - 1]?.href ? current - 1 : -1;
 
+  const heading = (
+    <h1
+      id={titleId}
+      tabIndex={titleId === undefined ? undefined : -1}
+      className={cn(
+        "rounded-sm font-semibold wrap-anywhere",
+        dense ? "text-heading" : "text-title @xl:text-page",
+      )}
+    >
+      {title}
+    </h1>
+  );
+
   return (
     <header className={cn("@container", className)}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 @xl:grid-cols-1">
+      <div
+        className={cn(
+          "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-3 @xl:grid-cols-1",
+          dense && "@xl:gap-y-1",
+        )}
+      >
         {current > 0 && (
           // With nowhere to go back to, a phone's bar has no trail at all, not an empty one.
           <nav
@@ -104,7 +140,17 @@ export function PageBar({ crumbs, title, subtitle, actions, className }: PageBar
               parent >= 0 && "pt-1 @xl:pt-0 pointer-coarse:pt-2 @xl:pointer-coarse:pt-0",
             )}
           >
-            <h1 className="text-title font-semibold wrap-anywhere @xl:text-page">{title}</h1>
+            {mark || status ? (
+              <div className="flex min-w-0 flex-wrap items-center gap-x-4">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  {heading}
+                  {mark}
+                </div>
+                {status && <div className="min-w-0 flex-[1_1_12rem]">{status}</div>}
+              </div>
+            ) : (
+              heading
+            )}
             {subtitle && (
               <p className="max-w-prose text-body wrap-anywhere text-muted-foreground">
                 {subtitle}
