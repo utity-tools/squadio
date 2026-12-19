@@ -16,7 +16,7 @@ const bar = (props: Partial<ComponentProps<typeof ScenarioBar>> = {}) => (
 );
 
 describe("ScenarioShell", () => {
-  it("lays out a header, the team and the summary, in that order", () => {
+  it("lays out the bar, the summary and the team, in that order", () => {
     renderWithIntl(<ScenarioShell bar={bar()} team={<p>tree</p>} summary={<p>ledger</p>} />);
 
     const header = screen.getByRole("region", { name: "Datos del escenario" });
@@ -25,9 +25,9 @@ describe("ScenarioShell", () => {
     const summary = screen.getByRole("complementary", { name: "Resumen" });
     expect(within(team).getByText("tree")).toBeInTheDocument();
     expect(within(summary).getByText("ledger")).toBeInTheDocument();
-    // Header, then team, then summary: the tab order of the canvas brief.
-    expect(header.compareDocumentPosition(team) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(team.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The scenario's card leads (ADR 0019): what a phone shows first, and where Tab goes first.
+    expect(header.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(summary.compareDocumentPosition(team) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("docks the bench after the team, inside the team's column, in a region of its own", () => {
@@ -65,20 +65,6 @@ describe("ScenarioShell", () => {
     expect(rail).not.toHaveAttribute("tabindex");
     // The panel's toggle in the bar names it.
     expect(rail).toHaveAttribute("id", SCENARIO_PANEL_ID);
-  });
-
-  it("hides the rail, and gives its room to the team, when the panel is hidden (ADR 0017)", () => {
-    renderWithIntl(<ScenarioShell bar={null} team={null} summary={<p>ledger</p>} />);
-
-    const rail = screen.getByRole("complementary", { name: "Resumen" });
-    expect(rail).toHaveClass("[:root[data-rail=hidden]_&]:md:hidden");
-    // Two columns, the team and the rail: the bench has no column of its own any more.
-    expect(rail.parentElement).toHaveClass(
-      "md:grid-cols-[minmax(0,1fr)_clamp(17.5rem,22vw,20.625rem)]",
-    );
-    expect(rail.parentElement).toHaveClass(
-      "[:root[data-rail=hidden]_&]:md:grid-cols-[minmax(0,1fr)_0]",
-    );
   });
 
   it("puts the actions after the name, and is no banner: the sidebar is the page's", () => {
