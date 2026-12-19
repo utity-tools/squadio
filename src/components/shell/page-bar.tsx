@@ -160,7 +160,7 @@ export function Trail({ crumbs, label }: { crumbs: Crumb[]; label?: string }) {
                   "min-w-0 rounded-md hover:text-foreground",
                   index === parent &&
                     "-ms-2 inline-flex size-9 shrink-0 items-center justify-center hover:bg-accent @xl:ms-0 @xl:size-auto @xl:hover:bg-transparent pointer-coarse:size-11 @xl:pointer-coarse:size-auto",
-                  "@xl:truncate @xl:hover:underline @xl:pointer-coarse:min-h-11",
+                  "@xl:truncate @xl:hover:underline @xl:pointer-coarse:leading-11",
                 )}
               >
                 {index === parent && (
