@@ -631,6 +631,8 @@ beside the zoom buttons at offsets guessed from React Flow's panel (E-08).
 
 ### 2026-12-07: the bar, in one order
 
+_Amended on 2026-12-19 (ADR 0019): «Duplicar» and «Guardar revisión» are in the bar's ⋯ menu._
+
 The bar named the scenario alone and gathered the save state with the actions at its end; a save
 that failed said so in muted text (E-01).
 

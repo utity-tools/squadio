@@ -84,4 +84,20 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
   and each names itself in `PageBar` inside it: the top bar below `lg` titles no page. The sidebar
   marks the section from the route. The layout is above every `error.tsx`, so a corner of the frame
   that reads the request and fails leaves itself out (`FrameCorner`), and the page says what failed.
-  The editor keeps its own frame and trail until its bar is rebuilt.
+  The editor keeps its own frame and trail until its bar is rebuilt (done: 2026-12-19).
+- **2026-12-19:** the scenario and the revision follow the six rules, on a phone and on a desk alike.
+  - **One bar.** `PageBar` names them too, one size smaller (`dense`), with the state's chip and the
+    saving between the name and the actions. The editor has no app bar over it below `lg`: «‹» leads
+    to the project, whose page has the ☰ menu. The card repeats neither the project nor the name,
+    and names the organization at every width. This amends ADR 0017 (2026-12-01 and 2026-12-07).
+  - **«Duplicar» and «Guardar revisión» are in the bar's ⋯ menu at every width** (rule 4), no longer
+    icons of the bar: one click more on a desk, for one trigger per action. The menu closes when one
+    is chosen, so what it is doing, its answer and its refusal show under ⋯, which takes the focus
+    back.
+  - **The card leads.** In the DOM it comes before the team, so a phone shows the terms and the
+    decision first and Tab goes there first at every width. On a desk the card stays in the right
+    rail. The alternative, moving it only for the eye, would have left a phone's focus out of order.
+  - **The editor's own width decides** (`@container/editor`): one column, then two from `@3xl`. Undo
+    and redo, the decision's status and the panel's toggle go with the second column: narrow, the
+    team is read-only, the decision box is right under the bar, and there is no panel. The bench
+    still follows the screen's `lg`, with the team's views, until Scenario 2.

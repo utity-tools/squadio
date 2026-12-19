@@ -137,9 +137,8 @@ A revision's page has the editor's frame, read only ([ADR 0017](../adr/0017-visu
   one, then the actions: open the scenario and propose an alternative as icons from `lg`, "Choose
   this revision" as the only primary one, and the panel's toggle.
 - **Team:** the same tree and table as the editor, with nothing to edit and no bench.
-- **Card**, in the right panel: the organization (from `lg`), the project and the scenario, the
-  revision's number with its "Chosen revision" chip, who made it, when and why, that it is read
-  only, a newer or another chosen revision when there is one, and tabs for the result and the
+- **Card**, in the right panel: the organization, who made it, when and why, that it is the
+  chosen one or read only, a newer or another chosen revision when there is one, and tabs for the result and the
   scenario's history, which marks this revision.
 - **Choosing** asks first with a merge box: a verdict, then six areas (team, rates, load, extra
   costs, project conditions, costing rules), each unchanged or with what changed. A change warns
@@ -202,10 +201,10 @@ not conveyed by colour.
 
 ## Keyboard and focus
 
-- **Tab order:** header → view switch → "Add to team…" (v0.2, where the team can be edited) →
-  canvas (or table) → summary. One tab stop for the whole tree; arrows move inside it (roving
-  `tabindex`). From v0.7 the bench docks under the team from `lg` and follows it: view switch →
-  canvas (or table) → bench, whose row ends with "Add to team…" → summary (ADR 0017).
+- **Tab order:** bar → the scenario's card → view switch → canvas (or table) → bench, whose row ends
+  with "Add to team…". One tab stop for the whole tree; arrows move inside it (roving `tabindex`).
+  The bench docks under the team from `lg` (ADR 0017), and the card comes before the team since it
+  leads on a phone (ADR 0019, 2026-12-19).
 - **Tree view:** ↑ parent, ↓ first child, ← / → previous and next sibling, Home root, Enter opens
   the node's menu (v0.2: "Edit…", "Add a report…", "Move to…", "Remove from the team"), Escape closes it and
   returns focus to the node. A "…" button on the node opens it for the pointer. Focused node
