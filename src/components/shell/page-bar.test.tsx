@@ -114,6 +114,37 @@ describe("PageBar", () => {
     expect(actions.previousElementSibling).toHaveClass("flex-[1_1_10rem]");
   });
 
+  it("says where the page's thing stands beside its name, and its saving before the actions", () => {
+    renderWithIntl(
+      <PageBar
+        dense
+        titleId="plan"
+        crumbs={trail}
+        title="Plan A"
+        mark={<span>Borrador</span>}
+        status={<p>Guardado</p>}
+        actions={<button type="button">Deshacer</button>}
+      />,
+    );
+
+    const title = screen.getByRole("heading", { level: 1, name: "Plan A" });
+    // Always in this order (E-01): the name, its mark, its saving, then the actions.
+    const order = [
+      title,
+      screen.getByText("Borrador"),
+      screen.getByText("Guardado"),
+      screen.getByRole("button", { name: "Deshacer" }),
+    ];
+    for (const [at, element] of order.slice(1).entries()) {
+      expect(
+        order[at]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    // The mark is not part of the name, which can take the focus from a script.
+    expect(title).toHaveAttribute("id", "plan");
+    expect(title).toHaveAttribute("tabindex", "-1");
+  });
+
   it("has no accessibility violations", async () => {
     renderWithIntl(
       <main>
