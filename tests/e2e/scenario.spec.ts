@@ -118,3 +118,48 @@ test("hiding the panel keeps the page's heading, and the status brings the card 
   await expect(page.getByRole("complementary", { name: "Resumen" })).toBeVisible();
   await expect(decisionBox(page)).toBeFocused();
 });
+
+test(
+  "on a phone the scenario's card leads, under a bar that stays, and the team follows",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+    const bar = page.getByRole("region", { name: "Datos del escenario" });
+    const summary = page.getByRole("complementary", { name: "Resumen" });
+    const team = page.getByRole("main", { name: "Equipo" });
+    await expect(team.getByRole("treegrid")).toBeVisible();
+
+    // Its terms and where it stands first, in view without scrolling; the team under the card.
+    await expect(scenarioCard(page)).toContainText(/Precio cerrado · 1 abr/);
+    await expect(
+      decisionBox(page).getByRole("button", { name: "Elegir escenario" }),
+    ).toBeInViewport();
+    const [card, under] = [(await summary.boundingBox())!, (await team.boundingBox())!];
+    expect(under.y).toBeGreaterThanOrEqual(card.y + card.height);
+    // The team is read-only here, so there is nothing to undo, and no panel to put away.
+    await expect(bar.getByRole("button", { name: "Deshacer" })).toBeHidden();
+    await expect(bar.getByRole("button", { name: "Ocultar el panel" })).toBeHidden();
+
+    const actions = bar.getByRole("button", { name: "Acciones de Plan A" });
+    await expectHydrated(actions);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    await actions.tap();
+    const menu = page.getByRole("menu", { name: "Acciones de Plan A" });
+    for (const item of await menu.getByRole("menuitem").all()) {
+      expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+    }
+    await page.keyboard.press("Escape");
+
+    // Zoomed in, the window is short: the bar scrolls away instead of covering most of it.
+    await page.setViewportSize({ width: 320, height: 256 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(bar).not.toBeInViewport();
+
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await expectNoAxeViolations(page);
+    }
+  },
+);

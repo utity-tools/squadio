@@ -14,7 +14,7 @@ import { RevisionNameBar } from "@/components/revisions/revision-header";
 import { RevisionSummary } from "@/components/revisions/revision-summary";
 import { RevisionTeam } from "@/components/revisions/revision-team";
 import { RailToggle } from "@/components/scenario/rail-toggle";
-import { ScenarioShell } from "@/components/scenario/scenario-shell";
+import { ScenarioShell, WideControls } from "@/components/scenario/scenario-shell";
 import { AppShell } from "@/components/shell/app-shell";
 import { CurrentOrganization } from "@/components/shell/current-organization";
 import { OrganizationLink } from "@/components/shell/organization-link";
@@ -144,7 +144,9 @@ export default async function RevisionPage({
                     waits={revision.chosen?.id === revision.id}
                   />
                 )}
-                <RailToggle />
+                <WideControls>
+                  <RailToggle />
+                </WideControls>
               </>
             }
           />

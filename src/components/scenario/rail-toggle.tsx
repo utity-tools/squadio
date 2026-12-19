@@ -31,7 +31,7 @@ function useRailShown() {
   );
 }
 
-/** Shows or hides the scenario's card, from the bar's end. Only where there is a panel, from md. */
+/** Shows or hides the scenario's card, from the bar's end. It goes where there is a panel (`WideControls`). */
 export function RailToggle() {
   const t = useTranslations("ScenarioCard");
   const shown = useRailShown();
@@ -52,7 +52,6 @@ export function RailToggle() {
       title={label}
       aria-expanded={shown}
       aria-controls={SCENARIO_PANEL_ID}
-      className="max-md:hidden"
       onClick={() => setRail(!shown)}
     >
       {shown ? <PanelRightCloseIcon aria-hidden /> : <PanelRightOpenIcon aria-hidden />}

@@ -91,7 +91,10 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("speaks English under /en", async ({ page }) => {
   await page.goto(`/en/scenarios/${FIRST_DRAFT}?view=table`);
 
+  // By role: while the page streams in, a hidden copy of the team can be in the document too.
   await expect(
-    page.getByText("The team ends 93 days before the planned period does."),
+    page
+      .getByRole("main", { name: "Team" })
+      .getByText("The team ends 93 days before the planned period does."),
   ).toBeVisible();
 });

@@ -23,7 +23,7 @@ import { DecisionStatus } from "@/components/scenario/decision-status";
 import { RailToggle } from "@/components/scenario/rail-toggle";
 import { ScenarioCard, ScenarioNameBar } from "@/components/scenario/scenario-card";
 import { LiveScenarioSummary, LiveScenarioTeam } from "@/components/scenario/scenario-live";
-import { ScenarioShell } from "@/components/scenario/scenario-shell";
+import { ScenarioShell, WideControls } from "@/components/scenario/scenario-shell";
 import { AppShell } from "@/components/shell/app-shell";
 import { CurrentOrganization } from "@/components/shell/current-organization";
 import { OrganizationLink } from "@/components/shell/organization-link";
@@ -127,19 +127,23 @@ export default async function ScenarioPage({
               query={accessQuery}
               status={!readOnly && <SaveStatus signUpOpen={signUpOpen()} />}
               actions={
-                readOnly ? (
-                  <RailToggle />
-                ) : (
-                  <>
-                    <HistoryControls />
-                    <DecisionStatus />
-                    <ScenarioActions
-                      duplicate={duplicateScenario}
-                      revision={{ send: saveRevision, preview: previewRevision }}
-                    />
+                <>
+                  {!readOnly && (
+                    <>
+                      <WideControls>
+                        <HistoryControls />
+                        <DecisionStatus />
+                      </WideControls>
+                      <ScenarioActions
+                        duplicate={duplicateScenario}
+                        revision={{ send: saveRevision, preview: previewRevision }}
+                      />
+                    </>
+                  )}
+                  <WideControls>
                     <RailToggle />
-                  </>
-                )
+                  </WideControls>
+                </>
               }
             />
           }
