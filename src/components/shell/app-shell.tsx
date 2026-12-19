@@ -22,11 +22,6 @@ type AppShellProps = {
    */
   organization?: ReactNode;
   /**
-   * The editor's trail, as `Breadcrumbs`. An app page has none here: its own bar names it and leads
-   * back (`PageBar`, ADR 0019).
-   */
-  crumbs?: ReactNode;
-  /**
    * The account corner, which reads the request: render it inside Suspense. `null` while the page
    * loads, to keep its place empty; without one, the sidebar's foot offers the theme.
    */
@@ -41,19 +36,13 @@ type AppShellProps = {
  * for the editor. From lg there is no top bar: the sidebar is the banner, with the logo on top and
  * the organization and the account, which holds the theme, at its foot; the editor names its
  * organization in the scenario's card instead. Below lg (boards 28–30) a 56 px top bar holds the
- * logo and the editor's way back, and its ☰ menu the sections, the organization, the theme and the
- * account. In the editor, from `md`, the frame holds to the window's height, so the canvas fits it.
+ * logo, and its ☰ menu the sections, the organization, the theme and the account. The editor has
+ * none: its own bar is the only one, and leads back to the project, whose page has the menu
+ * (ADR 0019). In the editor, from `md`, the frame holds to the window's height, so the canvas fits it.
  * There a band atop the page says when the connection is down (Errors board, section 5): the editor
  * is the only page that saves.
  */
-export function AppShell({
-  scope,
-  organization,
-  crumbs,
-  account,
-  sections,
-  children,
-}: AppShellProps) {
+export function AppShell({ scope, organization, account, sections, children }: AppShellProps) {
   const t = useTranslations("Shell");
   const nav = (
     <>
@@ -80,22 +69,23 @@ export function AppShell({
       data-sidebar-scope={scope}
       className={cn("flex min-h-dvh flex-1 flex-col", scope === "editor" && "md:max-h-dvh")}
     >
-      <header className="lg:hidden">
-        <TopBarRow
-          className="border-b"
-          logo={
-            <Link
-              href="/home"
-              aria-label={t("homeLink")}
-              className="-mx-2 flex min-h-11 min-w-11 items-center rounded-md px-2"
-            >
-              <Logo wordmark="from-sm" />
-            </Link>
-          }
-          trail={crumbs}
-          menu={<AppMenu organization={organization} sections={nav} account={account} />}
-        />
-      </header>
+      {scope === "app" && (
+        <header className="lg:hidden">
+          <TopBarRow
+            className="border-b"
+            logo={
+              <Link
+                href="/home"
+                aria-label={t("homeLink")}
+                className="-mx-2 flex min-h-11 min-w-11 items-center rounded-md px-2"
+              >
+                <Logo wordmark="from-sm" />
+              </Link>
+            }
+            menu={<AppMenu organization={organization} sections={nav} account={account} />}
+          />
+        </header>
+      )}
       <div className="flex min-h-0 flex-1">
         <AppSidebar
           scope={scope}

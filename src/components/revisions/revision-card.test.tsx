@@ -15,30 +15,18 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-// docs/domain.md, "Sharing a revision", and ADR 0017: the revision's card says which revision it
-// is, who made it, when and why, then where it stands in its decision box; then its result and the
+// docs/domain.md, "Sharing a revision", and ADR 0017: the revision's card says who made it,
+// when and why, then where it stands in its decision box; then its result and the
 // history in tabs. Synthetic data only.
-
-const SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
-const PROJECT = "6d656d6f-0000-4000-8000-000000000100";
-const FIRST = "6d656d6f-0000-4000-8000-000000000501";
-const SECOND = "6d656d6f-0000-4000-8000-000000000502";
 
 const props = (overrides: Partial<RevisionCardProps["revision"]> = {}): RevisionCardProps => ({
   revision: {
-    id: FIRST,
-    scenarioId: SCENARIO,
-    number: 1,
     madeAt: new Date("2026-10-28T12:00:00Z"),
     reason: "saved",
     author: "Ada Synthetic",
-    latest: { id: FIRST, number: 1 },
-    chosen: null,
-    scenario: { name: "Plan A", version: 3, project: { id: PROJECT, name: "Customer portal" } },
     ...overrides,
   },
   anonymous: "formerMember",
-  query: "",
   decision: <p>La caja de decisión</p>,
   result: <p>El resultado</p>,
   history: <p>Las revisiones</p>,
@@ -48,30 +36,19 @@ const plain = (element: Element) =>
   (element.textContent ?? "").replace(/[\u00a0\u202f\u2009]/g, " ");
 
 describe("RevisionCard", () => {
-  it("names the revision, with who made it, when in Madrid and why, then its decision box", () => {
+  it("says who made it, when in Madrid and why, then its decision box", () => {
     renderWithIntl(<RevisionCard {...props()} organization={<span>Consultora Norte</span>} />);
 
     // The bar's name is the page's h1: it stays when the panel is hidden.
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    expect(screen.getByText("Revisión 1")).toHaveClass("text-page/tight");
+    // Nor does it repeat what the bar says: which revision it is, and of what.
+    expect(screen.queryByText("Revisión 1")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
     expect(plain(screen.getByTestId("revision-meta"))).toMatch(
       /^28 oct 2026, 13:00.*Ada Synthetic.*guardada$/,
     );
     expect(screen.getByText("La caja de decisión")).toBeTruthy();
-    expect(screen.getByText("Consultora Norte").parentElement).toHaveClass("max-lg:hidden");
-  });
-
-  it("links to its project and scenario, keeping the query", () => {
-    renderWithIntl(<RevisionCard {...props()} query="?access=none" />);
-
-    expect(screen.getByRole("link", { name: "Customer portal" })).toHaveAttribute(
-      "href",
-      `/projects/${PROJECT}?access=none`,
-    );
-    expect(screen.getByRole("link", { name: "Plan A" })).toHaveAttribute(
-      "href",
-      `/scenarios/${SCENARIO}?access=none`,
-    );
+    expect(screen.getByText("Consultora Norte")).toBeTruthy();
   });
 
   it("opens on the result, and the arrow keys reach the history", async () => {
@@ -90,16 +67,11 @@ describe("RevisionCard", () => {
       locale: "en",
     });
 
-    expect(screen.getByText("Revision 1")).toBeTruthy();
     expect(plain(screen.getByTestId("revision-meta"))).toContain("visitor");
   });
 
   it("has no accessibility violations", async () => {
-    renderWithIntl(
-      <RevisionCard
-        {...props({ latest: { id: SECOND, number: 2 }, chosen: { id: SECOND, number: 2 } })}
-      />,
-    );
+    renderWithIntl(<RevisionCard {...props()} />);
     await expectNoAxeViolations();
   });
 });

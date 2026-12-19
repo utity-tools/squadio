@@ -313,13 +313,13 @@
         "name": "Migas",
         "rules": [
           "Solo con dos niveles o más. La página actual va en el color de la marca, sobre su tinte, y no es enlace.",
-          "En móvil, la vuelta atrás con el nombre del padre."
+          "Donde no cabe, «‹» vuelve a la página anterior de la ruta."
         ]
       },
       "phone-menu": {
         "name": "Menú móvil y cuenta",
         "rules": [
-          "Barra de 3,5 rem con logo, título y menú. Filas de 2,75 rem.",
+          "Barra de 3,5 rem con logo y menú. Filas de 2,75 rem.",
           "El menú de cuenta reúne tema, idioma y cierre de sesión."
         ]
       },
@@ -480,7 +480,10 @@
       },
       "editor-bar": {
         "name": "Barra",
-        "rules": ["Siempre en este orden: escenario, guardado y acciones."]
+        "rules": [
+          "Siempre en este orden: escenario, guardado y acciones.",
+          "Duplicar y Guardar revisión van en el menú ⋯, a cualquier ancho."
+        ]
       },
       "scenario-card": {
         "name": "Tarjeta del escenario",

@@ -9,17 +9,11 @@ import { ledger } from "@/lib/summary/summary";
 import { categoriesWithoutRate } from "@/lib/team-tree/cards";
 
 import { useScenarioReadOnly, useScenarioStore, useScenarioView } from "./scenario-editor";
-import { ScenarioCrumbs } from "./scenario-header";
 import { ScenarioSummary } from "./scenario-summary";
 import { ScenarioTeam } from "./scenario-team";
 
 // The scenario page's regions, drawn from the store's current team (slice 3): the same components
 // as before, fed by `useScenarioView` instead of the loader.
-
-export function LiveScenarioCrumbs() {
-  const { project, scenario } = useScenarioView();
-  return <ScenarioCrumbs project={project} scenario={scenario} />;
-}
 
 /**
  * `projectHref`: where costs, the price and the period are completed, for a member who edits them.

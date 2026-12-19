@@ -308,13 +308,13 @@
         "name": "Breadcrumbs",
         "rules": [
           "Only with two levels or more. The current page is in the brand's colour, on its tint, and is not a link.",
-          "On a phone, the way back with the parent's name."
+          "Where it does not fit, \"‹\" goes back to the parent."
         ]
       },
       "phone-menu": {
         "name": "Phone menu and account",
         "rules": [
-          "A 3.5 rem bar with the logo, the title and the menu. Rows of 2.75 rem.",
+          "A 3.5 rem bar with the logo and the menu. Rows of 2.75 rem.",
           "The account menu holds the theme, the language and signing out."
         ]
       },
@@ -472,7 +472,10 @@
       },
       "editor-bar": {
         "name": "Bar",
-        "rules": ["Always in this order: scenario, saving and actions."]
+        "rules": [
+          "Always in this order: scenario, saving and actions.",
+          "Duplicate and Save revision are in the ⋯ menu, at any width."
+        ]
       },
       "scenario-card": {
         "name": "Scenario card",

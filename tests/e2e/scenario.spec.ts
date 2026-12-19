@@ -11,21 +11,22 @@ test("a demo scenario opens with its bar, card, team and summary", async ({ page
   await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
 
   await expect(page).toHaveTitle("Escenario · Squadio");
-  // The card says what the scenario is, and leads to its project (ADR 0017).
+  // The card says the scenario's terms and where it stands (ADR 0017).
   const card = scenarioCard(page);
-  // The bar's name is the page's heading; the card is a group named after the scenario.
+  // The bar names the page and leads back to the project; the card is a group named after it.
   const bar = page.getByRole("region", { name: "Datos del escenario" });
   await expect(bar.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Plan A" })).toBeVisible();
   // Where it stands, why, and its choice, in the card's decision box.
   await expect(decisionBox(page)).toBeVisible();
   await expect(decisionBox(page).getByRole("button", { name: "Elegir escenario" })).toBeVisible();
-  await expect(card.getByRole("link", { name: "Customer portal" })).toHaveAttribute(
+  const trail = bar.getByRole("navigation", { name: "Ruta de navegación" });
+  await expect(trail.getByRole("listitem")).toHaveText(["Proyectos", "Customer portal", "Plan A"]);
+  await expect(trail.getByRole("link", { name: "Customer portal" })).toHaveAttribute(
     "href",
     "/projects/6d656d6f-0000-4000-8000-000000000100",
   );
   await expect(card).toContainText(/Precio cerrado · 1 abr\s–\s29 sept 2027/);
-  await expect(page.getByRole("navigation", { name: "Ruta de navegación" })).toBeHidden();
   // The bar says the status for choosing, which leads to the box.
   await expect(bar.getByRole("button", { name: /^Estado para elegir: / })).toBeVisible();
   await expect(bar.getByRole("button", { name: "Elegir escenario" })).toHaveCount(0);

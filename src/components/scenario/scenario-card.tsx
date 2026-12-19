@@ -1,14 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 
 import { useDayRange } from "@/components/format/use-day-range";
 import { LineTabs } from "@/components/ui/line-tabs";
-import { Link } from "@/i18n/navigation";
 import type { OpenScenario } from "@/lib/scenarios/scenario-view";
 
 import { useScenarioView } from "./scenario-editor";
+import { ScenarioBar } from "./scenario-shell";
 import { ScenarioStateChip } from "./scenario-state-chip";
 
 type Slots = {
@@ -28,8 +28,9 @@ export type ScenarioCardViewProps = Slots & Pick<OpenScenario, "project" | "scen
 
 /**
  * The scenario's card, at the top of the right panel (ADR 0017), as a pull request's header: what
- * the scenario is — its name, its project and terms — then its decision box, which says where it
- * stands, why, and its choice, and, in tabs, its result, its history and its details.
+ * the scenario's terms are, then its decision box, which says where it stands, why, and its choice,
+ * and, in tabs, its result, its history and its details. The bar above names the scenario and leads
+ * to its project: the card repeats neither (ADR 0019).
  */
 export function ScenarioCardView({
   project,
@@ -46,7 +47,6 @@ export function ScenarioCardView({
   const dayRange = useDayRange();
   const pricing = header(`pricingModels.${project.pricingModel}`);
   const terms = span ? `${pricing} · ${dayRange(span.start, span.end)}` : pricing;
-  const nameId = useId();
   const details = (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body">
       <dt className="text-muted-foreground">{t("project")}</dt>
@@ -71,21 +71,14 @@ export function ScenarioCardView({
   return (
     <div className="flex flex-col gap-6">
       {/* A group named after the scenario. */}
-      <div id="scenario-card" role="group" aria-labelledby={nameId} className="flex flex-col gap-2">
-        {/* Below lg the top bar names the organization. */}
-        {organization && (
-          <div className="flex min-w-0 items-center text-small max-lg:hidden">{organization}</div>
-        )}
-        <Link
-          href={`/projects/${project.id}`}
-          className="tap-area w-fit text-small text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-        >
-          {project.name}
-        </Link>
-        {/* Not a heading: the bar's name is the page's h1, and stays when the panel is hidden. */}
-        <p id={nameId} className="font-heading text-page/tight font-semibold wrap-anywhere">
-          {scenario.name}
-        </p>
+      <div
+        id="scenario-card"
+        role="group"
+        aria-label={scenario.name}
+        className="flex flex-col gap-2"
+      >
+        {/* The editor's frame does not name the organization. */}
+        {organization && <div className="flex min-w-0 items-center text-small">{organization}</div>}
         <p className="text-small text-muted-foreground">{terms}</p>
         <div className="mt-2">{decision}</div>
       </div>
@@ -114,15 +107,35 @@ export function ScenarioCard(slots: Slots) {
 }
 
 /**
- * The scenario's name in the bar, the page's h1: who the actions are about, with its state's chip
- * beside it (E-01). It is first in the page and always shown, even when the card's panel is hidden.
+ * The scenario's bar: the way back to its project, its name, the page's h1, and its state's chip
+ * (E-01). The name and state follow the editor. It stays when the card's panel is hidden.
  */
-export function ScenarioBarName({ alternative = false }: { alternative?: boolean }) {
-  const { scenario } = useScenarioView();
+export function ScenarioNameBar({
+  alternative = false,
+  query = "",
+  status,
+  actions,
+}: {
+  alternative?: boolean;
+  /** The page's own query, such as the view without rate access, which the way back keeps. */
+  query?: string;
+  /** Its saving. */
+  status?: ReactNode;
+  actions?: ReactNode;
+}) {
+  const t = useTranslations("Projects");
+  const { project, scenario } = useScenarioView();
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <h1 className="truncate text-heading font-semibold">{scenario.name}</h1>
-      <ScenarioStateChip chosen={scenario.chosen} alternative={alternative} />
-    </div>
+    <ScenarioBar
+      crumbs={[
+        { label: t("title"), href: "/projects" },
+        { label: project.name, href: `/projects/${project.id}${query}` },
+        { label: scenario.name },
+      ]}
+      title={scenario.name}
+      mark={<ScenarioStateChip chosen={scenario.chosen} alternative={alternative} />}
+      status={status}
+      actions={actions}
+    />
   );
 }

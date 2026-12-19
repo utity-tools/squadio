@@ -16,8 +16,8 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 // ADR 0017: the scenario's card, at the top of the right panel, as a pull request's header: what
-// the scenario is — its name, its project and terms — then its decision box, and its result,
-// history and details in tabs. Synthetic names.
+// the scenario's terms are, then its decision box, and its result, history and details in tabs.
+// Synthetic names.
 
 const guide: ScenarioCardViewProps = {
   project: {
@@ -36,29 +36,22 @@ const guide: ScenarioCardViewProps = {
 };
 
 describe("ScenarioCardView", () => {
-  it("names the scenario, under its organization and project, and leaves the page heading to the bar", () => {
+  it("is a group named after the scenario, which the bar names on screen", () => {
     renderWithIntl(<ScenarioCardView {...guide} organization={<span>Consultora Norte</span>} />);
 
-    // The bar's name is the page's h1: it stays when the panel is hidden.
-    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     const card = screen.getByRole("group", { name: "Plan A" });
     expect(card).toHaveAttribute("id", "scenario-card");
-    expect(within(card).getByText("Plan A")).toHaveClass("text-page/tight");
-    expect(screen.getByRole("link", { name: "Customer portal" })).toHaveAttribute(
-      "href",
-      "/projects/p1",
-    );
-    // The top bar names the organization below lg: the card only from lg.
-    expect(screen.getByText("Consultora Norte").parentElement).toHaveClass("max-lg:hidden");
+    // ADR 0019: one bar names the page and leads to its project; the card repeats neither.
+    expect(screen.queryByText("Plan A")).not.toBeInTheDocument();
+    expect(within(card).queryByText("Customer portal")).not.toBeInTheDocument();
+    expect(screen.getByText("Consultora Norte")).toBeInTheDocument();
   });
 
   it("states its terms, then where it stands, in its decision box, and no chip", () => {
     renderWithIntl(<ScenarioCardView {...guide} />);
 
     const card = screen.getByRole("group", { name: "Plan A" });
-    expect(card).toHaveTextContent(
-      /Plan A.*Precio cerrado · 1 abr – 29 sept 2027.*La caja de decisión$/,
-    );
+    expect(card).toHaveTextContent(/^Precio cerrado · 1 abr – 29 sept 2027.*La caja de decisión$/);
     // The box says the state (the design system's E-02).
     expect(screen.queryByText(/^(Elegido|Alternativa|Borrador)$/)).not.toBeInTheDocument();
   });

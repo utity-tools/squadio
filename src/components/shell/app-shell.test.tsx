@@ -17,7 +17,7 @@ vi.mock("@/i18n/navigation", () => ({
 
 // One frame (ADR 0017). From lg there is no top bar: the sidebar is the page's banner, with the
 // logo on top and the organization, the theme and the account at its foot. Below lg the 56 px top bar
-// holds the logo, the editor's way back and the ☰ menu, which holds the rest (boards 28–30).
+// holds the logo and the ☰ menu, which holds the rest (boards 28–30); the editor has none.
 // jsdom applies no media queries, so both banners are in the document: each test looks in one.
 
 const topBar = () => screen.getAllByRole("banner")[0] as HTMLElement;
@@ -56,12 +56,11 @@ beforeEach(() => {
 });
 
 describe("AppShell", () => {
-  it("keeps a 56 px top bar only below lg, with the logo, the trail and the ☰ menu", () => {
+  it("keeps a 56 px top bar only below lg, with the logo and the ☰ menu", () => {
     renderWithIntl(
       <AppShell
         scope="app"
         organization={<span>Consultora Norte</span>}
-        crumbs={<nav aria-label="Ruta de navegación">Plan A</nav>}
         account={<button type="button">Entrar</button>}
       >
         <main>Contenido</main>
@@ -71,13 +70,10 @@ describe("AppShell", () => {
     const bar = topBar();
     expect(bar).toHaveClass("lg:hidden");
     expect(bar.firstElementChild).toHaveClass("min-h-14");
-    // One row, whatever its words: the trail is cut instead.
-    expect(bar.firstElementChild).not.toHaveClass("flex-wrap");
     expect(within(bar).getByRole("link", { name: "Squadio, Inicio" })).toHaveAttribute(
       "href",
       "/home",
     );
-    expect(within(bar).getByRole("navigation", { name: "Ruta de navegación" })).toBeInTheDocument();
     // Below lg the organization, the theme and the account are in the ☰ menu, not on the bar.
     expect(within(bar).queryByText("Consultora Norte")).not.toBeInTheDocument();
     expect(within(bar).queryByRole("radiogroup", { name: "Tema" })).not.toBeInTheDocument();
@@ -150,22 +146,17 @@ describe("AppShell", () => {
     expect(within(sidebar()).queryByRole("radiogroup")).not.toBeInTheDocument();
   });
 
-  it("leaves the trail and organization to the scenario's card, in the editor from lg", () => {
+  it("has no top bar in the editor, whose own bar is the only one, nor its organization", () => {
     renderWithIntl(
-      <AppShell
-        scope="editor"
-        organization={<span>Consultora Norte</span>}
-        crumbs={<nav aria-label="Ruta de navegación">Plan A</nav>}
-      >
+      <AppShell scope="editor" organization={<span>Consultora Norte</span>}>
         <main>Contenido</main>
       </AppShell>,
     );
 
-    // Only the top bar's, below lg.
-    expect(screen.getAllByRole("navigation", { name: "Ruta de navegación" })).toEqual([
-      within(topBar()).getByRole("navigation", { name: "Ruta de navegación" }),
-    ]);
-    expect(within(sidebar()).queryByText("Consultora Norte")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("banner")).toEqual([sidebar()]);
+    expect(screen.queryByRole("button", { name: "Abrir el menú" })).not.toBeInTheDocument();
+    // The scenario's card names it.
+    expect(screen.queryByText("Consultora Norte")).not.toBeInTheDocument();
   });
 
   it("says in the editor, atop the page beside the sidebar, when the connection is down", () => {

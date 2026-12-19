@@ -4,8 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
-import type { Crumb } from "./breadcrumbs";
-import { PageBar } from "./page-bar";
+import { type Crumb, PageBar } from "./page-bar";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (

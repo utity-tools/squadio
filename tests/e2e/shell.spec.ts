@@ -107,10 +107,10 @@ test("the scenario editor starts with the rail, a tooltip on each icon and its c
   await home.hover();
   await expect(page.getByRole("tooltip")).toHaveText("Inicio");
 
-  // The scenario's card names its project and organization, not a trail (ADR 0017), and the
-  // theme stacks in the rail.
-  await expect(page.getByRole("navigation", { name: "Ruta de navegación" })).toBeHidden();
-  await expect(scenarioCard(page).getByRole("link", { name: "Customer portal" })).toBeVisible();
+  // The scenario's bar leads to its project and its card names the organization (ADR 0019), and
+  // the theme stacks in the rail.
+  const trail = page.getByRole("navigation", { name: "Ruta de navegación" });
+  await expect(trail.getByRole("link", { name: "Customer portal" })).toBeVisible();
   await expect(scenarioCard(page)).toContainText("Consultora Demo");
   const theme = page.getByRole("banner").getByRole("radiogroup", { name: "Tema" });
   await expect(theme).toBeVisible();
@@ -182,9 +182,7 @@ test("the frame stays put from one section to another, and marks where it is", a
   );
 });
 
-test("a name too long for the trail is cut, above the page and in the bar's way back", async ({
-  page,
-}) => {
+test("a name too long for the trail is cut", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto(`/projects/${PORTAL}`);
   // The project page's own bar (ADR 0019).
@@ -200,36 +198,39 @@ test("a name too long for the trail is cut, above the page and in the bar's way 
   expect((await trail.boundingBox())!.height).toBe(oneLine);
   expect(await current.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
-  const back = page.getByRole("banner").getByRole("link", { name: "Customer portal" });
-  await back.locator("span").evaluate(rename, long);
-  const bar = page.getByRole("banner");
-  expect((await bar.boundingBox())?.height).toBe(56);
-  await expect(bar.getByRole("button", { name: "Abrir el menú" })).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("on a phone the editor's trail is a link back to the project, in a 56 px bar", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
+test(
+  "on a phone the editor has one bar: the way back to the project, its name and its actions",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+    const bar = page.getByRole("region", { name: "Datos del escenario" });
+    const name = bar.getByRole("heading", { level: 1, name: "Plan A" });
+    await expect(name).toBeVisible();
 
-  const bar = page.getByRole("banner");
-  const trail = bar.getByRole("navigation", { name: "Ruta de navegación" });
-  const back = trail.getByRole("link", { name: "Customer portal" });
-  await expect(back).toBeVisible();
-  expect((await back.boundingBox())?.height).toBe(44);
-  await expect(trail.getByText("Proyectos")).toBeHidden();
-  await expect(trail.getByText("Plan A")).toBeHidden();
-  expect((await bar.boundingBox())?.height).toBe(56);
-  const href = await back.getAttribute("href");
-  await back.click();
-  await expect(page).toHaveURL(href!);
-});
+    // No app bar over it: the project's page has the ☰ menu.
+    await expect(page.getByRole("banner")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Abrir el menú" })).toHaveCount(0);
+    const trail = bar.getByRole("navigation", { name: "Ruta de navegación" });
+    await expect(trail.getByRole("listitem").filter({ visible: true })).toHaveCount(1);
+    const back = trail.getByRole("link", { name: "Customer portal" });
+    const actions = bar.getByRole("button", { name: "Acciones de Plan A" });
+    const boxes = await Promise.all(
+      [back, name, actions].map(async (each) => (await each.boundingBox())!),
+    );
+    // One row: back, name, actions.
+    const [first, second, third] = boxes.map(({ x, width }) => [x, x + width] as const);
+    expect(first![1]).toBeLessThanOrEqual(second![0]);
+    expect(second![1]).toBeLessThanOrEqual(third![0]);
+    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(72);
+
+    const href = await back.getAttribute("href");
+    await back.tap();
+    await expect(page).toHaveURL(href!);
+    await expect(page.getByRole("button", { name: "Abrir el menú" })).toBeVisible();
+  },
+);
 
 test("the editor's choice is its own: unfolding there leaves Inicio as it was", async ({
   page,
