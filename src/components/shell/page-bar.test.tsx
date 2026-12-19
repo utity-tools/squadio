@@ -76,7 +76,7 @@ describe("PageBar", () => {
     );
     expect(within(back).getByText("Customer portal")).toHaveClass("truncate");
     // 44 px under a finger, whatever the width.
-    expect(back).toHaveClass("pointer-coarse:size-11", "@xl:pointer-coarse:min-h-11");
+    expect(back).toHaveClass("pointer-coarse:size-11", "@xl:pointer-coarse:leading-11");
   });
 
   it("has no way back on a phone when the parent has no page", () => {
