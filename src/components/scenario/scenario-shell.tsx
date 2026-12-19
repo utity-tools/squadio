@@ -1,20 +1,15 @@
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
+import { PageBar } from "@/components/shell/page-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import { BenchDock } from "./bench-dock";
 
 type Slots = {
-  header: ReactNode;
-  /** The save state, between the scenario and the actions, in the room they leave (E-01). */
-  status?: ReactNode;
-  /**
-   * The bar's right-aligned controls: undo, redo, the save state, choosing, and the panel's
-   * toggle, which hides the rail and gives its room to the team (ADR 0017).
-   */
-  actions?: ReactNode;
+  /** The page's bar: a `ScenarioBar`. */
+  bar: ReactNode;
   /** People to add to the team, docked under it from `lg`. */
   bench?: ReactNode;
   team: ReactNode;
@@ -27,25 +22,26 @@ type Slots = {
 };
 
 /**
- * The editor's bar (E-01): always the scenario, its saving, then the actions. The save state takes
- * the room left, so the actions keep to the end. A named region, not a <header>: the app's top bar
- * is the page's only banner.
+ * The editor's one bar (ADR 0019, rule 5), at every width: the app's page bar, with where the
+ * scenario stands, its saving, then its actions (E-01). A named region, since the editor's `main`
+ * is its team.
  */
 export function ScenarioBar({
-  header,
-  status,
-  actions,
   className,
-}: Pick<Slots, "header" | "status" | "actions"> & { className?: string }) {
+  ...bar
+}: Omit<ComponentProps<typeof PageBar>, "dense" | "subtitle">) {
+  return (
+    <BarRegion className={className}>
+      <PageBar dense {...bar} />
+    </BarRegion>
+  );
+}
+
+function BarRegion({ className, children }: { className?: string; children: ReactNode }) {
   const t = useTranslations("ScenarioPage");
   return (
-    <section
-      aria-label={t("details")}
-      className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3", className)}
-    >
-      <div className="min-w-0">{header}</div>
-      <div className="min-w-0 flex-[1_1_12rem]">{status}</div>
-      <div className="ms-auto flex flex-wrap items-center justify-end gap-3">{actions}</div>
+    <section aria-label={t("details")} className={cn("border-b px-4 py-3", className)}>
+      {children}
     </section>
   );
 }
@@ -55,7 +51,7 @@ export const SCENARIO_PANEL_ID = "scenario-panel";
 
 /**
  * The scenario page grid of direction A, "Ledger rail" (docs/design/canvas-brief.md), inside the
- * app shell (its top bar holds the trail, the theme and the account): the scenario's header on
+ * app shell: the scenario's bar on
  * top, the team on the left and the summary in a right rail, 330 px on wide screens and down to
  * 280 px as the window narrows, which pays for the app's 56 px sidebar rail. From `lg` the bench
  * docks under the team, as wide as its column: only its row of filters peeks out, and it rises
@@ -66,20 +62,12 @@ export const SCENARIO_PANEL_ID = "scenario-panel";
  * scrolls inside its own region. Below `md` the regions stack in one column no wider than the
  * screen: a wide table scrolls inside the team region, not the page.
  */
-export function ScenarioShell({
-  header,
-  status,
-  actions,
-  bench,
-  team,
-  summary,
-  summaryFocusable = true,
-}: Slots) {
+export function ScenarioShell({ bar, bench, team, summary, summaryFocusable = true }: Slots) {
   const t = useTranslations("ScenarioPage");
 
   return (
     <div className="flex flex-1 flex-col md:min-h-0">
-      <ScenarioBar header={header} status={status} actions={actions} className="border-b" />
+      {bar}
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)] md:min-h-0 md:grid-cols-[minmax(0,1fr)_clamp(17.5rem,22vw,20.625rem)] md:grid-rows-[minmax(0,1fr)] [:root[data-rail=hidden]_&]:md:grid-cols-[minmax(0,1fr)_0]">
         <div
           className={cn(
@@ -124,8 +112,8 @@ export function ScenarioShellSkeleton({ bench = true }: { bench?: boolean }) {
 
   return (
     <ScenarioShell
-      header={
-        <>
+      bar={
+        <BarRegion>
           <p role="status" className="sr-only">
             {t("loading")}
           </p>
@@ -133,7 +121,7 @@ export function ScenarioShellSkeleton({ bench = true }: { bench?: boolean }) {
             <Skeleton className="h-4 w-48" />
             <Skeleton className="h-6 w-64" />
           </div>
-        </>
+        </BarRegion>
       }
       bench={
         bench && (

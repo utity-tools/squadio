@@ -32,12 +32,9 @@ describe("ScenarioError", () => {
   it("keeps the app's frame, to go on from", () => {
     renderWithIntl(<ScenarioError error={new Error("down")} retry={() => {}} />);
 
-    // Both banners are in jsdom's document: the top bar below lg, the sidebar from lg (ADR 0017).
-    const banners = screen.getAllByRole("banner");
-    expect(banners).toHaveLength(2);
-    for (const banner of banners) {
-      expect(within(banner).getByRole("link", { name: "Squadio, Inicio" })).toBeInTheDocument();
-    }
+    // The sidebar, from lg. Below it the editor has no top bar (ADR 0019): the page's own ways out.
+    const sidebar = screen.getByRole("banner");
+    expect(within(sidebar).getByRole("link", { name: "Squadio, Inicio" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
   });
 

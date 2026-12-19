@@ -14,7 +14,7 @@ import { renderWithIntl } from "@/test/render";
 import { StoreSpy } from "@/test/store-spy";
 
 import { ScenarioEditor, ScenarioStoreProvider } from "./scenario-editor";
-import { ScenarioBarName, ScenarioCard } from "./scenario-card";
+import { ScenarioNameBar, ScenarioCard } from "./scenario-card";
 import { ScenarioDecision } from "./scenario-decision";
 import { LiveScenarioSummary, LiveScenarioTeam } from "./scenario-live";
 
@@ -31,7 +31,7 @@ const never = () => new Promise<SaveOutcome>(() => {});
 
 function renderPage(
   basis: ScenarioBasis,
-  { readOnly = false, bench = false, alternative = false } = {},
+  { readOnly = false, bench = false, alternative = false, query = "" } = {},
 ) {
   const stores: ScenarioStore[] = [];
   const view = renderWithIntl(
@@ -42,7 +42,7 @@ function renderPage(
         save={never}
         readOnly={readOnly}
       >
-        <ScenarioBarName alternative={alternative} />
+        <ScenarioNameBar alternative={alternative} query={query} />
         <ScenarioCard
           decision={<ScenarioDecision />}
           result={<LiveScenarioSummary />}
@@ -67,7 +67,11 @@ describe("the live scenario regions", () => {
   it("draw the bar's name, the card, the team and the summary from the store", () => {
     renderPage(ratesBasis);
     // One h1, the bar's: the card's panel can be hidden.
-    expect(screen.getByRole("heading", { level: 1, name: "Plan A" })).toHaveClass("truncate");
+    expect(screen.getByRole("heading", { level: 1, name: "Plan A" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Project 1" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/projects\//),
+    );
     expect(screen.getByRole("group", { name: "Plan A" })).toBeInTheDocument();
     expect(screen.getByRole("treegrid")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Margen neto" })).toBeInTheDocument();
@@ -77,6 +81,14 @@ describe("the live scenario regions", () => {
     renderPage(ratesBasis);
     const name = screen.getByRole("heading", { level: 1, name: "Plan A" });
     expect(name.nextElementSibling).toHaveTextContent("Borrador");
+  });
+
+  it("lead back to the project in the view the page is seen with", () => {
+    renderPage(ratesBasis, { query: "?access=none" });
+    expect(screen.getByRole("link", { name: "Project 1" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\?access=none$/),
+    );
   });
 
   it("say an alternative is one, in the bar", () => {

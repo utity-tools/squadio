@@ -10,13 +10,12 @@ import { ProposeAlternative } from "@/components/revisions/propose-alternative";
 import { HistoryTimeline } from "@/components/revisions/history-timeline";
 import { RevisionCard } from "@/components/revisions/revision-card";
 import { RevisionDecision } from "@/components/revisions/revision-decision";
-import { RevisionBarName } from "@/components/revisions/revision-header";
+import { RevisionNameBar } from "@/components/revisions/revision-header";
 import { RevisionSummary } from "@/components/revisions/revision-summary";
 import { RevisionTeam } from "@/components/revisions/revision-team";
 import { RailToggle } from "@/components/scenario/rail-toggle";
 import { ScenarioShell } from "@/components/scenario/scenario-shell";
 import { AppShell } from "@/components/shell/app-shell";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
 import { CurrentOrganization } from "@/components/shell/current-organization";
 import { OrganizationLink } from "@/components/shell/organization-link";
 import { Button } from "@/components/ui/button";
@@ -72,8 +71,6 @@ export default async function RevisionPage({
   }
 
   const view = revisionView(revision.view);
-  const projects = await getTranslations("Projects");
-  const revisions = await getTranslations("Revisions");
   const t = await getTranslations("RevisionPage");
   const proposals = await getTranslations("ProposeAlternative");
   const suffix = access === undefined ? "" : `?access=${encodeURIComponent(access)}`;
@@ -110,21 +107,6 @@ export default async function RevisionPage({
   return (
     <AppShell
       scope="editor"
-      organization={
-        <Suspense>
-          <CurrentOrganization />
-        </Suspense>
-      }
-      crumbs={
-        <Breadcrumbs
-          items={[
-            { label: projects("title"), href: "/projects" },
-            { label: scenario.project.name, href: `/projects/${scenario.project.id}${suffix}` },
-            { label: scenario.name, href: `/scenarios/${revision.scenarioId}${suffix}` },
-            { label: revisions("number", { number: revision.number }) },
-          ]}
-        />
-      }
       account={
         <Suspense>
           <CurrentAccount />
@@ -137,31 +119,35 @@ export default async function RevisionPage({
       }
     >
       <ScenarioShell
-        // The bar says what to do; the card on the right says what the revision is (ADR 0017).
-        header={
-          <RevisionBarName revision={revision} scenarioName={view.scenarioName} query={suffix} />
-        }
-        actions={
-          <>
-            <Button asChild variant="ghost" size="sm" title={t("openScenario")}>
-              <Link href={`/scenarios/${revision.scenarioId}${suffix}`}>
-                <PencilIcon aria-hidden />
-                <span className="lg:sr-only">{t("openScenario")}</span>
-              </Link>
-            </Button>
-            {can.propose && (
-              <ProposeAlternative
-                revisionId={revision.id}
-                send={proposeAlternative}
-                source={{ scenarioName: view.scenarioName, number: revision.number }}
-                name={alternativeName ?? `${view.scenarioName}${suffixOf(1)}`}
-                // Only the revision its project's chosen scenario points at has alternatives
-                // waiting under «Por decidir» (docs/domain.md, "Waiting alternative").
-                waits={revision.chosen?.id === revision.id}
-              />
-            )}
-            <RailToggle />
-          </>
+        // The bar names the revision and says what to do; the card says where it stands.
+        bar={
+          <RevisionNameBar
+            revision={revision}
+            scenarioName={view.scenarioName}
+            query={suffix}
+            actions={
+              <>
+                <Button asChild variant="ghost" size="sm" title={t("openScenario")}>
+                  <Link href={`/scenarios/${revision.scenarioId}${suffix}`}>
+                    <PencilIcon aria-hidden />
+                    <span className="lg:sr-only">{t("openScenario")}</span>
+                  </Link>
+                </Button>
+                {can.propose && (
+                  <ProposeAlternative
+                    revisionId={revision.id}
+                    send={proposeAlternative}
+                    source={{ scenarioName: view.scenarioName, number: revision.number }}
+                    name={alternativeName ?? `${view.scenarioName}${suffixOf(1)}`}
+                    // Only the revision its project's chosen scenario points at has alternatives
+                    // waiting under «Por decidir» (docs/domain.md, "Waiting alternative").
+                    waits={revision.chosen?.id === revision.id}
+                  />
+                )}
+                <RailToggle />
+              </>
+            }
+          />
         }
         team={<RevisionTeam {...view} />}
         summaryFocusable={false}
@@ -169,7 +155,6 @@ export default async function RevisionPage({
           <RevisionCard
             revision={revision}
             anonymous={anonymous}
-            query={suffix}
             organization={
               <Suspense>
                 <CurrentOrganization />

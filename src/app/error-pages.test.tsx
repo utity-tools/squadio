@@ -99,13 +99,11 @@ describe("the frame around a page's error", () => {
   it("is the page's own for a revision, with Proyectos marked as its section", () => {
     renderWithIntl(<RevisionError error={new Error("down")} retry={() => {}} />);
 
-    // Both banners are in jsdom's document: the top bar below lg, the sidebar from lg (ADR 0017).
-    const banners = screen.getAllByRole("banner");
-    expect(banners).toHaveLength(2);
-    for (const banner of banners) {
-      expect(within(banner).getByRole("link", { name: "Squadio, Inicio" })).toBeInTheDocument();
-    }
+    // The sidebar, from lg. Below it the editor has no top bar (ADR 0019): the page's own ways out.
+    const sidebar = screen.getByRole("banner");
+    expect(within(sidebar).getByRole("link", { name: "Squadio, Inicio" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Proyectos" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
   });
 });
 

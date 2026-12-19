@@ -7,8 +7,8 @@ import { AccountMenuView, MenuAccountView } from "@/components/account/account-s
 import { Logo } from "@/components/brand/logo";
 import { MenuPanel, MenuRows } from "@/components/shell/app-menu";
 import { SidebarLink, SidebarRows } from "@/components/shell/app-sidebar";
-import { Breadcrumbs } from "@/components/shell/breadcrumbs";
 import { DemoOrganization, OrganizationMenu } from "@/components/shell/organization-switcher";
+import { Trail } from "@/components/shell/page-bar";
 import { ShellPlacement } from "@/components/shell/placement";
 import { SidebarScopeProvider } from "@/components/shell/sidebar-tip";
 import { TopBarRow } from "@/components/shell/top-bar";
@@ -115,25 +115,22 @@ export function Crumbs() {
   return (
     <Doc id="breadcrumbs">
       <div className="flex flex-wrap gap-12">
+        {/* The app's own trail: each one's width draws it, as a page's does. */}
         <Sample name={t("desktop")}>
-          <Breadcrumbs
-            label={label(t("desktop"))}
-            items={[projects, portal, { label: "Plan A" }]}
-          />
+          <div className="@container w-xl max-w-full">
+            <Trail label={label(t("desktop"))} crumbs={[projects, portal, { label: "Plan A" }]} />
+          </div>
         </Sample>
         <Sample name={t("phone")}>
-          <ShellPlacement value="bar">
-            <Breadcrumbs
-              label={label(t("phone"))}
-              items={[projects, portal, { label: "Plan A" }]}
-            />
-          </ShellPlacement>
+          <div className="@container w-72 max-w-full ps-2">
+            <Trail label={label(t("phone"))} crumbs={[projects, portal, { label: "Plan A" }]} />
+          </div>
         </Sample>
         <Sample name={t("longName")}>
-          <div className="w-72 max-w-full">
-            <Breadcrumbs
+          <div className="@container w-xl max-w-full">
+            <Trail
               label={label(t("longName"))}
-              items={[projects, { label: t("migrationOfThe2027Booking") }]}
+              crumbs={[projects, { label: t("migrationOfThe2027Booking").repeat(3) }]}
             />
           </div>
         </Sample>
@@ -172,12 +169,6 @@ export function Mobile() {
             <TopBarRow
               className="border-b"
               logo={<Logo wordmark="from-sm" />}
-              trail={
-                <Breadcrumbs
-                  label={`${shell("breadcrumb")} · ${t("barAndMenuOnA")}`}
-                  items={[{ label: t("projects") }]}
-                />
-              }
               menu={
                 <MenuPanel open={open} onOpenChange={setOpen}>
                   {rows(shell("menu"))}

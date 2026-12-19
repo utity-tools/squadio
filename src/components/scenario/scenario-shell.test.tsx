@@ -1,15 +1,23 @@
 import { screen, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
 
 import { renderWithIntl } from "@/test/render";
 
-import { SCENARIO_PANEL_ID, ScenarioShell, ScenarioShellSkeleton } from "./scenario-shell";
+import {
+  SCENARIO_PANEL_ID,
+  ScenarioBar,
+  ScenarioShell,
+  ScenarioShellSkeleton,
+} from "./scenario-shell";
+
+const bar = (props: Partial<ComponentProps<typeof ScenarioBar>> = {}) => (
+  <ScenarioBar crumbs={[{ label: "Plan A" }]} title="Plan A" {...props} />
+);
 
 describe("ScenarioShell", () => {
   it("lays out a header, the team and the summary, in that order", () => {
-    renderWithIntl(
-      <ScenarioShell header={<h1>Plan A</h1>} team={<p>tree</p>} summary={<p>ledger</p>} />,
-    );
+    renderWithIntl(<ScenarioShell bar={bar()} team={<p>tree</p>} summary={<p>ledger</p>} />);
 
     const header = screen.getByRole("region", { name: "Datos del escenario" });
     expect(within(header).getByRole("heading", { level: 1, name: "Plan A" })).toBeInTheDocument();
@@ -24,7 +32,7 @@ describe("ScenarioShell", () => {
 
   it("docks the bench after the team, inside the team's column, in a region of its own", () => {
     renderWithIntl(
-      <ScenarioShell header={null} bench={<p>people</p>} team={<p>tree</p>} summary={null} />,
+      <ScenarioShell bar={null} bench={<p>people</p>} team={<p>tree</p>} summary={null} />,
     );
 
     const bench = screen.getByRole("complementary", { name: "Banquillo" });
@@ -37,20 +45,20 @@ describe("ScenarioShell", () => {
   });
 
   it("has no bench without one", () => {
-    renderWithIntl(<ScenarioShell header={null} team={<p>tree</p>} summary={null} />);
+    renderWithIntl(<ScenarioShell bar={null} team={<p>tree</p>} summary={null} />);
 
     expect(screen.queryByRole("complementary", { name: "Banquillo" })).not.toBeInTheDocument();
   });
 
   it("lets the keyboard reach the summary, which scrolls in its own rail", () => {
-    renderWithIntl(<ScenarioShell header={null} team={null} summary={<p>ledger</p>} />);
+    renderWithIntl(<ScenarioShell bar={null} team={null} summary={<p>ledger</p>} />);
 
     expect(screen.getByRole("complementary", { name: "Resumen" })).toHaveAttribute("tabindex", "0");
   });
 
   it("leaves the rail out of the tab order when its content holds controls, as the card's tabs", () => {
     renderWithIntl(
-      <ScenarioShell header={null} team={null} summary={<p>card</p>} summaryFocusable={false} />,
+      <ScenarioShell bar={null} team={null} summary={<p>card</p>} summaryFocusable={false} />,
     );
 
     const rail = screen.getByRole("complementary", { name: "Resumen" });
@@ -60,7 +68,7 @@ describe("ScenarioShell", () => {
   });
 
   it("hides the rail, and gives its room to the team, when the panel is hidden (ADR 0017)", () => {
-    renderWithIntl(<ScenarioShell header={null} team={null} summary={<p>ledger</p>} />);
+    renderWithIntl(<ScenarioShell bar={null} team={null} summary={<p>ledger</p>} />);
 
     const rail = screen.getByRole("complementary", { name: "Resumen" });
     expect(rail).toHaveClass("[:root[data-rail=hidden]_&]:md:hidden");
@@ -73,11 +81,10 @@ describe("ScenarioShell", () => {
     );
   });
 
-  it("puts the actions at the header's end and leaves the theme to the app's top bar", () => {
+  it("puts the actions after the name, and is no banner: the sidebar is the page's", () => {
     renderWithIntl(
       <ScenarioShell
-        header={<h1>Plan A</h1>}
-        actions={<button type="button">Deshacer</button>}
+        bar={bar({ actions: <button type="button">Deshacer</button> })}
         team={null}
         summary={null}
       />,
@@ -86,35 +93,12 @@ describe("ScenarioShell", () => {
     const heading = screen.getByRole("heading", { level: 1, name: "Plan A" });
     const undo = screen.getByRole("button", { name: "Deshacer" });
     expect(heading.compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // The app's top bar is the page's only banner, and it holds the theme switch.
-    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
-    expect(screen.queryByRole("radiogroup", { name: "Tema" })).not.toBeInTheDocument();
-  });
-
-  it("puts the save state between the scenario and the actions, in the room left (E-01)", () => {
-    renderWithIntl(
-      <ScenarioShell
-        header={<h1>Plan A</h1>}
-        status={<p>Guardado</p>}
-        actions={<button type="button">Deshacer</button>}
-        team={null}
-        summary={null}
-      />,
-    );
-
-    const heading = screen.getByRole("heading", { level: 1, name: "Plan A" });
-    const saved = screen.getByText("Guardado");
-    const undo = screen.getByRole("button", { name: "Deshacer" });
-    // Always in this order: the scenario, its saving, then the actions.
-    expect(heading.compareDocumentPosition(saved) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(saved.compareDocumentPosition(undo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // The save state takes the free room, so the actions keep to the bar's end; with a basis of
-    // its own, it goes down a line whole on a narrow bar rather than being squeezed.
-    expect(saved.parentElement).toHaveClass("flex-[1_1_12rem]");
+    // A header inside a named section is no banner.
+    expect(heading.closest("section")).toHaveAccessibleName("Datos del escenario");
   });
 
   it("names its regions in the page's locale", () => {
-    renderWithIntl(<ScenarioShell header={null} team={null} summary={null} />, { locale: "en" });
+    renderWithIntl(<ScenarioShell bar={null} team={null} summary={null} />, { locale: "en" });
 
     expect(screen.getByRole("main", { name: "Team" })).toBeInTheDocument();
     expect(screen.getByRole("complementary", { name: "Summary" })).toBeInTheDocument();

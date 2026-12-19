@@ -21,12 +21,8 @@ import { ScenarioEditor } from "@/components/scenario/scenario-editor";
 import { ScenarioRevision } from "@/components/scenario/save-revision";
 import { DecisionStatus } from "@/components/scenario/decision-status";
 import { RailToggle } from "@/components/scenario/rail-toggle";
-import { ScenarioBarName, ScenarioCard } from "@/components/scenario/scenario-card";
-import {
-  LiveScenarioCrumbs,
-  LiveScenarioSummary,
-  LiveScenarioTeam,
-} from "@/components/scenario/scenario-live";
+import { ScenarioCard, ScenarioNameBar } from "@/components/scenario/scenario-card";
+import { LiveScenarioSummary, LiveScenarioTeam } from "@/components/scenario/scenario-live";
 import { ScenarioShell } from "@/components/scenario/scenario-shell";
 import { AppShell } from "@/components/shell/app-shell";
 import { CurrentOrganization } from "@/components/shell/current-organization";
@@ -112,12 +108,6 @@ export default async function ScenarioPage({
     >
       <AppShell
         scope="editor"
-        organization={
-          <Suspense>
-            <CurrentOrganization />
-          </Suspense>
-        }
-        crumbs={<LiveScenarioCrumbs />}
         account={
           <Suspense>
             <CurrentAccount />
@@ -130,24 +120,28 @@ export default async function ScenarioPage({
         }
       >
         <ScenarioShell
-          // The bar says what to do; the card on the right says what the scenario is (ADR 0017).
-          // Always in this order: the scenario, its saving, then the actions (E-01).
-          header={<ScenarioBarName alternative={origin != null} />}
-          status={!readOnly && <SaveStatus signUpOpen={signUpOpen()} />}
-          actions={
-            readOnly ? (
-              <RailToggle />
-            ) : (
-              <>
-                <HistoryControls />
-                <DecisionStatus />
-                <ScenarioActions
-                  duplicate={duplicateScenario}
-                  revision={{ send: saveRevision, preview: previewRevision }}
-                />
-                <RailToggle />
-              </>
-            )
+          // The bar names the scenario and says what to do; the card says where it stands.
+          bar={
+            <ScenarioNameBar
+              alternative={origin != null}
+              query={accessQuery}
+              status={!readOnly && <SaveStatus signUpOpen={signUpOpen()} />}
+              actions={
+                readOnly ? (
+                  <RailToggle />
+                ) : (
+                  <>
+                    <HistoryControls />
+                    <DecisionStatus />
+                    <ScenarioActions
+                      duplicate={duplicateScenario}
+                      revision={{ send: saveRevision, preview: previewRevision }}
+                    />
+                    <RailToggle />
+                  </>
+                )
+              }
+            />
           }
           bench={<Bench day={today} />}
           team={

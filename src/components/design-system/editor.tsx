@@ -74,12 +74,10 @@ export function Bar() {
         <ScenarioEditor scenarioId="bar-sample" editing={BENCH_EDITING} save={save}>
           <ScenarioBar
             className="rounded-lg border bg-card"
-            header={
-              <span className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-heading font-semibold">Plan A</span>
-                <ScenarioStateChip chosen={false} alternative={false} />
-              </span>
-            }
+            crumbs={[{ label: "Plan A" }]}
+            titleAs="p"
+            title="Plan A"
+            mark={<ScenarioStateChip chosen={false} alternative={false} />}
             status={
               <span className="flex items-center gap-2 text-body text-muted-foreground">
                 <span
