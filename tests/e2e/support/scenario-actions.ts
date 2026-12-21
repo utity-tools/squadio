@@ -12,6 +12,13 @@ export const scenarioActions = (page: Page) =>
     .getByRole("region", { name: "Datos del escenario" })
     .getByRole("button", { name: /^Acciones de / });
 
+/** Opens a revision's ⋯, in the same bar, and gives its menu. */
+export async function openRevisionActions(page: Page) {
+  await expectHydrated(scenarioActions(page));
+  await scenarioActions(page).click();
+  return page.getByRole("menu", { name: /^Acciones de la revisión / });
+}
+
 /** Opens ⋯ and chooses one of its actions. */
 export async function chooseAction(page: Page, name: "Duplicar" | "Guardar revisión") {
   await expectHydrated(scenarioActions(page));

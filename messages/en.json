@@ -1585,6 +1585,7 @@
   "RevisionPage": {
     "title": "Revision",
     "heading": "{scenario} · Revision {number}",
+    "actions": "Actions for revision {number}",
     "openScenario": "Open the scenario",
     "newer": "This scenario has a newer revision.",
     "newerShort": "Newer: revision {number}",

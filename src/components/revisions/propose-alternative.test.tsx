@@ -6,10 +6,14 @@ import { describe, expect, it, vi } from "vitest";
 import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
-import { ProposeAlternative, type SendProposal } from "./propose-alternative";
+import type { ProposeAlternativeProps, SendProposal } from "./propose-alternative";
+import { RevisionActions } from "./revision-actions";
 
 const push = vi.hoisted(() => vi.fn());
-vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push }),
+  Link: (props: ComponentProps<"a">) => <a {...props} />,
+}));
 
 // docs/domain.md, "Derived alternative", and the design system's D-06: «Proponer alternativa» on a
 // revision asks first, saying what it makes, where from and where it will be; confirmed, it makes
@@ -19,35 +23,30 @@ const REVISION = "6d656d6f-0000-4000-8000-000000000501";
 const ALTERNATIVE = "00000000-0000-4000-8000-0000000000a1";
 const proposed: SendProposal = async () => ({ ok: true, scenarioId: ALTERNATIVE });
 
-type Props = ComponentProps<typeof ProposeAlternative>;
-
-const render = (props: Partial<Props> = {}, locale: "es" | "en" = "es") =>
+const render = (props: Partial<ProposeAlternativeProps> = {}, locale: "es" | "en" = "es") =>
   renderWithIntl(
-    <ProposeAlternative
-      revisionId={REVISION}
-      send={proposed}
-      source={{ scenarioName: "Plan A", number: 2 }}
-      name="Plan A (alternativa)"
-      waits
-      {...props}
+    <RevisionActions
+      number={2}
+      scenarioHref="/scenarios/plan-a"
+      proposal={{
+        revisionId: REVISION,
+        send: proposed,
+        source: { scenarioName: "Plan A", number: 2 },
+        name: "Plan A (alternativa)",
+        waits: true,
+        ...props,
+      }}
     />,
     { locale },
   );
 
 const openDialog = async (user = userEvent.setup(), name = "Proponer alternativa") => {
-  await user.click(screen.getByRole("button", { name }));
+  await user.click(screen.getByRole("button", { name: /^(Acciones de|Actions for) / }));
+  await user.click(screen.getByRole("menuitem", { name }));
   return screen.getByRole("dialog");
 };
 
 describe("ProposeAlternative", () => {
-  it("is an icon with its name in the bar", () => {
-    render();
-    expect(screen.getByRole("button", { name: "Proponer alternativa" })).toHaveAttribute(
-      "title",
-      "Proponer alternativa",
-    );
-  });
-
   it("asks first: what it makes, where from and where it will be, sending nothing", async () => {
     const send = vi.fn(proposed);
     render({ send });
@@ -99,7 +98,7 @@ describe("ProposeAlternative", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("cancelled, sends nothing and gives the focus back to the button", async () => {
+  it("cancelled, sends nothing and gives the focus back to ⋯", async () => {
     const send = vi.fn(proposed);
     render({ send });
     const user = userEvent.setup();
@@ -108,7 +107,7 @@ describe("ProposeAlternative", () => {
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(send).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Proponer alternativa" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Acciones de la revisión 2" })).toHaveFocus();
   });
 
   it("says a refusal in the dialog, which stays open and ready to try again", async () => {
@@ -126,6 +125,17 @@ describe("ProposeAlternative", () => {
     expect(
       within(dialog).getByRole("button", { name: "Propose an alternative" }),
     ).not.toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("forgets a refusal once closed", async () => {
+    render({ send: async () => ({ ok: false, reason: "too-many" }) });
+    const user = userEvent.setup();
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole("button", { name: "Proponer alternativa" }));
+    expect(within(dialog).getByRole("alert")).toBeVisible();
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+
+    expect(within(await openDialog(user)).queryByRole("alert")).toBeNull();
   });
 
   it("answers an unknown refusal or a thrown action as a failure", async () => {

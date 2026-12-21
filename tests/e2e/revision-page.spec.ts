@@ -3,7 +3,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
-import { saveRevision, scenarioActions } from "./support/scenario-actions";
+import { openRevisionActions, saveRevision } from "./support/scenario-actions";
 import {
   historySteps,
   historyTimeline,
@@ -78,7 +78,6 @@ test("the demo's revision opens from the scenario's history, read only, with its
   await expect(rail(page).getByRole("heading", { level: 2, name: "Resultado" })).toHaveClass(
     /\bsr-only\b/,
   );
-  await expect(scenarioActions(page)).toHaveCount(0);
   await expectAccessible(page);
 
   // The card's history marks this revision.
@@ -87,7 +86,10 @@ test("the demo's revision opens from the scenario's history, read only, with its
   await expect(historyTimeline(page).locator('[aria-current="page"]')).toHaveText("revisión 1");
   await expectAccessible(page);
 
-  await details(page).getByRole("link", { name: "Abrir el escenario" }).click();
+  // Its bar's ⋯ has its own actions, not the scenario's.
+  const actions = (await openRevisionActions(page)).getByRole("menuitem");
+  await expect(actions).toHaveText(["Abrir el escenario", "Proponer alternativa"]);
+  await actions.first().click();
   await expect(page).toHaveURL(new RegExp(`/scenarios/${DELIVERY_SCENARIO}$`));
 });
 
@@ -99,11 +101,10 @@ test("without rate access the revision shows its team and hours, and no money", 
   await expect(teamTree(page)).toBeVisible();
   await expect(rail(page)).toContainText("h");
   await expect(page.locator("body")).not.toContainText("€");
-  await expect(details(page).getByRole("link", { name: "Abrir el escenario" })).toHaveAttribute(
-    "href",
-    /\?access=none$/,
-  );
   await expectNoAxeViolations(page);
+  await expect(
+    (await openRevisionActions(page)).getByRole("menuitem", { name: "Abrir el escenario" }),
+  ).toHaveAttribute("href", /\?access=none$/);
 });
 
 test("an older revision says a newer one exists and links to it", async ({ page }) => {
