@@ -525,6 +525,7 @@ export function Notices() {
       {/* The app's own list, on synthetic notices: what blocks, what warns, what informs. */}
       <TeamNotices
         notices={SAMPLE_NOTICES}
+        defaultOpen
         // Named apart from the page's own section.
         name={`${tNotices("title")} · ${t("noticesSample")}`}
         projectHref="/design-system/editor"

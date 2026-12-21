@@ -1,8 +1,8 @@
 "use client";
 
-import { LockIcon, TriangleAlertIcon } from "lucide-react";
+import { ChevronDownIcon, LockIcon, TriangleAlertIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useSummaryFormat } from "@/components/summary/summary-format";
@@ -24,6 +24,8 @@ export type TeamNoticesProps = {
   onShow?: (assignmentId: string) => void;
   /** The region's name, when a page holds more than one, as the design system's. */
   name?: string;
+  /** Whether several start unfolded, as the design system shows them. */
+  defaultOpen?: boolean;
 };
 
 const ICON_TONE: Record<NoticeTone, string> = {
@@ -34,13 +36,29 @@ const ICON_TONE: Record<NoticeTone, string> = {
 
 /**
  * The team's notices (design system, E-09): one bordered list over the team, one row per notice
- * with what happens and its remedy, heaviest first. Red blocks, amber warns, grey informs. Nothing
- * at all without notices.
+ * with what happens and its remedy, heaviest first. Red blocks, amber warns, grey informs. Several
+ * fold into one line, «3 avisos», with the heaviest's icon and tone, at every width (ADR 0019,
+ * rule 3); a single one shows as it is. Nothing at all without notices.
+ *
+ * It lays out in the wrapping row it is given: open, the list takes a line of its own under it.
  */
-export function TeamNotices({ notices, projectHref, unchoose, onShow, name }: TeamNoticesProps) {
+export function TeamNotices({
+  notices,
+  projectHref,
+  unchoose,
+  onShow,
+  name,
+  defaultOpen = false,
+}: TeamNoticesProps) {
   const t = useTranslations("TeamNotices");
+  const [open, setOpen] = useState(defaultOpen);
+  const listId = useId();
   const text = useNoticeText();
-  if (notices.length === 0) return null;
+  const heaviest = notices[0];
+  const folds = notices.length > 1;
+  // Once they no longer fold, the next ones start folded again.
+  if (!folds && open !== defaultOpen) setOpen(defaultOpen);
+  if (!heaviest) return null;
 
   const remedy = (notice: TeamNotice): ReactNode => {
     switch (notice.kind) {
@@ -66,9 +84,14 @@ export function TeamNotices({ notices, projectHref, unchoose, onShow, name }: Te
     }
   };
 
-  return (
-    <section aria-label={name ?? t("title")} data-team-notices="" className="w-full">
-      <ul className="overflow-hidden rounded-lg border">
+  const list = (
+    <section
+      aria-label={name ?? t("title")}
+      data-team-notices=""
+      hidden={folds && !open}
+      className={cn("w-full", folds && "order-last")}
+    >
+      <ul id={listId} className="overflow-hidden rounded-lg border">
         {notices.map((notice) => (
           <li
             key={notice.kind}
@@ -80,14 +103,7 @@ export function TeamNotices({ notices, projectHref, unchoose, onShow, name }: Te
               notice.tone === "bad" && "tint-bad",
             )}
           >
-            {notice.kind === "locked" ? (
-              <LockIcon aria-hidden className={cn("size-4 shrink-0", ICON_TONE[notice.tone])} />
-            ) : (
-              <TriangleAlertIcon
-                aria-hidden
-                className={cn("size-4 shrink-0", ICON_TONE[notice.tone])}
-              />
-            )}
+            <NoticeIcon notice={notice} />
             <p className="min-w-0 flex-1">{text(notice)}</p>
             {remedy(notice)}
           </li>
@@ -95,6 +111,37 @@ export function TeamNotices({ notices, projectHref, unchoose, onShow, name }: Te
       </ul>
     </section>
   );
+  if (!folds) return list;
+
+  return (
+    <>
+      <button
+        type="button"
+        data-tone={heaviest.tone}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen(!open)}
+        className="-ms-2 inline-flex min-h-8 items-center gap-2 rounded-md px-2 text-small font-medium whitespace-nowrap hover:bg-accent pointer-coarse:min-h-11"
+      >
+        <NoticeIcon notice={heaviest} />
+        {/* A notice that blocks is said in words too, never by its colour alone. */}
+        {t(heaviest.tone === "bad" ? "foldedBlocking" : "folded", { count: notices.length })}
+        <ChevronDownIcon
+          aria-hidden
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground transition-transform duration-(--duration-fast) motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      {list}
+    </>
+  );
+}
+
+function NoticeIcon({ notice }: { notice: TeamNotice }) {
+  const Icon = notice.kind === "locked" ? LockIcon : TriangleAlertIcon;
+  return <Icon aria-hidden className={cn("size-4 shrink-0", ICON_TONE[notice.tone])} />;
 }
 
 function CompleteLink({ href }: { href: string }) {
