@@ -16,7 +16,7 @@ import { AddToTeamButton } from "@/components/team-editing/add-to-team-button";
 import { StartFromExampleButton } from "@/components/team-editing/start-from-example-button";
 import { useDragState } from "@/components/team-drag/team-drag";
 import { useTeamEditing } from "@/components/team-editing/team-editing";
-import { useWideScreen } from "@/components/team-views/use-wide-screen";
+import { useWideEditor } from "@/components/team-views/editor-width";
 import { TeamNotices } from "@/components/team-views/team-notices";
 import { TeamViews, TeamViewsSkeleton } from "@/components/team-views/team-views";
 import { StatePanel } from "@/components/ui/state-panel";
@@ -115,8 +115,8 @@ export function ScenarioTeam({
 function EmptyTeam() {
   const t = useTranslations("TeamTree.empty");
   const tEditing = useTranslations("TeamEditing");
-  // Mobile is read-only, as in the views.
-  const wide = useWideScreen();
+  // Read-only where the views are.
+  const wide = useWideEditor();
   const teamEditing = useTeamEditing();
   const editing = wide === true ? teamEditing : null;
   const { over } = useDragState();

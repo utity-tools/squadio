@@ -17,7 +17,7 @@ function matches(element: Element, selector: string) {
 }
 
 /**
- * The bench docked under the team from lg (ADR 0017): only its row of title, filters and "Add to
+ * The bench docked under the team in a large editor (ADR 0017): only its row of title, filters and "Add to
  * team…" peeks out. It rises over the canvas while the pointer or the keyboard's focus is in it,
  * not on a mouse click, and the handle on its top edge raises it to three quarters of the team's
  * height and keeps it there until pressed again. Escape folds it, however it rose, until the
@@ -94,7 +94,7 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
       tabIndex={0}
       data-tall={tall || undefined}
       className={cn(
-        "group/dock absolute inset-x-0 bottom-0 z-raised hidden border-t bg-background px-4 pb-4 transition-[height,box-shadow] duration-(--duration-layout) ease-snappy focus-visible:-outline-offset-2 motion-reduce:transition-none lg:block",
+        "group/dock absolute inset-x-0 bottom-0 z-raised hidden border-t bg-background px-4 pb-4 transition-[height,box-shadow] duration-(--duration-layout) ease-snappy focus-visible:-outline-offset-2 motion-reduce:transition-none @4xl/editor:block",
         // Not a scroll container while folded, so its row never stays scrolled out of view.
         up ? "h-3/4 overflow-y-auto shadow-lg" : "h-14 overflow-clip",
         !up &&

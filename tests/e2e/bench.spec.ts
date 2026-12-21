@@ -220,13 +220,13 @@ test("the bench speaks English under /en", async ({ page }) => {
   await expect(english.getByRole("button", { name: "Raise the bench" })).toBeAttached();
 });
 
-test("the bench docks from lg, and is not shown below it", async ({ page }) => {
+test("the bench docks in a large editor, and is not shown in a smaller one", async ({ page }) => {
   await page.setViewportSize({ width: 1110, height: 800 });
   await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
   await expect(bench(page)).toBeVisible();
 
-  // Below lg «Añadir al equipo…» lists the people, from the views' bar.
-  await page.setViewportSize({ width: 1000, height: 800 });
+  // Under 56rem «Añadir al equipo…» lists the people, from the views' bar.
+  await page.setViewportSize({ width: 880, height: 800 });
   await expect(page.getByRole("main", { name: "Equipo" })).toBeVisible();
   await expect(bench(page)).toBeHidden();
   await expect(add(page)).toBeVisible();

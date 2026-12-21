@@ -15,6 +15,7 @@ import { renderWithIntl } from "@/test/render";
 import es from "../../../messages/es.json";
 import { TeamViews, TeamViewsSkeleton } from "./team-views";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
 stubReactFlowLayout();
@@ -80,13 +81,13 @@ describe("TeamViews", () => {
     expect(screen.queryByRole("button", { name: "Ver" })).not.toBeInTheDocument();
   });
 
-  it("lists nothing, and the bar goes flat from lg, without notices", () => {
+  it("lists nothing, and the bar goes flat in a large editor, without notices", () => {
     open("");
 
     expect(screen.queryByRole("region", { name: "Avisos del equipo" })).not.toBeInTheDocument();
     expect(
       screen.getByRole("radiogroup", { name: "Vista" }).closest("[data-view-bar]"),
-    ).toHaveClass("lg:border-0");
+    ).toHaveClass("@4xl/editor:border-0");
   });
 
   it("selects and focuses the assignment a notice shows, in either view", async () => {
@@ -123,7 +124,7 @@ describe("TeamViews", () => {
     ]);
   });
 
-  it("stands the zoom below the view switch, from lg, in one column of tools (E-08)", () => {
+  it("stands the zoom below the view switch in a large editor, in one column of tools (E-08)", () => {
     open("?view=tree");
     const panel = screen
       .getByRole("group", { name: "Controles del lienzo" })

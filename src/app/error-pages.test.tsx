@@ -16,6 +16,7 @@ import RevisionError from "./[locale]/revisions/[id]/error";
 // retry and a way out (board «Errores», 3). A page without an `error.tsx` at or above it would
 // show Next.js's own page instead.
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>

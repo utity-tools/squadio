@@ -10,6 +10,7 @@ import { renderWithIntl } from "@/test/render";
 
 import { type ScenarioTeamProps, ScenarioTeam } from "./scenario-team";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
 stubReactFlowLayout();

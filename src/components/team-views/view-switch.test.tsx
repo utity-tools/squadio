@@ -7,16 +7,16 @@ import { renderWithIntl } from "@/test/render";
 import { ViewSwitch } from "./view-switch";
 
 describe("ViewSwitch", () => {
-  it("keeps each option's name and title when only its icon shows, from lg", () => {
+  it("keeps each option's name and title when only its icon shows, in a large editor", () => {
     renderWithIntl(<ViewSwitch view="tree" onViewChange={() => {}} stacked />);
 
     const group = screen.getByRole("radiogroup", { name: "Vista" });
-    // Over the tree the options stack beside the canvas's zoom buttons, from lg.
-    expect(group).toHaveClass("lg:flex-col");
+    // Over the tree the options stack beside the canvas's zoom buttons, in a large editor.
+    expect(group).toHaveClass("@4xl/editor:flex-col");
     for (const name of ["Árbol", "Tabla"]) {
       const option = screen.getByRole("radio", { name });
       expect(option).toHaveAttribute("title", name);
-      expect(screen.getByText(name)).toHaveClass("lg:sr-only");
+      expect(screen.getByText(name)).toHaveClass("@4xl/editor:sr-only");
     }
   });
 

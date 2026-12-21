@@ -19,6 +19,7 @@ import { StoreSpy } from "@/test/store-spy";
 
 import es from "../../../messages/es.json";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
 stubReactFlowLayout();
