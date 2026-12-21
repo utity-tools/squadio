@@ -99,5 +99,17 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
     rail. The alternative, moving it only for the eye, would have left a phone's focus out of order.
   - **The editor's own width decides** (`@container/editor`): one column, then two from `@3xl`. Undo
     and redo, the decision's status and the panel's toggle go with the second column: narrow, the
-    team is read-only, the decision box is right under the bar, and there is no panel. The bench
-    still follows the screen's `lg`, with the team's views, until Scenario 2.
+    team is read-only, the decision box is right under the bar, and there is no panel.
+
+- **2026-12-21 (Scenario 2):** on a phone the team came under the whole card, a long scroll away,
+  and its notices took most of the first screen.
+  - **The team is a tab of the card** while the editor is narrow: «Resultado», «Equipo»,
+    «Historial» and «Detalles», on the scenario and on a revision, opening on the result. From
+    `@3xl` the team stands beside the card, always in view, and has no tab.
+  - **Drawn once.** One team, which is the tab's panel when narrow and a named region when wide, so
+    turning a tablet keeps its view and its selection. The card and the team are together in the
+    page's `main`, as two regions, so a phone has its `main` whichever tab is open.
+  - **The bench and the team's tools follow the editor's width** too, not the screen's: they dock
+    from 56 rem of it (`@4xl/editor`), so an unfolded sidebar takes room from them as a narrower
+    window does.
+  - **Several notices fold into one line** at every width (ADR 0017, same date).

@@ -666,6 +666,11 @@ The card's «Historial» tab counted nothing (E-02).
 
 ### 2026-12-07: the team's notices, in one list
 
+_Amended on 2026-12-21 (ADR 0019): from two notices on, the list folds into one line, «3 avisos»,
+with the icon and the colour of the most severe, and in words when it blocks the choice; it opens
+the list below. One notice alone stays in
+full, since folding it would hide it to save nothing._
+
 What the team should know was scattered: the locked team and the uncovered period were caption
 lines in the views' bar, the money warnings were dashed cards in the rail, and over-allocation and
 dates out of the period showed only on the cards. None offered a way to fix it (E-09).

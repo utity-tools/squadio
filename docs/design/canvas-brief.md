@@ -136,7 +136,8 @@ A revision's page has the editor's frame, read only ([ADR 0017](../adr/0017-visu
 - **Bar:** "Plan A · Revision 1" (the page's heading), a link to a newer revision when there is
   one, then the actions: open the scenario and propose an alternative as icons from `lg`, "Choose
   this revision" as the only primary one, and the panel's toggle.
-- **Team:** the same tree and table as the editor, with nothing to edit and no bench.
+- **Team:** the same tree and table as the editor, with nothing to edit and no bench; on a phone, a
+  tab of the card.
 - **Card**, in the right panel: the organization, who made it, when and why, that it is the
   chosen one or read only, a newer or another chosen revision when there is one, and tabs for the result and the
   scenario's history, which marks this revision.
@@ -203,8 +204,8 @@ not conveyed by colour.
 
 - **Tab order:** bar → the scenario's card → view switch → canvas (or table) → bench, whose row ends
   with "Add to team…". One tab stop for the whole tree; arrows move inside it (roving `tabindex`).
-  The bench docks under the team from `lg` (ADR 0017), and the card comes before the team since it
-  leads on a phone (ADR 0019, 2026-12-19).
+  The bench docks under the team where the editor is wide (ADR 0017), and the card comes before
+  the team since it leads on a phone, where the team is one of its tabs (ADR 0019, 2026-12-21).
 - **Tree view:** ↑ parent, ↓ first child, ← / → previous and next sibling, Home root, Enter opens
   the node's menu (v0.2: "Edit…", "Add a report…", "Move to…", "Remove from the team"), Escape closes it and
   returns focus to the node. A "…" button on the node opens it for the pointer. Focused node
