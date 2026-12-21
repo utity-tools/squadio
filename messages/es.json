@@ -913,6 +913,8 @@
   },
   "TeamNotices": {
     "title": "Avisos del equipo",
+    "folded": "{count} avisos",
+    "foldedBlocking": "{count} avisos · uno impide elegir",
     "see": "Ver",
     "complete": "Completar",
     "sentence": "{text}.",

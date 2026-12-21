@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { teamOverAllocation } from "@/lib/load/over-allocation";
@@ -76,6 +76,7 @@ describe("ScenarioTeam", () => {
         projectHref="/projects/p1"
       />,
     );
+    fireEvent.click(screen.getByRole("button", { name: /^2 avisos/ }));
     const notices = screen.getByRole("region", { name: "Avisos del equipo" });
     expect(
       within(notices)

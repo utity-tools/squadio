@@ -913,6 +913,8 @@
   },
   "TeamNotices": {
     "title": "Team notices",
+    "folded": "{count} notices",
+    "foldedBlocking": "{count} notices · one blocks choosing",
     "see": "View",
     "complete": "Complete",
     "sentence": "{text}.",
