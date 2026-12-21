@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { PencilIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
 import { CurrentAccount } from "@/components/account/current-account";
-import { ProposeAlternative } from "@/components/revisions/propose-alternative";
 import { HistoryTimeline } from "@/components/revisions/history-timeline";
+import { RevisionActions } from "@/components/revisions/revision-actions";
 import { RevisionCard } from "@/components/revisions/revision-card";
 import { RevisionDecision } from "@/components/revisions/revision-decision";
 import { RevisionNameBar } from "@/components/revisions/revision-header";
@@ -18,7 +17,6 @@ import { ScenarioShell, WideControls } from "@/components/scenario/scenario-shel
 import { AppShell } from "@/components/shell/app-shell";
 import { CurrentOrganization } from "@/components/shell/current-organization";
 import { OrganizationLink } from "@/components/shell/organization-link";
-import { Button } from "@/components/ui/button";
 import { memberAccessContext } from "@/db/access";
 import { db } from "@/db/client";
 import { copyRevisionLink } from "@/db/copy-link";
@@ -29,7 +27,7 @@ import { loadRevisionResults } from "@/db/load-revision-results";
 import { loadRevisions } from "@/db/load-revisions";
 import { currentAccessContext, currentMember } from "@/db/request-access";
 import { assertLocale, currentLocale } from "@/i18n/locale";
-import { Link, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import { abilitiesOf } from "@/lib/access/abilities";
 import { revisionMargins } from "@/lib/revisions/revision-margins";
 import { revisionView } from "@/lib/revisions/revision-view";
@@ -71,7 +69,6 @@ export default async function RevisionPage({
   }
 
   const view = revisionView(revision.view);
-  const t = await getTranslations("RevisionPage");
   const proposals = await getTranslations("ProposeAlternative");
   const suffix = access === undefined ? "" : `?access=${encodeURIComponent(access)}`;
   const { scenario } = revision;
@@ -127,23 +124,24 @@ export default async function RevisionPage({
             query={suffix}
             actions={
               <>
-                <Button asChild variant="ghost" size="sm" title={t("openScenario")}>
-                  <Link href={`/scenarios/${revision.scenarioId}${suffix}`}>
-                    <PencilIcon aria-hidden />
-                    <span className="lg:sr-only">{t("openScenario")}</span>
-                  </Link>
-                </Button>
-                {can.propose && (
-                  <ProposeAlternative
-                    revisionId={revision.id}
-                    send={proposeAlternative}
-                    source={{ scenarioName: view.scenarioName, number: revision.number }}
-                    name={alternativeName ?? `${view.scenarioName}${suffixOf(1)}`}
-                    // Only the revision its project's chosen scenario points at has alternatives
-                    // waiting under «Por decidir» (docs/domain.md, "Waiting alternative").
-                    waits={revision.chosen?.id === revision.id}
-                  />
-                )}
+                <RevisionActions
+                  number={revision.number}
+                  scenarioHref={`/scenarios/${revision.scenarioId}${suffix}`}
+                  proposal={
+                    can.propose
+                      ? {
+                          revisionId: revision.id,
+                          send: proposeAlternative,
+                          source: { scenarioName: view.scenarioName, number: revision.number },
+                          name: alternativeName ?? `${view.scenarioName}${suffixOf(1)}`,
+                          // Only the revision its project's chosen scenario points at has
+                          // alternatives waiting under «Por decidir» (docs/domain.md, "Waiting
+                          // alternative").
+                          waits: revision.chosen?.id === revision.id,
+                        }
+                      : undefined
+                  }
+                />
                 <WideControls>
                   <RailToggle />
                 </WideControls>

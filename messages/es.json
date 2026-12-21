@@ -1585,6 +1585,7 @@
   "RevisionPage": {
     "title": "Revisión",
     "heading": "{scenario} · Revisión {number}",
+    "actions": "Acciones de la revisión {number}",
     "openScenario": "Abrir el escenario",
     "newer": "Este escenario tiene una revisión más nueva.",
     "newerShort": "Más nueva: revisión {number}",

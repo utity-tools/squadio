@@ -1,12 +1,10 @@
 "use client";
 
-import { ArrowRightIcon, GitBranchIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
 
-import { DecisionDialog } from "@/components/decisions/decision-dialog";
+import { DecisionDialog, type DecisionDialogProps } from "@/components/decisions/decision-dialog";
 import { useActionRequest } from "@/components/decisions/use-action-request";
-import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { useRouter } from "@/i18n/navigation";
 
@@ -54,8 +52,8 @@ export type ProposeAlternativeProps = {
  * asks first, saying what it makes, from which revision, and whether it will wait under «Por
  * decidir»; confirmed, it makes a new draft of the revision's project from its team and extra
  * costs, and opens it in the editor. A refusal is said in the dialog, which stays open. The page
- * offers it only with rate access and to whoever edits; the server checks both again. In the bar
- * it is an icon from lg (ADR 0017).
+ * offers it only with rate access and to whoever edits; the server checks both again. The bar's ⋯
+ * menu opens it (`RevisionActions`).
  */
 export function ProposeAlternative({
   revisionId,
@@ -63,11 +61,14 @@ export function ProposeAlternative({
   source,
   name,
   waits,
-}: ProposeAlternativeProps) {
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
+}: ProposeAlternativeProps &
+  Pick<DecisionDialogProps, "open" | "onOpenChange" | "onCloseAutoFocus">) {
   const t = useTranslations("ProposeAlternative");
   const locale = useLocale();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const { busy, refusal, run, refuse, forget } = useActionRequest<Refusal>();
 
   const propose = () =>
@@ -82,7 +83,7 @@ export function ProposeAlternative({
         // Busy until the alternative's page replaces this one, as «Duplicar» does. It closes with
         // the move, so going back finds the revision's page without it: the router keeps its state.
         return () => {
-          setOpen(false);
+          onOpenChange(false);
           router.push(`/scenarios/${answer.scenarioId}`);
         };
       },
@@ -92,16 +93,12 @@ export function ProposeAlternative({
     <DecisionDialog
       open={open}
       onOpenChange={(next) => {
-        if (next) forget();
-        setOpen(next);
+        // Asked again, it does not still say the last refusal.
+        if (!next) forget();
+        onOpenChange(next);
       }}
       busy={busy}
-      trigger={
-        <Button type="button" variant="ghost" size="sm" title={t("button")}>
-          <GitBranchIcon aria-hidden="true" />
-          <span className="lg:sr-only">{t("button")}</span>
-        </Button>
-      }
+      onCloseAutoFocus={onCloseAutoFocus}
       title={t("confirm.title")}
       description={t("confirm.description")}
       refusal={

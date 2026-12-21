@@ -6,7 +6,7 @@ import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
 import { expect, test } from "./support/signed-in";
-import { saveRevision } from "./support/scenario-actions";
+import { openRevisionActions, saveRevision } from "./support/scenario-actions";
 import {
   decisionBox,
   historySteps,
@@ -110,7 +110,11 @@ test("an older revision is chosen after the check lists the team saved since (Ol
   await expectAccessible(page);
 
   // The scenario shows revision 1, its team with the DevOps engineer and its cost, locked.
-  await banner(page).getByRole("link", { name: "Abrir el escenario" }).click();
+  await (
+    await openRevisionActions(page)
+  )
+    .getByRole("menuitem", { name: "Abrir el escenario" })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
   await expect(page.getByText("Equipo bloqueado: muestra la revisión elegida.")).toBeVisible();
   // The demo's Plan A with its DevOps engineer: revision 1's total cost, not the team saved since.

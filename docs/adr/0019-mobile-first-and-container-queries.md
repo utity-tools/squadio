@@ -93,7 +93,7 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
   - **«Duplicar» and «Guardar revisión» are in the bar's ⋯ menu at every width** (rule 4), no longer
     icons of the bar: one click more on a desk, for one trigger per action. The menu closes when one
     is chosen, so what it is doing, its answer and its refusal show under ⋯, which takes the focus
-    back.
+    back. A revision's «Abrir el escenario» and «Proponer alternativa» are in its bar's ⋯ too.
   - **The card leads.** In the DOM it comes before the team, so a phone shows the terms and the
     decision first and Tab goes there first at every width. On a desk the card stays in the right
     rail. The alternative, moving it only for the eye, would have left a phone's focus out of order.

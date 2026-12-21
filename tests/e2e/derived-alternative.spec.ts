@@ -5,6 +5,7 @@ import { copyId } from "@/lib/visitors/copy-id";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
 import { expect, test } from "./support/signed-in";
+import { openRevisionActions, scenarioActions } from "./support/scenario-actions";
 import { decisionBox, scenarioCard } from "./support/scenario-card";
 
 // docs/domain.md, "Derived alternative", and ADR 0013: «Proponer alternativa» on a revision asks
@@ -20,9 +21,7 @@ const DELIVERY_REVISION = demoId(500);
 const DELIVERY_ALTERNATIVE = demoId(207);
 const DELIVERY_SCENARIO = demoId(205);
 
-const details = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
-const propose = (page: Page) =>
-  details(page).getByRole("button", { name: /^Proponer alternativa$|^Proponiendo…$/ });
+const propose = (page: Page) => page.getByRole("menuitem", { name: "Proponer alternativa" });
 const proposal = (page: Page) => page.getByRole("dialog", { name: "Proponer una alternativa" });
 const confirmProposal = (page: Page) =>
   proposal(page).getByRole("button", { name: /^Proponer alternativa$|^Proponiendo…$/ });
@@ -37,7 +36,7 @@ async function expectAccessible(page: Page) {
   }
 }
 
-/** Opens a revision's page, hydrated when it offers «Proponer alternativa». */
+/** Opens a revision's page. */
 async function openRevision(page: Page, revisionId: string, query = "") {
   await page.goto(`/revisions/${revisionId}${query}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Delivery plan · Revisión 1");
@@ -50,13 +49,20 @@ test("a member proposes an alternative from a revision and lands in its editor",
   const member = await signInAs("member");
   const revision = copyId(DELIVERY_REVISION, member.organizationId);
   await openRevision(page, revision);
-  await expectHydrated(propose(page));
+  await expectHydrated(scenarioActions(page));
   await expectAccessible(page);
 
   // It asks first: what it makes, from which revision, and where it will wait.
-  await propose(page).focus();
+  await scenarioActions(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Abrir el escenario" })).toBeFocused();
+  await expectNoAxeViolations(page, '[role="menu"]');
+  await page.keyboard.press("ArrowDown");
+  await expect(propose(page)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(proposal(page)).toBeVisible();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(proposal(page).getByRole("button", { name: "Cancelar" })).toBeFocused();
   await expect(proposal(page)).toContainText("Delivery plan · revisión 1");
   await expect(proposal(page)).toContainText("Delivery plan (alternativa)Alternativa");
   await expect(proposal(page)).toContainText(
@@ -64,12 +70,13 @@ test("a member proposes an alternative from a revision and lands in its editor",
   );
   await expectAccessible(page);
 
-  // Escape leaves it, nothing made, and the focus goes back to the button.
+  // Escape leaves it, nothing made, and the focus goes back to ⋯.
   await page.keyboard.press("Escape");
   await expect(proposal(page)).toHaveCount(0);
-  await expect(propose(page)).toBeFocused();
+  await expect(scenarioActions(page)).toBeFocused();
 
-  await page.keyboard.press("Enter");
+  await openRevisionActions(page);
+  await propose(page).click();
   await confirmProposal(page).focus();
   await page.keyboard.press("Enter");
 
@@ -97,8 +104,10 @@ test("a viewer, or a page without rate access, is not offered an alternative", a
 }) => {
   const viewer = await signInAs("viewer");
   await openRevision(page, copyId(DELIVERY_REVISION, viewer.organizationId));
-  await expect(details(page).getByRole("link", { name: "Abrir el escenario" })).toBeVisible();
-  await expect(propose(page)).toHaveCount(0);
+  const menu = await openRevisionActions(page);
+  await expect(menu.getByRole("menuitem")).toHaveText(["Abrir el escenario"]);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText("€");
   await expectAccessible(page);
 });
@@ -106,8 +115,8 @@ test("a viewer, or a page without rate access, is not offered an alternative", a
 test("a member's page with ?access=none offers no alternative", async ({ page, signInAs }) => {
   const member = await signInAs("member");
   await openRevision(page, copyId(DELIVERY_REVISION, member.organizationId), "?access=none");
-  await expect(details(page).getByRole("link", { name: "Abrir el escenario" })).toBeVisible();
-  await expect(propose(page)).toHaveCount(0);
+  const menu = await openRevisionActions(page);
+  await expect(menu.getByRole("menuitem")).toHaveText(["Abrir el escenario"]);
 });
 
 test("a visitor proposes an alternative of the demo's revision in their copy", async ({
@@ -115,7 +124,7 @@ test("a visitor proposes an alternative of the demo's revision in their copy", a
   context,
 }) => {
   await openRevision(page, DELIVERY_REVISION);
-  await expectHydrated(propose(page));
+  await openRevisionActions(page);
   await propose(page).click();
   await confirmProposal(page).click();
 
