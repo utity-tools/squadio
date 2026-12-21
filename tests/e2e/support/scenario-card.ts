@@ -36,6 +36,19 @@ export async function openResult(page: Page) {
   await openTab(page, "Resultado");
 }
 
+/** Opens the card's «Equipo» tab, which it has while the editor is narrow, as on a phone. */
+export async function openTeam(page: Page) {
+  await openTab(page, "Equipo");
+}
+
+/** Unfolds the team's notices, which fold into one line when there are several. */
+export async function openNotices(page: Page) {
+  const fold = page.getByRole("button", { name: /^\d+ (avisos|notices)\b/ });
+  await expectHydrated(fold);
+  if ((await fold.getAttribute("aria-expanded")) === "false") await fold.click();
+  await expect(fold).toHaveAttribute("aria-expanded", "true");
+}
+
 async function openTab(page: Page, name: string) {
   const tab = page.getByRole("tab", { name });
   await expectHydrated(tab);

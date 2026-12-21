@@ -88,7 +88,7 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
   }, [tall, dismissed]);
 
   return (
-    <aside
+    <section
       ref={dock}
       aria-label={label}
       tabIndex={0}
@@ -149,6 +149,6 @@ export function BenchDock({ label, children }: { label: string; children: ReactN
         </button>
       </div>
       {children}
-    </aside>
+    </section>
   );
 }

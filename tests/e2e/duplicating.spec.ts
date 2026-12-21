@@ -16,7 +16,7 @@ const PORTAL = demoId(100);
 const GUIDE_SCENARIO = demoId(200);
 
 const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
-const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
+const rail = (page: Page) => page.getByRole("region", { name: "Resumen", exact: true });
 
 /** The figures the card's result shows, which a copy shares with its original. */
 const figuresOf = async (page: Page) => {

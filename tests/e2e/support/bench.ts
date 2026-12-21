@@ -3,7 +3,8 @@ import { type Page, expect } from "@playwright/test";
 import { expectHydrated } from "./hydration";
 
 /** The bench, docked under the team from lg; Playwright's desktop viewport is 1280 px wide. */
-export const bench = (page: Page, name = "Banquillo") => page.getByRole("complementary", { name });
+export const bench = (page: Page, name = "Banquillo") =>
+  page.getByRole("region", { name, exact: true });
 
 /** The bench's handle, named for what it does next. */
 export const benchHandle = (page: Page) =>

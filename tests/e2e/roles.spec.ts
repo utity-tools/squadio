@@ -4,6 +4,7 @@ import { copyId } from "@/lib/visitors/copy-id";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { openNotices } from "./support/scenario-card";
 import { expect, test } from "./support/signed-in";
 
 // ADR 0015 and its amendment of 2026-11-23, signed in (ADR 0012, amendment of 2026-11-23): a
@@ -46,6 +47,7 @@ test("a viewer reads a scenario locked, with nothing to edit and no money", asyn
 
   await openGuide(page, viewer.organizationId);
 
+  await openNotices(page);
   await expect(page.getByText("Solo lectura: tu rol es de lector.")).toBeVisible();
   await expect(node(page, "Tech lead")).toBeVisible();
   // Nothing to do but hide the card's panel (ADR 0017).
@@ -65,7 +67,7 @@ test("a member edits the scenario, and the edit is saved in their organization",
   const member = await signInAs("member");
   await openGuide(page, member.organizationId);
   const scenario = page.url();
-  await expect(page.getByRole("complementary", { name: "Resumen" })).toContainText("€");
+  await expect(page.getByRole("region", { name: "Resumen", exact: true })).toContainText("€");
 
   await node(page, "Tech lead").focus();
   await page.keyboard.press("Enter");

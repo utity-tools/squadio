@@ -51,7 +51,7 @@ function renderDock({ locale = "es", extra }: { locale?: "es" | "en"; extra?: Re
   return renderWithIntl(<Page locale={locale} extra={extra} />, { locale });
 }
 
-const dock = () => screen.getByRole("complementary", { name: "Banquillo" });
+const dock = () => screen.getByRole("region", { name: "Banquillo" });
 const handle = () => screen.getByRole("button", { name: /el banquillo$/ });
 const search = () => screen.getByRole("searchbox", { name: "Buscar persona" });
 /** Whether it may rise on hover and on the keyboard's focus, or is held folded. */

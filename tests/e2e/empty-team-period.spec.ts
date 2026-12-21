@@ -7,7 +7,7 @@ import { emptyTheTeam } from "./support/empty-team";
 // has no planned period, and Plan A's cloud is an undated recurring cost, so without a team it has
 // no span to run over (docs/domain.md, rule d).
 
-const rail = (page: Page, name = "Resumen") => page.getByRole("complementary", { name });
+const rail = (page: Page, name = "Resumen") => page.getByRole("region", { name, exact: true });
 /** The team's notices (E-09), over the empty team. */
 const notices = (page: Page, name = "Avisos del equipo") => page.getByRole("region", { name });
 
