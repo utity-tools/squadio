@@ -12,6 +12,7 @@ import {
   historySteps,
   historyTimeline,
   openHistory,
+  openNotices,
   openResult,
   revisionDecision,
 } from "./support/scenario-card";
@@ -35,7 +36,7 @@ const GUIDE_SCENARIO = demoId(200);
 const DELIVERY_REVISION = demoId(500);
 
 const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
-const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
+const rail = (page: Page) => page.getByRole("region", { name: "Resumen", exact: true });
 const revisionLines = historySteps;
 const chooseButton = (page: Page) =>
   revisionDecision(page).getByRole("button", { name: "Elegir esta revisión" });
@@ -116,6 +117,7 @@ test("an older revision is chosen after the check lists the team saved since (Ol
     .getByRole("menuitem", { name: "Abrir el escenario" })
     .click();
   await expect(page.getByRole("heading", { level: 1, name: "Plan A" })).toBeVisible();
+  await openNotices(page);
   await expect(page.getByText("Equipo bloqueado: muestra la revisión elegida.")).toBeVisible();
   // The demo's Plan A with its DevOps engineer: revision 1's total cost, not the team saved since.
   await openResult(page);

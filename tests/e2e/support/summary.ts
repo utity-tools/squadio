@@ -8,7 +8,7 @@ export async function openBreakdown(page: Page) {
   const label = page.getByText(/^Ver desglose \(\d+ líneas?\)$/);
   // Its own fold, not «Cuenta de resultados», which holds it.
   const details = page
-    .getByRole("complementary", { name: "Resumen" })
+    .getByRole("region", { name: "Resumen", exact: true })
     .locator("details", { has: label })
     .last();
   if ((await details.getAttribute("open")) === null) await label.click();

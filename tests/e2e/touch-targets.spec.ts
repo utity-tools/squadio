@@ -1,6 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
 import { expectHydrated } from "./support/hydration";
+import { openTeam } from "./support/scenario-card";
 import { test as signedIn } from "./support/signed-in";
 import { openBreakdown } from "./support/summary";
 
@@ -65,6 +66,7 @@ for (const path of [
   test(`gives every control of ${path} 44 px`, async ({ page }) => {
     await page.goto(path);
     await expectHydrated(page.getByRole("link").first());
+    if (path.includes("?view=")) await openTeam(page);
 
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     expect(await smallTargets(page)).toEqual([]);

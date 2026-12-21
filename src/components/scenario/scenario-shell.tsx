@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import { BenchDock } from "./bench-dock";
+import { EditorTabs, TeamPanel } from "./editor-tabs";
 
 type Slots = {
   /** The page's bar: a `ScenarioBar`. */
@@ -24,8 +25,8 @@ type Slots = {
 
 /**
  * The editor's one bar (ADR 0019, rule 5), at every width: the app's page bar, with where the
- * scenario stands, its saving, then its actions (E-01). A named region, since the editor's `main`
- * is its team.
+ * scenario stands, its saving, then its actions (E-01). A named region, before the
+ * page's `main`.
  */
 export function ScenarioBar({
   className,
@@ -52,9 +53,9 @@ export const SCENARIO_PANEL_ID = "scenario-panel";
 
 /**
  * The scenario page inside the app's frame, laid out by its own width (ADR 0019): the bar, the
- * scenario's card, then its team, in that order for the eye on a phone and for the keyboard
- * everywhere. Narrow, they stack in one column that scrolls under the bar; a wide table scrolls
- * inside the team's region, not the page.
+ * scenario's card, then its team, in that order for the keyboard at every width. Narrow, the team is
+ * a tab of the card, under its line of tabs, and the page scrolls under the bar; a wide table
+ * scrolls inside the team's region, not the page.
  *
  * From `@3xl` (48rem, the width from which the frame holds to the window's height) it is direction
  * A, "Ledger rail" (docs/design/canvas-brief.md): the team takes the left and the card a right rail
@@ -78,20 +79,20 @@ export function ScenarioShell({ bar, bench, team, summary, summaryFocusable = tr
       >
         {bar}
       </div>
-      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] @3xl/editor:min-h-0 @3xl/editor:grid-cols-[minmax(0,1fr)_clamp(17.5rem,23cqi,20.625rem)] @3xl/editor:grid-rows-[minmax(0,1fr)] rail-hidden:@3xl/editor:grid-cols-[minmax(0,1fr)_0]">
+      <EditorTabs className="group/tabs grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] @3xl/editor:min-h-0 @3xl/editor:grid-cols-[minmax(0,1fr)_clamp(17.5rem,23cqi,20.625rem)] @3xl/editor:grid-rows-[minmax(0,1fr)] rail-hidden:@3xl/editor:grid-cols-[minmax(0,1fr)_0]">
         {/*
           Focusable when it holds no control, so the keyboard can scroll the rail. Narrow, it does
           not scroll, and the extra tab stop is accepted. The ring is drawn inside, since the rail
           touches the window's edges.
         */}
-        <aside
+        <section
           id={SCENARIO_PANEL_ID}
           aria-label={t("summary")}
           tabIndex={summaryFocusable ? 0 : undefined}
-          className="border-b p-4 focus-visible:-outline-offset-2 @3xl/editor:col-start-2 @3xl/editor:row-start-1 @3xl/editor:overflow-y-auto @3xl/editor:border-b-0 @3xl/editor:border-l rail-hidden:@3xl/editor:hidden"
+          className="p-4 group-data-[tab=team]/tabs:pb-0 focus-visible:-outline-offset-2 @3xl/editor:col-start-2 @3xl/editor:row-start-1 @3xl/editor:overflow-y-auto @3xl/editor:border-l rail-hidden:@3xl/editor:hidden"
         >
           {summary}
-        </aside>
+        </section>
         <div
           className={cn(
             "relative flex min-w-0 flex-col @3xl/editor:col-start-1 @3xl/editor:row-start-1 @3xl/editor:min-h-0",
@@ -100,15 +101,12 @@ export function ScenarioShell({ bar, bench, team, summary, summaryFocusable = tr
           )}
         >
           {/* The dot grid stays lighter than any border (canvas brief, "Themes and contrast"). */}
-          <main
-            aria-label={t("team")}
-            className="min-h-96 flex-1 bg-[radial-gradient(color-mix(in_oklab,var(--border)_60%,transparent)_1px,transparent_1px)] bg-size-[1rem_1rem] @3xl/editor:min-h-0 @3xl/editor:overflow-auto"
-          >
+          <TeamPanel className="min-h-96 flex-1 bg-[radial-gradient(color-mix(in_oklab,var(--border)_60%,transparent)_1px,transparent_1px)] bg-size-[1rem_1rem] data-[state=inactive]:@max-3xl/editor:hidden @3xl/editor:min-h-0 @3xl/editor:overflow-auto">
             {team}
-          </main>
+          </TeamPanel>
           {bench && <BenchDock label={t("bench")}>{bench}</BenchDock>}
         </div>
-      </div>
+      </EditorTabs>
     </EditorWidth>
   );
 }

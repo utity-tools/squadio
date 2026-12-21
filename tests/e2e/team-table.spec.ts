@@ -2,6 +2,7 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { openTeam } from "./support/scenario-card";
 
 // Needs the demo organization: `pnpm db:migrate` and `pnpm db:seed` (CI does both).
 const GUIDE_SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
@@ -19,7 +20,7 @@ const bodyRows = (page: Page) => grid(page).locator("[data-body]").getByRole("ro
 const footer = (page: Page) => grid(page).locator('[data-row="totals"]');
 
 /**
- * Tabs from the view switch into the grid: from lg "Add to team…" waits at the end of the bench's
+ * Tabs from the view switch into the grid: at a desk "Add to team…" waits at the end of the bench's
  * row, after the team, and a phone is read-only, with no button.
  */
 async function tabIntoGrid(page: Page) {
@@ -47,8 +48,9 @@ test("a wide screen opens the tree without a view in the URL", async ({ page }) 
   await expect(views(page).getByRole("radio", { name: "Árbol" })).toBeChecked();
   expect(errors).toEqual([]);
 
-  // The width chose once: a narrower window (a zoom, a turned tablet) keeps the view on screen.
+  // The width chose once: a narrower window (a zoom, a turned tablet) keeps the view, in its tab.
   await page.setViewportSize(PHONE);
+  await openTeam(page);
   await expect(node(page, /^Project manager/)).toBeVisible();
   await expect(grid(page)).toHaveCount(0);
 });
@@ -64,7 +66,7 @@ const scrollWidths = (page: Page) =>
 
 for (const viewport of [
   { width: 1280, height: 800 },
-  // The md shell with the summary rail leaves the table about 780 px here. From lg the view switch
+  // The md shell with the summary rail leaves the table about 780 px here. There the view switch
   // lies above its header, so it takes no width from the columns.
   { width: 1110, height: 800 },
 ]) {
@@ -95,6 +97,7 @@ test.describe("on a phone", () => {
   test("the table opens without a view in the URL", async ({ page }) => {
     const errors = consoleErrors(page);
     await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+    await openTeam(page);
 
     await expect(grid(page)).toBeVisible();
     await expect(tree(page)).toHaveCount(0);
@@ -124,6 +127,7 @@ test.describe("on a phone", () => {
 
   test("the cards keep the grid keys", async ({ page }) => {
     await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+    await openTeam(page);
     await tabIntoGrid(page);
 
     await page.keyboard.press("ArrowDown");
@@ -155,6 +159,7 @@ test.describe("on a phone", () => {
       await page.emulateMedia({ colorScheme });
       await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await openTeam(page);
       await tabIntoGrid(page);
       await expect(row(page, "Project manager")).toHaveAttribute("aria-selected", "true");
 
@@ -164,6 +169,7 @@ test.describe("on a phone", () => {
 
   test("the view in the URL wins over the width", async ({ page }) => {
     await page.goto(`/scenarios/${GUIDE_SCENARIO}?view=tree`);
+    await openTeam(page);
 
     await expect(node(page, /^Project manager/)).toBeVisible();
     await expect(grid(page)).toHaveCount(0);

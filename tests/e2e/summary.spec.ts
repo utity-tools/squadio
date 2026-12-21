@@ -2,6 +2,7 @@ import { type Page, expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { openNotices } from "./support/scenario-card";
 import { openBreakdown } from "./support/summary";
 
 // Needs the demo organization: `pnpm db:migrate` and `pnpm db:seed` (CI does both). Plan A is the
@@ -13,7 +14,7 @@ const OVER_BUDGET_SCENARIO = "6d656d6f-0000-4000-8000-000000000202";
 const MISSING_RATE_SCENARIO = "6d656d6f-0000-4000-8000-000000000203";
 const MISSING_PRICE_SCENARIO = "6d656d6f-0000-4000-8000-000000000204";
 
-const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
+const rail = (page: Page) => page.getByRole("region", { name: "Resumen", exact: true });
 const region = (page: Page, name: string) => rail(page).getByRole("region", { name });
 /** The team's notices over the team (E-09), where the editor lists the ledger's warnings. */
 const notices = (page: Page, name = "Avisos del equipo") =>
@@ -109,7 +110,7 @@ test("the rail speaks English under /en", async ({ page }) => {
   await page.goto(`/en/scenarios/${GUIDE_SCENARIO}`);
 
   const headline = page
-    .getByRole("complementary", { name: "Summary" })
+    .getByRole("region", { name: "Summary", exact: true })
     .getByRole("region", { name: "Net margin" });
   await expect(headline.getByText("On target")).toBeVisible();
   await expect(headline).toContainText(figure("€63,356"));
@@ -187,6 +188,7 @@ test("without a fixed price the rail keeps every cost and leaves revenue and mar
 }) => {
   await page.goto(`/scenarios/${MISSING_PRICE_SCENARIO}`);
 
+  await openNotices(page);
   await expect(notice(page, "missingPrice").locator("p")).toHaveText(
     "Falta el precio del proyecto: los ingresos y el margen quedan pendientes.",
   );
@@ -202,7 +204,7 @@ test("without a fixed price the rail keeps every cost and leaves revenue and mar
 });
 
 test("the warnings speak English under /en", async ({ page }) => {
-  const summary = (page: Page) => page.getByRole("complementary", { name: "Summary" });
+  const summary = (page: Page) => page.getByRole("region", { name: "Summary", exact: true });
 
   await page.goto(`/en/scenarios/${OVER_BUDGET_SCENARIO}`);
   await expect(
@@ -229,6 +231,8 @@ for (const [warned, scenario] of [
     }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto(`/scenarios/${scenario}`);
+      // The one without a price has a second notice, so they fold.
+      if (scenario === MISSING_PRICE_SCENARIO) await openNotices(page);
       await expect(notices(page).first()).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
 

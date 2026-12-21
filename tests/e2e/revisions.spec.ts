@@ -18,7 +18,7 @@ const GUIDE_SCENARIO = demoId(200);
 const DELIVERY_SCENARIO = demoId(205);
 
 const banner = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
-const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
+const rail = (page: Page) => page.getByRole("region", { name: "Resumen", exact: true });
 const outcome = (page: Page) =>
   banner(page)
     .getByRole("status")

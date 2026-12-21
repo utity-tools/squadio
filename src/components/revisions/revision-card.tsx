@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { LineTabs } from "@/components/ui/line-tabs";
+import { EditorTabPanels } from "@/components/scenario/editor-tabs";
 import type { LoadedRevision } from "@/db/load-revision";
 
 import { type AnonymousAuthor, RevisionMeta } from "./revision-meta";
@@ -23,7 +23,7 @@ export type RevisionCardProps = {
  * A revision's card, at the top of the right panel, as the scenario's (ADR 0017; docs/domain.md,
  * "Sharing a revision"): who made it, when and why, then its
  * decision box, which says whether it is the chosen one or links to a newer or another chosen
- * revision, never what changed. Then its result and the scenario's history, in tabs. Open data
+ * revision, never what changed. Then its result and the scenario's history, in tabs; narrow, the team too (`EditorTabs`). Open data
  * but the result: it shows with or without rate access. The bar above names the revision and leads
  * to its scenario: the card repeats neither (ADR 0019).
  */
@@ -51,7 +51,7 @@ export function RevisionCard({
         />
         <div className="mt-2">{decision}</div>
       </div>
-      <LineTabs
+      <EditorTabPanels
         label={t("tabsLabel")}
         tabs={[
           { value: "result", name: card("result"), content: result },

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
-import { decisionBox, scenarioCard } from "./support/scenario-card";
+import { decisionBox, openTeam, scenarioCard } from "./support/scenario-card";
 
 // Needs the demo organization: `pnpm db:migrate` and `pnpm db:seed` (CI does both).
 const GUIDE_SCENARIO = "6d656d6f-0000-4000-8000-000000000200";
@@ -32,8 +32,8 @@ test("a demo scenario opens with its bar, card, team and summary", async ({ page
   await expect(bar.getByRole("button", { name: "Elegir escenario" })).toHaveCount(0);
   await page.getByRole("tab", { name: "Detalles" }).click();
   await expect(page.getByText("130 días laborables")).toBeVisible();
-  await expect(page.getByRole("main", { name: "Equipo" })).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "Resumen" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Equipo", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Resumen", exact: true })).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: "Tema" })).toBeVisible();
 });
 
@@ -56,7 +56,7 @@ test("the scenario page hydrates without errors, in both languages", async ({ pa
 test("the scenario page speaks English under /en", async ({ page }) => {
   await page.goto(`/en/scenarios/${GUIDE_SCENARIO}`);
 
-  await expect(page.getByRole("main", { name: "Team" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Team", exact: true })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Result" })).toBeVisible();
   await expect(scenarioCard(page)).toContainText(/Fixed price · /);
 });
@@ -105,7 +105,7 @@ test("hiding the panel keeps the page's heading, and the status brings the card 
   await expect(hide).toHaveAttribute("aria-expanded", "true");
 
   await hide.click();
-  await expect(page.getByRole("complementary", { name: "Resumen" })).toBeHidden();
+  await expect(page.getByRole("region", { name: "Resumen", exact: true })).toBeHidden();
   await expect(bar.getByRole("button", { name: "Mostrar el panel" })).toHaveAttribute(
     "aria-expanded",
     "false",
@@ -115,27 +115,40 @@ test("hiding the panel keeps the page's heading, and the status brings the card 
   await expectNoAxeViolations(page);
 
   await bar.getByRole("button", { name: /^Estado para elegir: / }).click();
-  await expect(page.getByRole("complementary", { name: "Resumen" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Resumen", exact: true })).toBeVisible();
   await expect(decisionBox(page)).toBeFocused();
 });
 
 test(
-  "on a phone the scenario's card leads, under a bar that stays, and the team follows",
+  "on a phone the scenario's card leads, under a bar that stays, with the team in a tab",
   { tag: "@phone-only" },
   async ({ page }) => {
     await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
     const bar = page.getByRole("region", { name: "Datos del escenario" });
-    const summary = page.getByRole("complementary", { name: "Resumen" });
-    const team = page.getByRole("main", { name: "Equipo" });
-    await expect(team.getByRole("treegrid")).toBeVisible();
+    const table = page.getByRole("tabpanel", { name: "Equipo" }).getByRole("treegrid");
 
-    // Its terms and where it stands first, in view without scrolling; the team under the card.
+    // Its terms and where it stands first, in view without scrolling, and its result open.
     await expect(scenarioCard(page)).toContainText(/Precio cerrado · 1 abr/);
     await expect(
       decisionBox(page).getByRole("button", { name: "Elegir escenario" }),
     ).toBeInViewport();
-    const [card, under] = [(await summary.boundingBox())!, (await team.boundingBox())!];
-    expect(under.y).toBeGreaterThanOrEqual(card.y + card.height);
+    const tabs = page.getByRole("tablist", { name: "Ficha del escenario" }).getByRole("tab");
+    await expect(tabs).toHaveText(["Resultado", "Equipo", /^Historial/, "Detalles"]);
+    await expect(page.getByRole("region", { name: "Margen neto" })).toBeVisible();
+    await expect(table).toHaveCount(0);
+
+    // The team takes the result's place under the tabs, one line of them whatever the phone.
+    await openTeam(page);
+    await expect(table).toBeVisible();
+    await expect(page.getByRole("region", { name: "Margen neto" })).toHaveCount(0);
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 812 });
+      const boxes = await Promise.all((await tabs.all()).map((tab) => tab.boundingBox()));
+      expect(new Set(boxes.map((box) => box!.y)).size).toBe(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      ).toBeLessThanOrEqual(0);
+    }
     // The team is read-only here, so there is nothing to undo, and no panel to put away.
     await expect(bar.getByRole("button", { name: "Deshacer" })).toBeHidden();
     await expect(bar.getByRole("button", { name: "Ocultar el panel" })).toBeHidden();
@@ -150,6 +163,8 @@ test(
       expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
     }
     await page.keyboard.press("Escape");
+    // Closing gives the focus back, which would scroll to the button after the page is scrolled.
+    await expect(actions).toBeFocused();
 
     // Zoomed in, the window is short: the bar scrolls away instead of covering most of it.
     await page.setViewportSize({ width: 320, height: 256 });
@@ -163,3 +178,28 @@ test(
     }
   },
 );
+
+test("turning a tablet moves the team beside the card, with its selection and the focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 600, height: 960 });
+  await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+  await openTeam(page);
+  const lead = page.getByRole("treegrid").getByRole("row", { name: /^Tech lead/ });
+  await lead.click();
+  await expect(lead).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Equipo" }).focus();
+
+  await page.setViewportSize({ width: 960, height: 600 });
+  await expect(page.getByRole("tab", { name: "Equipo" })).toBeHidden();
+  await expect(page.getByRole("tab", { name: "Resultado" })).toBeFocused();
+  const team = page.getByRole("region", { name: "Equipo", exact: true });
+  await expect(team.getByRole("row", { name: /^Tech lead/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  await page.setViewportSize({ width: 600, height: 960 });
+  await expect(page.getByRole("tab", { name: "Equipo" })).toHaveAttribute("aria-selected", "true");
+  await expect(lead).toHaveAttribute("aria-selected", "true");
+});

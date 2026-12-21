@@ -4,6 +4,7 @@ import { copyId } from "@/lib/visitors/copy-id";
 
 import { expectNoAxeViolations } from "./support/axe";
 import { expectHydrated } from "./support/hydration";
+import { openNotices } from "./support/scenario-card";
 import { expect, test } from "./support/signed-in";
 
 // ADR 0015 and its amendment of 2026-11-23 (slice 4c), signed in (ADR 0012, amendment of
@@ -71,6 +72,7 @@ test("the owner makes a member a viewer, who then reads the organization locked"
 
     // The member, now a viewer, reads the organization's scenario locked on their next request.
     await memberPage.goto(`/scenarios/${copyId(GUIDE_SCENARIO, owner.organizationId)}?view=tree`);
+    await openNotices(memberPage);
     await expect(memberPage.getByText("Solo lectura: tu rol es de lector.")).toBeVisible();
     await expect(memberPage.locator("body")).not.toContainText("€");
     // And, not being the owner, is offered nothing on the members page.

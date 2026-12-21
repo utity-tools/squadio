@@ -31,6 +31,9 @@ const overAllocation = (page: Page) => [
  * and placed: a picture taken earlier shows an empty canvas.
  */
 const teamShown = async (page: Page) => {
+  // On a phone the team is a tab of the scenario's card.
+  const tab = page.getByRole("tab", { name: "Equipo" });
+  if (await tab.isVisible()) await tab.click();
   const view = page.locator("[data-team-view]");
   await expect(
     page.getByRole("radiogroup", { name: "Vista" }).getByRole("radio", { checked: true }),
@@ -55,7 +58,10 @@ const SCREENS = [
     path: `/scenarios/${PLAN_A}`,
     themes: BOTH,
     mask: overAllocation,
-    ready: teamShown,
+    // As it opens: a phone shows the card, whose team is in a tab.
+    ready: async (page: Page) => {
+      if (!(await page.getByRole("tab", { name: "Equipo" }).isVisible())) await teamShown(page);
+    },
   },
   // The team as a table at a desk too, where the scenario opens on the tree.
   {

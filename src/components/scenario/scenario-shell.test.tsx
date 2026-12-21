@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { stubScreen } from "@/test/navigation";
 import { renderWithIntl } from "@/test/render";
 
 import {
@@ -13,6 +14,8 @@ import {
 
 vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 
+beforeEach(() => void stubScreen({ wide: true }));
+
 const bar = (props: Partial<ComponentProps<typeof ScenarioBar>> = {}) => (
   <ScenarioBar crumbs={[{ label: "Plan A" }]} title="Plan A" {...props} />
 );
@@ -23,8 +26,8 @@ describe("ScenarioShell", () => {
 
     const header = screen.getByRole("region", { name: "Datos del escenario" });
     expect(within(header).getByRole("heading", { level: 1, name: "Plan A" })).toBeInTheDocument();
-    const team = screen.getByRole("main", { name: "Equipo" });
-    const summary = screen.getByRole("complementary", { name: "Resumen" });
+    const team = screen.getByRole("region", { name: "Equipo" });
+    const summary = screen.getByRole("region", { name: "Resumen" });
     expect(within(team).getByText("tree")).toBeInTheDocument();
     expect(within(summary).getByText("ledger")).toBeInTheDocument();
     // The scenario's card leads (ADR 0019): what a phone shows first, and where Tab goes first.
@@ -37,8 +40,8 @@ describe("ScenarioShell", () => {
       <ScenarioShell bar={null} bench={<p>people</p>} team={<p>tree</p>} summary={null} />,
     );
 
-    const bench = screen.getByRole("complementary", { name: "Banquillo" });
-    const team = screen.getByRole("main", { name: "Equipo" });
+    const bench = screen.getByRole("region", { name: "Banquillo" });
+    const team = screen.getByRole("region", { name: "Equipo" });
     expect(within(bench).getByText("people")).toBeInTheDocument();
     expect(bench).toHaveAttribute("tabindex", "0");
     // DOM order is the visual order: the team, then the bench docked under it.
@@ -49,13 +52,13 @@ describe("ScenarioShell", () => {
   it("has no bench without one", () => {
     renderWithIntl(<ScenarioShell bar={null} team={<p>tree</p>} summary={null} />);
 
-    expect(screen.queryByRole("complementary", { name: "Banquillo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Banquillo" })).not.toBeInTheDocument();
   });
 
   it("lets the keyboard reach the summary, which scrolls in its own rail", () => {
     renderWithIntl(<ScenarioShell bar={null} team={null} summary={<p>ledger</p>} />);
 
-    expect(screen.getByRole("complementary", { name: "Resumen" })).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("region", { name: "Resumen" })).toHaveAttribute("tabindex", "0");
   });
 
   it("leaves the rail out of the tab order when its content holds controls, as the card's tabs", () => {
@@ -63,7 +66,7 @@ describe("ScenarioShell", () => {
       <ScenarioShell bar={null} team={null} summary={<p>card</p>} summaryFocusable={false} />,
     );
 
-    const rail = screen.getByRole("complementary", { name: "Resumen" });
+    const rail = screen.getByRole("region", { name: "Resumen" });
     expect(rail).not.toHaveAttribute("tabindex");
     // The panel's toggle in the bar names it.
     expect(rail).toHaveAttribute("id", SCENARIO_PANEL_ID);
@@ -88,8 +91,8 @@ describe("ScenarioShell", () => {
   it("names its regions in the page's locale", () => {
     renderWithIntl(<ScenarioShell bar={null} team={null} summary={null} />, { locale: "en" });
 
-    expect(screen.getByRole("main", { name: "Team" })).toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "Summary" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Team" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Summary" })).toBeInTheDocument();
   });
 });
 
@@ -104,9 +107,9 @@ describe("ScenarioShellSkeleton", () => {
     renderWithIntl(<ScenarioShellSkeleton />);
 
     expect(screen.getByRole("status")).toHaveTextContent(/./);
-    expect(screen.getByRole("complementary", { name: "Banquillo" })).toBeInTheDocument();
-    expect(screen.getByRole("main", { name: "Equipo" })).toBeInTheDocument();
-    expect(screen.getByRole("complementary", { name: "Resumen" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Banquillo" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Equipo" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Resumen" })).toBeInTheDocument();
   });
 
   it("keeps no place for a bench on a page without one, as a revision's", () => {

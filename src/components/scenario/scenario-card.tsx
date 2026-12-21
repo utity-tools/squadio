@@ -4,9 +4,9 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { useDayRange } from "@/components/format/use-day-range";
-import { LineTabs } from "@/components/ui/line-tabs";
 import type { OpenScenario } from "@/lib/scenarios/scenario-view";
 
+import { EditorTabPanels } from "./editor-tabs";
 import { useScenarioView } from "./scenario-editor";
 import { ScenarioBar } from "./scenario-shell";
 import { ScenarioStateChip } from "./scenario-state-chip";
@@ -29,7 +29,7 @@ export type ScenarioCardViewProps = Slots & Pick<OpenScenario, "project" | "scen
 /**
  * The scenario's card, at the top of the right panel (ADR 0017), as a pull request's header: what
  * the scenario's terms are, then its decision box, which says where it stands, why, and its choice,
- * and, in tabs, its result, its history and its details. The bar above names the scenario and leads
+ * and, in tabs, its result, its history and its details; narrow, the team too (`EditorTabs`). The bar above names the scenario and leads
  * to its project: the card repeats neither (ADR 0019).
  */
 export function ScenarioCardView({
@@ -83,7 +83,7 @@ export function ScenarioCardView({
         <div className="mt-2">{decision}</div>
       </div>
 
-      <LineTabs
+      <EditorTabPanels
         label={t("tabsLabel")}
         tabs={[
           { value: "result", name: t("result"), content: result },

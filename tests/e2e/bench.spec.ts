@@ -35,7 +35,8 @@ const focusedName = (page: Page) =>
   });
 
 /** The team's column: the team, with the bench docked at its foot. */
-const teamColumn = (page: Page) => page.getByRole("main", { name: "Equipo" }).locator("xpath=..");
+const teamColumn = (page: Page) =>
+  page.getByRole("region", { name: "Equipo", exact: true }).locator("xpath=..");
 const add = (page: Page) => page.getByRole("button", { name: "Añadir al equipo…" });
 
 test("the bench peeks out under the team, and rises over it on the keyboard's focus", async ({
@@ -227,7 +228,7 @@ test("the bench docks in a large editor, and is not shown in a smaller one", asy
 
   // Under 56rem «Añadir al equipo…» lists the people, from the views' bar.
   await page.setViewportSize({ width: 880, height: 800 });
-  await expect(page.getByRole("main", { name: "Equipo" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Equipo", exact: true })).toBeVisible();
   await expect(bench(page)).toBeHidden();
   await expect(add(page)).toBeVisible();
   await expect(page.locator("[data-bench-actions] button")).toHaveCount(0);

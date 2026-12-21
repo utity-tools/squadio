@@ -3,6 +3,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
 import { expectOnCopy } from "./support/copy";
 import { expectHydrated } from "./support/hydration";
+import { openNotices } from "./support/scenario-card";
 
 // docs/domain.md, "Planned period": a reference, never a limit. The demo's Internal tooling plans
 // 1 April to 31 December 2027, and its First draft's one assignment ends on 29 September, so the
@@ -35,7 +36,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(developer).toBeVisible();
     await expectHydrated(developer);
 
-    // The team ends on 29 September, the period on 31 December.
+    // The team ends on 29 September, the period on 31 December. It is one of several notices.
+    await openNotices(page);
     await expect(uncovered(page).locator("p")).toHaveText(
       "El equipo acaba 93 días antes del periodo previsto.",
     );
@@ -72,7 +74,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expectOnCopy(page, FIRST_DRAFT);
     await expectNoAxeViolations(page);
 
-    // The notice's «Ver» shows the assignment: selected and focused.
+    // The notice's «Ver» shows the assignment: selected and focused. The copy opens with its
+    // notices folded.
+    await openNotices(page);
     await notice(page, "outsidePeriod").getByRole("button", { name: "Ver" }).click();
     await expect(developer).toBeFocused();
 
@@ -91,10 +95,11 @@ for (const colorScheme of ["light", "dark"] as const) {
 test("speaks English under /en", async ({ page }) => {
   await page.goto(`/en/scenarios/${FIRST_DRAFT}?view=table`);
 
+  await openNotices(page);
   // By role: while the page streams in, a hidden copy of the team can be in the document too.
   await expect(
     page
-      .getByRole("main", { name: "Team" })
+      .getByRole("region", { name: "Team", exact: true })
       .getByText("The team ends 93 days before the planned period does."),
   ).toBeVisible();
 });

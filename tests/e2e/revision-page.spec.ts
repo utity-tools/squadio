@@ -8,6 +8,7 @@ import {
   historySteps,
   historyTimeline,
   openHistory,
+  openTeam,
   revisionDecision,
 } from "./support/scenario-card";
 
@@ -23,8 +24,8 @@ const DELIVERY_SCENARIO = demoId(205);
 const DELIVERY_REVISION = demoId(500);
 
 const details = (page: Page) => page.getByRole("region", { name: "Datos del escenario" });
-const rail = (page: Page) => page.getByRole("complementary", { name: "Resumen" });
-const team = (page: Page) => page.getByRole("main", { name: "Equipo" });
+const rail = (page: Page) => page.getByRole("region", { name: "Resumen", exact: true });
+const team = (page: Page) => page.getByRole("region", { name: "Equipo", exact: true });
 const outcome = (page: Page) =>
   details(page)
     .getByRole("status")
@@ -160,15 +161,18 @@ test("an older revision says a newer one exists and links to it", async ({ page 
   await expect(teamTree(page)).not.toContainText("Tech lead");
 });
 
-test("the revision reads on a phone, its table first and its card below", async ({ page }) => {
+test("the revision reads on a phone, its card first and its team in a tab", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`/revisions/${DELIVERY_REVISION}`);
-  await expect(team(page).getByRole("treegrid")).toBeVisible();
+  await expect(rail(page).getByRole("tab")).toHaveText(["Resultado", "Equipo", "Historial"]);
+  await expect(page.getByRole("treegrid")).toHaveCount(0);
   // The bar leads back to the scenario.
   await expect(
     details(page).getByRole("navigation", { name: "Ruta de navegación" }).getByRole("link"),
   ).toHaveAttribute("href", `/scenarios/${DELIVERY_SCENARIO}`);
-  await expect(rail(page).getByRole("tab", { name: "Resultado" })).toBeVisible();
+  await expectAccessible(page);
+  await openTeam(page);
+  await expect(page.getByRole("tabpanel", { name: "Equipo" }).getByRole("treegrid")).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
