@@ -55,11 +55,8 @@ export function LineTabPanels({ tabs, listClassName, label, labelledBy }: LineTa
         <Tabs.List
           aria-label={label}
           aria-labelledby={labelledBy}
-          // By its own width: in the narrowest, a small phone or the rail, they share out one line.
-          className={cn(
-            "flex flex-wrap justify-between gap-x-1 gap-y-1 border-b @xs:justify-start @xs:gap-x-2 @md:gap-x-6",
-            listClassName,
-          )}
+          // By its own width: a small phone and the rail hold their tabs on one line.
+          className={cn("flex flex-wrap gap-x-2 gap-y-1 border-b @md:gap-x-6", listClassName)}
         >
           {tabs.map(({ value, name, count, className }) => (
             <Tabs.Trigger key={value} value={value} className={cn(TAB, className)}>
