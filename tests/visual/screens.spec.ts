@@ -1,6 +1,8 @@
 import { type Page, expect, test } from "@playwright/test";
 
 import { pagePath } from "../../src/lib/design-system/site-index";
+import { expectHydrated } from "../e2e/support/hydration";
+import { openTeam } from "../e2e/support/scenario-card";
 
 // Compared screenshots of the key screens (ADR 0019, amendment of 2026-12-11): at a desk and on a
 // phone (the config's projects), light and dark. A page that scrolls is pictured whole; the app's
@@ -26,14 +28,15 @@ const overAllocation = (page: Page) => [
   page.locator("[data-over-allocated]").locator(".."),
 ];
 
+/** Whether this is the phone, where the team is a tab of the scenario's card. */
+const onPhone = (page: Page) => page.viewportSize()!.width < 768;
+
 /**
  * The team's view is chosen once the page hydrates, and the tree's nodes show once they are measured
  * and placed: a picture taken earlier shows an empty canvas.
  */
 const teamShown = async (page: Page) => {
-  // On a phone the team is a tab of the scenario's card.
-  const tab = page.getByRole("tab", { name: "Equipo" });
-  if (await tab.isVisible()) await tab.click();
+  if (onPhone(page)) await openTeam(page);
   const view = page.locator("[data-team-view]");
   await expect(
     page.getByRole("radiogroup", { name: "Vista" }).getByRole("radio", { checked: true }),
@@ -60,7 +63,8 @@ const SCREENS = [
     mask: overAllocation,
     // As it opens: a phone shows the card, whose team is in a tab.
     ready: async (page: Page) => {
-      if (!(await page.getByRole("tab", { name: "Equipo" }).isVisible())) await teamShown(page);
+      if (onPhone(page)) await expectHydrated(page.getByRole("tab", { name: "Equipo" }));
+      else await teamShown(page);
     },
   },
   // The team as a table at a desk too, where the scenario opens on the tree.
