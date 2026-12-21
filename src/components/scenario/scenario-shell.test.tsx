@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderWithIntl } from "@/test/render";
 
@@ -10,6 +10,8 @@ import {
   ScenarioShell,
   ScenarioShellSkeleton,
 } from "./scenario-shell";
+
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 
 const bar = (props: Partial<ComponentProps<typeof ScenarioBar>> = {}) => (
   <ScenarioBar crumbs={[{ label: "Plan A" }]} title="Plan A" {...props} />

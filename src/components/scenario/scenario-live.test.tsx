@@ -18,6 +18,7 @@ import { ScenarioNameBar, ScenarioCard } from "./scenario-card";
 import { ScenarioDecision } from "./scenario-decision";
 import { LiveScenarioSummary, LiveScenarioTeam } from "./scenario-live";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
 stubReactFlowLayout();
@@ -157,7 +158,7 @@ describe("the live scenario regions", () => {
       expect(screen.getByRole("button", { name: "Añadir al equipo…" })).toBeVisible();
     });
 
-    it("puts «Añadir al equipo…» at the end of the bench's row, from lg", () => {
+    it("puts «Añadir al equipo…» at the end of the bench's row, in a large editor", () => {
       renderPage(hoursBasis, { bench: true });
       const add = screen.getByRole("button", { name: "Añadir al equipo…" });
       expect(add.closest("[data-bench-actions]")).not.toBeNull();

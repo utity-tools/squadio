@@ -24,9 +24,8 @@ import type { AssignmentCard } from "@/lib/team-tree/cards";
 import { treeNavigation } from "@/lib/team-tree/navigation";
 import { cn } from "@/lib/utils";
 
+import { useLargeEditor, useWideEditor } from "./editor-width";
 import { TeamNotices } from "./team-notices";
-import { useLargeScreen } from "./use-large-screen";
-import { useWideScreen } from "./use-wide-screen";
 import { ViewSwitch } from "./view-switch";
 
 export type TeamViewsProps = {
@@ -75,15 +74,15 @@ export function TeamViews({
   const [selection, setSelection] = useState<string | null>(
     () => teamEditing?.memory().selected ?? null,
   );
-  const wide = useWideScreen();
+  const wide = useWideEditor();
   const views = useRef<HTMLDivElement>(null);
-  // Where the bench keeps a place for "Add to team…", from lg.
+  // Where the bench keeps a place for "Add to team…", while it is docked.
   const benchActions = useBenchSlot();
-  // From lg the view's tools float in one column: the switch, then the canvas's zoom (E-08).
-  const large = useLargeScreen();
+  // In a large editor the view's tools float in one column: the switch, then the canvas's zoom (E-08).
+  const large = useLargeEditor();
   const [switchColumn, setSwitchColumn] = useState<HTMLElement | null>(null);
   const switchHeight = useHeight(view === "tree" && large ? switchColumn : null);
-  // Mobile is read-only: no menus below `md`. Focus requests still apply, since undo works there.
+  // Read-only while the team is not beside the card: no menus. Focus requests still apply, since undo works there.
   const editing = wide === true ? teamEditing : null;
   const request = teamEditing?.focusRequest ?? null;
   const [handled, setHandled] = useState<number | null>(null);
@@ -182,14 +181,17 @@ export function TeamViews({
   return (
     <div ref={views} className="flex h-full flex-col">
       {/*
-        One switch: in the bar below lg. From lg it floats at the top end of the view under the
+        One switch: in the bar, or in a large editor (`@4xl`) it floats at the top end of the view under the
         bar, hung from the bar's foot so the notices above never cover it, and the bar is left
         with the team's notices (E-09), if any. Over the tree it stacks, the canvas's zoom lined up below it;
         over the table it lies flat above the header. "Add to team…" moves to the end of the
-        bench's row from lg: a portal keeps the editing context, which the bench is outside of.
+        bench's row there: a portal keeps the editing context, which the bench is outside of.
       */}
       <ViewBar
-        className={cn("lg:relative lg:z-raised", notices.length === 0 && "lg:border-0 lg:p-0")}
+        className={cn(
+          "@4xl/editor:relative @4xl/editor:z-raised",
+          notices.length === 0 && "@4xl/editor:border-0 @4xl/editor:p-0",
+        )}
       >
         {/* First, so Tab goes from the notices to the switch, then into the team. */}
         <TeamNotices
@@ -202,8 +204,8 @@ export function TeamViews({
           ref={setSwitchColumn}
           // Its end and its top inset are the zoom's too, below it (`zoomBelowSwitch`).
           className={cn(
-            "lg:absolute lg:end-4 lg:top-full lg:mt-2",
-            view !== "table" && "lg:flex lg:flex-col lg:items-end",
+            "@4xl/editor:absolute @4xl/editor:end-4 @4xl/editor:top-full @4xl/editor:mt-2",
+            view !== "table" && "@4xl/editor:flex @4xl/editor:flex-col @4xl/editor:items-end",
           )}
         >
           <ViewSwitch view={view} onViewChange={changeView} stacked={view !== "table"} />
@@ -225,8 +227,8 @@ export function TeamViews({
         </div>
       )}
       {view === "table" && (
-        // Room above the header for the switch, from lg, so every column still fits across.
-        <div data-team-view="" className="flex-1 bg-background lg:pt-14">
+        // Room above the header for the floating switch, so every column still fits across.
+        <div data-team-view="" className="flex-1 bg-background @4xl/editor:pt-14">
           <TeamTable
             team={team}
             nodes={nodes}
@@ -245,8 +247,8 @@ export function TeamViews({
 }
 
 /**
- * Where the canvas's zoom stands from lg (E-08): in the line of the switch's column (`lg:end-4`,
- * `lg:mt-2`), half a rem below the switch. The zoom stays in the canvas, after the team, so Tab
+ * Where the canvas's zoom stands in a large editor (E-08): in the line of the switch's column (`end-4`,
+ * `mt-2`), half a rem below the switch. The zoom stays in the canvas, after the team, so Tab
  * goes from the switch to the team, then to the zoom.
  */
 function zoomBelowSwitch(switchHeight: number): CSSProperties {
@@ -299,10 +301,10 @@ export function TeamViewsSkeleton({
 }: Pick<TeamViewsProps, "notices" | "projectHref" | "unchoose"> = {}) {
   return (
     <div className="flex h-full flex-col">
-      {/* From lg the switch floats over the view, and nothing holds its place. */}
-      <ViewBar className={notices.length === 0 ? "lg:hidden" : undefined}>
+      {/* In a large editor the switch floats over the view, and nothing holds its place. */}
+      <ViewBar className={notices.length === 0 ? "@4xl/editor:hidden" : undefined}>
         <TeamNotices notices={notices} projectHref={projectHref} unchoose={unchoose} />
-        <div aria-hidden className="h-8 w-44 rounded-md border lg:hidden" />
+        <div aria-hidden className="h-8 w-44 rounded-md border @4xl/editor:hidden" />
       </ViewBar>
       <ViewPlaceholder />
     </div>

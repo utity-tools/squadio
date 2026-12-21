@@ -58,11 +58,11 @@ const search = () => screen.getByRole("searchbox", { name: "Buscar persona" });
 const rises = () => dock().classList.contains("hover:h-72");
 
 describe("BenchDock", () => {
-  it("is a named region the keyboard can reach and scroll, docked from lg only", () => {
+  it("is a named region the keyboard can reach and scroll, docked in a large editor only", () => {
     renderDock();
 
     expect(dock()).toHaveAttribute("tabindex", "0");
-    expect(dock()).toHaveClass("hidden", "lg:block");
+    expect(dock()).toHaveClass("hidden", "@4xl/editor:block");
     expect(search()).toBeInTheDocument();
   });
 

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
 
 import { PageBar } from "@/components/shell/page-bar";
+import { EditorWidth } from "@/components/team-views/editor-width";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ import { BenchDock } from "./bench-dock";
 type Slots = {
   /** The page's bar: a `ScenarioBar`. */
   bar: ReactNode;
-  /** People to add to the team, docked under it from `lg`. */
+  /** People to add to the team, docked under it from `@4xl`. */
   bench?: ReactNode;
   team: ReactNode;
   summary: ReactNode;
@@ -58,7 +59,7 @@ export const SCENARIO_PANEL_ID = "scenario-panel";
  * From `@3xl` (48rem, the width from which the frame holds to the window's height) it is direction
  * A, "Ledger rail" (docs/design/canvas-brief.md): the team takes the left and the card a right rail
  * of 17.5 to 20.625rem, each scrolling in its own region, so the canvas fits the window. The rail
- * can be put away, which gives its room to the team (ADR 0017). From `lg` the bench docks under the
+ * can be put away, which gives its room to the team (ADR 0017). From `@4xl` the bench docks under the
  * team, as wide as its column: only its row of filters peeks out, and it rises over the canvas when
  * asked. It follows the team in the DOM, so Tab goes from the team to the bench.
  */
@@ -66,7 +67,7 @@ export function ScenarioShell({ bar, bench, team, summary, summaryFocusable = tr
   const t = useTranslations("ScenarioPage");
 
   return (
-    <div className="@container/editor flex flex-1 flex-col md:min-h-0">
+    <EditorWidth className="@container/editor flex flex-1 flex-col md:min-h-0">
       {/*
         Over what scrolls under it, the team's own sticky parts included. In a short window, as a
         page zoomed in, it scrolls away with the rest: it would cover most of it (WCAG 2.4.11).
@@ -95,7 +96,7 @@ export function ScenarioShell({ bar, bench, team, summary, summaryFocusable = tr
           className={cn(
             "relative flex min-w-0 flex-col @3xl/editor:col-start-1 @3xl/editor:row-start-1 @3xl/editor:min-h-0",
             // The canvas keeps the room of the bench's row, which peeks out over its foot.
-            bench && "lg:pb-14",
+            bench && "@4xl/editor:pb-14",
           )}
         >
           {/* The dot grid stays lighter than any border (canvas brief, "Themes and contrast"). */}
@@ -108,7 +109,7 @@ export function ScenarioShell({ bar, bench, team, summary, summaryFocusable = tr
           {bench && <BenchDock label={t("bench")}>{bench}</BenchDock>}
         </div>
       </div>
-    </div>
+    </EditorWidth>
   );
 }
 

@@ -13,6 +13,7 @@ import { renderWithIntl } from "@/test/render";
 
 import { RevisionTeam } from "./revision-team";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
 stubReactFlowLayout();

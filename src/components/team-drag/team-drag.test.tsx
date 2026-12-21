@@ -14,6 +14,7 @@ import { stubReactFlowLayout } from "@/test/react-flow";
 import { renderWithIntl } from "@/test/render";
 import { StoreSpy } from "@/test/store-spy";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
 stubReactFlowLayout();

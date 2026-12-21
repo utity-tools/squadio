@@ -7,6 +7,7 @@ import { renderWithIntl } from "@/test/render";
 
 import ScenarioError from "./error";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>

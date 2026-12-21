@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { benchSlot, useBenchSlot } from "./bench-slot";
 
+vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
+
 /**
- * Stubs `matchMedia`: lg matches only while `large`, md always does. `resize` changes the width and
+ * Stubs `matchMedia`: the large editor only while `large`, the wide one always. `resize` changes the width and
  * tells the listeners.
  */
 function stubWidth(large: boolean) {
@@ -13,7 +15,7 @@ function stubWidth(large: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
     media: query,
     get matches() {
-      return query === "(min-width: 64rem)" ? width.large : true;
+      return query === "(min-width: 56rem)" ? width.large : true;
     },
     addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
     removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
@@ -47,21 +49,21 @@ function Page({ slots }: { slots: string[] }) {
 }
 
 describe("the bench's slot for «Añadir al equipo…»", () => {
-  it("is the place the bench registered, from lg", () => {
+  it("is the place the bench registered, while it docks", () => {
     stubWidth(true);
     render(<Page slots={["row"]} />);
 
     expect(screen.getByText("slot: row")).toBeInTheDocument();
   });
 
-  it("is nowhere below lg, where the bench is hidden", () => {
+  it("is nowhere in a smaller editor, where the bench is hidden", () => {
     stubWidth(false);
     render(<Page slots={["row"]} />);
 
     expect(screen.getByText("no slot")).toBeInTheDocument();
   });
 
-  it("follows the window across lg", () => {
+  it("follows the editor as it grows and shrinks", () => {
     const screenSize = stubWidth(true);
     render(<Page slots={["row"]} />);
 
