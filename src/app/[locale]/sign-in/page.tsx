@@ -4,7 +4,13 @@ import { Suspense } from "react";
 
 import { signUpOpen } from "@/auth/session";
 import { SignInFrame } from "@/components/account/sign-in-frame";
-import { SignInIntro, SignInNote, SignInOptions } from "@/components/account/sign-in-options";
+import {
+  SignInIntro,
+  SignInIntroLoading,
+  SignInNote,
+  SignInOptions,
+  SignInOptionsLoading,
+} from "@/components/account/sign-in-options";
 import { StandaloneCard } from "@/components/ui/standalone";
 import { assertLocale } from "@/i18n/locale";
 
@@ -37,12 +43,12 @@ export default async function SignInPage({ searchParams }: PageProps<"/[locale]/
         surface="glass"
         title={t("heading")}
         description={
-          <Suspense>
+          <Suspense fallback={<SignInIntroLoading />}>
             <SignInIntro />
           </Suspense>
         }
       >
-        <Suspense>
+        <Suspense fallback={<SignInOptionsLoading />}>
           <SignInOptions searchParams={searchParams} />
         </Suspense>
       </StandaloneCard>

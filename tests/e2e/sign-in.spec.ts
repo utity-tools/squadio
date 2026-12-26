@@ -10,7 +10,10 @@ test("with sign-up off, the sign-in page offers the demo and no provider", async
 
   await expect(page).toHaveTitle("Entrar · Squadio");
   await expect(page.getByRole("heading", { level: 1, name: "Entrar en Squadio" })).toBeVisible();
-  await expect(page.getByText(/Todavía no se puede entrar con una cuenta/)).toBeVisible();
+  // While it streams in, the outline holds the same words, unseen.
+  await expect(
+    page.getByText(/Todavía no se puede entrar con una cuenta/).filter({ visible: true }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: /Continuar con/ })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Probar la demo" }).click();
@@ -39,8 +42,38 @@ test("the sign-in page speaks English under /en", async ({ page }) => {
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1, name: "Sign in to Squadio" })).toBeVisible();
-  await expect(page.getByText(/You can't sign in with an account yet/)).toBeVisible();
+  // While it streams in, the outline holds the same words, unseen.
+  await expect(
+    page.getByText(/You can't sign in with an account yet/).filter({ visible: true }),
+  ).toBeVisible();
 });
+
+// The card is outlined while the request is read, at the size it will have, so nothing moves when
+// what it offers arrives (audit of 2026-12-11, P-03). Without JavaScript the outline stays.
+for (const path of ["/sign-in", "/en/sign-in"]) {
+  test(`${path} outlines its card at its final size`, async ({ page, browser, baseURL }) => {
+    const still = await browser.newContext({ javaScriptEnabled: false, baseURL });
+    try {
+      const outline = await still.newPage();
+      await outline.goto(path);
+      await page.goto(path);
+      await expect(page.getByRole("main").getByRole("link", { name: /demo/i })).toBeVisible();
+      await expect(outline.locator("[data-slot=sign-in-card] [data-slot=skeleton]")).toBeVisible();
+
+      for (const width of [320, 375, 768, 1280]) {
+        const [before, after] = await Promise.all(
+          [outline, page].map(async (each) => {
+            await each.setViewportSize({ width, height: 800 });
+            return each.locator("[data-slot=sign-in-card]").boundingBox();
+          }),
+        );
+        expect(before, `at ${width}`).toEqual(after);
+      }
+    } finally {
+      await still.close();
+    }
+  });
+}
 
 test("Better Auth answers under /api/auth, outside the locales", async ({ request }) => {
   const response = await request.get("/api/auth/ok");
@@ -57,7 +90,7 @@ for (const path of ["/sign-in", "/en/sign-in"]) {
     test(`${path} has no detectable accessibility violations on a ${screen}`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("main").getByRole("link", { name: /demo/i })).toBeVisible();
 
       await expectNoAxeViolations(page);
     });

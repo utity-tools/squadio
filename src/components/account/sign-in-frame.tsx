@@ -14,7 +14,10 @@ import { Link } from "@/i18n/navigation";
 type SignInFrameProps = {
   /** What the card holds: its title, what it says and what it offers. */
   children: ReactNode;
-  /** The quiet line under the card. Hidden when what it holds is empty. */
+  /**
+   * The quiet line under the card. Hidden when what it holds is empty, and while it streams, when
+   * React leaves a <template> in its place: an empty line would push the card up.
+   */
   note: ReactNode;
 };
 
@@ -62,7 +65,7 @@ export function SignInFrame({ children, note }: SignInFrameProps) {
             </div>
             <p
               data-slot="sign-in-note"
-              className="text-center text-small text-balance text-muted-foreground empty:hidden lg:absolute lg:inset-x-0 lg:top-full lg:mt-6"
+              className="text-center text-small text-balance text-muted-foreground empty:hidden has-[>template]:hidden lg:absolute lg:inset-x-0 lg:top-full lg:mt-6"
             >
               {note}
             </p>

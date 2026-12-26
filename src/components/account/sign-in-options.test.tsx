@@ -3,6 +3,7 @@ import { createTranslator } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GUIDE_SCENARIO_ID } from "@/lib/demo/demo-ids";
+import { expectNoAxeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/render";
 
 import es from "../../../messages/es.json";
@@ -36,7 +37,7 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-const { SignInNote } = await import("./sign-in-options");
+const { SignInIntroLoading, SignInNote, SignInOptionsLoading } = await import("./sign-in-options");
 
 beforeEach(() => {
   mocks.account = null;
@@ -76,5 +77,38 @@ describe("SignInNote", () => {
     await SignInNote();
 
     expect(mocks.calls).toEqual(["request", "auth variables"]);
+  });
+});
+
+// While the request is read, the card is there at its final size; tests/e2e/sign-in.spec.ts measures it.
+describe("the card's outline", () => {
+  it("says once that it is loading, and offers nothing yet", () => {
+    renderWithIntl(
+      <>
+        <SignInIntroLoading />
+        <SignInOptionsLoading />
+      </>,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando…");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("has no accessibility violations", async () => {
+    renderWithIntl(
+      <>
+        <SignInIntroLoading />
+        <SignInOptionsLoading />
+      </>,
+    );
+
+    await expectNoAxeViolations();
+  });
+
+  it("keeps its room with words that nobody reads yet", () => {
+    renderWithIntl(<SignInIntroLoading />);
+
+    expect(screen.getByText(es.SignIn.closed).closest("[aria-hidden=true]")).not.toBeNull();
   });
 });

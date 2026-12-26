@@ -1,8 +1,10 @@
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { currentAccount, signUpOpen } from "@/auth/session";
 import { SignInButtons } from "@/components/account/sign-in-buttons";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { currentLocale } from "@/i18n/locale";
 import { Link, getPathname } from "@/i18n/navigation";
 import { GUIDE_SCENARIO_ID } from "@/lib/demo/demo-ids";
@@ -78,4 +80,34 @@ export async function SignInNote() {
       </Link>
     ),
   });
+}
+
+// The card's outline while the request is read, as the fallbacks of its two parts. Whether sign-up
+// is open is only known then, so it has the size of the card with sign-up off, as production has it
+// (ADR 0012). Opening sign-up makes the card taller: outline `intro` and two buttons then.
+
+/** What the card will say, as bars: the words themselves, unseen, take the lines they will take. */
+export function SignInIntroLoading() {
+  const t = useTranslations("SignIn");
+  return (
+    <span
+      aria-hidden="true"
+      className="rounded-sm bg-muted box-decoration-clone motion-safe:animate-pulse"
+    >
+      <span className="invisible">{t("closed")}</span>
+    </span>
+  );
+}
+
+/** The button on its way, as tall as a large one. */
+export function SignInOptionsLoading() {
+  const t = useTranslations("Shell");
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {t("loading")}
+      </p>
+      <Skeleton className="h-10" />
+    </>
+  );
 }
