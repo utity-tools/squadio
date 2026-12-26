@@ -680,6 +680,23 @@ period leads to the project. They are listed in the order above, then by name. A
 restricted: which categories lack a rate is itself restricted, so without rate access there are
 none, nor a count.
 
+### Inicio at a glance
+
+Inicio opens with a few figures, each a way to the section that explains it. They count things or
+repeat one figure; none adds money or averages occupancy across projects or categories.
+
+- **To decide:** how many items the group of that name holds, below. Open.
+- **To fix, and warnings:** the pending corrections above, exceeded budget caps included.
+  Restricted.
+- **Projects under target:** those whose margin, as above, has the status under target or loss. A
+  range counts by its worst status; a pending margin and one without status do not count.
+  Restricted.
+- **Highest occupancy today:** the busiest category's, with its name; the first by name when
+  several share it. None while nobody is active. Open.
+
+Without rate access the two restricted figures do not exist, and two open ones take their place:
+the projects with a chosen scenario, out of all of them, and the active people.
+
 ### What needs the reader
 
 Inicio gathers what waits for someone in three groups:
