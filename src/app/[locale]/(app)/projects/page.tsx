@@ -7,6 +7,7 @@ import { NewProjectSheet } from "@/components/projects/new-project-sheet";
 import { ProjectsEmpty } from "@/components/projects/projects-empty";
 import { ProjectsList } from "@/components/projects/projects-list";
 import { PageBar } from "@/components/shell/page-bar";
+import { ProjectsLoading } from "@/components/shell/page-loading";
 import { PageMain } from "@/components/shell/page-main";
 import { db } from "@/db/client";
 import { loadPortfolio } from "@/db/load-portfolio";
@@ -26,10 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The organization's projects (board 05), each with the scenario and margin that speak for it. */
 export default async function ProjectsPage({ searchParams }: PageProps<"/[locale]/projects">) {
   await assertLocale();
-  const t = await getTranslations("Projects");
   return (
     <PageMain>
-      <Suspense fallback={<PageBar crumbs={[{ label: t("title") }]} title={t("title")} />}>
+      <Suspense fallback={<ProjectsLoading />}>
         <ProjectsContent searchParams={searchParams} />
       </Suspense>
     </PageMain>

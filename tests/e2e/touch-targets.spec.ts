@@ -50,6 +50,9 @@ const smallTargets = (page: Page, inside = "body") =>
     return small;
   });
 
+/** The page's own content is there, no longer its outline, which has nothing to press. */
+const contentShown = (page: Page) => expect(page.locator("[data-slot=skeleton]")).toHaveCount(0);
+
 const sideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
@@ -65,6 +68,7 @@ for (const path of [
 ]) {
   test(`gives every control of ${path} 44 px`, async ({ page }) => {
     await page.goto(path);
+    await contentShown(page);
     await expectHydrated(page.getByRole("link").first());
     if (path.includes("?view=")) await openTeam(page);
 
@@ -85,6 +89,7 @@ signedIn("gives every control an owner has 44 px", async ({ page, signInAs }) =>
     "/organization/members",
   ]) {
     await page.goto(path);
+    await contentShown(page);
     await expectHydrated(page.getByRole("button").first());
     expect(await smallTargets(page), path).toEqual([]);
     expect(await sideways(page), path).toBeLessThanOrEqual(0);

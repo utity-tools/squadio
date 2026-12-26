@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { ImportFlow } from "@/components/import/import-flow";
 import { PageBar } from "@/components/shell/page-bar";
+import { ImportLoading } from "@/components/shell/page-loading";
 import { PageMain } from "@/components/shell/page-main";
 import { buttonVariants } from "@/components/ui/button";
 import { memberEditContext, memberOf } from "@/db/access";
@@ -26,10 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // The page reads the files in the browser; only owners and members, who have rate access, import.
 export default async function ImportPage({ searchParams }: PageProps<"/[locale]/import">) {
   await assertLocale();
-  const t = await getTranslations("Import");
   return (
     <PageMain>
-      <Suspense fallback={<PageBar crumbs={[{ label: t("crumb") }]} title={t("title")} />}>
+      <Suspense fallback={<ImportLoading />}>
         <ImportContent searchParams={searchParams} />
       </Suspense>
     </PageMain>

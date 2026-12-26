@@ -186,7 +186,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto(`/home${access}`);
-      await expect(page.getByRole("heading", { level: 1, name: "Inicio" })).toBeVisible();
+      // The outline has the title too: only the content has its regions.
+      await expect(page.getByRole("region", { name: "Proyectos" })).toBeVisible();
 
       await expectNoAxeViolations(page);
     });

@@ -6,6 +6,7 @@ import { currentSession, signUpOpen } from "@/auth/session";
 import { InvitationsPanel } from "@/components/members/invitations-panel";
 import { MembersList } from "@/components/members/members-list";
 import { PageBar } from "@/components/shell/page-bar";
+import { MembersLoading } from "@/components/shell/page-loading";
 import { PageMain } from "@/components/shell/page-main";
 import { memberOf } from "@/db/access";
 import { db } from "@/db/client";
@@ -34,7 +35,7 @@ export default async function MembersPage() {
   await assertLocale();
   return (
     <PageMain centered>
-      <Suspense>
+      <Suspense fallback={<MembersLoading />}>
         <MembersContent />
       </Suspense>
     </PageMain>

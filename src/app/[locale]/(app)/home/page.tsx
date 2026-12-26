@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { NewProjectSheet } from "@/components/projects/new-project-sheet";
+import { HomeLoading } from "@/components/shell/page-loading";
 import { PageMain } from "@/components/shell/page-main";
 import { db } from "@/db/client";
 import { loadPortfolio } from "@/db/load-portfolio";
@@ -26,7 +27,7 @@ export default async function HomePage({ searchParams }: PageProps<"/[locale]/ho
   await assertLocale();
   return (
     <PageMain>
-      <Suspense>
+      <Suspense fallback={<HomeLoading />}>
         <DashboardContent searchParams={searchParams} />
       </Suspense>
     </PageMain>

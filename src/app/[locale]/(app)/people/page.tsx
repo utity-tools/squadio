@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PeopleList } from "@/components/people/people-list";
-import { PageBar } from "@/components/shell/page-bar";
+import { PeopleLoading } from "@/components/shell/page-loading";
 import { PageMain } from "@/components/shell/page-main";
 import { db } from "@/db/client";
 import { loadPeople } from "@/db/people";
@@ -24,10 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The organization's people (board 07), with how busy each one is today. */
 export default async function PeoplePage({ searchParams }: PageProps<"/[locale]/people">) {
   await assertLocale();
-  const t = await getTranslations("People");
   return (
     <PageMain>
-      <Suspense fallback={<PageBar crumbs={[{ label: t("title") }]} title={t("title")} />}>
+      <Suspense fallback={<PeopleLoading />}>
         <PeopleContent searchParams={searchParams} />
       </Suspense>
     </PageMain>
