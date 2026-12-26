@@ -99,7 +99,7 @@ const personRow = (
   />
 );
 
-/** One thing waiting for the reader: narrow, its button goes below. */
+/** One thing waiting for the reader: narrow, its button goes below, at the end. */
 const inboxRow = (
   <div className="flex gap-4 px-4 py-3 @xl:items-center">
     <Skeleton className="size-8 shrink-0 rounded-full" />
@@ -108,7 +108,7 @@ const inboxRow = (
         <Line className="w-56" />
         <Line className="w-40" />
       </div>
-      <Skeleton className="h-8 w-24 shrink-0" />
+      <Skeleton className="h-8 w-24 shrink-0 self-end @xl:self-auto pointer-coarse:h-11" />
     </div>
   </div>
 );
