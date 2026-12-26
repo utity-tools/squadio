@@ -34,6 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { HEAD_IN_TAB, HEARD_IN_TAB, TITLE_IN_TAB } from "./head-in-tab";
+import { TO_FIX_ID } from "./to-fix-id";
 
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
@@ -81,12 +82,16 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
         {decisions}
       </Group>
       {money.fixes.length > 0 && (
-        <Group name={t("fix")} count={money.fixes.length}>
+        <Group id={TO_FIX_ID} name={t("fix")} count={money.fixes.length}>
           <Corrections corrections={money.fixes} />
         </Group>
       )}
       {money.warnings.length > 0 && (
-        <Group name={t("warn")} count={money.warnings.length}>
+        <Group
+          id={money.fixes.length > 0 ? undefined : TO_FIX_ID}
+          name={t("warn")}
+          count={money.warnings.length}
+        >
           <Corrections corrections={money.warnings} />
         </Group>
       )}
@@ -94,10 +99,26 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
   );
 }
 
-function Group({ name, count, children }: { name: string; count: number; children: ReactNode }) {
+function Group({
+  id,
+  name,
+  count,
+  children,
+}: {
+  id?: string;
+  name: string;
+  count: number;
+  children: ReactNode;
+}) {
   const titleId = useId();
   return (
-    <div role="group" aria-labelledby={titleId} className="not-last:border-b">
+    <div
+      id={id}
+      role="group"
+      aria-labelledby={titleId}
+      // Its figure gives it the focus, as a card's does: inside, since the card clips what is out.
+      className="outline-ring not-last:border-b last:rounded-b-xl focus:outline-2 focus:-outline-offset-2"
+    >
       <h3 id={titleId} className="border-b bg-subtle px-4 py-2 text-small font-semibold">
         {name} <LineCount>{count}</LineCount>
       </h3>

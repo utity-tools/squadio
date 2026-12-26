@@ -54,6 +54,7 @@ export function HomeSections({
   const list = useRef<HTMLDivElement>(null);
   const focused = useRef<HTMLElement>(null);
   const returning = useRef<HTMLElement>(null);
+  const opening = useRef<HTMLElement>(null);
   const tabbed = useAtLeast(root, WIDE_REM) === false;
   const [asked, setAsked] = useListQuery(read, write);
   const params = useSearchParams();
@@ -76,13 +77,32 @@ export function HomeSections({
     list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[at]?.focus();
   }
 
-  function focusCard(section: HomeSection) {
+  /** The card of a section, or a part of it, ready to take the focus. */
+  function place(section: HomeSection, id?: string) {
     const card = root.current?.querySelector(`[data-section="${section}"]`)?.firstElementChild;
-    if (!(card instanceof HTMLElement)) return;
+    const target = id ? card?.querySelector(`#${id}`) : card;
+    if (!(target instanceof HTMLElement)) return null;
     // It takes the focus from its figure or its tab alone, never from Tab or a click.
-    card.tabIndex = -1;
-    card.addEventListener("blur", () => card.removeAttribute("tabindex"), { once: true });
-    card.focus();
+    target.tabIndex = -1;
+    target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    return target;
+  }
+
+  /** Gives a part the focus with its start in view: it may be taller than the screen. */
+  function showPart(part: HTMLElement) {
+    part.focus({ preventScroll: true });
+    part.scrollIntoView({ block: "start" });
+  }
+
+  /** Narrow, the section's tab, or the part of it asked for; wide, all in view, its card. */
+  function open(section: HomeSection, id?: string) {
+    const part = id ? place(section, id) : null;
+    if (!tabbed) return part ? showPart(part) : place(section)?.focus();
+    // A part takes the focus once its tab is open and it is drawn.
+    if (part && section !== shown) opening.current = part;
+    choose(section);
+    if (!part) focusTab(section);
+    else if (section === shown) showPart(part);
   }
 
   // What had the focus may not be drawn at the new width: a tab gives it to its card, and a card
@@ -92,7 +112,7 @@ export function HomeSections({
     const now = document.activeElement;
     if (!last?.isConnected || (now !== document.body && now !== last)) return;
     if (!tabbed) {
-      if (list.current?.contains(last)) focusCard(shown);
+      if (list.current?.contains(last)) place(shown)?.focus();
       return;
     }
     const within = last.closest<HTMLElement>("[data-section]")?.dataset.section;
@@ -105,6 +125,9 @@ export function HomeSections({
 
   // Once its section is drawn again.
   useLayoutEffect(() => {
+    const part = opening.current;
+    opening.current = null;
+    if (part) showPart(part);
     const last = returning.current;
     if (!last) return;
     returning.current = null;
@@ -127,12 +150,7 @@ export function HomeSections({
       <HomeGlance
         figures={figures}
         hrefOf={(section) => write(new URLSearchParams(params), section)}
-        // Narrow, the section's tab; wide, where every one is in view, its card.
-        onOpen={(section) => {
-          if (!tabbed) return focusCard(section);
-          choose(section);
-          focusTab(section);
-        }}
+        onOpen={open}
       />
       <div className="flex flex-col gap-4 @3xl/home:gap-0">
         <div ref={list} className="@3xl/home:hidden">
