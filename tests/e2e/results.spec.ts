@@ -55,11 +55,10 @@ test("an account whose delete was denied is told so, and stays on its page", asy
 }) => {
   await signInAs("viewer");
   await page.goto("/organization");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await deny(page);
+  // The button, not the heading: the page's outline has the heading too.
   const open = page.getByRole("button", { name: "Borrar tu cuenta…" });
-  if (!(await open.isVisible())) await page.locator("summary").last().click();
   await expectHydrated(open);
+  await deny(page);
   await open.click();
   await button(page, "Borrar mi cuenta").click();
 

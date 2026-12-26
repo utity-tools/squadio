@@ -1412,6 +1412,7 @@
     "back": "Conexión recuperada"
   },
   "Shell": {
+    "loading": "Cargando…",
     "sections": "Secciones",
     "home": "Inicio",
     "projects": "Proyectos",

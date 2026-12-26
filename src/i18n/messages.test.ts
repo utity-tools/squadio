@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import siteEn from "../../messages/design-system/en.json";
 import siteEs from "../../messages/design-system/es.json";
+import lastEn from "../../messages/last-resort/en.json";
+import lastEs from "../../messages/last-resort/es.json";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import { routing } from "./routing";
@@ -27,6 +29,7 @@ describe("messages", () => {
   it.each([
     ["the app", en, es],
     ["the design system's site", siteEn, siteEs],
+    ["the last resort", lastEn, lastEs],
   ])("translates the same keys in Spanish and English in %s", (_, english, spanish) => {
     expect(keys(english).sort()).toEqual(keys(spanish).sort());
   });

@@ -11,6 +11,7 @@ import { OwnOrganizations } from "@/components/organization/own-organizations";
 import { StartOrganization } from "@/components/organization/start-organization";
 import { chooseOrganization } from "@/components/shell/actions";
 import { PageBar } from "@/components/shell/page-bar";
+import { OrganizationLoading } from "@/components/shell/page-loading";
 import { PageMain } from "@/components/shell/page-main";
 import { type Member, memberOf, visitorOrganization } from "@/db/access";
 import { db } from "@/db/client";
@@ -35,7 +36,7 @@ export default async function OrganizationPage() {
   await assertLocale();
   return (
     <PageMain centered>
-      <Suspense>
+      <Suspense fallback={<OrganizationLoading />}>
         <OrganizationContent />
       </Suspense>
     </PageMain>
