@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Standalone } from "@/components/ui/standalone";
 import { StatePanel } from "@/components/ui/state-panel";
 import { Link } from "@/i18n/navigation";
+import { digestOf } from "@/lib/errors/digest";
 
 type PageErrorProps = {
   error: unknown;
@@ -61,12 +62,6 @@ export function PageError({ error, retry, of = "page", exit, standalone }: PageE
       <div className="w-full max-w-4xl">{panel}</div>
     </main>
   );
-}
-
-/** Errors from Server Components carry a digest that matches the server's logs; others, none. */
-function digestOf(error: unknown): string | null {
-  if (!(error instanceof Error) || !("digest" in error)) return null;
-  return typeof error.digest === "string" && error.digest !== "" ? error.digest : null;
 }
 
 function Reference({ value }: { value: string }) {
