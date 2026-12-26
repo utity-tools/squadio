@@ -25,6 +25,7 @@ import {
 import {
   type Portfolio,
   type PortfolioProject,
+  type ProjectMargin,
   categoryNames,
   isRange,
   projectMargin,
@@ -109,14 +110,14 @@ function Decisions({ groups, portfolio }: { groups: InboxGroups; portfolio: Port
           <UndecidedItem
             key={project.id}
             project={project}
-            stake={portfolio.rateAccess && <ProjectStake project={project} nameOf={nameOf} />}
+            margin={portfolio.rateAccess ? projectMargin(project, nameOf) : null}
           />
         )),
         ...groups.alternatives.map((waiting) => (
           <AlternativeItem
             key={waiting.scenario.id}
             waiting={waiting}
-            stake={portfolio.rateAccess && <AlternativeStake waiting={waiting} nameOf={nameOf} />}
+            stake={portfolio.rateAccess ? alternativeStake(waiting, nameOf) : null}
           />
         )),
       ]}
@@ -156,13 +157,15 @@ const DOTS = {
 
 /**
  * One thing waiting (D-08): an icon, what and where, what is at stake with rate access, and the
- * verb that says what is expected, leading to where it is settled.
+ * verb that says what is expected, leading to where it is settled. Narrow, its state goes over its
+ * title; from `@xl`, under what is at stake, at the row's end.
  */
 function Item({
   icon: Icon,
   tone = "plain",
   title,
   detail,
+  state,
   stake,
   href,
   children,
@@ -171,30 +174,53 @@ function Item({
   tone?: keyof typeof DOTS;
   title: string;
   detail: string;
+  /** Its margin's status, or that it is pending: a chip. */
+  state?: ReactNode;
   stake?: ReactNode;
   href: string;
   children: ReactNode;
 }) {
   return (
-    <li className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 @xl:grid-cols-[2rem_minmax(0,1fr)_auto_7rem]">
+    <li className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 @xl:grid-cols-[2rem_minmax(0,1fr)_auto_7rem] @xl:gap-y-1">
       <span
         aria-hidden
-        className={cn("grid size-8 shrink-0 place-items-center rounded-full", DOTS[tone])}
+        className={cn(
+          "grid size-8 shrink-0 place-items-center rounded-full @xl:row-span-2",
+          state && "row-span-2",
+          DOTS[tone],
+        )}
       >
         <Icon className="size-4" />
       </span>
-      <div className="flex min-w-0 flex-col">
+      {state && (
+        <div
+          className={cn(
+            "col-start-2 flex @xl:col-start-3 @xl:justify-self-end",
+            stake ? "@xl:row-start-2 @xl:self-start" : "@xl:row-span-2 @xl:row-start-1",
+          )}
+        >
+          {state}
+        </div>
+      )}
+      <div className="col-start-2 flex min-w-0 flex-col @xl:row-span-2 @xl:row-start-1">
         <span className="text-body font-semibold wrap-anywhere">{title}</span>
         <span className="text-small wrap-anywhere text-muted-foreground">{detail}</span>
       </div>
-      <div className="col-start-2 text-small tabular-nums @xl:col-start-auto @xl:text-end">
-        {stake}
-      </div>
+      {stake && (
+        <div
+          className={cn(
+            "col-start-2 text-small tabular-nums @xl:col-start-3 @xl:row-start-1 @xl:text-end",
+            state ? "@xl:self-end" : "@xl:row-span-2",
+          )}
+        >
+          {stake}
+        </div>
+      )}
       <Button
         asChild
         variant="outline"
         size="sm"
-        className="col-start-2 justify-self-start @xl:col-start-auto @xl:justify-self-end"
+        className="col-start-2 justify-self-start @xl:col-start-4 @xl:row-span-2 @xl:row-start-1 @xl:justify-self-end"
       >
         <Link href={href}>{children}</Link>
       </Button>
@@ -202,61 +228,43 @@ function Item({
   );
 }
 
-/** A project's margin, the range of its scenarios', or what it misses. Restricted. */
-function ProjectStake({
-  project,
-  nameOf,
-}: {
-  project: PortfolioProject;
-  nameOf: (id: string) => string;
-}) {
-  const margin = projectMargin(project, nameOf);
-  if (!margin) return null;
-  return (
-    <div className="flex flex-col gap-1 @xl:items-end">
-      <p className="font-semibold whitespace-nowrap">
-        <MarginFigure margin={margin} />
-      </p>
-      {/* A range has no single margin to read a status from: its chip says the worst. */}
-      {isRange(margin) && margin.status && <MarginState margin={margin} />}
-    </div>
-  );
+/** A margin's two places in an item: its figure, and its state as a chip. Restricted. */
+function placesOf(margin: ProjectMargin | null): { state?: ReactNode; figure?: ReactNode } {
+  if (!margin) return {};
+  const shown = <MarginFigure margin={margin} />;
+  const figure = <p className="font-semibold whitespace-nowrap">{shown}</p>;
+  // A range has no single margin to read a status from: its chip says the worst.
+  if (isRange(margin)) return { figure, state: margin.status && <MarginState margin={margin} /> };
+  // A pending margin has no figure: «Pendiente» is its state.
+  return typeof margin.netMarginCents === "number" ? { figure } : { state: shown };
 }
 
-/** An alternative's margin, and how much more or less it is than the chosen one's. Restricted. */
-function AlternativeStake({
-  waiting,
-  nameOf,
-}: {
-  waiting: WaitingAlternative;
-  nameOf: (id: string) => string;
-}) {
+/** How much more or less an alternative's margin is than the chosen one's. Restricted. */
+function Difference({ cents }: { cents: number }) {
   const t = useTranslations("Dashboard.inbox");
   const { change } = useSummaryFormat();
-  const stake = alternativeStake(waiting, nameOf);
-  if (!stake) return null;
-  const { margin, differenceCents } = stake;
   return (
-    <>
-      <p className="font-semibold whitespace-nowrap">
-        <MarginFigure margin={margin} />
-      </p>
-      {differenceCents !== null && differenceCents !== 0 && (
-        <p
-          className={cn(
-            "whitespace-nowrap",
-            differenceCents > 0 ? "text-status-ok-text" : "text-status-bad-text",
-          )}
-        >
-          {t("difference", { amount: change(differenceCents) })}
-        </p>
+    <p
+      className={cn(
+        "whitespace-nowrap",
+        cents > 0 ? "text-status-ok-text" : "text-status-bad-text",
       )}
-    </>
+    >
+      {t("difference", { amount: change(cents) })}
+    </p>
   );
 }
 
-function UndecidedItem({ project, stake }: { project: PortfolioProject; stake: ReactNode }) {
+function UndecidedItem({
+  project,
+  margin,
+}: {
+  project: PortfolioProject;
+  /** Null without rate access, or without scenarios. */
+  margin: ProjectMargin | null;
+}) {
   const t = useTranslations("Dashboard.inbox");
+  const { state, figure } = placesOf(margin);
   const shown = shownScenario(project);
   // Two or more wait to be compared; one, or none, waits on the project's page.
   const compare = project.scenarios.length > 1;
@@ -269,7 +277,8 @@ function UndecidedItem({ project, stake }: { project: PortfolioProject; stake: R
         count: project.scenarios.length,
         only: shown.state === "only" ? shown.scenario.name : "",
       })}
-      stake={stake}
+      state={state}
+      stake={figure}
       href={`/projects/${project.id}`}
     >
       {t.rich(compare ? "compareProject" : "openProject", { project: project.name, hidden })}
@@ -277,8 +286,16 @@ function UndecidedItem({ project, stake }: { project: PortfolioProject; stake: R
   );
 }
 
-function AlternativeItem({ waiting, stake }: { waiting: WaitingAlternative; stake: ReactNode }) {
+function AlternativeItem({
+  waiting,
+  stake,
+}: {
+  waiting: WaitingAlternative;
+  /** Null without rate access. */
+  stake: ReturnType<typeof alternativeStake>;
+}) {
   const t = useTranslations("Dashboard.inbox");
+  const { state, figure } = placesOf(stake && stake.margin);
   const { project, scenario, chosen } = waiting;
   return (
     <Item
@@ -286,7 +303,15 @@ function AlternativeItem({ waiting, stake }: { waiting: WaitingAlternative; stak
       tone="alternative"
       title={t("alternativeTitle", { scenario: scenario.name })}
       detail={t("alternativeDetail", { project: project.name, chosen: chosen.name })}
-      stake={stake}
+      state={state}
+      stake={
+        figure && (
+          <>
+            {figure}
+            {!!stake?.differenceCents && <Difference cents={stake.differenceCents} />}
+          </>
+        )
+      }
       href={`/scenarios/${scenario.id}`}
     >
       {t.rich("reviewScenario", { scenario: scenario.name, project: project.name, hidden })}

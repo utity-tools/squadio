@@ -153,6 +153,22 @@ test("lists the corrections once each, and the warnings apart", async ({ page })
   await expect(page).toHaveURL(`/scenarios/${demoId(203)}`);
 });
 
+test(
+  "on a phone an item's state is over its title, as wide as its words",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto("/home");
+
+    const item = inbox(page).getByRole("listitem").first();
+    const chip = item.locator("[data-tone]", { hasText: "En objetivo" });
+    const title = item.getByText("Customer portal: sin escenario elegido");
+    await expect(title).toBeVisible();
+    const [state, name] = [(await chip.boundingBox())!, (await title.boundingBox())!];
+    expect(state.y + state.height).toBeLessThanOrEqual(name.y);
+    expect(state.width).toBeLessThan(name.width);
+  },
+);
+
 test("shows today's occupancy of each category with active people", async ({ page }) => {
   await page.goto("/home");
 
