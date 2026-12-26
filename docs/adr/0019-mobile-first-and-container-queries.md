@@ -123,3 +123,7 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
     and go to their card when wide.
   - **Its title stays in sight.** The approved mockup left «Inicio» to screen readers because the
     app's bar said it; the bar titles no page since, so the page's own bar does, as everywhere.
+
+- **2026-12-27 (Inicio 2):** «Te necesita» had tabs inside its tab. Its groups are stacked at every
+  width, one component drawn once (ADR 0017, same date). Narrow, the card's name is not seen but
+  still heard, so the groups' headings do not skip a level.
