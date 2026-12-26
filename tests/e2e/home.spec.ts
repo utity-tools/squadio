@@ -225,7 +225,10 @@ test("«Entrar» leads to the sign-in page, which says sign-up is closed", async
   await page.getByRole("banner").getByRole("link", { name: "Entrar" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Entrar en Squadio" })).toBeVisible();
-  await expect(page.getByText(/Todavía no se puede entrar con una cuenta/)).toBeVisible();
+  // While it streams in, the outline holds the same words, unseen.
+  await expect(
+    page.getByText(/Todavía no se puede entrar con una cuenta/).filter({ visible: true }),
+  ).toBeVisible();
 });
 
 // The landing is dark only (ADR 0018): checked in the dark, on a desktop and a phone, in both
