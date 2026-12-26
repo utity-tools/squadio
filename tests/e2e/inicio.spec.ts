@@ -148,7 +148,7 @@ test("lists the corrections once each, and the warnings apart", async ({ page })
 });
 
 test(
-  "on a phone an item's state is over its title, as wide as its words",
+  "on a phone an item's state is over its title, and what is at stake shares a line with its verb",
   { tag: "@phone-only" },
   async ({ page }) => {
     await page.goto("/home");
@@ -160,6 +160,12 @@ test(
     const [state, name] = [(await chip.boundingBox())!, (await title.boundingBox())!];
     expect(state.y + state.height).toBeLessThanOrEqual(name.y);
     expect(state.width).toBeLessThan(name.width);
+
+    const stake = (await item.getByText(/€ – .*€/).boundingBox())!;
+    const verb = (await item.getByRole("link").boundingBox())!;
+    expect(stake.y).toBeGreaterThan(verb.y);
+    expect(stake.y + stake.height).toBeLessThan(verb.y + verb.height);
+    expect(stake.x + stake.width).toBeLessThan(verb.x);
   },
 );
 

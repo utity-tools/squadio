@@ -233,24 +233,27 @@ function Item({
         <span className="text-body font-semibold wrap-anywhere">{title}</span>
         <span className="text-small wrap-anywhere text-muted-foreground">{detail}</span>
       </div>
-      {stake && (
-        <div
-          className={cn(
-            "col-start-2 text-small tabular-nums @xl:col-start-3 @xl:row-start-1 @xl:text-end",
-            state ? "@xl:self-end" : "@xl:row-span-2",
-          )}
+      {/* Narrow, what is at stake and the verb share a line, or two where they do not fit. */}
+      <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-2 @xl:contents">
+        {stake && (
+          <div
+            className={cn(
+              "text-small tabular-nums @xl:col-start-3 @xl:row-start-1 @xl:text-end",
+              state ? "@xl:self-end" : "@xl:row-span-2",
+            )}
+          >
+            {stake}
+          </div>
+        )}
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="ms-auto @xl:col-start-4 @xl:row-span-2 @xl:row-start-1 @xl:justify-self-end"
         >
-          {stake}
-        </div>
-      )}
-      <Button
-        asChild
-        variant="outline"
-        size="sm"
-        className="col-start-2 justify-self-start @xl:col-start-4 @xl:row-span-2 @xl:row-start-1 @xl:justify-self-end"
-      >
-        <Link href={href}>{children}</Link>
-      </Button>
+          <Link href={href}>{children}</Link>
+        </Button>
+      </div>
     </li>
   );
 }
