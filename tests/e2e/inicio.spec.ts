@@ -163,6 +163,24 @@ test(
   },
 );
 
+test(
+  "the figure to fix goes to its group, from another tab too",
+  { tag: "@phone" },
+  async ({ page }) => {
+    // Lower than the group is tall: what matters is that its start is in view.
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 420 });
+    await page.goto("/home?tab=projects");
+    const figure = page.getByRole("link", { name: "4 Por corregir y avisos" });
+    await expectHydrated(figure);
+    await figure.click();
+
+    await expect(group(page, "Por corregir 3")).toBeFocused();
+    const heading = group(page, "Por corregir 3").getByRole("heading");
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    expect((await heading.boundingBox())!.y).toBeLessThan(140);
+  },
+);
+
 test("shows today's occupancy of each category with active people", async ({ page }) => {
   await page.goto("/home");
 

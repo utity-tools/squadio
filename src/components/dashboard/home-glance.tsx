@@ -7,13 +7,14 @@ import type { HomeFigures } from "@/lib/portfolio/home";
 import { cn } from "@/lib/utils";
 
 import type { HomeSection } from "./home-sections";
+import { TO_FIX_ID } from "./to-fix-id";
 
 type HomeGlanceProps = {
   figures: HomeFigures;
   /** Where a section is without a script: the page with its tab open. */
   hrefOf: (section: HomeSection) => string;
-  /** Opens a section in the page, or shows where it is. */
-  onOpen: (section: HomeSection) => void;
+  /** Opens a section in the page, or shows where it is; with an id, that part of it. */
+  onOpen: (section: HomeSection, id?: string) => void;
 };
 
 /**
@@ -24,13 +25,13 @@ export function HomeGlance({ figures, hrefOf, onOpen }: HomeGlanceProps) {
   const t = useTranslations("Dashboard.glance");
   const format = useFormatter();
   const { deciding, money, projects, withChosen, activePeople, busiest } = figures;
-  const to = (section: HomeSection) => ({
-    href: hrefOf(section),
+  const to = (section: HomeSection, id?: string) => ({
+    href: id ? `${hrefOf(section)}#${id}` : hrefOf(section),
     onClick: (event: MouseEvent) => {
       // A new tab or window is the browser's to open.
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      onOpen(section);
+      onOpen(section, id);
     },
   });
 
@@ -44,7 +45,8 @@ export function HomeGlance({ figures, hrefOf, onOpen }: HomeGlanceProps) {
       {money ? (
         <>
           <Figure
-            {...to("inbox")}
+            // With nothing to fix there is no such group.
+            {...to("inbox", money.fixing > 0 ? TO_FIX_ID : undefined)}
             value={format.number(money.fixing)}
             label={t("fixing")}
             warn={money.fixing > 0}

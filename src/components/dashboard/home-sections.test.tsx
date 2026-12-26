@@ -1,5 +1,6 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoAxeViolations } from "@/test/axe";
@@ -29,8 +30,9 @@ const figures: HomeFigures = {
   busiest: senior,
 };
 
-const card = (name: string) => (
+const card = (name: string, part?: ReactNode) => (
   <section aria-label={name}>
+    {part}
     <a href="#item">{`Algo de ${name}`}</a>
   </section>
 );
@@ -42,7 +44,7 @@ function open({ wide, url = "/home", occupancy = true, money = figures.money }: 
     <HomeSections
       figures={{ ...figures, money }}
       inboxName="Te necesita"
-      inbox={card("Bandeja")}
+      inbox={card("Bandeja", <div id="to-fix">Por corregir</div>)}
       projects={card("Lista")}
       occupancy={occupancy ? card("Carga") : null}
     />,
@@ -54,7 +56,11 @@ type Options = { wide: boolean; url?: string; occupancy?: boolean; money?: HomeF
 const panel = (name: string) => screen.getByRole("region", { name }).parentElement;
 const selected = () => screen.getByRole("tab", { selected: true });
 
-beforeEach(() => window.history.replaceState(null, "", "/home"));
+beforeEach(() => {
+  window.history.replaceState(null, "", "/home");
+  // jsdom does not lay out, so it has no scrolling of its own.
+  Element.prototype.scrollIntoView = vi.fn();
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe("HomeSections", () => {
@@ -190,6 +196,38 @@ describe("HomeSections", () => {
     expect(window.location.search).toBe("");
     await userEvent.tab();
     expect(list).not.toHaveAttribute("tabindex");
+  });
+
+  it.each([
+    { from: "its own tab", url: "/home" },
+    { from: "another tab", url: "/home?tab=projects" },
+  ])("narrow, the figure to fix goes to its group from $from", async ({ url }) => {
+    open({ wide: false, url });
+    const link = screen.getByRole("link", { name: "3 Por corregir y avisos" });
+    expect(link).toHaveAttribute("href", "?tab=inbox#to-fix");
+
+    await userEvent.click(link);
+
+    expect(selected()).toHaveTextContent("Te necesita");
+    expect(screen.getByText("Por corregir")).toHaveFocus();
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+  });
+
+  it("wide, the figure to fix goes to its group, not to the whole card", async () => {
+    open({ wide: true });
+
+    await userEvent.click(screen.getByRole("link", { name: "3 Por corregir y avisos" }));
+
+    expect(screen.getByText("Por corregir")).toHaveFocus();
+  });
+
+  it("with nothing to fix, its figure goes to the section", async () => {
+    open({ wide: false, url: "/home?tab=projects", money: { fixing: 0, underTarget: 0 } });
+
+    await userEvent.click(screen.getByRole("link", { name: "0 Por corregir y avisos" }));
+
+    expect(selected()).toHaveTextContent("Te necesita");
+    expect(selected()).toHaveFocus();
   });
 
   it("leaves a click with a modifier to the browser", async () => {

@@ -386,6 +386,21 @@ describe("Dashboard", () => {
     expect(within(inbox()).queryByRole("tab")).toBeNull();
   });
 
+  it("marks where the figure to fix leads: the corrections, or the warnings without any", () => {
+    const fix = () => document.getElementById("to-fix");
+    const { unmount } = renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
+    expect(fix()).toHaveAccessibleName("Por corregir 3");
+    unmount();
+
+    const capped = [
+      project("retainer", "Support retainer", [
+        scenario("over", "Over budget", { money: overCap }),
+      ]),
+    ];
+    renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: capped }} {...props} />);
+    expect(fix()).toHaveAccessibleName("Avisos 1");
+  });
+
   it("leaves an empty group out, but says that nothing is left to decide", () => {
     const settled = [
       project("mobile", "Mobile app", [scenario("delivery", "Delivery plan", { chosen: true })]),
