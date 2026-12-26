@@ -12,6 +12,8 @@ import { type Portfolio, categoryNames, projectMargin } from "@/lib/portfolio/po
 import { cn } from "@/lib/utils";
 
 import { FirstSteps, type NewProjectButtons } from "./first-steps";
+import { HEAD_IN_TAB, TITLE_IN_TAB } from "./head-in-tab";
+import { HomeSections } from "./home-sections";
 import { Inbox } from "./inbox";
 
 // Inicio (ADR 0017; docs/domain.md, "The organization at a glance"): what needs the reader, the
@@ -42,6 +44,7 @@ export function Dashboard({
   newProject,
 }: DashboardProps) {
   const t = useTranslations("Dashboard");
+  const inbox = useTranslations("Dashboard.inbox");
   const format = useFormatter();
 
   if (portfolio.projects.length === 0) {
@@ -91,13 +94,15 @@ export function Dashboard({
         )}
       </div>
       {newProject && <FirstSteps portfolio={portfolio} newProject={newProject} />}
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[2_1_min(35rem,100%)] flex-col gap-6">
-          <Inbox portfolio={portfolio} canDecide={canDecide} />
-          <ProjectsPanel portfolio={portfolio} />
-        </div>
-        {portfolio.occupancy.length > 0 && <OccupancyPanel occupancy={portfolio.occupancy} />}
-      </div>
+      <HomeSections
+        inboxName={inbox(!portfolio.rateAccess ? "decide" : canDecide ? "title" : "tabReadOnly")}
+        projectCount={figures.projects}
+        inbox={<Inbox portfolio={portfolio} canDecide={canDecide} />}
+        projects={<ProjectsPanel portfolio={portfolio} />}
+        occupancy={
+          portfolio.occupancy.length > 0 ? <OccupancyPanel occupancy={portfolio.occupancy} /> : null
+        }
+      />
     </>
   );
 }
@@ -110,8 +115,9 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
   return (
     <CardPanel
       title={t("projects")}
+      titleClassName={TITLE_IN_TAB}
       action={
-        <Button asChild size="sm" variant="ghost">
+        <Button asChild size="sm" variant="ghost" className="ms-auto">
           <Link href="/projects">{t("seeAll")}</Link>
         </Button>
       }
@@ -140,7 +146,7 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
   const format = useFormatter();
 
   return (
-    <CardPanel title={t("title")} className="flex-[1_1_18.75rem]">
+    <CardPanel title={t("title")} headClassName={HEAD_IN_TAB}>
       <ul className="divide-y">
         {occupancy.map(({ category, percent }) => {
           const over = percent > 100;

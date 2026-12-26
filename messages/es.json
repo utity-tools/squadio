@@ -177,6 +177,7 @@
     "inbox": {
       "title": "Te necesita",
       "titleReadOnly": "Pendiente de la organización",
+      "tabReadOnly": "Pendiente",
       "decide": "Por decidir",
       "fix": "Por corregir",
       "warn": "Avisos",
@@ -212,6 +213,7 @@
     },
     "occupancy": {
       "title": "Ocupación hoy por categoría",
+      "tab": "Ocupación",
       "note": "Ocupación de hoy según los escenarios elegidos en Squadio. No es la disponibilidad durante los proyectos."
     },
     "empty": {

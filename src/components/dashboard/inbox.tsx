@@ -32,6 +32,8 @@ import {
 } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
 
+import { HEAD_IN_TAB } from "./head-in-tab";
+
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
 type InboxProps = {
@@ -55,6 +57,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
   if (!money) {
     return (
       <CardPanel
+        headClassName={HEAD_IN_TAB}
         title={
           <>
             {t("decide")} <LineCount>{deciding}</LineCount>
@@ -81,7 +84,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
   ] as const;
 
   return (
-    <CardPanel title={canDecide ? t("title") : t("titleReadOnly")}>
+    <CardPanel headClassName={HEAD_IN_TAB} title={canDecide ? t("title") : t("titleReadOnly")}>
       <LineTabs
         label={canDecide ? t("title") : t("titleReadOnly")}
         defaultValue={tabs.find(({ count }) => count > 0)?.value ?? "decide"}
