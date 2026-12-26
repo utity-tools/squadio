@@ -177,6 +177,7 @@
     "inbox": {
       "title": "Needs you",
       "titleReadOnly": "Waiting on the organization",
+      "tabReadOnly": "Waiting",
       "decide": "To decide",
       "fix": "To fix",
       "warn": "Warnings",
@@ -212,6 +213,7 @@
     },
     "occupancy": {
       "title": "Occupancy today by category",
+      "tab": "Occupancy",
       "note": "Today's occupancy from the scenarios chosen in Squadio. Not availability during the projects."
     },
     "empty": {

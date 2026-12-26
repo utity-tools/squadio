@@ -17,6 +17,9 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
+vi.mock("next/navigation", () => import("@/test/navigation"));
+vi.mock("@/components/ui/use-at-least", () => ({ useAtLeast: () => true }));
+
 // Inicio (boards 01 and 14; board 04's «Qué verás aquí» for an empty organization), over the
 // decisions of 2026-11-05. Synthetic names and figures.
 
@@ -134,7 +137,10 @@ const withAlternative: Portfolio = {
 const props = { organization: "Consultora Demo", today: "2026-11-05", canDecide: true };
 const plain = (element: Element) => element.textContent?.replace(/[  ]/g, " ") ?? "";
 const inbox = () => screen.getByRole("region", { name: "Te necesita" });
-const tabs = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
+const tabs = () =>
+  within(inbox())
+    .getAllByRole("tab")
+    .map((tab) => tab.textContent);
 async function itemsOf(tab: string) {
   await userEvent.click(screen.getByRole("tab", { name: tab }));
   return within(inbox()).getAllByRole("listitem");
