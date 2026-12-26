@@ -710,3 +710,19 @@ sideways on a phone (E-07).
 - **Same keys at every width:** the same treegrid and DOM in both layouts; the chevron and the
   «…» take 2.75 rem on a coarse pointer.
 - **The design system draws the real table** on a synthetic team.
+
+### 2026-12-26: Inicio opens with figures
+
+This ADR took four KPI cards off Inicio because they said little. The owner approved four figures in
+their place, for a phone first and then at every width ([ADR 0019](0019-mobile-first-and-container-queries.md)).
+
+- **Each says what waits or what is wrong, and leads there:** what to decide, what to fix with the
+  warnings, the projects under target and the highest occupancy today (docs/domain.md, "Inicio at a
+  glance"). None adds margins or averages occupancy.
+- **Amber only where something is wrong:** something to fix, or a project under target. Occupancy is
+  in blues, as in its card.
+- **Without rate access** the two about money give way to the chosen projects and the active people.
+- **The counts leave the line under the title,** and «Ver proyectos» goes: the menu and «Ver todos»
+  lead there.
+- **An item's state leads on a phone:** the margin's status, or «Pendiente», is a chip as wide as its
+  words over the item's title. With room it stays at the row's end, under what is at stake.

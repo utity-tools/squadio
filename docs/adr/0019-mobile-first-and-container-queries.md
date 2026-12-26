@@ -113,3 +113,13 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
     from 56 rem of it (`@4xl/editor`), so an unfolded sidebar takes room from them as a narrower
     window does.
   - **Several notices fold into one line** at every width (ADR 0017, same date).
+
+- **2026-12-26 (Inicio 1):** on a phone Inicio was one long list, with today's occupancy at its end.
+  - **Its sections are tabs** while the page is narrow: «Te necesita», «Proyectos» and «Ocupación»,
+    the open one in the URL. From `@3xl` of its own width they are cards, all in view, without
+    tabs. Each is drawn once, as the scenario's team is, and a card whose tab names it leaves its
+    head out.
+  - **It opens with figures** at every width (ADR 0017, same date), which open their tab when narrow
+    and go to their card when wide.
+  - **Its title stays in sight.** The approved mockup left «Inicio» to screen readers because the
+    app's bar said it; the bar titles no page since, so the page's own bar does, as everywhere.
