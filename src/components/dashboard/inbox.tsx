@@ -6,12 +6,12 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 import { MarginFigure, MarginState } from "@/components/projects/margin";
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Button } from "@/components/ui/button";
-import { LineCount, LineTabs } from "@/components/ui/line-tabs";
+import { LineCount } from "@/components/ui/line-tabs";
 import { CardPanel } from "@/components/ui/panel";
 import { StatePanel } from "@/components/ui/state-panel";
 import { Link } from "@/i18n/navigation";
@@ -33,7 +33,7 @@ import {
 } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
 
-import { HEAD_IN_TAB } from "./head-in-tab";
+import { HEAD_IN_TAB, HEARD_IN_TAB, TITLE_IN_TAB } from "./head-in-tab";
 
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
@@ -44,9 +44,10 @@ type InboxProps = {
 };
 
 /**
- * «Te necesita» (ADR 0017; docs/domain.md, "What needs the reader"): what is waiting, in tabs,
- * each item with the one link that leads to settling it. Without rate access there is one group
- * and no tabs, since corrections and warnings are about money (ADR 0005).
+ * «Te necesita» (ADR 0017; docs/domain.md, "What needs the reader"): what is waiting, in groups one
+ * under the other, each item with the one link that leads to settling it. A group with nothing is
+ * left out, except what is left to decide, which says so. Without rate access that is the only
+ * group, so the card takes its name: corrections and warnings are about money (ADR 0005).
  */
 export function Inbox({ portfolio, canDecide }: InboxProps) {
   const t = useTranslations("Dashboard.inbox");
@@ -70,30 +71,38 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
     );
   }
 
-  const tabs = [
-    { value: "decide", count: deciding, content: decisions },
-    {
-      value: "fix",
-      count: money.fixes.length,
-      content: <Corrections corrections={money.fixes} empty={t("noFix")} />,
-    },
-    {
-      value: "warn",
-      count: money.warnings.length,
-      content: <Corrections corrections={money.warnings} empty={t("noWarn")} />,
-    },
-  ] as const;
-
   return (
-    <CardPanel headClassName={HEAD_IN_TAB} title={canDecide ? t("title") : t("titleReadOnly")}>
-      <LineTabs
-        label={canDecide ? t("title") : t("titleReadOnly")}
-        defaultValue={tabs.find(({ count }) => count > 0)?.value ?? "decide"}
-        className="gap-0"
-        listClassName="px-4 pt-3"
-        tabs={tabs.map((tab) => ({ ...tab, name: t(tab.value) }))}
-      />
+    <CardPanel
+      headClassName={HEARD_IN_TAB}
+      titleClassName={TITLE_IN_TAB}
+      title={canDecide ? t("title") : t("titleReadOnly")}
+    >
+      <Group name={t("decide")} count={deciding}>
+        {decisions}
+      </Group>
+      {money.fixes.length > 0 && (
+        <Group name={t("fix")} count={money.fixes.length}>
+          <Corrections corrections={money.fixes} />
+        </Group>
+      )}
+      {money.warnings.length > 0 && (
+        <Group name={t("warn")} count={money.warnings.length}>
+          <Corrections corrections={money.warnings} />
+        </Group>
+      )}
     </CardPanel>
+  );
+}
+
+function Group({ name, count, children }: { name: string; count: number; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <div role="group" aria-labelledby={titleId} className="not-last:border-b">
+      <h3 id={titleId} className="border-b bg-subtle px-4 py-2 text-small font-semibold">
+        {name} <LineCount>{count}</LineCount>
+      </h3>
+      {children}
+    </div>
   );
 }
 
@@ -125,10 +134,7 @@ function Decisions({ groups, portfolio }: { groups: InboxGroups; portfolio: Port
   );
 }
 
-function Corrections({ corrections, empty }: { corrections: Correction[]; empty: string }) {
-  if (corrections.length === 0) {
-    return <p className="px-4 py-3 text-body text-muted-foreground">{empty}</p>;
-  }
+function Corrections({ corrections }: { corrections: Correction[] }) {
   return (
     <Items>
       {corrections.map((correction) => (

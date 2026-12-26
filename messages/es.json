@@ -197,8 +197,6 @@
       "openProject": "Abrir <hidden>{project}</hidden>",
       "openScenario": "Abrir <hidden>{scenario} de {project}</hidden>",
       "noDecide": "Nada por decidir.",
-      "noFix": "Nada que corregir.",
-      "noWarn": "Sin avisos.",
       "compareProject": "Comparar <hidden>{project}</hidden>",
       "reviewScenario": "Revisar <hidden>{scenario} de {project}</hidden>",
       "difference": "{amount} frente al elegido"

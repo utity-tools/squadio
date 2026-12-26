@@ -15,13 +15,8 @@ const demoId = (n: number) => `6d656d6f-0000-4000-8000-${String(n).padStart(12, 
 const MONEY = /Cents\\*"\s*:/;
 
 const inbox = (page: Page) => page.getByRole("region", { name: "Te necesita" });
-/** Opens a tab of «Te necesita» once its script runs. */
-async function openTab(page: Page, name: string) {
-  const tab = inbox(page).getByRole("tab", { name });
-  await expectHydrated(tab);
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-selected", "true");
-}
+/** A group of «Te necesita», by its name with its count. */
+const group = (page: Page, name: string) => inbox(page).getByRole("group", { name });
 
 test("names the organization and today", async ({ page }) => {
   await page.goto("/home");
@@ -126,7 +121,7 @@ test("lists what is left to decide: projects without a choice and the alternativ
 }) => {
   await page.goto("/home");
 
-  const items = inbox(page).getByRole("listitem");
+  const items = group(page, "Por decidir 4").getByRole("listitem");
   await expect(items).toHaveCount(4);
   await expect(items.nth(0)).toContainText("Customer portal: sin escenario elegido");
   await expect(items.nth(3)).toContainText("Delivery plan (alternative): alternativa por revisar");
@@ -137,18 +132,17 @@ test("lists what is left to decide: projects without a choice and the alternativ
 test("lists the corrections once each, and the warnings apart", async ({ page }) => {
   await page.goto("/home");
 
-  await openTab(page, "Por corregir 3");
-  const items = inbox(page).getByRole("listitem");
+  const items = group(page, "Por corregir 3").getByRole("listitem");
   await expect(items).toHaveCount(3);
   await expect(items.nth(0)).toContainText("Coste de Data Engineer");
   await expect(items.nth(0)).toContainText("Support retainer › Data platform");
   await expect(items.nth(1)).toContainText("Tarifa de venta de Data Engineer");
   await expect(items.nth(2)).toContainText("Precio de Internal tooling");
   await expect(items.nth(2).getByRole("link")).toHaveAttribute("href", `/projects/${demoId(102)}`);
-  await openTab(page, "Avisos 1");
-  await expect(items).toHaveText([/Tope de presupuesto superado/]);
+  await expect(group(page, "Avisos 1").getByRole("listitem")).toHaveText([
+    /Tope de presupuesto superado/,
+  ]);
 
-  await openTab(page, "Por corregir 3");
   await items.nth(0).getByRole("link").click();
   await expect(page).toHaveURL(`/scenarios/${demoId(203)}`);
 });
@@ -217,7 +211,7 @@ test("speaks English under /en", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
   const needs = page.getByRole("region", { name: "Needs you" });
   await expect(needs).toContainText("Customer portal: no chosen scenario");
-  await expect(needs.getByRole("tab", { name: "To fix 3" })).toBeVisible();
+  await expect(needs.getByRole("group", { name: "To fix 3" })).toBeVisible();
 });
 
 test("on a phone the ☰ menu marks Inicio, and the page never scrolls sideways", async ({
@@ -235,7 +229,7 @@ test("on a phone the ☰ menu marks Inicio, and the page never scrolls sideways"
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("the keyboard goes from the figures to the inbox, its tabs and the projects in order", async ({
+test("the keyboard goes from the figures to the inbox and the projects in order", async ({
   page,
 }) => {
   await page.goto("/home");
@@ -244,22 +238,19 @@ test("the keyboard goes from the figures to the inbox, its tabs and the projects
   await lastFigure.focus();
 
   await page.keyboard.press("Tab");
-  const decide = inbox(page).getByRole("tab", { name: "Por decidir 4" });
-  await expectHydrated(decide);
-  await expect(decide).toBeFocused();
-  // Radix moves the focus after the key, so the next key waits for it.
-  await page.keyboard.press("ArrowRight");
-  await expect(inbox(page).getByRole("tab", { name: "Por corregir 3" })).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(inbox(page).getByRole("tab", { name: "Avisos 1" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(inbox(page).getByRole("tabpanel")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(inbox(page).getByRole("link", { name: "Abrir Over budget" })).toBeFocused();
+  // Eight items, one link each: what is left to decide first, the warning last.
+  const links = inbox(page).getByRole("link");
+  await expect(links).toHaveCount(8);
+  await expect(links.first()).toBeFocused();
+  for (let item = 1; item < 8; item++) {
+    await page.keyboard.press("Tab");
+    await expect(links.nth(item)).toBeFocused();
+  }
+  await expect(links.last()).toHaveAccessibleName(/^Abrir Over budget/);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Ver todos" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Mobile app" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Mobile app", exact: true })).toBeFocused();
 });
 
 for (const colorScheme of ["light", "dark"] as const) {

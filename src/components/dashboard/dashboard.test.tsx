@@ -1,5 +1,4 @@
 import { screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Portfolio, PortfolioProject, PortfolioScenario } from "@/lib/portfolio/portfolio";
@@ -137,14 +136,12 @@ const withAlternative: Portfolio = {
 const props = { organization: "Consultora Demo", today: "2026-11-05", canDecide: true };
 const plain = (element: Element) => element.textContent?.replace(/[  ]/g, " ") ?? "";
 const inbox = () => screen.getByRole("region", { name: "Te necesita" });
-const tabs = () =>
+const groups = () =>
   within(inbox())
-    .getAllByRole("tab")
-    .map((tab) => tab.textContent);
-async function itemsOf(tab: string) {
-  await userEvent.click(screen.getByRole("tab", { name: tab }));
-  return within(inbox()).getAllByRole("listitem");
-}
+    .getAllByRole("group")
+    .map((group) => within(group).getByRole("heading").textContent);
+const itemsOf = (group: string) =>
+  within(within(inbox()).getByRole("group", { name: group })).getAllByRole("listitem");
 const glance = () =>
   within(screen.getByRole("list", { name: "De un vistazo" }))
     .getAllByRole("link")
@@ -255,12 +252,7 @@ describe("Dashboard", () => {
   it("opens what needs the reader on what is left to decide, each with its verb and what is at stake", () => {
     renderWithIntl(<Dashboard portfolio={withAlternative} {...props} />);
 
-    expect(tabs()).toEqual(["Por decidir 4", "Por corregir 3", "Avisos 1"]);
-    expect(screen.getByRole("tab", { name: "Por decidir 4" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    const items = within(inbox()).getAllByRole("listitem");
+    const items = itemsOf("Por decidir 4");
     const [portal, tooling, retainer, alternative] = items as [
       HTMLElement,
       HTMLElement,
@@ -339,7 +331,7 @@ describe("Dashboard", () => {
   it("lists each correction once, with where it applies and a link to it", async () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
 
-    const items = await itemsOf("Por corregir 3");
+    const items = itemsOf("Por corregir 3");
     expect(items.map(plain)).toEqual([
       "Coste de Data EngineerSupport retainer › Data platform · coste y márgenes pendientesAbrir Data platform de Support retainer",
       "Tarifa de venta de Data EngineerSupport retainer › Data platform · ingresos y márgenes pendientesAbrir Data platform de Support retainer",
@@ -352,22 +344,11 @@ describe("Dashboard", () => {
   it("keeps an exceeded budget cap among the warnings", async () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
 
-    const items = await itemsOf("Avisos 1");
+    const items = itemsOf("Avisos 1");
     expect(items.map(plain)).toEqual([
       "Tope de presupuesto superadoSupport retainer › Over budget · los ingresos superan el topeAbrir Over budget de Support retainer",
     ]);
     expect(within(items[0]!).getByRole("link")).toHaveAttribute("href", "/scenarios/over");
-  });
-
-  it("moves between the tabs with the arrows", async () => {
-    renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
-
-    await userEvent.click(screen.getByRole("tab", { name: "Por decidir 3" }));
-    await userEvent.keyboard("{ArrowRight}");
-
-    const fix = screen.getByRole("tab", { name: "Por corregir 3" });
-    expect(fix).toHaveFocus();
-    expect(fix).toHaveAttribute("aria-selected", "true");
   });
 
   it("asks for a project's planned period, with a link to the project", async () => {
@@ -378,7 +359,7 @@ describe("Dashboard", () => {
     ];
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: withoutSpan }} {...props} />);
 
-    const [item] = await itemsOf("Por corregir 1");
+    const [item] = itemsOf("Por corregir 1");
     expect(plain(item!)).toBe(
       "Periodo previsto de Internal toolingInternal tooling › First draft · costes y márgenes pendientesAbrir Internal tooling",
     );
@@ -393,38 +374,28 @@ describe("Dashboard", () => {
     );
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: twice }} {...props} />);
 
-    expect((await itemsOf("Por corregir 3"))[0]).toHaveTextContent(
+    expect(itemsOf("Por corregir 3")[0]).toHaveTextContent(
       "Customer portal › Plan A y 2 escenarios más · coste y márgenes pendientes",
     );
   });
 
-  it("opens on the first tab that holds something", () => {
-    const decided = [
-      project("retainer", "Support retainer", [
-        scenario("data", "Data platform", { chosen: true, money: missing(["data"]) }),
-      ]),
-    ];
-    renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: decided }} {...props} />);
+  it("stacks what needs the reader in groups, each with its count and no tabs", () => {
+    renderWithIntl(<Dashboard portfolio={withAlternative} {...props} />);
 
-    expect(screen.getByRole("tab", { name: "Por corregir 1" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(groups()).toEqual(["Por decidir 4", "Por corregir 3", "Avisos 1"]);
+    expect(within(inbox()).queryByRole("tab")).toBeNull();
   });
 
-  it("says of each tab when nothing waits in it", async () => {
+  it("leaves an empty group out, but says that nothing is left to decide", () => {
     const settled = [
       project("mobile", "Mobile app", [scenario("delivery", "Delivery plan", { chosen: true })]),
     ];
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: settled }} {...props} />);
 
+    expect(groups()).toEqual(["Por decidir 0"]);
     expect(inbox()).toHaveTextContent("Nada por decidir.");
     expect(inbox().querySelector('[data-scene="done"]')).toBeInTheDocument();
     expect(within(inbox()).queryByRole("heading", { name: "Nada por decidir." })).toBeNull();
-    await userEvent.click(screen.getByRole("tab", { name: "Por corregir 0" }));
-    expect(inbox()).toHaveTextContent("Nada que corregir.");
-    await userEvent.click(screen.getByRole("tab", { name: "Avisos 0" }));
-    expect(inbox()).toHaveTextContent("Sin avisos.");
   });
 
   it("tells a reader who cannot choose what waits on the organization, not on them", () => {
@@ -432,15 +403,15 @@ describe("Dashboard", () => {
 
     expect(screen.queryByRole("region", { name: "Te necesita" })).toBeNull();
     const panel = screen.getByRole("region", { name: "Pendiente de la organización" });
-    expect(within(panel).getAllByRole("tab")).toHaveLength(3);
+    expect(within(panel).getAllByRole("group")).toHaveLength(3);
   });
 
-  it("without rate access lists only what is left to decide, without tabs", () => {
+  it("without rate access lists only what is left to decide, without groups", () => {
     renderWithIntl(<Dashboard portfolio={withoutRates} {...props} canDecide={false} />);
 
     const panel = screen.getByRole("region", { name: "Por decidir 3" });
     expect(within(panel).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(panel).queryByRole("tab")).toBeNull();
+    expect(within(panel).queryByRole("group")).toBeNull();
   });
 
   it("shows today's occupancy by category, a full bar in the brand's solid past 100%", () => {
@@ -506,8 +477,8 @@ describe("Dashboard", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
     expect(screen.getByText("Demo Consultancy · Thursday, Nov 5, 2026")).toBeInTheDocument();
     const needs = screen.getByRole("region", { name: "Needs you" });
-    await userEvent.click(within(needs).getByRole("tab", { name: "To fix 3" }));
-    expect(within(needs).getAllByRole("listitem")[0]).toHaveTextContent("Cost of Data Engineer");
+    const fix = within(needs).getByRole("group", { name: "To fix 3" });
+    expect(within(fix).getAllByRole("listitem")[0]).toHaveTextContent("Cost of Data Engineer");
   });
 
   it("has no accessibility violations, full, without rate access and empty", async () => {

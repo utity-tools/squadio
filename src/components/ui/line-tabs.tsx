@@ -21,8 +21,6 @@ export type LineTab = {
 
 type LineTabPanelsProps = {
   tabs: readonly LineTab[];
-  /** The tabs' own line, such as its padding in a card whose rows run to the edges. */
-  listClassName?: string;
 } & (
   | { label: string; labelledBy?: never }
   /** The id of the heading that names them. */
@@ -48,7 +46,7 @@ export function LineTabs({ defaultValue, className, ...panels }: LineTabsProps) 
 }
 
 /** The line and its panels, inside a `Tabs.Root` of the page's own. */
-export function LineTabPanels({ tabs, listClassName, label, labelledBy }: LineTabPanelsProps) {
+export function LineTabPanels({ tabs, label, labelledBy }: LineTabPanelsProps) {
   return (
     <>
       <div className="@container">
@@ -56,7 +54,7 @@ export function LineTabPanels({ tabs, listClassName, label, labelledBy }: LineTa
           aria-label={label}
           aria-labelledby={labelledBy}
           // By its own width: a small phone and the rail hold their tabs on one line.
-          className={cn("flex flex-wrap gap-x-2 gap-y-1 border-b @md:gap-x-6", listClassName)}
+          className="flex flex-wrap gap-x-2 gap-y-1 border-b @md:gap-x-6"
         >
           {tabs.map(({ value, name, count, className }) => (
             <Tabs.Trigger key={value} value={value} className={cn(TAB, className)}>
