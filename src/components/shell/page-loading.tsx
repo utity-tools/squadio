@@ -189,9 +189,8 @@ export function HomeLoading() {
           </div>
           <div className="flex min-w-0 flex-col gap-6 @3xl/home:flex-[2_1_min(35rem,100%)]">
             <CardOutline headClassName="hidden @3xl/home:flex">
-              <div className="flex gap-4 border-b px-4 pt-3 pb-2 pointer-coarse:min-h-14">
-                <Line className="w-20" />
-                <Line className="w-20" />
+              <div className="border-b bg-subtle px-4 py-2">
+                <Line className="w-24" />
               </div>
               <div className="@container divide-y">{rows(4, inboxRow)}</div>
             </CardOutline>

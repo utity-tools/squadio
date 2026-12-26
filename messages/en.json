@@ -197,8 +197,6 @@
       "openProject": "Open <hidden>{project}</hidden>",
       "openScenario": "Open <hidden>{scenario} in {project}</hidden>",
       "noDecide": "Nothing to decide.",
-      "noFix": "Nothing to fix.",
-      "noWarn": "No warnings.",
       "compareProject": "Compare <hidden>{project}</hidden>",
       "reviewScenario": "Review <hidden>{scenario} of {project}</hidden>",
       "difference": "{amount} against the chosen one"
