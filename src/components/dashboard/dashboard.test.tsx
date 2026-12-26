@@ -291,6 +291,14 @@ describe("Dashboard", () => {
     ).toHaveAttribute("href", "/scenarios/alternative");
   });
 
+  it("says an item's state over its title, whether a status or pending", () => {
+    renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
+
+    const [portal, tooling] = within(inbox()).getAllByRole("listitem");
+    expect(plain(portal!)).toMatch(/^En objetivoCustomer portal: /);
+    expect(plain(tooling!)).toMatch(/^PendienteInternal tooling: /);
+  });
+
   it("says how much more or less an alternative is than the chosen scenario", () => {
     const better = {
       ...withAlternative,
