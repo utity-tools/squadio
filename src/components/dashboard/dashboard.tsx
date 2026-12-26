@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { ProjectRow } from "@/components/projects/projects-list";
+import { PageBar } from "@/components/shell/page-bar";
 import { Button } from "@/components/ui/button";
 import { CardPanel, Panel, PanelTitle } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
@@ -12,12 +13,12 @@ import { type Portfolio, categoryNames, projectMargin } from "@/lib/portfolio/po
 import { cn } from "@/lib/utils";
 
 import { FirstSteps, type NewProjectButtons } from "./first-steps";
-import { HEAD_IN_TAB, TITLE_IN_TAB } from "./head-in-tab";
+import { ACTION_IN_TAB, HEAD_IN_TAB, TITLE_IN_TAB } from "./head-in-tab";
 import { HomeSections } from "./home-sections";
 import { Inbox } from "./inbox";
 
-// Inicio (ADR 0017; docs/domain.md, "The organization at a glance"): what needs the reader, the
-// riskiest projects and today's occupancy, with «Primeros pasos» on top while any is open. Money is
+// Inicio (ADR 0017; docs/domain.md, "The organization at a glance"): its figures, what needs the
+// reader, the riskiest projects and today's occupancy, with «Primeros pasos» on top while any is open. Money is
 // restricted (ADR 0005): without rate access there is no margin, no status and no correction, not
 // even their count. «Editado recientemente» is not here: it needs stored state.
 
@@ -52,7 +53,6 @@ export function Dashboard({
       <DashboardEmpty portfolio={portfolio} organization={organization} newProject={newProject} />
     );
   }
-  const figures = homeFigures(portfolio);
   // Noon UTC, formatted in UTC: the calendar day as Madrid has it, whatever the server's zone. The
   // weekday apart, so Spanish reads «jueves, 5 nov 2026» rather than «5 de nov de 2026».
   const day = new Date(`${today}T12:00:00Z`);
@@ -66,37 +66,20 @@ export function Dashboard({
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="text-page font-semibold">{t("title")}</h1>
-          <p className="text-muted-foreground">
-            {t("summaryLine", {
-              organization,
-              weekday,
-              date,
-              projects: figures.projects,
-              chosen: figures.withChosen,
-              people: figures.activePeople,
-            })}
-          </p>
-        </div>
-        {newProject ? (
-          // While a step is open, its action is the page's primary one.
-          firstSteps(portfolio).every(({ done }) => done) ? (
-            newProject.next
-          ) : (
-            newProject.later
-          )
-        ) : (
-          <Button asChild variant="outline">
-            <Link href="/projects">{t("seeProjects")}</Link>
-          </Button>
-        )}
-      </div>
+      <PageBar
+        crumbs={[{ label: t("title") }]}
+        title={t("title")}
+        subtitle={t("day", { organization, weekday, date })}
+        // While a step is open, its action is the page's primary one.
+        actions={
+          newProject &&
+          (firstSteps(portfolio).every(({ done }) => done) ? newProject.next : newProject.later)
+        }
+      />
       {newProject && <FirstSteps portfolio={portfolio} newProject={newProject} />}
       <HomeSections
+        figures={homeFigures(portfolio)}
         inboxName={inbox(!portfolio.rateAccess ? "decide" : canDecide ? "title" : "tabReadOnly")}
-        projectCount={figures.projects}
         inbox={<Inbox portfolio={portfolio} canDecide={canDecide} />}
         projects={<ProjectsPanel portfolio={portfolio} />}
         occupancy={
@@ -115,6 +98,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
   return (
     <CardPanel
       title={t("projects")}
+      headClassName={ACTION_IN_TAB}
       titleClassName={TITLE_IN_TAB}
       action={
         <Button asChild size="sm" variant="ghost" className="ms-auto">
@@ -193,10 +177,11 @@ function DashboardEmpty({
 
   return (
     <>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <h1 className="text-page font-semibold">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("empty.subtitle", { organization })}</p>
-      </div>
+      <PageBar
+        crumbs={[{ label: t("title") }]}
+        title={t("title")}
+        subtitle={t("empty.subtitle", { organization })}
+      />
       {newProject ? (
         <FirstSteps portfolio={portfolio} newProject={newProject} />
       ) : (

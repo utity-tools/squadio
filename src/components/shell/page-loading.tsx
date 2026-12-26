@@ -34,10 +34,18 @@ const rows = (count: number, row: ReactNode) =>
   Array.from({ length: count }, (_, index) => <div key={index}>{row}</div>);
 
 /** A card with its head, as `CardPanel`. */
-function CardOutline({ className, children }: { className?: string; children: ReactNode }) {
+function CardOutline({
+  className,
+  headClassName,
+  children,
+}: {
+  className?: string;
+  headClassName?: string;
+  children: ReactNode;
+}) {
   return (
     <div className={cn("min-w-0 overflow-hidden rounded-xl border bg-card", className)}>
-      <div className="flex min-h-14 items-center border-b px-4 py-2">
+      <div className={cn("flex min-h-14 items-center border-b px-4 py-2", headClassName)}>
         <Line box="h-6" className="w-28" />
       </div>
       {children}
@@ -144,53 +152,67 @@ function SettingsOutline({ count, described }: { count: number; described?: bool
   );
 }
 
-/** Inicio: what needs the reader and the projects, with today's occupancy beside them. */
+/** Inicio: its figures, what needs the reader and the projects, with today's occupancy beside. */
 export function HomeLoading() {
   const t = useTranslations("Dashboard");
   return (
-    // The page's own column has no container: this one tells a phone's width from a desk's.
-    <div className="@container flex flex-col gap-6">
+    <>
       <LoadingStatus />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="text-page font-semibold">{t("title")}</h1>
-          {/* The summary, one line at a desk, takes about three on a phone. */}
-          <div aria-hidden>
-            <Line box="h-6" className="w-72" />
-            <div className="@xl:hidden">
-              <Line box="h-6" className="w-64" />
-              <Line box="h-6" className="w-40" />
-            </div>
-          </div>
+      {/* The day is not known yet: its line is kept. */}
+      <PageBar
+        crumbs={[{ label: t("title") }]}
+        title={t("title")}
+        subtitle={
+          <span
+            aria-hidden
+            data-slot="skeleton"
+            className="inline-block h-2.5 w-56 max-w-full rounded-full bg-muted motion-safe:animate-pulse"
+          />
+        }
+      />
+      <div aria-hidden className="@container/home flex flex-col gap-6">
+        <div className="grid grid-cols-2 gap-2 @3xl/home:grid-cols-4 @3xl/home:gap-4">
+          {rows(
+            4,
+            <div className="flex min-h-24 flex-col justify-between rounded-xl border bg-card p-3 @3xl/home:p-4">
+              <Skeleton className="h-6 w-10" />
+              <Line className="w-24" />
+            </div>,
+          )}
         </div>
-        <Skeleton aria-hidden className="h-9 w-32" />
-      </div>
-      <div aria-hidden className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[2_1_min(35rem,100%)] flex-col gap-6">
-          <CardOutline>
-            <div className="flex gap-4 border-b px-4 pt-3 pb-2 pointer-coarse:min-h-14">
-              <Line className="w-20" />
-              <Line className="w-20" />
+        <div className="flex flex-col gap-4 @3xl/home:flex-row @3xl/home:flex-wrap @3xl/home:items-start @3xl/home:gap-6">
+          {/* Narrow, the sections are tabs, and the first one is open. */}
+          <div className="flex gap-4 border-b pb-2 @3xl/home:hidden pointer-coarse:min-h-11">
+            <Line className="w-20" />
+            <Line className="w-20" />
+            <Line className="w-20" />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6 @3xl/home:flex-[2_1_min(35rem,100%)]">
+            <CardOutline headClassName="hidden @3xl/home:flex">
+              <div className="flex gap-4 border-b px-4 pt-3 pb-2 pointer-coarse:min-h-14">
+                <Line className="w-20" />
+                <Line className="w-20" />
+              </div>
+              <div className="@container divide-y">{rows(4, inboxRow)}</div>
+            </CardOutline>
+            <CardOutline className="hidden @3xl/home:block">
+              <div className="divide-y">{rows(5, projectRow)}</div>
+            </CardOutline>
+          </div>
+          <CardOutline className="hidden @3xl/home:block @3xl/home:flex-[1_1_18.75rem]">
+            <div className="divide-y">
+              {rows(
+                5,
+                <div className="flex flex-col gap-1.5 px-4 py-3">
+                  <Line className="w-32" />
+                  <Skeleton className="h-1.5 w-full rounded-full" />
+                </div>,
+              )}
             </div>
-            <div className="@container divide-y">{rows(4, inboxRow)}</div>
-          </CardOutline>
-          <CardOutline>
-            <div className="divide-y">{rows(5, projectRow)}</div>
           </CardOutline>
         </div>
-        <CardOutline className="flex-[1_1_18.75rem]">
-          <div className="divide-y">
-            {rows(
-              5,
-              <div className="flex flex-col gap-1.5 px-4 py-3">
-                <Line className="w-32" />
-                <Skeleton className="h-1.5 w-full rounded-full" />
-              </div>,
-            )}
-          </div>
-        </CardOutline>
       </div>
-    </div>
+    </>
   );
 }
 

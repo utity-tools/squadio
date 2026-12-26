@@ -145,38 +145,79 @@ async function itemsOf(tab: string) {
   await userEvent.click(screen.getByRole("tab", { name: tab }));
   return within(inbox()).getAllByRole("listitem");
 }
+const glance = () =>
+  within(screen.getByRole("list", { name: "De un vistazo" }))
+    .getAllByRole("link")
+    .map(plain);
 const projectNames = () =>
   within(screen.getByRole("list", { name: "Proyectos" }))
     .getAllByRole("link")
     .map((link) => link.textContent);
 
 describe("Dashboard", () => {
-  it("names the organization and today, and leads to the projects", () => {
+  it("names the organization and today", () => {
     renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Inicio" })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Consultora Demo · jueves, 5 nov 2026 · 5 proyectos, 2 con escenario elegido · 15 personas activas",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ver proyectos" })).toHaveAttribute(
-      "href",
-      "/projects",
+    expect(screen.getByText("Consultora Demo · jueves, 5 nov 2026")).toBeInTheDocument();
+  });
+
+  it("opens with four figures, amber where something is wrong", () => {
+    renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
+
+    expect(glance()).toEqual([
+      "3 Por decidir",
+      "4 Por corregir y avisos",
+      "0 Proyectos bajo objetivo",
+      "115 % Ocupación máx. hoy, Senior Developer",
+    ]);
+    expect(screen.getByText("4", { selector: "a > span" })).toHaveClass("text-status-warn-text");
+    expect(screen.getByText("0", { selector: "a > span" })).not.toHaveClass(
+      "text-status-warn-text",
     );
   });
 
-  it("counts one project and one person in the singular", () => {
+  it("without rate access opens with open figures only", () => {
+    renderWithIntl(<Dashboard portfolio={withoutRates} {...props} canDecide={false} />);
+
+    expect(glance()).toEqual([
+      "3 Por decidir",
+      "2/5 Proyectos elegidos",
+      "15 Personas activas",
+      "115 % Ocupación máx. hoy, Senior Developer",
+    ]);
+  });
+
+  it("counts one of each in the singular, and has no occupancy while nobody is active", () => {
     renderWithIntl(
       <Dashboard
-        portfolio={{ ...portfolio, projects: projects.slice(0, 1), activePeople: 1 }}
+        portfolio={{
+          ...withoutRates,
+          projects: withoutRates.projects.slice(2, 3),
+          activePeople: 1,
+          occupancy: [],
+        }}
         {...props}
       />,
     );
 
-    expect(
-      screen.getByText(/ · 1 proyecto, 0 con escenario elegido · 1 persona activa$/),
-    ).toBeInTheDocument();
+    expect(glance()).toEqual(["0 Por decidir", "1/1 Proyecto elegido", "1 Persona activa"]);
+  });
+
+  it.each([
+    { reader: "who may choose", shown: portfolio, canDecide: true, name: "Te necesita" },
+    { reader: "who only reads", shown: portfolio, canDecide: false, name: "Pendiente" },
+    {
+      reader: "without rate access",
+      shown: withoutRates,
+      canDecide: false,
+      name: "Por decidir 3",
+    },
+  ])("names the first section's tab for someone $reader", ({ shown, canDecide, name }) => {
+    renderWithIntl(<Dashboard portfolio={shown} {...props} canDecide={canDecide} />);
+
+    const sections = screen.getByRole("tablist", { name: "Inicio" });
+    expect(within(sections).getAllByRole("tab")[0]).toHaveTextContent(new RegExp(`^${name}$`));
   });
 
   it("puts the riskiest projects first", () => {
@@ -209,7 +250,6 @@ describe("Dashboard", () => {
     renderWithIntl(<Dashboard portfolio={{ ...portfolio, projects: more }} {...props} />);
 
     expect(projectNames()).toHaveLength(5);
-    expect(screen.getByText(/ · 7 proyectos, /)).toBeInTheDocument();
   });
 
   it("opens what needs the reader on what is left to decide, each with its verb and what is at stake", () => {
@@ -416,9 +456,9 @@ describe("Dashboard", () => {
     const { container } = renderWithIntl(<Dashboard portfolio={withoutRates} {...props} />);
 
     expect(screen.queryByText("Por corregir", { exact: false })).toBeNull();
+    expect(screen.queryByText("bajo objetivo", { exact: false })).toBeNull();
     expect(plain(container)).not.toMatch(/€|Pendiente|Falta|Aviso/);
     expect(screen.getByRole("region", { name: "Proyectos" })).toHaveTextContent("Delivery plan");
-    expect(screen.getByText(/15 personas activas$/)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Ocupación hoy por categoría" })).toBeInTheDocument();
   });
 
@@ -456,11 +496,7 @@ describe("Dashboard", () => {
     });
 
     expect(screen.getByRole("heading", { level: 1, name: "Home" })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Demo Consultancy · Thursday, Nov 5, 2026 · 5 projects, 2 with a chosen scenario · 15 active people",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Demo Consultancy · Thursday, Nov 5, 2026")).toBeInTheDocument();
     const needs = screen.getByRole("region", { name: "Needs you" });
     await userEvent.click(within(needs).getByRole("tab", { name: "To fix 3" }));
     expect(within(needs).getAllByRole("listitem")[0]).toHaveTextContent("Cost of Data Engineer");

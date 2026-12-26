@@ -1,13 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Tabs } from "radix-ui";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffectEvent, useLayoutEffect, useRef } from "react";
 
 import { useListQuery } from "@/components/ui/filter-list";
 import { type LineTab, LineTabPanels } from "@/components/ui/line-tabs";
 import { useAtLeast } from "@/components/ui/use-at-least";
+import type { HomeFigures } from "@/lib/portfolio/home";
 import { cn } from "@/lib/utils";
+
+import { HomeGlance } from "./home-glance";
 
 const SECTIONS = ["inbox", "projects", "occupancy"] as const;
 export type HomeSection = (typeof SECTIONS)[number];
@@ -16,9 +20,10 @@ export type HomeSection = (typeof SECTIONS)[number];
 const WIDE_REM = 48;
 
 type HomeSectionsProps = {
+  /** The page's figures, above its sections. */
+  figures: HomeFigures;
   /** What the first section is to this reader: their inbox, or what waits on the organization. */
   inboxName: string;
-  projectCount: number;
   inbox: ReactNode;
   projects: ReactNode;
   /** Null while nobody is active: there is no such section. */
@@ -38,33 +43,99 @@ function write(current: URLSearchParams, section: HomeSection) {
  * from `@3xl` they are cards side by side, all in view.
  */
 export function HomeSections({
+  figures,
   inboxName,
-  projectCount,
   inbox,
   projects,
   occupancy,
 }: HomeSectionsProps) {
   const t = useTranslations("Dashboard");
   const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const focused = useRef<HTMLElement>(null);
+  const returning = useRef<HTMLElement>(null);
   const tabbed = useAtLeast(root, WIDE_REM) === false;
   const [asked, setAsked] = useListQuery(read, write);
+  const params = useSearchParams();
   const shown = asked === "occupancy" && !occupancy ? "inbox" : asked;
 
   const tabs: (LineTab & { value: HomeSection })[] = [
-    { value: "inbox", name: inboxName },
-    { value: "projects", name: t("projects"), count: projectCount },
+    // Without rate access the section is one group, whose count its hidden head would say.
+    { value: "inbox", name: inboxName, count: figures.money ? undefined : figures.deciding },
+    { value: "projects", name: t("projects"), count: figures.projects },
     ...(occupancy ? [{ value: "occupancy" as const, name: t("occupancy.tab") }] : []),
   ];
+
+  /** Opens a section's tab; the open one again is no step for Back to undo. */
+  function choose(section: HomeSection, history?: "replace") {
+    if (section !== shown) setAsked(section, history);
+  }
+
+  function focusTab(section: HomeSection) {
+    const at = tabs.findIndex(({ value }) => value === section);
+    list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[at]?.focus();
+  }
+
+  function focusCard(section: HomeSection) {
+    const card = root.current?.querySelector(`[data-section="${section}"]`)?.firstElementChild;
+    if (!(card instanceof HTMLElement)) return;
+    // It takes the focus from its figure or its tab alone, never from Tab or a click.
+    card.tabIndex = -1;
+    card.addEventListener("blur", () => card.removeAttribute("tabindex"), { once: true });
+    card.focus();
+  }
+
+  // What had the focus may not be drawn at the new width: a tab gives it to its card, and a card
+  // opens its tab. By now the browser may have dropped it, so the last one is remembered.
+  const keepFocus = useEffectEvent(() => {
+    const last = focused.current;
+    const now = document.activeElement;
+    if (!last?.isConnected || (now !== document.body && now !== last)) return;
+    if (!tabbed) {
+      if (list.current?.contains(last)) focusCard(shown);
+      return;
+    }
+    const within = last.closest<HTMLElement>("[data-section]")?.dataset.section;
+    const section = SECTIONS.find((each) => each === within);
+    if (!section || section === shown) return;
+    choose(section, "replace");
+    returning.current = last;
+  });
+  useLayoutEffect(() => keepFocus(), [tabbed]);
+
+  // Once its section is drawn again.
+  useLayoutEffect(() => {
+    const last = returning.current;
+    if (!last) return;
+    returning.current = null;
+    last.focus();
+    if (document.activeElement !== last) focusTab(shown);
+  });
 
   return (
     <Tabs.Root
       ref={root}
       value={shown}
-      onValueChange={(section) => setAsked(section as HomeSection)}
+      onValueChange={(section) => choose(section as HomeSection)}
+      // The arrows only move the focus, as in the lists: Back never undoes a tab passed over.
+      activationMode="manual"
+      onFocus={(event) => {
+        focused.current = event.target;
+      }}
       className="@container/home flex min-w-0 flex-col gap-6"
     >
+      <HomeGlance
+        figures={figures}
+        hrefOf={(section) => write(new URLSearchParams(params), section)}
+        // Narrow, the section's tab; wide, where every one is in view, its card.
+        onOpen={(section) => {
+          if (!tabbed) return focusCard(section);
+          choose(section);
+          focusTab(section);
+        }}
+      />
       <div className="flex flex-col gap-4 @3xl/home:gap-0">
-        <div className="@3xl/home:hidden">
+        <div ref={list} className="@3xl/home:hidden">
           <LineTabPanels label={t("title")} tabs={tabs} />
         </div>
         <div className="flex flex-col @3xl/home:flex-row @3xl/home:flex-wrap @3xl/home:items-start @3xl/home:gap-6">
@@ -103,6 +174,7 @@ function Section({
     <Tabs.Content
       value={section}
       forceMount
+      data-section={section}
       {...(!tabbed && { role: undefined, "aria-labelledby": undefined, tabIndex: undefined })}
       className={cn("min-w-0 data-[state=inactive]:@max-3xl/home:hidden", className)}
     >

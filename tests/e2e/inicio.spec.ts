@@ -23,25 +23,88 @@ async function openTab(page: Page, name: string) {
   await expect(tab).toHaveAttribute("aria-selected", "true");
 }
 
-test("names the organization and today, and leads to the projects", async ({ page }) => {
+test("names the organization and today", async ({ page }) => {
   await page.goto("/home");
 
   await expect(page).toHaveTitle("Inicio · Squadio");
   await expect(page.getByRole("heading", { level: 1, name: "Inicio" })).toBeVisible();
   await expect(page.getByRole("main")).toContainText(/Consultora Demo · \p{L}+, \d+ \p{L}+ \d{4}/u);
-  await page.getByRole("link", { name: "Ver proyectos" }).click();
-  await expect(page).toHaveURL("/projects");
 });
 
-test("counts the demo's projects, chosen scenarios and active people in one line", async ({
-  page,
-}) => {
-  await page.goto("/home");
+test(
+  "opens with the demo's figures, and each goes to its card",
+  { tag: "@phone" },
+  async ({ page, isMobile }) => {
+    await page.goto("/home");
 
-  await expect(page.getByRole("main")).toContainText(
-    " · 5 proyectos, 2 con escenario elegido · 15 personas activas",
-  );
-});
+    const figures = page.getByRole("list", { name: "De un vistazo" }).getByRole("link");
+    await expect(figures).toHaveText([
+      "4 Por decidir",
+      "4 Por corregir y avisos",
+      /^\d Proyectos bajo objetivo$/,
+      /^\d+\s% Ocupación máx\. hoy, /,
+    ]);
+    const underTarget = figures.nth(2);
+    await expectHydrated(underTarget);
+    await underTarget.click();
+
+    const projects = page.getByRole("region", { name: "Proyectos" });
+    await expect(projects).toBeInViewport();
+    if (isMobile) {
+      await expect(page.getByRole("tab", { name: "Proyectos 5" })).toBeFocused();
+      await expect(page).toHaveURL("/home?tab=projects");
+    } else {
+      await expect(projects).toBeFocused();
+      await expect(page).toHaveURL("/home");
+    }
+  },
+);
+
+test(
+  "on a phone the sections are tabs, the open one kept in the URL",
+  {
+    tag: "@phone-only",
+  },
+  async ({ page }) => {
+    await page.goto("/home");
+    const occupancyTab = page.getByRole("tab", { name: "Ocupación" });
+    const occupancy = page.getByRole("region", { name: "Ocupación hoy por categoría" });
+    await expect(inbox(page)).toBeVisible();
+    await expect(occupancy).toBeHidden();
+
+    await expectHydrated(occupancyTab);
+    await occupancyTab.click();
+    await expect(occupancy).toBeVisible();
+    await expect(inbox(page)).toBeHidden();
+    await expect(page).toHaveURL("/home?tab=occupancy");
+
+    // A reload opens it again, and Back undoes the choice.
+    await page.reload();
+    await expect(occupancy).toBeVisible();
+    await expectHydrated(occupancyTab);
+    await page.goBack();
+    await expect(inbox(page)).toBeVisible();
+  },
+);
+
+test(
+  "on a phone no tab of Inicio scrolls sideways or has accessibility violations",
+  {
+    tag: "@phone-only",
+  },
+  async ({ page }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const path of ["?tab=inbox", "?tab=projects", "?tab=occupancy", "?access=none"]) {
+        await page.goto(`/home${path}`);
+        // The outline has no tabs: they are the content's.
+        await expect(page.getByRole("tab", { name: "Ocupación" })).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+        await expectNoAxeViolations(page);
+      }
+    }
+  },
+);
 
 test("lists the projects with their margins, riskiest first", async ({ page }) => {
   await page.goto("/home");
@@ -117,7 +180,9 @@ test("marks Inicio, which the logo leads to too", async ({ page }) => {
 test("without rate access shows projects, people and occupancy, and no money", async ({ page }) => {
   const response = await page.goto("/home?access=none");
 
-  await expect(page.getByRole("main")).toContainText("15 personas activas");
+  await expect(page.getByRole("list", { name: "De un vistazo" })).toContainText(
+    "15 Personas activas",
+  );
   await expect(inbox(page)).toHaveCount(0);
   const decide = page.getByRole("region", { name: "Por decidir 4" });
   await expect(decide.getByRole("listitem")).toHaveCount(4);
@@ -154,11 +219,13 @@ test("on a phone the ☰ menu marks Inicio, and the page never scrolls sideways"
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("the keyboard reaches the inbox, its tabs and the projects in order", async ({ page }) => {
+test("the keyboard goes from the figures to the inbox, its tabs and the projects in order", async ({
+  page,
+}) => {
   await page.goto("/home");
-  const seeProjects = page.getByRole("link", { name: "Ver proyectos" });
-  await expectHydrated(seeProjects);
-  await seeProjects.focus();
+  const lastFigure = page.getByRole("link", { name: /Ocupación máx\. hoy/ });
+  await expectHydrated(lastFigure);
+  await lastFigure.focus();
 
   await page.keyboard.press("Tab");
   const decide = inbox(page).getByRole("tab", { name: "Por decidir 4" });
