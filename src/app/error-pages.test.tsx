@@ -5,9 +5,11 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { expectNoAxeViolations } from "@/test/axe";
 import { stubScreen } from "@/test/navigation";
 import { renderWithIntl } from "@/test/render";
 
+import LocaleError from "./[locale]/error";
 import AppError from "./[locale]/(app)/error";
 import InvitationError from "./[locale]/invitations/[id]/error";
 import RevisionError from "./[locale]/revisions/[id]/error";
@@ -30,7 +32,7 @@ beforeEach(() => {
 });
 
 // Pages outside the app's frame: the landing, the catch-all not found, the sign-in page and the
-// design system's documentation.
+// design system's documentation. The locale's own error page answers for them, and for the frame.
 const OUTSIDE_THE_FRAME = [/^$/, /^\[\.\.\.rest\]$/, /^sign-in$/, /^design-system(\/|$)/];
 
 const pages = path.join(__dirname, "[locale]");
@@ -58,6 +60,10 @@ describe("error pages", () => {
 
     expect(framed).toContain("(app)/organization/members");
     expect(framed.filter((page) => !hasErrorPage(page))).toEqual([]);
+  });
+
+  it("catch the rest, and the app's frame itself, from the locale", () => {
+    expect(existsSync(path.join(pages, "error.tsx"))).toBe(true);
   });
 });
 
@@ -108,10 +114,14 @@ describe("the frame around a page's error", () => {
   });
 });
 
-// The invitation stands alone outside the app's frame, as its page does (P-06).
-describe("InvitationError", () => {
+// Outside the app's frame they stand alone: the invitation, as its page does (P-06), and the locale's,
+// for the landing, the sign-in page and a frame that fails (audit of 2026-12-11, R-02).
+describe.each([
+  { name: "InvitationError", ErrorPage: InvitationError },
+  { name: "LocaleError", ErrorPage: LocaleError },
+])("$name", ({ ErrorPage }) => {
   it("says the page could not be opened, without the error's details", () => {
-    renderWithIntl(<InvitationError error={new Error("secret detail")} retry={() => {}} />);
+    renderWithIntl(<ErrorPage error={new Error("secret detail")} retry={() => {}} />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "No se ha podido abrir esta página" }),
@@ -120,7 +130,7 @@ describe("InvitationError", () => {
   });
 
   it("stands alone: its own banner with the logo, and a way to the start page", () => {
-    renderWithIntl(<InvitationError error={new Error("down")} retry={() => {}} />);
+    renderWithIntl(<ErrorPage error={new Error("down")} retry={() => {}} />);
 
     expect(screen.getAllByRole("banner")).toHaveLength(1);
     expect(screen.getByRole("banner")).toContainElement(
@@ -131,10 +141,23 @@ describe("InvitationError", () => {
 
   it("tries again on request", async () => {
     const retry = vi.fn();
-    renderWithIntl(<InvitationError error={new Error("down")} retry={retry} />, { locale: "en" });
+    renderWithIntl(<ErrorPage error={new Error("down")} retry={retry} />, { locale: "en" });
 
     await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
 
     expect(retry).toHaveBeenCalledOnce();
+  });
+
+  it("gives the failure's reference, to say which one it was", () => {
+    const failure = Object.assign(new Error("down"), { digest: "1234567890" });
+    renderWithIntl(<ErrorPage error={failure} retry={() => {}} />);
+
+    expect(screen.getByText(/1234567890/)).toBeInTheDocument();
+  });
+
+  it("has no accessibility violations", async () => {
+    renderWithIntl(<ErrorPage error={new Error("down")} retry={() => {}} />);
+
+    await expectNoAxeViolations();
   });
 });
