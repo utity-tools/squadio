@@ -170,8 +170,17 @@
   },
   "Dashboard": {
     "title": "Inicio",
-    "summaryLine": "{organization} · {weekday}, {date} · {projects, plural, one {# proyecto} other {# proyectos}}, {chosen, number} con escenario elegido · {people, plural, one {# persona activa} other {# personas activas}}",
-    "seeProjects": "Ver proyectos",
+    "day": "{organization} · {weekday}, {date}",
+    "glance": {
+      "label": "De un vistazo",
+      "deciding": "Por decidir",
+      "fixing": "Por corregir y avisos",
+      "underTarget": "{count, plural, one {Proyecto bajo objetivo} other {Proyectos bajo objetivo}}",
+      "ofTotal": "{count, number}/{total, number}",
+      "chosen": "{count, plural, one {Proyecto elegido} other {Proyectos elegidos}}",
+      "people": "{count, plural, one {Persona activa} other {Personas activas}}",
+      "busiest": "Ocupación máx. hoy, {category}"
+    },
     "projects": "Proyectos",
     "seeAll": "Ver todos",
     "inbox": {

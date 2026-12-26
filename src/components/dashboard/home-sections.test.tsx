@@ -6,6 +6,8 @@ import { expectNoAxeViolations } from "@/test/axe";
 import { stubHistory, stubScreen } from "@/test/navigation";
 import { renderWithIntl } from "@/test/render";
 
+import type { HomeFigures } from "@/lib/portfolio/home";
+
 import { HomeSections } from "./home-sections";
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
@@ -17,19 +19,29 @@ vi.mock("@/components/ui/use-at-least", async () => {
 // ADR 0019: Inicio's sections are drawn once. Narrow they are tabs, the open one in the URL; wide
 // they are cards, all in view, and no tab's panel.
 
+const senior = { category: { id: "senior", name: "Senior Developer" }, percent: 115 };
+const figures: HomeFigures = {
+  deciding: 4,
+  money: { fixing: 3, underTarget: 0 },
+  projects: 5,
+  withChosen: 2,
+  activePeople: 15,
+  busiest: senior,
+};
+
 const card = (name: string) => (
   <section aria-label={name}>
     <a href="#item">{`Algo de ${name}`}</a>
   </section>
 );
 
-function open({ wide, url = "/home", occupancy = true }: Options) {
+function open({ wide, url = "/home", occupancy = true, money = figures.money }: Options) {
   const history = stubHistory(url);
   const size = stubScreen({ wide });
   renderWithIntl(
     <HomeSections
+      figures={{ ...figures, money }}
       inboxName="Te necesita"
-      projectCount={5}
       inbox={card("Bandeja")}
       projects={card("Lista")}
       occupancy={occupancy ? card("Carga") : null}
@@ -37,7 +49,7 @@ function open({ wide, url = "/home", occupancy = true }: Options) {
   );
   return { history, size };
 }
-type Options = { wide: boolean; url?: string; occupancy?: boolean };
+type Options = { wide: boolean; url?: string; occupancy?: boolean; money?: HomeFigures["money"] };
 
 const panel = (name: string) => screen.getByRole("region", { name }).parentElement;
 const selected = () => screen.getByRole("tab", { selected: true });
@@ -102,6 +114,92 @@ describe("HomeSections", () => {
     act(() => size.resize(false));
 
     expect(selected()).toHaveTextContent("Ocupación");
+  });
+
+  it("narrow, a figure opens its tab without leaving the page, and goes to it", async () => {
+    open({ wide: false, url: "/home?access=none" });
+
+    const link = screen.getByRole("link", {
+      name: /^115\s% Ocupación máx\. hoy, Senior Developer$/,
+    });
+    // Without a script, or in a new tab, the link leads there too.
+    expect(link).toHaveAttribute("href", "?access=none&tab=occupancy");
+    await userEvent.click(link);
+
+    expect(selected()).toHaveTextContent("Ocupación");
+    expect(selected()).toHaveFocus();
+    expect(window.location.search).toBe("?access=none&tab=occupancy");
+  });
+
+  it("chooses no tab the arrows only pass over", async () => {
+    open({ wide: false });
+    const entries = window.history.length;
+    await userEvent.click(screen.getByRole("tab", { name: "Te necesita" }));
+
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Ocupación" })).toHaveFocus();
+    expect(selected()).toHaveTextContent("Te necesita");
+    await userEvent.keyboard("{Enter}");
+
+    expect(selected()).toHaveTextContent("Ocupación");
+    expect(window.history.length).toBe(entries + 1);
+  });
+
+  it("adds nothing to Back when a figure's tab is open already", async () => {
+    open({ wide: false });
+
+    await userEvent.click(screen.getByRole("link", { name: "4 Por decidir" }));
+
+    expect(selected()).toHaveFocus();
+    expect(window.location.search).toBe("");
+  });
+
+  it("counts what is left to decide in its tab without rate access, as its card did", () => {
+    open({ wide: false, money: null });
+
+    expect(selected()).toHaveTextContent("Te necesita 4");
+  });
+
+  it("opens the section that holds the focus when the page narrows", async () => {
+    const { size } = open({ wide: true });
+    const link = screen.getByRole("link", { name: "Algo de Lista" });
+    link.focus();
+
+    act(() => size.resize(false));
+
+    expect(selected()).toHaveTextContent("Proyectos");
+    expect(link).toHaveFocus();
+  });
+
+  it("goes from a tab to its card when the page widens", async () => {
+    const { size } = open({ wide: false });
+    await userEvent.click(screen.getByRole("tab", { name: "Ocupación" }));
+
+    act(() => size.resize(true));
+
+    expect(screen.getByRole("region", { name: "Carga" })).toHaveFocus();
+  });
+
+  it("wide, a figure goes to its card, which Tab does not stop at", async () => {
+    open({ wide: true });
+
+    await userEvent.click(screen.getByRole("link", { name: "0 Proyectos bajo objetivo" }));
+
+    const list = screen.getByRole("region", { name: "Lista" });
+    expect(list).toHaveFocus();
+    expect(window.location.search).toBe("");
+    await userEvent.tab();
+    expect(list).not.toHaveAttribute("tabindex");
+  });
+
+  it("leaves a click with a modifier to the browser", async () => {
+    open({ wide: false });
+    const link = screen.getByRole("link", { name: "4 Por decidir" });
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true });
+    // jsdom follows no link: what matters is that nobody stopped it.
+    link.dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(false);
   });
 
   it("has no accessibility violations, narrow", async () => {

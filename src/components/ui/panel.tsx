@@ -51,7 +51,12 @@ function CardPanel({
     <Box
       data-slot="card-panel"
       aria-labelledby={region ? titleId : undefined}
-      className={cn(CARD, "overflow-hidden", className)}
+      // Only a script gives it the focus, to show where something is: it says so to a pointer too.
+      className={cn(
+        CARD,
+        "overflow-hidden outline-ring focus:outline-2 focus:outline-offset-2",
+        className,
+      )}
       {...props}
     >
       <div
