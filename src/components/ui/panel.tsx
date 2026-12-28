@@ -24,9 +24,8 @@ type CardPanelProps = Omit<React.ComponentProps<"section">, "title" | "ref"> & {
   level?: 2 | 3;
   /** Off where another page draws several, as the design system does: a plain box, no region. */
   region?: boolean;
-  /** The head's own, and its title's: such as where the page names the card in another way. */
-  headClassName?: string;
-  titleClassName?: string;
+  /** Where a tab names the card in sight: its title is only heard, and without an action no head. */
+  titleHidden?: boolean;
 };
 
 /**
@@ -38,8 +37,7 @@ function CardPanel({
   action,
   level = 2,
   region = true,
-  headClassName,
-  titleClassName,
+  titleHidden = false,
   className,
   children,
   ...props
@@ -47,32 +45,34 @@ function CardPanel({
   const titleId = useId();
   const Title = `h${level}` as const;
   const Box = region ? "section" : "div";
+  const heading = (
+    <Title
+      id={titleId}
+      className={titleHidden ? "sr-only" : "font-heading text-heading font-semibold"}
+    >
+      {title}
+    </Title>
+  );
   return (
     <Box
       data-slot="card-panel"
       aria-labelledby={region ? titleId : undefined}
-      // Only a script gives it the focus, to show where something is: it says so to a pointer too.
-      className={cn(
-        CARD,
-        "overflow-hidden outline-ring focus:outline-2 focus:outline-offset-2",
-        className,
-      )}
+      className={cn(CARD, "overflow-hidden", className)}
       {...props}
     >
-      <div
-        className={cn(
-          "flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4 py-2",
-          headClassName,
-        )}
-      >
-        <Title
-          id={titleId}
-          className={cn("font-heading text-heading font-semibold", titleClassName)}
+      {titleHidden && !action ? (
+        heading
+      ) : (
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-4",
+            titleHidden ? "py-1" : "min-h-14 py-2",
+          )}
         >
-          {title}
-        </Title>
-        {action}
-      </div>
+          {heading}
+          {action}
+        </div>
+      )}
       {children}
     </Box>
   );

@@ -43,7 +43,8 @@ const shots: Shot[] = [
     file: "inicio-light.png",
     path: "/en/home",
     colorScheme: "light",
-    ready: async (page) => expect(heading(page)).toBeVisible(),
+    // The outline has the heading too: only the content has tabs.
+    ready: async (page) => expect(page.getByRole("tab", { name: "Needs you" })).toBeVisible(),
   },
   {
     file: "project-dark.png",

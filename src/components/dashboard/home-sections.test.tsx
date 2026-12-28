@@ -1,10 +1,10 @@
-import { act, screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoAxeViolations } from "@/test/axe";
-import { stubHistory, stubScreen } from "@/test/navigation";
+import { stubHistory } from "@/test/navigation";
 import { renderWithIntl } from "@/test/render";
 
 import type { HomeFigures } from "@/lib/portfolio/home";
@@ -12,13 +12,8 @@ import type { HomeFigures } from "@/lib/portfolio/home";
 import { HomeSections } from "./home-sections";
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
-vi.mock("@/components/ui/use-at-least", async () => {
-  const { useWideEditor } = await import("@/test/editor-width");
-  return { useAtLeast: useWideEditor };
-});
 
-// ADR 0019: Inicio's sections are drawn once. Narrow they are tabs, the open one in the URL; wide
-// they are cards, all in view, and no tab's panel.
+// ADR 0019: Inicio's sections are tabs at every width, the open one in the URL.
 
 const senior = { category: { id: "senior", name: "Senior Developer" }, percent: 115 };
 const figures: HomeFigures = {
@@ -37,9 +32,8 @@ const card = (name: string, part?: ReactNode) => (
   </section>
 );
 
-function open({ wide, url = "/home", occupancy = true, money = figures.money }: Options) {
-  const history = stubHistory(url);
-  const size = stubScreen({ wide });
+function open({ url = "/home", occupancy = true, money = figures.money }: Options = {}) {
+  stubHistory(url);
   renderWithIntl(
     <HomeSections
       figures={{ ...figures, money }}
@@ -49,9 +43,8 @@ function open({ wide, url = "/home", occupancy = true, money = figures.money }: 
       occupancy={occupancy ? card("Carga") : null}
     />,
   );
-  return { history, size };
 }
-type Options = { wide: boolean; url?: string; occupancy?: boolean; money?: HomeFigures["money"] };
+type Options = { url?: string; occupancy?: boolean; money?: HomeFigures["money"] };
 
 const panel = (name: string) => screen.getByRole("region", { name }).parentElement;
 const selected = () => screen.getByRole("tab", { selected: true });
@@ -61,11 +54,10 @@ beforeEach(() => {
   // jsdom does not lay out, so it has no scrolling of its own.
   Element.prototype.scrollIntoView = vi.fn();
 });
-afterEach(() => vi.unstubAllGlobals());
 
 describe("HomeSections", () => {
-  it("narrow, has a tab for each section and opens on what needs the reader", () => {
-    open({ wide: false });
+  it("has a tab for each section and opens on what needs the reader", () => {
+    open();
 
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Te necesita",
@@ -75,10 +67,11 @@ describe("HomeSections", () => {
     expect(selected()).toHaveTextContent("Te necesita");
     expect(screen.getByRole("tabpanel", { name: "Te necesita" })).toBe(panel("Bandeja"));
     expect(panel("Lista")).toHaveAttribute("data-state", "inactive");
+    expect(panel("Carga")).toHaveAttribute("data-state", "inactive");
   });
 
   it("keeps the open tab in the URL, with what else it says", async () => {
-    open({ wide: false, url: "/home?access=none" });
+    open({ url: "/home?access=none" });
 
     await userEvent.click(screen.getByRole("tab", { name: "Proyectos 5" }));
 
@@ -87,43 +80,22 @@ describe("HomeSections", () => {
   });
 
   it("opens on the URL's tab, and on the first when it names none it has", () => {
-    open({ wide: false, url: "/home?tab=occupancy" });
+    open({ url: "/home?tab=occupancy" });
     expect(selected()).toHaveTextContent("Ocupación");
   });
 
   it.each(["/home?tab=nothing", "/home?tab=occupancy"])(
     "opens %s on the first tab when there is no such section",
     (url) => {
-      open({ wide: false, url, occupancy: false });
+      open({ url, occupancy: false });
 
       expect(screen.getAllByRole("tab")).toHaveLength(2);
       expect(selected()).toHaveTextContent("Te necesita");
     },
   );
 
-  it("wide, is no tab's panel: each card names itself", () => {
-    open({ wide: true });
-
-    expect(screen.queryByRole("tabpanel")).toBeNull();
-    for (const name of ["Bandeja", "Lista", "Carga"]) {
-      expect(panel(name)).not.toHaveAttribute("aria-labelledby");
-      expect(panel(name)).not.toHaveAttribute("tabindex");
-    }
-  });
-
-  it("keeps the open tab as the page widens and narrows", async () => {
-    const { size } = open({ wide: false });
-    await userEvent.click(screen.getByRole("tab", { name: "Ocupación" }));
-
-    act(() => size.resize(true));
-    expect(within(panel("Bandeja")!).getByRole("link")).toBeInTheDocument();
-    act(() => size.resize(false));
-
-    expect(selected()).toHaveTextContent("Ocupación");
-  });
-
-  it("narrow, a figure opens its tab without leaving the page, and goes to it", async () => {
-    open({ wide: false, url: "/home?access=none" });
+  it("a figure opens its tab without leaving the page, and goes to it", async () => {
+    open({ url: "/home?access=none" });
 
     const link = screen.getByRole("link", {
       name: /^115\s% Ocupación máx\. hoy, Senior Developer$/,
@@ -138,7 +110,7 @@ describe("HomeSections", () => {
   });
 
   it("chooses no tab the arrows only pass over", async () => {
-    open({ wide: false });
+    open();
     const entries = window.history.length;
     await userEvent.click(screen.getByRole("tab", { name: "Te necesita" }));
 
@@ -152,7 +124,7 @@ describe("HomeSections", () => {
   });
 
   it("adds nothing to Back when a figure's tab is open already", async () => {
-    open({ wide: false });
+    open();
 
     await userEvent.click(screen.getByRole("link", { name: "4 Por decidir" }));
 
@@ -161,48 +133,16 @@ describe("HomeSections", () => {
   });
 
   it("counts what is left to decide in its tab without rate access, as its card did", () => {
-    open({ wide: false, money: null });
+    open({ money: null });
 
     expect(selected()).toHaveTextContent("Te necesita 4");
-  });
-
-  it("opens the section that holds the focus when the page narrows", async () => {
-    const { size } = open({ wide: true });
-    const link = screen.getByRole("link", { name: "Algo de Lista" });
-    link.focus();
-
-    act(() => size.resize(false));
-
-    expect(selected()).toHaveTextContent("Proyectos");
-    expect(link).toHaveFocus();
-  });
-
-  it("goes from a tab to its card when the page widens", async () => {
-    const { size } = open({ wide: false });
-    await userEvent.click(screen.getByRole("tab", { name: "Ocupación" }));
-
-    act(() => size.resize(true));
-
-    expect(screen.getByRole("region", { name: "Carga" })).toHaveFocus();
-  });
-
-  it("wide, a figure goes to its card, which Tab does not stop at", async () => {
-    open({ wide: true });
-
-    await userEvent.click(screen.getByRole("link", { name: "0 Proyectos bajo objetivo" }));
-
-    const list = screen.getByRole("region", { name: "Lista" });
-    expect(list).toHaveFocus();
-    expect(window.location.search).toBe("");
-    await userEvent.tab();
-    expect(list).not.toHaveAttribute("tabindex");
   });
 
   it.each([
     { from: "its own tab", url: "/home" },
     { from: "another tab", url: "/home?tab=projects" },
-  ])("narrow, the figure to fix goes to its group from $from", async ({ url }) => {
-    open({ wide: false, url });
+  ])("the figure to fix goes to its group from $from", async ({ url }) => {
+    open({ url });
     const link = screen.getByRole("link", { name: "3 Por corregir y avisos" });
     expect(link).toHaveAttribute("href", "?tab=inbox#to-fix");
 
@@ -213,16 +153,8 @@ describe("HomeSections", () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
   });
 
-  it("wide, the figure to fix goes to its group, not to the whole card", async () => {
-    open({ wide: true });
-
-    await userEvent.click(screen.getByRole("link", { name: "3 Por corregir y avisos" }));
-
-    expect(screen.getByText("Por corregir")).toHaveFocus();
-  });
-
   it("with nothing to fix, its figure goes to the section", async () => {
-    open({ wide: false, url: "/home?tab=projects", money: { fixing: 0, underTarget: 0 } });
+    open({ url: "/home?tab=projects", money: { fixing: 0, underTarget: 0 } });
 
     await userEvent.click(screen.getByRole("link", { name: "0 Por corregir y avisos" }));
 
@@ -231,7 +163,7 @@ describe("HomeSections", () => {
   });
 
   it("leaves a click with a modifier to the browser", async () => {
-    open({ wide: false });
+    open();
     const link = screen.getByRole("link", { name: "4 Por decidir" });
     const click = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true });
     // jsdom follows no link: what matters is that nobody stopped it.
@@ -240,8 +172,8 @@ describe("HomeSections", () => {
     expect(click.defaultPrevented).toBe(false);
   });
 
-  it("has no accessibility violations, narrow", async () => {
-    open({ wide: false });
+  it("has no accessibility violations", async () => {
+    open();
     await expectNoAxeViolations();
   });
 });

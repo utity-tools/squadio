@@ -33,26 +33,6 @@ function Line({ className, box = "h-5" }: { className: string; box?: string }) {
 const rows = (count: number, row: ReactNode) =>
   Array.from({ length: count }, (_, index) => <div key={index}>{row}</div>);
 
-/** A card with its head, as `CardPanel`. */
-function CardOutline({
-  className,
-  headClassName,
-  children,
-}: {
-  className?: string;
-  headClassName?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn("min-w-0 overflow-hidden rounded-xl border bg-card", className)}>
-      <div className={cn("flex min-h-14 items-center border-b px-4 py-2", headClassName)}>
-        <Line box="h-6" className="w-28" />
-      </div>
-      {children}
-    </div>
-  );
-}
-
 /** A project's or a person's row: narrow, what stands at its end goes below. */
 function ListRowOutline({ end }: { end: ReactNode }) {
   return (
@@ -152,7 +132,7 @@ function SettingsOutline({ count, described }: { count: number; described?: bool
   );
 }
 
-/** Inicio: its figures, what needs the reader and the projects, with today's occupancy beside. */
+/** Inicio: its figures and its tabs, the first one open. */
 export function HomeLoading() {
   const t = useTranslations("Dashboard");
   return (
@@ -180,35 +160,18 @@ export function HomeLoading() {
             </div>,
           )}
         </div>
-        <div className="flex flex-col gap-4 @3xl/home:flex-row @3xl/home:flex-wrap @3xl/home:items-start @3xl/home:gap-6">
-          {/* Narrow, the sections are tabs, and the first one is open. */}
-          <div className="flex gap-4 border-b pb-2 @3xl/home:hidden pointer-coarse:min-h-11">
+        <div className="flex flex-col gap-4">
+          <div className="flex gap-4 border-b pb-2 pointer-coarse:min-h-11">
             <Line className="w-20" />
             <Line className="w-20" />
             <Line className="w-20" />
           </div>
-          <div className="flex min-w-0 flex-col gap-6 @3xl/home:flex-[2_1_min(35rem,100%)]">
-            <CardOutline headClassName="hidden @3xl/home:flex">
-              <div className="border-b bg-subtle px-4 py-2">
-                <Line className="w-24" />
-              </div>
-              <div className="@container divide-y">{rows(4, inboxRow)}</div>
-            </CardOutline>
-            <CardOutline className="hidden @3xl/home:block">
-              <div className="divide-y">{rows(5, projectRow)}</div>
-            </CardOutline>
-          </div>
-          <CardOutline className="hidden @3xl/home:block @3xl/home:flex-[1_1_18.75rem]">
-            <div className="divide-y">
-              {rows(
-                5,
-                <div className="flex flex-col gap-1.5 px-4 py-3">
-                  <Line className="w-32" />
-                  <Skeleton className="h-1.5 w-full rounded-full" />
-                </div>,
-              )}
+          <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="border-b bg-subtle px-4 py-2">
+              <Line className="w-24" />
             </div>
-          </CardOutline>
+            <div className="@container divide-y">{rows(4, inboxRow)}</div>
+          </div>
         </div>
       </div>
     </>

@@ -166,7 +166,7 @@ would copy the components or wait for a published package, and either way would 
 - **Boxes, dots and selects** are the system's own (`ui/choice`, `ui/select`), drawn over the native
   controls: the browser keeps the keyboard, the label and the form. The date stays the device's.
 - **Tabs on a line** are one component, `ui/line-tabs`, for the scenario's card, the revision's and
-  Inicio's sections on a phone. All its tabs weigh the same, so choosing one moves none of the others.
+  Inicio's sections. All its tabs weigh the same, so choosing one moves none of the others.
 - **The result of an action** is a toast (`ui/toast`): one at a time, held by the locale layout so it
   outlives the page that said it, in live regions that are always there. It never takes the focus
   and leaves after 6 s, but a failure stays until it is closed. Errors stay in their field or form.
@@ -731,7 +731,18 @@ their place, for a phone first and then at every width ([ADR 0019](0019-mobile-f
 
 - **«Te necesita» stacks its groups** at every width, each under a grey line with its name and count,
   in place of tabs: on a phone they were tabs inside a tab, and on a desk two of the three were out
-  of sight. The card is taller for it, and the projects lower. An empty group is left out, except
-  «Por decidir», which says that nothing is left.
+  of sight. The card is taller for it. An empty group is left out, except «Por decidir», which says
+  that nothing is left.
 - **The figure to fix leads to its group:** the corrections, or the warnings when there are none.
 - **On a phone what is at stake and the item's verb share a line,** the verb at its end.
+
+### 2026-12-28: Inicio's tabs at every width
+
+Stacked, the groups filled a desk's first screen and pushed the projects off it. The owner chose the
+phone's tabs for every width: «Te necesita», «Proyectos» and «Ocupación», under the figures
+([ADR 0019](0019-mobile-first-and-container-queries.md)).
+
+- **This reverses the cards side by side** of 2026-12-02. Each section is still a card, but its tab
+  names it, so its title is only heard; the head stays only for an action, such as «Ver todos».
+- **A figure always opens its tab,** and the one to fix goes to its group inside it.
+- **«Ocupación» is at most 42 rem wide,** so its bars stay short enough to compare.

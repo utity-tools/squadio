@@ -42,6 +42,32 @@ describe("CardPanel", () => {
   });
 });
 
+describe("CardPanel's hidden title", () => {
+  it("still names the card and its heading, and keeps the head only for an action", async () => {
+    render(
+      <>
+        <CardPanel title="Ocupación" titleHidden>
+          <p>Hoy</p>
+        </CardPanel>
+        <CardPanel
+          title="Proyectos"
+          titleHidden
+          action={<button type="button">Ver todos</button>}
+        />
+      </>,
+    );
+
+    const load = screen.getByRole("region", { name: "Ocupación" });
+    const title = screen.getByRole("heading", { level: 2, name: "Ocupación" });
+    expect(title.parentElement).toBe(load);
+    const list = screen.getByRole("region", { name: "Proyectos" });
+    const head = screen.getByRole("button", { name: "Ver todos" }).parentElement;
+    expect(head).not.toBe(list);
+    expect(head).toContainElement(screen.getByRole("heading", { level: 2, name: "Proyectos" }));
+    await expectNoAxeViolations();
+  });
+});
+
 describe("CardPanel's level", () => {
   it("takes a lower heading where another page draws it", () => {
     render(<CardPanel title="Carga de hoy" level={3} />);

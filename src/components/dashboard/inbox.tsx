@@ -33,7 +33,6 @@ import {
 } from "@/lib/portfolio/portfolio";
 import { cn } from "@/lib/utils";
 
-import { HEAD_IN_TAB, HEARD_IN_TAB, TITLE_IN_TAB } from "./head-in-tab";
 import { TO_FIX_ID } from "./to-fix-id";
 
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
@@ -60,7 +59,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
   if (!money) {
     return (
       <CardPanel
-        headClassName={HEAD_IN_TAB}
+        titleHidden
         title={
           <>
             {t("decide")} <LineCount>{deciding}</LineCount>
@@ -73,11 +72,7 @@ export function Inbox({ portfolio, canDecide }: InboxProps) {
   }
 
   return (
-    <CardPanel
-      headClassName={HEARD_IN_TAB}
-      titleClassName={TITLE_IN_TAB}
-      title={canDecide ? t("title") : t("titleReadOnly")}
-    >
+    <CardPanel titleHidden title={canDecide ? t("title") : t("titleReadOnly")}>
       <Group name={t("decide")} count={deciding}>
         {decisions}
       </Group>
@@ -116,7 +111,7 @@ function Group({
       id={id}
       role="group"
       aria-labelledby={titleId}
-      // Its figure gives it the focus, as a card's does: inside, since the card clips what is out.
+      // Its figure gives it the focus: drawn inside, since the card clips what is out.
       className="outline-ring not-last:border-b last:rounded-b-xl focus:outline-2 focus:-outline-offset-2"
     >
       <h3 id={titleId} className="border-b bg-subtle px-4 py-2 text-small font-semibold">
