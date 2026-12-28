@@ -27,9 +27,9 @@ test("names the organization and today", async ({ page }) => {
 });
 
 test(
-  "opens with the demo's figures, and each goes to its card",
+  "opens with the demo's figures, and each opens its tab",
   { tag: "@phone" },
-  async ({ page, isMobile }) => {
+  async ({ page }) => {
     await page.goto("/home");
 
     const figures = page.getByRole("list", { name: "De un vistazo" }).getByRole("link");
@@ -43,50 +43,36 @@ test(
     await expectHydrated(underTarget);
     await underTarget.click();
 
-    const projects = page.getByRole("region", { name: "Proyectos" });
-    await expect(projects).toBeInViewport();
-    if (isMobile) {
-      await expect(page.getByRole("tab", { name: "Proyectos 5" })).toBeFocused();
-      await expect(page).toHaveURL("/home?tab=projects");
-    } else {
-      await expect(projects).toBeFocused();
-      await expect(page).toHaveURL("/home");
-    }
+    await expect(page.getByRole("region", { name: "Proyectos" })).toBeInViewport();
+    await expect(page.getByRole("tab", { name: "Proyectos 5" })).toBeFocused();
+    await expect(page).toHaveURL("/home?tab=projects");
   },
 );
 
-test(
-  "on a phone the sections are tabs, the open one kept in the URL",
-  {
-    tag: "@phone-only",
-  },
-  async ({ page }) => {
-    await page.goto("/home");
-    const occupancyTab = page.getByRole("tab", { name: "Ocupación" });
-    const occupancy = page.getByRole("region", { name: "Ocupación hoy por categoría" });
-    await expect(inbox(page)).toBeVisible();
-    await expect(occupancy).toBeHidden();
+test("the sections are tabs, the open one kept in the URL", { tag: "@phone" }, async ({ page }) => {
+  await page.goto("/home");
+  const occupancyTab = page.getByRole("tab", { name: "Ocupación" });
+  const occupancy = page.getByRole("region", { name: "Ocupación hoy por categoría" });
+  await expect(inbox(page)).toBeVisible();
+  await expect(occupancy).toBeHidden();
 
-    await expectHydrated(occupancyTab);
-    await occupancyTab.click();
-    await expect(occupancy).toBeVisible();
-    await expect(inbox(page)).toBeHidden();
-    await expect(page).toHaveURL("/home?tab=occupancy");
+  await expectHydrated(occupancyTab);
+  await occupancyTab.click();
+  await expect(occupancy).toBeVisible();
+  await expect(inbox(page)).toBeHidden();
+  await expect(page).toHaveURL("/home?tab=occupancy");
 
-    // A reload opens it again, and Back undoes the choice.
-    await page.reload();
-    await expect(occupancy).toBeVisible();
-    await expectHydrated(occupancyTab);
-    await page.goBack();
-    await expect(inbox(page)).toBeVisible();
-  },
-);
+  // A reload opens it again, and Back undoes the choice.
+  await page.reload();
+  await expect(occupancy).toBeVisible();
+  await expectHydrated(occupancyTab);
+  await page.goBack();
+  await expect(inbox(page)).toBeVisible();
+});
 
 test(
-  "on a phone no tab of Inicio scrolls sideways or has accessibility violations",
-  {
-    tag: "@phone-only",
-  },
+  "no tab of Inicio scrolls sideways or has accessibility violations",
+  { tag: "@phone" },
   async ({ page }) => {
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
@@ -94,7 +80,9 @@ test(
         await page.goto(`/home${path}`);
         // The outline has no tabs: they are the content's.
         await expect(page.getByRole("tab", { name: "Ocupación" })).toBeVisible();
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+          page.viewportSize()!.width,
+        );
         await expectNoAxeViolations(page);
       }
     }
@@ -102,7 +90,7 @@ test(
 );
 
 test("lists the projects with their margins, riskiest first", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?tab=projects");
 
   const projects = page.getByRole("region", { name: "Proyectos" });
   await expect(projects.getByRole("list", { name: "Proyectos" }).getByRole("listitem")).toHaveCount(
@@ -188,10 +176,12 @@ test(
 );
 
 test("shows today's occupancy of each category with active people", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/home?tab=occupancy");
 
   const occupancy = page.getByRole("region", { name: "Ocupación hoy por categoría" });
   await expect(occupancy.getByRole("listitem")).toHaveCount(5);
+  // Its bars stay short enough to compare at a glance, however wide the page.
+  expect((await occupancy.boundingBox())!.width).toBeLessThanOrEqual(672);
   await expect(occupancy).toContainText("Senior Developer");
   await expect(occupancy).not.toContainText("Data Engineer");
   await expect(occupancy.getByRole("listitem").first()).toContainText(/\d+\s%$/);
@@ -220,13 +210,18 @@ test("without rate access shows projects, people and occupancy, and no money", a
   await expect(inbox(page)).toHaveCount(0);
   const decide = page.getByRole("region", { name: "Por decidir 4" });
   await expect(decide.getByRole("listitem")).toHaveCount(4);
-  await expect(page.getByRole("tab")).toHaveCount(0);
+  // Every section is on the page, the closed tabs' too: none has money.
+  await expect(page.getByRole("main")).not.toContainText(/€|Pendiente|Falta|Aviso/);
+  expect((await response?.text()) ?? "").not.toMatch(MONEY);
+
+  const projectsTab = page.getByRole("tab", { name: "Proyectos 5" });
+  await expectHydrated(projectsTab);
+  await projectsTab.click();
   await expect(
     page.getByRole("list", { name: "Proyectos" }).getByRole("listitem").first(),
   ).toContainText("Customer portal");
+  await page.getByRole("tab", { name: "Ocupación" }).click();
   await expect(page.getByRole("region", { name: "Ocupación hoy por categoría" })).toBeVisible();
-  await expect(page.getByRole("main")).not.toContainText(/€|Pendiente|Falta|Aviso/);
-  expect((await response?.text()) ?? "").not.toMatch(MONEY);
 });
 
 test("speaks English under /en", async ({ page }) => {
@@ -253,7 +248,7 @@ test("on a phone the ☰ menu marks Inicio, and the page never scrolls sideways"
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("the keyboard goes from the figures to the inbox and the projects in order", async ({
+test("the keyboard goes from the figures to the tabs, the inbox and the projects in order", async ({
   page,
 }) => {
   await page.goto("/home");
@@ -261,6 +256,10 @@ test("the keyboard goes from the figures to the inbox and the projects in order"
   await expectHydrated(lastFigure);
   await lastFigure.focus();
 
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tab", { name: "Te necesita" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tabpanel", { name: "Te necesita" })).toBeFocused();
   await page.keyboard.press("Tab");
   // Eight items, one link each: what is left to decide first, the warning last.
   const links = inbox(page).getByRole("link");
@@ -271,26 +270,19 @@ test("the keyboard goes from the figures to the inbox and the projects in order"
     await expect(links.nth(item)).toBeFocused();
   }
   await expect(links.last()).toHaveAccessibleName(/^Abrir Over budget/);
+
+  const inboxTab = page.getByRole("tab", { name: "Te necesita" });
+  await inboxTab.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Proyectos 5" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Proyectos" })).toBeVisible();
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Ver todos" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Mobile app", exact: true })).toBeFocused();
 });
-
-for (const colorScheme of ["light", "dark"] as const) {
-  for (const access of ["", "?access=none"]) {
-    test(`Inicio has no accessibility violations in the ${colorScheme} theme${access && " without rate access"}`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme });
-      await page.goto(`/home${access}`);
-      // The outline has the title too: only the content has its regions.
-      await expect(page.getByRole("region", { name: "Proyectos" })).toBeVisible();
-
-      await expectNoAxeViolations(page);
-    });
-  }
-}
 
 test("an owner with everything set up creates projects from Inicio, with no first steps", async ({
   page,

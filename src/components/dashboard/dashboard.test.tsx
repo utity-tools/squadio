@@ -17,7 +17,6 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 vi.mock("next/navigation", () => import("@/test/navigation"));
-vi.mock("@/components/ui/use-at-least", () => ({ useAtLeast: () => true }));
 
 // Inicio (boards 01 and 14; board 04's «Qué verás aquí» for an empty organization), over the
 // decisions of 2026-11-05. Synthetic names and figures.
@@ -215,6 +214,19 @@ describe("Dashboard", () => {
 
     const sections = screen.getByRole("tablist", { name: "Inicio" });
     expect(within(sections).getAllByRole("tab")[0]).toHaveTextContent(new RegExp(`^${name}$`));
+  });
+
+  it("makes each section its tab's panel, with a heading of its own under the page's", () => {
+    renderWithIntl(<Dashboard portfolio={portfolio} {...props} />);
+
+    for (const [tab, title] of [
+      ["Te necesita", "Te necesita"],
+      ["Proyectos 5", "Proyectos"],
+      ["Ocupación", "Ocupación hoy por categoría"],
+    ] as const) {
+      const panel = screen.getByRole("tabpanel", { name: tab });
+      expect(within(panel).getByRole("heading", { level: 2 })).toHaveAccessibleName(title);
+    }
   });
 
   it("puts the riskiest projects first", () => {

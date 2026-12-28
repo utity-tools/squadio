@@ -13,7 +13,7 @@ type HomeGlanceProps = {
   figures: HomeFigures;
   /** Where a section is without a script: the page with its tab open. */
   hrefOf: (section: HomeSection) => string;
-  /** Opens a section in the page, or shows where it is; with an id, that part of it. */
+  /** Opens a section in the page; with an id, that part of it. */
   onOpen: (section: HomeSection, id?: string) => void;
 };
 

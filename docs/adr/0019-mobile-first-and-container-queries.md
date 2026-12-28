@@ -116,14 +116,17 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
 
 - **2026-12-26 (Inicio 1):** on a phone Inicio was one long list, with today's occupancy at its end.
   - **Its sections are tabs** while the page is narrow: «Te necesita», «Proyectos» and «Ocupación»,
-    the open one in the URL. From `@3xl` of its own width they are cards, all in view, without
-    tabs. Each is drawn once, as the scenario's team is, and a card whose tab names it leaves its
-    head out.
-  - **It opens with figures** at every width (ADR 0017, same date), which open their tab when narrow
-    and go to their card when wide.
+    the open one in the URL. Wide, they were cards side by side until 2026-12-28, below.
+  - **It opens with figures** at every width (ADR 0017, same date), which open their tab.
   - **Its title stays in sight.** The approved mockup left «Inicio» to screen readers because the
     app's bar said it; the bar titles no page since, so the page's own bar does, as everywhere.
 
 - **2026-12-27 (Inicio 2):** «Te necesita» had tabs inside its tab. Its groups are stacked at every
-  width, one component drawn once (ADR 0017, same date). Narrow, the card's name is not seen but
-  still heard, so the groups' headings do not skip a level.
+  width, one component drawn once (ADR 0017, same date). The card's name is not seen but still
+  heard, so the groups' headings do not skip a level.
+
+- **2026-12-28 (Inicio's tabs everywhere):** drawing each section once was not enough. Tabs on a
+  phone and cards on a desk were still two presentations, with a measured width, roles that came and
+  went and a hand-over of the focus between them. On a desk the stacked inbox also pushed the
+  projects off the first screen. The tabs are now Inicio's only layout (ADR 0017, same date), and
+  only the figures still arrange themselves by the page's width.

@@ -13,7 +13,6 @@ import { type Portfolio, categoryNames, projectMargin } from "@/lib/portfolio/po
 import { cn } from "@/lib/utils";
 
 import { FirstSteps, type NewProjectButtons } from "./first-steps";
-import { ACTION_IN_TAB, HEAD_IN_TAB, TITLE_IN_TAB } from "./head-in-tab";
 import { HomeSections } from "./home-sections";
 import { Inbox } from "./inbox";
 
@@ -98,8 +97,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
   return (
     <CardPanel
       title={t("projects")}
-      headClassName={ACTION_IN_TAB}
-      titleClassName={TITLE_IN_TAB}
+      titleHidden
       action={
         <Button asChild size="sm" variant="ghost" className="ms-auto">
           <Link href="/projects">{t("seeAll")}</Link>
@@ -130,7 +128,7 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
   const format = useFormatter();
 
   return (
-    <CardPanel title={t("title")} headClassName={HEAD_IN_TAB}>
+    <CardPanel title={t("title")} titleHidden className="max-w-2xl">
       <ul className="divide-y">
         {occupancy.map(({ category, percent }) => {
           const over = percent > 100;

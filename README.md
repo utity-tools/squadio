@@ -51,7 +51,7 @@ Spanish is the default locale; drop `/en` from a link to see it in Spanish.
   <img src="docs/images/import-light.png" alt="Importing a categories file, in its review step: both files with their steps, a verdict that holds the import until one row with an error is fixed, and that row with its cell outlined and the issue as a note under it" width="49%">
 </p>
 <p>
-  <img src="docs/images/inicio-light.png" alt="Home: what needs the reader, in groups to decide, to fix and warnings, above the riskiest projects with their margins, and today's occupancy by category beside them" width="49%">
+  <img src="docs/images/inicio-light.png" alt="Home: four figures over the tabs for what needs the reader, the projects and occupancy, the first one open with its groups to decide, to fix and warnings" width="49%">
   <img src="docs/images/project-dark.png" alt="The Customer portal project in the dark theme: no scenario running, its two drafts hanging as branches with their margins, each with a box to compare it and a button to duplicate it, its activity beside them, and its categories and costs folded, one pending and one small" width="49%">
 </p>
 <p>
