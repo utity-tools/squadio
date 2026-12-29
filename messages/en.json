@@ -1545,9 +1545,7 @@
       "both": "No difference: both lack {figure, select, effectiveRate {the effective rate} other {the net margin}}"
     },
     "fold": {
-      "label": "Lines",
-      "changes": "Only what changes",
-      "all": "All",
+      "changes": "Changes",
       "folded": "{count, plural, one {# line the same, folded} other {# lines the same, folded}}",
       "shown": "Every line",
       "none": "No line changes between these scenarios."

@@ -52,9 +52,12 @@ three scenarios a picker says which one. With room, every scenario has its colum
   the three do not fit. Nothing is drawn twice, the control that brings the column back is right
   above the table, and a column out of sight is out of the accessibility tree too. It is no
   precedent for hiding a piece without such a control.
-- **Folding does not follow the picker.** «Solo lo que cambia» keeps the lines that change in any
+- **Folding does not follow the picker.** «Cambios» keeps the lines that change in any
   column, as [the domain says](../domain.md#what-it-shows-first), so its count is the same at every
   width. A line that moves only in the scenario out of sight reads «Sin cambio» in the one in sight.
+- **The filter is one small chip, «Cambios»,** on by default; off, every line shows. It replaces the
+  switch «Solo lo que cambia» or «Todo» (ADR 0017, 2026-12-02), which took two rows on a phone. How
+  many lines it folds is told to a screen reader only. The owner asked for it on 2026-12-29.
 - **A figure never wraps, and never leaves its cell.** An amount, its %, its difference and that
   difference's points are each one unbroken piece. When two do not fit side by side, the second goes
   whole to the next line. This includes the verdict: «+16,80 €/h», then «mejor».

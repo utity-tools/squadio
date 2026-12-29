@@ -205,7 +205,13 @@ function FigureCell({
           <FigureText cell={cell} kind={kind} percent={percent} />
         </span>
         {cell.change && (
-          <span className="text-caption text-muted-foreground">
+          <span
+            className={cn(
+              cell.change.state === "change" && moved
+                ? "font-medium"
+                : "text-caption text-muted-foreground",
+            )}
+          >
             <ChangeValue
               change={cell.change}
               kind={kind}

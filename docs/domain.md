@@ -881,9 +881,9 @@ From v0.7 the comparison answers its question at the top and keeps the rest belo
   when two columns differ; a margin line changes when its amount or its % does; a category, an open
   role's category or a person changes when any of its lines does, and a person changes when they
   enter, leave or change in a column. The list of extra costs, which has no difference, follows
-  their sum. The rest fold away, and the comparison says how many lines are the same; a switch
-  shows every line. Folding hides no figure from someone who may see it: it is a view, and every
-  line is one switch away.
+  their sum. The rest fold away under a filter, «Cambios», which is on by default and tells a
+  screen reader how many lines are the same; turning it off shows every line. Folding hides no figure from someone who may see it: it is a view, and every
+  line is one press away.
 - **The count is of lines,** as their names say them: a category's nominal and effective hours are
   two lines, and the row with its name, like a group's title, is not one.
 - **When no line changes,** the comparison says so, and the heads still show each column's figures.
