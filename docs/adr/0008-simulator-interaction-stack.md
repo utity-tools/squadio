@@ -92,3 +92,8 @@ Keep React Flow, Motion and Zustand, and change how each is used:
   person with the defaults of "Add to team…" and opens no dialog. The drop zones are marked in the
   DOM (`data-drop-root`, `data-drop-node`) and found with `elementFromPoint`; React Flow's own node
   dragging stays off.
+- **2026-12-29:** React Flow is downloaded when the tree is first opened (`lazy-team-canvas.tsx`),
+  since a phone opens on the table. A wide screen starts the download with the page's own code. It is
+  not `next/dynamic`, whose Suspense boundary keeps its placeholder for at least 300 ms and drew a
+  desk's tree 250 ms later. Of point 3, the totals no longer count with Motion but on animation
+  frames, on the same curve: it was the app's only use of the library, which stays on the landing.
