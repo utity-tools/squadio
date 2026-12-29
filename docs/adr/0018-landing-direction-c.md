@@ -127,3 +127,9 @@ the footer.
     below the fold. Their names are versioned (`<plate>-v1.<locale>.png`).
   - **Motion.** The plates are still, so the rule on motion with an end now covers the statement
     and the film; the access panel's tabs go with the panels.
+- **2026-12-29: a lighter film for phones.** «Cifras vivas» has a second cut in each language, 720p
+  at 30 fps (`live-figures-v1-720p.*`), made from the 1080p one. It weighs 0.23 MB in AV1 and 0.83 MB
+  in H.264, instead of 0.66 and 1.88, and comes first in the `<video>`, for screens under 48 rem. A
+  film plays on phones when it has that cut, so `BackgroundFilm` no longer takes `phones`. A visitor
+  who saves data (`navigator.connection.saveData`, which only Chromium browsers report) gets the last
+  frame and no video, as with reduced motion.
