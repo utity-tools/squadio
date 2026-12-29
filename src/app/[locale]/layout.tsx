@@ -16,9 +16,11 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// References and codes only, so few pages need it: it loads where it is used, not on every page.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 // Headings only (ADR 0014); text and figures stay in Geist (ADR 0017).
