@@ -130,3 +130,7 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
   went and a hand-over of the focus between them. On a desk the stacked inbox also pushed the
   projects off the first screen. The tabs are now Inicio's only layout (ADR 0017, same date), and
   only the figures still arrange themselves by the page's width.
+
+- **2026-12-29 (the comparison):** while three scenarios do not fit, a picker says which one faces
+  the baseline, and the other column hides. It is the one exception to rule 3, and
+  [ADR 0020](0020-comparison-structure.md) says why and within what limits.
