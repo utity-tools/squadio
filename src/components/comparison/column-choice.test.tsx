@@ -397,3 +397,20 @@ describe("ColumnChoice opened from outside", () => {
     return { user: userEvent.setup() };
   }
 });
+
+describe("ComparisonView: the scenario picked to face the baseline", () => {
+  it("keeps the scenario picked, not its place, and moves on when it is the baseline", async () => {
+    const plans = guidePlans();
+    const [a, b, c] = plans.map(({ id, version, view }) =>
+      compared(id, { ...view, scenario: { ...view.scenario, chosen: false } }, null, version),
+    );
+    const { rerender, user } = renderView(compareScenarios([a!, b!, c!]));
+    await user.click(screen.getByRole("radio", { name: "Plan C" }));
+
+    rerender(<ComparisonView comparison={compareScenarios([b!, c!, a!])} />);
+    expect(screen.getByRole("radio", { name: "Plan C" })).toBeChecked();
+
+    rerender(<ComparisonView comparison={compareScenarios([c!, a!, b!])} />);
+    expect(screen.getByRole("radio", { name: "Plan A" })).toBeChecked();
+  });
+});

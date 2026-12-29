@@ -128,44 +128,149 @@ test("choosing a column from the keyboard makes the copy and says the column is 
   await expectNoAxeViolations(page);
 });
 
-test("without rate access it compares teams and hours, never money", async ({ page }) => {
-  await page.goto(`/projects/${PORTAL}?access=none`);
-  const response = page.waitForResponse((r) => r.url().includes("/compare?"));
-  await pickBoth(page);
+test(
+  "without rate access it compares teams and hours, never money",
+  {
+    tag: "@phone",
+  },
+  async ({ page }) => {
+    await page.goto(`/projects/${PORTAL}?access=none`);
+    const response = page.waitForResponse((r) => r.url().includes("/compare?"));
+    await pickBoth(page);
 
-  await expect(page).toHaveURL(`${compareUrl(PLAN_A, PLAN_B)}&access=none`);
-  const table = page.getByRole("table", { name: "Comparación" });
-  await expect(table.getByRole("rowheader", { name: "Personas" })).toBeVisible();
-  await expect(table.getByRole("rowheader", { name: "Resultado" })).toHaveCount(0);
-  await expect(page.getByRole("main")).not.toContainText(/€|Margen|Tarifa|Pendiente/);
-  expect(await (await response).text()).not.toMatch(MONEY);
-  await expect(table.getByRole("link", { name: "Abrir Plan A" })).toHaveAttribute(
-    "href",
-    `/scenarios/${PLAN_A}?access=none`,
-  );
-  // Choosing freezes money: nothing is offered (ADR 0005).
-  await expect(table.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
-  await expectNoAxeViolations(page);
-});
+    await expect(page).toHaveURL(`${compareUrl(PLAN_A, PLAN_B)}&access=none`);
+    const table = page.getByRole("table", { name: "Comparación" });
+    await expect(table.getByRole("rowheader", { name: "Personas" })).toBeVisible();
+    await expect(table.getByRole("rowheader", { name: "Resultado" })).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText(/€|Margen|Tarifa|Pendiente/);
+    expect(await (await response).text()).not.toMatch(MONEY);
+    await expect(table.getByRole("link", { name: "Abrir Plan A" })).toHaveAttribute(
+      "href",
+      `/scenarios/${PLAN_A}?access=none`,
+    );
+    // Choosing freezes money: nothing is offered (ADR 0005).
+    await expect(table.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
+    await expectNoAxeViolations(page);
+  },
+);
 
-test("on a phone the table scrolls sideways, and the keyboard reaches it", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(compareUrl(PLAN_A, PLAN_B));
-  const every = page.getByRole("radio", { name: "Todo" });
-  await expectHydrated(every);
-  await every.click();
+/** Nothing sticks out: neither the page past the screen, nor a figure past its cell. */
+async function expectFits(page: Page) {
+  const overflowing = await page.evaluate(() => {
+    const out: string[] = [];
+    const { scrollWidth, clientWidth } = document.documentElement;
+    if (scrollWidth > clientWidth) out.push(`page: ${scrollWidth} px in ${clientWidth}`);
+    for (const cell of document.querySelectorAll("main td, main thead th")) {
+      const box = cell.getBoundingClientRect();
+      for (const each of cell.querySelectorAll(".whitespace-nowrap")) {
+        const { right, width } = each.getBoundingClientRect();
+        if (width > 0 && right > box.right + 0.5) out.push(each.textContent);
+      }
+    }
+    return out;
+  });
+  expect(overflowing).toEqual([]);
+}
 
-  const scroller = page.getByRole("region", { name: "Comparación" });
-  await scroller.focus();
-  await expect(scroller).toBeFocused();
-  const overflows = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth);
-  expect(overflows).toBe(true);
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(() => scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-  // The line names stay in view while the columns scroll.
-  await expect(scroller.getByRole("rowheader", { name: "Coste total" })).toBeInViewport();
-  await expectNoAxeViolations(page);
-});
+test(
+  "on a phone two scenarios share the screen in halves, with nothing cut",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto(compareUrl(PLAN_A, PLAN_B));
+    const every = page.getByRole("radio", { name: "Todo" });
+    await expectHydrated(every);
+    await every.click();
+    const table = page.getByRole("table", { name: "Comparación" });
+
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expectFits(page);
+      // The line's name stands above its two figures, side by side.
+      const row = table.getByRole("row", { name: /^Coste total/ });
+      const name = (await row.getByRole("rowheader").boundingBox())!;
+      const [a, b] = await Promise.all(
+        [0, 1].map((at) => row.getByRole("cell").nth(at).boundingBox()),
+      );
+      expect(a!.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+      expect(b!.y).toBeCloseTo(a!.y, 0);
+      expect(b!.width).toBeCloseTo(a!.width, -1);
+      await expect(table.getByRole("columnheader", { name: "Plan B" })).toBeInViewport({
+        ratio: 0.5,
+      });
+    }
+    // Both fit, so there is nothing to pick.
+    await expect(page.getByRole("radiogroup", { name: "Escenario que se compara" })).toHaveCount(0);
+  },
+);
+
+test(
+  "on a phone a picker says which of three faces the baseline, and the third can be chosen",
+  { tag: "@phone-only" },
+  async ({ page, signInAs }) => {
+    const { organizationId } = await signInAs("owner");
+    const project = `/projects/${copyId(PORTAL, organizationId)}`;
+    await page.goto(project);
+    const duplicate = page.getByRole("button", { name: "Duplicar Plan A", exact: true });
+    await expectHydrated(duplicate);
+    await duplicate.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Plan A (copia)" })).toBeVisible();
+    const third = new URL(page.url()).pathname.split("/").pop()!;
+    const ids = [copyId(PLAN_A, organizationId), copyId(PLAN_B, organizationId), third];
+    await page.goto(`${project}/compare?${ids.map((id) => `s=${id}`).join("&")}`);
+
+    const main = page.locator("main:visible");
+    const table = main.getByRole("table", { name: "Comparación" });
+    const picker = main.getByRole("radiogroup", { name: "Escenario que se compara" });
+    const head = (name: string) => table.getByRole("columnheader", { name, exact: true });
+    await expect(picker.getByRole("radio")).toHaveText(["Plan B", "Plan A (copia)"]);
+    await expectHydrated(picker.getByRole("radio").first());
+    await expect(head("Plan B")).toBeVisible();
+    await expect(head("Plan A (copia)")).toHaveCount(0);
+
+    // The arrow moves focus; Space picks.
+    await picker.getByRole("radio", { name: "Plan B" }).press("ArrowRight");
+    await expect(picker.getByRole("radio", { name: "Plan A (copia)" })).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(head("Plan A (copia)")).toBeVisible();
+    await expect(head("Plan B")).toHaveCount(0);
+    for (const row of await table
+      .getByRole("row")
+      .filter({ has: page.getByRole("cell") })
+      .all()) {
+      await expect(row.getByRole("cell")).toHaveCount(2);
+    }
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expectFits(page);
+    }
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await expectNoAxeViolations(page);
+    }
+
+    // With room for the three, every column shows and there is nothing to pick.
+    await page.setViewportSize({ width: 820, height: 812 });
+    await expect(picker).toHaveCount(0);
+    await expect(table.getByRole("columnheader")).toHaveCount(4);
+    await expectFits(page);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(head("Plan B")).toHaveCount(0);
+
+    // Chosen, it becomes the baseline, and the picker offers the other two.
+    await head("Plan A (copia)")
+      .getByRole("button", { name: /^Elegir/ })
+      .click();
+    await page.getByRole("dialog").getByRole("button", { name: "Elegir escenario" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(head("Plan A (copia)")).toContainText(/^Referencia.*Elegido/);
+    await expect(head("Plan A (copia)")).toBeFocused();
+    await expect(picker.getByRole("radio")).toHaveText(["Plan A", "Plan B"]);
+    await expect(picker.getByRole("radio", { name: "Plan A" })).toBeChecked();
+    await expect(head("Plan A")).toBeVisible();
+    await expectFits(page);
+  },
+);
 
 test("asks for two or three scenarios when the link names one", async ({ page }) => {
   await page.goto(compareUrl(PLAN_A));

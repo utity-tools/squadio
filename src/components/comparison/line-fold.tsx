@@ -4,6 +4,9 @@ import { useTranslations } from "next-intl";
 import { type ComponentProps, type ReactNode, createContext, use, useState } from "react";
 
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import { cn } from "@/lib/utils";
+
+import { ROW } from "./comparison-grid";
 
 // docs/domain.md, "What it shows first": below the heads, only the lines that change; a switch
 // shows every line. The page renders every line on the server; this only hides the same ones.
@@ -47,8 +50,15 @@ export function LineFold({
   );
 }
 
-/** A row that folds away, unless it changes or every line is shown. */
-export function FoldRow({ changed, ...props }: ComponentProps<"tr"> & { changed: boolean }) {
+/**
+ * A row that folds away, unless it changes or every line is shown. It takes the table's columns
+ * (ADR 0020), and writes its role out, since a browser may drop it with its `display`.
+ */
+export function FoldRow({
+  changed,
+  className,
+  ...props
+}: Omit<ComponentProps<"tr">, "role"> & { changed: boolean }) {
   const all = use(EveryLine);
-  return <tr hidden={!changed && !all} {...props} />;
+  return <tr role="row" hidden={!changed && !all} className={cn(ROW, className)} {...props} />;
 }
