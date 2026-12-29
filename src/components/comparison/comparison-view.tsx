@@ -197,7 +197,8 @@ function FigureCell({
   /** Its column's place on the grid. */
   className: string;
 }) {
-  const moved = cellChanges(cell);
+  // A margin can move by its % alone.
+  const moved = cellChanges(cell) || (percent !== undefined && cellChanges(percent));
   return (
     <td role="cell" className={cn("py-3 tabular-nums", className)}>
       <span className="flex flex-col items-start gap-0.5">
