@@ -1545,9 +1545,7 @@
       "both": "Sin diferencia: falta {figure, select, effectiveRate {la tarifa efectiva} other {el margen neto}} en las dos"
     },
     "fold": {
-      "label": "Líneas",
-      "changes": "Solo lo que cambia",
-      "all": "Todo",
+      "changes": "Cambios",
       "folded": "{count, plural, one {# línea igual, plegada} other {# líneas iguales, plegadas}}",
       "shown": "Todas las líneas",
       "none": "Ninguna línea cambia entre estos escenarios."

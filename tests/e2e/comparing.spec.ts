@@ -56,15 +56,13 @@ test("ticking two scenarios with the keyboard compares them, the first picked as
   // Below, only what changes: revenue does not move, so it folds until every line is asked for.
   const revenue = table.getByRole("row", { name: /^Ingresos/ });
   await expect(revenue).toHaveCount(0);
-  const every = page.getByRole("radio", { name: "Todo" });
-  await expectHydrated(every);
-  // The arrow moves focus to «Todo»; Space chooses it.
-  await page.getByRole("radio", { name: "Solo lo que cambia" }).press("ArrowRight");
-  await expect(every).toBeFocused();
-  await every.press("Space");
-  await expect(every).toBeChecked();
+  const changes = page.getByRole("button", { name: "Cambios" });
+  await expectHydrated(changes);
+  await expect(changes).toHaveAttribute("aria-pressed", "true");
+  await changes.press("Space");
+  await expect(changes).toHaveAttribute("aria-pressed", "false");
   await expect(revenue).toContainText("Sin cambio");
-  await expect(page.getByText("Todas las líneas")).toBeVisible();
+  await expect(changes).toHaveAccessibleDescription("Todas las líneas");
   const people = table
     .getByRole("rowgroup")
     .filter({ has: page.getByRole("rowheader", { name: "Personas", exact: true }) });
@@ -194,9 +192,9 @@ test(
   { tag: "@phone-only" },
   async ({ page }) => {
     await page.goto(compareUrl(PLAN_A, PLAN_B));
-    const every = page.getByRole("radio", { name: "Todo" });
-    await expectHydrated(every);
-    await every.click();
+    const changes = page.getByRole("button", { name: "Cambios" });
+    await expectHydrated(changes);
+    await changes.click();
     const table = page.getByRole("table", { name: "Comparación" });
 
     for (const width of [375, 320]) {

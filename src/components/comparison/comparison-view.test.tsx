@@ -48,7 +48,7 @@ const rowNames = () => within(table()).getAllByRole("rowheader").map(plain);
 const head = (index: number) => within(table()).getAllByRole("columnheader")[index + 1];
 
 const showEveryLine = async () =>
-  userEvent.setup().click(screen.getByRole("radio", { name: "Todo" }));
+  userEvent.setup().click(screen.getByRole("button", { name: "Cambios", pressed: true }));
 
 const timeAndMaterials = (comparison: Comparison): Comparison => ({
   ...comparison,
