@@ -175,8 +175,22 @@ describe("ComparisonView: the lines", () => {
       />,
     );
 
-    expect(screen.getByText("Ninguna línea cambia entre estos escenarios.")).toBeInTheDocument();
+    expect(screen.getByText("Ninguna línea cambia entre estos escenarios.")).not.toHaveClass(
+      "sr-only",
+    );
     expect(plain(head(1))).toMatch(/Sin cambio/);
+  });
+
+  it("folds the same lines again when the filter goes back on", async () => {
+    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
+    await showEveryLine();
+    const filter = screen.getByRole("button", { name: "Cambios", pressed: false });
+
+    await userEvent.setup().click(filter);
+
+    expect(filter).toHaveAttribute("aria-pressed", "true");
+    expect(filter).toHaveAccessibleDescription("12 líneas iguales, plegadas");
+    expect(rowNames()).not.toContain("Ingresos");
   });
 
   it("names the category in each of its lines, as its title has no cells", () => {
