@@ -74,7 +74,7 @@ function HeroFilm({ project }: { project: string }) {
       })}
       className="absolute inset-0"
     >
-      <BackgroundFilm film={film} phones className="object-[68%_40%] md:object-center" />
+      <BackgroundFilm film={film} className="object-[68%_40%] md:object-center" />
       <div
         aria-hidden
         className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-stage)_0%,color-mix(in_oklab,var(--color-stage)_80%,transparent)_35%,transparent_65%)] md:bg-[linear-gradient(to_top,var(--color-stage)_0%,color-mix(in_oklab,var(--color-stage)_70%,transparent)_22%,transparent_50%),linear-gradient(to_right,color-mix(in_oklab,var(--color-stage)_75%,transparent)_0%,transparent_50%)]"

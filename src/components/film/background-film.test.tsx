@@ -1,8 +1,8 @@
 import { act, fireEvent, render } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BackgroundFilm } from "./background-film";
-import { ROLE_COVERED } from "./films";
+import { ROLE_COVERED, liveFiguresFilm } from "./films";
 
 // jsdom has no matchMedia: each test says whether the screen is wide and whether the visitor asks
 // for reduced motion, and can change it while the film is on screen.
@@ -15,6 +15,8 @@ function setMedia(next: { wide?: boolean; reduce?: boolean }) {
   reduce = next.reduce ?? reduce;
   act(() => listeners.forEach((listener) => listener()));
 }
+
+afterEach(() => vi.unstubAllGlobals());
 
 beforeEach(() => {
   wide = true;
@@ -35,8 +37,8 @@ beforeEach(() => {
   );
 });
 
-function renderFilm({ phones = false } = {}) {
-  const { container } = render(<BackgroundFilm film={ROLE_COVERED} phones={phones} />);
+function renderFilm(film = ROLE_COVERED) {
+  const { container } = render(<BackgroundFilm film={film} />);
   return {
     root: container.firstElementChild as HTMLElement,
     video: () => container.querySelector("video"),
@@ -97,12 +99,34 @@ describe("BackgroundFilm", () => {
     expect(poster()).not.toBeNull();
   });
 
-  it("plays on a narrow screen too when the page asks, with its first frame as the poster", () => {
+  it("plays a film with a cut for phones there too, with its first frame as the poster", () => {
     wide = false;
-    const { video, poster } = renderFilm({ phones: true });
+    const { video, poster } = renderFilm(liveFiguresFilm("es"));
 
-    expect(video()).not.toBeNull();
     expect(poster()?.querySelector("source[media='(max-width: 47.999rem)']")).toBeNull();
+    // The phone's 720p cut comes first, for phones alone; the browser takes the first that fits.
+    expect(
+      Array.from(video()?.querySelectorAll("source") ?? [], (source) => [
+        source.getAttribute("src"),
+        source.getAttribute("media"),
+      ]),
+    ).toEqual([
+      ["/film/live-figures-v1-720p.es.av1.mp4", "(max-width: 47.999rem)"],
+      ["/film/live-figures-v1-720p.es.h264.mp4", "(max-width: 47.999rem)"],
+      ["/film/live-figures-v1.es.av1.mp4", null],
+      ["/film/live-figures-v1.es.h264.mp4", null],
+    ]);
+  });
+
+  it("shows the last frame and no film to a visitor who saves data", () => {
+    vi.stubGlobal("navigator", { ...navigator, connection: { saveData: true } });
+    const { video, poster } = renderFilm(liveFiguresFilm("es"));
+
+    expect(video()).toBeNull();
+    expect(poster()?.querySelector("img")).toHaveAttribute(
+      "src",
+      "/film/live-figures-v1.es-last.jpg",
+    );
   });
 
   it("shows the poster and no film to a visitor who asks for reduced motion", () => {
