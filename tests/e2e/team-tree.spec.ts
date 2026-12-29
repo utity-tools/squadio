@@ -190,3 +190,27 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expectNoAxeViolations(page);
   });
 }
+
+test(
+  "a phone downloads the tree only when it opens it",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    // React Flow's own class names tell its code apart, whatever the build calls its file.
+    const withTree = new Set<string>();
+    page.on("response", async (response) => {
+      if (!response.url().includes(".js")) return;
+      const code = await response.text().catch(() => "");
+      if (code.includes("react-flow__viewport")) withTree.add(response.url());
+    });
+
+    await page.goto(`/scenarios/${GUIDE_SCENARIO}`);
+    await page.getByRole("tab", { name: "Equipo" }).click();
+    await expect(page.getByRole("treegrid", { name: "Tabla del equipo" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect([...withTree]).toEqual([]);
+
+    await page.getByRole("radio", { name: "Árbol" }).click();
+    await expect(node(page, /^Project manager/)).toBeVisible();
+    await expect.poll(() => withTree.size).toBe(1);
+  },
+);

@@ -18,6 +18,11 @@ import { ScenarioNameBar, ScenarioCard } from "./scenario-card";
 import { ScenarioDecision } from "./scenario-decision";
 import { LiveScenarioSummary, LiveScenarioTeam } from "./scenario-live";
 
+// The tree at once, not downloaded on demand (lazy-tree.test.tsx covers that).
+vi.mock(
+  "@/components/team-tree/lazy-team-canvas",
+  () => import("@/components/team-tree/team-canvas"),
+);
 vi.mock("@/components/team-views/editor-width", () => import("@/test/editor-width"));
 vi.mock("next/navigation", () => import("@/test/navigation"));
 
