@@ -96,7 +96,7 @@ describe("Landing", () => {
       name: /^Plan A de Customer portal: margen neto 63\.356\s€, 31,7\s%\.$/,
     });
     // A phone gets the film too: no source hands it an empty frame.
-    expect(film.querySelector("source[media='(max-width: 47.999rem)']")).toBeNull();
+    expect(film.querySelector("picture source[media='(max-width: 47.999rem)']")).toBeNull();
     // With reduced motion, the film's last frame, in the page's language.
     expect(film.querySelector("source[media='(prefers-reduced-motion: reduce)']")).toHaveAttribute(
       "srcset",

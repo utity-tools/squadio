@@ -5,15 +5,16 @@ import { describe, expect, it } from "vitest";
 
 import { PLATE_NAMES, plateSrc } from "@/lib/landing/visuals";
 
-import { ROLE_COVERED, liveFiguresFilm } from "./films";
+import { type Film, ROLE_COVERED, liveFiguresFilm } from "./films";
 
 // public/film and public/landing are cached for a year as immutable, so each render gets a new
 // name; these keep every name the pages ask for in step with a file that exists.
 
 const served = (src: string) => existsSync(join(process.cwd(), "public", src));
-const files = ({ av1, h264, first, last }: ReturnType<typeof liveFiguresFilm>) => [
+const files = ({ av1, h264, phone, first, last }: Film) => [
   av1.src,
   h264.src,
+  ...(phone ? [phone.av1.src, phone.h264.src] : []),
   first,
   last,
 ];

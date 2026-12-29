@@ -100,19 +100,19 @@ test("the news under the title leads to the scenarios", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Compara y elige" })).toBeInViewport();
 });
 
-for (const [device, viewport] of [
-  ["a desktop", { width: 1280, height: 800 }],
-  ["a phone", { width: 390, height: 844 }],
+for (const [device, viewport, film] of [
+  ["a desktop", { width: 1280, height: 800 }, "live-figures-v1"],
+  ["a phone", { width: 390, height: 844 }, "live-figures-v1-720p"],
 ] as const) {
   test(`on ${device}, the hero plays «Cifras vivas» in the page's language`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/en");
     const hero = page.getByRole("region", { name: "Make the right call before you sign" });
 
-    await expect(hero.locator("video source").first()).toHaveAttribute(
-      "src",
-      "/film/live-figures-v1.en.av1.mp4",
-    );
+    // The source the browser chose, not just those on offer.
+    await expect
+      .poll(() => hero.locator("video").evaluate((video: HTMLVideoElement) => video.currentSrc))
+      .toMatch(new RegExp(`/film/${film}\\.en\\.(av1|h264)\\.mp4$`));
   });
 }
 
@@ -276,3 +276,23 @@ test("/no-such-page has no detectable accessibility violations", async ({ page }
 
   await expectNoAxeViolations(page);
 });
+
+test(
+  "a phone gets the film's lighter cut, and no other",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    const videos: string[] = [];
+    page.on("request", (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname.endsWith(".mp4")) videos.push(pathname);
+    });
+
+    await page.goto("/");
+
+    await expect
+      .poll(() => page.locator("video").evaluate((film: HTMLVideoElement) => film.currentTime))
+      .toBeGreaterThan(0);
+    expect(new Set(videos).size).toBe(1);
+    expect(videos[0]).toMatch(/^\/film\/live-figures-v1-720p\.es\.(av1|h264)\.mp4$/);
+  },
+);
