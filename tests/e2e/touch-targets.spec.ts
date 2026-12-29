@@ -74,7 +74,7 @@ for (const path of [
 
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     expect(await smallTargets(page)).toEqual([]);
-    if (!path.includes("/compare")) expect(await sideways(page)).toBeLessThanOrEqual(0);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
   });
 }
 

@@ -1529,6 +1529,7 @@
       "most": "{count} marked, the maximum.",
       "unmark": "Unmark"
     },
+    "facing": "Scenario to compare",
     "percentNotApplicable": "% not applicable",
     "table": "Comparison",
     "against": "Against {name}",

@@ -189,6 +189,23 @@ describe("ComparisonView: the lines", () => {
   });
 });
 
+describe("ComparisonView: which scenario faces the baseline", () => {
+  const picker = () => screen.queryByRole("radiogroup", { name: "Escenario que se compara" });
+
+  it("offers a picker with three scenarios, not with two", () => {
+    const { unmount } = renderWithIntl(
+      <ComparisonView comparison={compareScenarios(guidePlans().slice(0, 2))} />,
+    );
+    expect(picker()).toBeNull();
+    unmount();
+
+    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
+    const options = within(picker()!).getAllByRole("radio");
+    expect(options.map(plain)).toEqual(["Plan B", "Plan C"]);
+    expect(options[0]).toBeChecked();
+  });
+});
+
 describe("ComparisonView: without rate access", () => {
   it("keeps hours and people, with no figure in the heads and no money", async () => {
     const { container } = renderWithIntl(<ComparisonView comparison={withoutAccess()} />);

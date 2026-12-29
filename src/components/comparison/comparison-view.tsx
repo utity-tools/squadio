@@ -36,12 +36,13 @@ import {
   ColumnChoiceScope,
 } from "./column-choice";
 import { columnHeadId } from "./column-head";
+import { CORNER, type Count, NAME, ROW, TABLE, cellClass } from "./comparison-grid";
+import { FacedColumn } from "./faced-column";
 import { FoldRow, LineFold } from "./line-fold";
 
 // docs/domain.md, "Comparing scenarios" and "What it shows first"; the design system's s-01. One
-// table: each scenario's head leads with its figure, then the lines that change, by group. Narrow
-// windows scroll it sideways with the line names fixed. A figure and its difference, or an amount
-// and its %, never split across lines. Money only with rate access.
+// table: each scenario's head leads with its figure, then the lines that change, by group. It is laid
+// out by its own width (ADR 0020, comparison-grid.ts). Money only with rate access.
 
 type Kind = "money" | "rate" | "hours" | "count";
 
@@ -180,27 +181,25 @@ function ChangeValue({
   return pieces ? <Pieces>{pieces}</Pieces> : <>{t("noChange")}</>;
 }
 
-const BASELINE = "bg-subtle";
-const LEAD = "sticky start-0 z-raised border-e bg-card";
-
 /** One column's cell: its figure and, below it, its difference from the baseline. */
 function FigureCell({
   cell,
   kind,
   column,
   percent,
-  baseline,
+  className,
 }: {
   cell: Cell;
   kind: Kind;
   column: string;
   /** A margin's % cell. */
   percent?: Cell;
-  baseline: boolean;
+  /** Its column's place on the grid. */
+  className: string;
 }) {
   const moved = cellChanges(cell);
   return (
-    <td className={cn("border-b px-4 py-3 align-top tabular-nums", baseline && BASELINE)}>
+    <td role="cell" className={cn("py-3 tabular-nums", className)}>
       <span className="flex flex-col items-start gap-0.5">
         <span className={cn(moved && "font-semibold")}>
           <FigureText cell={cell} kind={kind} percent={percent} />
@@ -220,15 +219,24 @@ function FigureCell({
   );
 }
 
-/** The row's name, fixed at the start while the columns scroll. */
-function RowName({ children, level = 0 }: { children: ReactNode; level?: 0 | 1 }) {
+/** The line's name, over its figures or beside them. */
+function RowName({
+  children,
+  count,
+  level = 0,
+}: {
+  children: ReactNode;
+  count: Count;
+  level?: 0 | 1;
+}) {
   return (
     <th
+      role="rowheader"
       scope="row"
       className={cn(
-        LEAD,
-        "max-w-44 border-b px-4 py-3 text-start align-top font-normal wrap-anywhere",
-        level === 1 && "ps-8 text-muted-foreground",
+        NAME[count],
+        "min-w-0 text-start font-normal wrap-anywhere",
+        level === 1 && "ps-6 text-muted-foreground @2xl/comparison:ps-8",
       )}
     >
       {children}
@@ -236,18 +244,43 @@ function RowName({ children, level = 0 }: { children: ReactNode; level?: 0 | 1 }
   );
 }
 
-/** A group's title, across the table, folded with its rows when none of them changes. */
-function GroupTitle({ title, span, changed }: { title: string; span: number; changed: boolean }) {
+/** A title across the table, folded with the rows it names when none of them changes. */
+function TitleRow({
+  scope,
+  span,
+  changed,
+  className,
+  children,
+}: {
+  /** The rows it names: a group's, or the next ones. */
+  scope: "rowgroup" | "row";
+  span: number;
+  changed: boolean;
+  className: string;
+  children: ReactNode;
+}) {
   return (
     <FoldRow changed={changed}>
       <th
-        scope="rowgroup"
+        role="rowheader"
+        scope={scope}
         colSpan={span}
-        className="border-b bg-muted px-4 py-2 text-start text-small font-semibold"
+        className={cn(
+          "col-span-full border-b px-3 text-start font-semibold wrap-anywhere @2xl/comparison:px-4",
+          className,
+        )}
       >
-        <span className="sticky start-4">{title}</span>
+        {children}
       </th>
     </FoldRow>
+  );
+}
+
+function GroupTitle({ title, span, changed }: { title: string; span: number; changed: boolean }) {
+  return (
+    <TitleRow scope="rowgroup" span={span} changed={changed} className="bg-muted py-2">
+      {title}
+    </TitleRow>
   );
 }
 
@@ -327,6 +360,7 @@ function ColumnHead({
   column,
   baseline,
   index,
+  count,
   reading,
   access,
   choose,
@@ -335,6 +369,7 @@ function ColumnHead({
   /** The baseline's name. */
   baseline: string;
   index: number;
+  count: Count;
   /** The column's leading figure, with rate access. */
   reading: { head: HeadColumn; lead: LeadKey; other: LeadKey } | null;
   access: string;
@@ -352,19 +387,20 @@ function ColumnHead({
       id={columnHeadId(column.id)}
       // A choice made from the comparison moves the focus here.
       tabIndex={-1}
+      role="columnheader"
       scope="col"
       aria-labelledby={nameId}
-      className={cn(
-        "border-s border-b p-4 text-start align-top font-normal",
-        index === 0 && BASELINE,
-      )}
+      className={cn("py-3 text-start font-normal @2xl/comparison:py-4", cellClass(index, count))}
     >
       <div className="flex flex-col gap-2">
         <p className="text-caption text-muted-foreground">
           {index === 0 ? t("baseline") : t("against", { name: baseline })}
         </p>
         <p className="flex flex-wrap items-center gap-2">
-          <span id={nameId} className="text-heading font-semibold wrap-anywhere">
+          <span
+            id={nameId}
+            className="min-w-0 text-heading font-semibold wrap-break-word hyphens-auto"
+          >
             {column.name}
           </span>
           {column.chosen && <ChosenChip />}
@@ -442,14 +478,14 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
   const { columns } = comparison;
   const names = columns.map(({ name }) => name);
   const baselineName = names[0] ?? "";
-  const span = columns.length + 1;
+  const count: Count = columns.length > 2 ? 3 : 2;
+  const span = count + 1;
   const head = headline(comparison);
   const what = whatChanges(comparison);
   const fromRevision = columns.find(
     (column): column is ComparisonColumn & { revision: number } => column.revision !== null,
   );
   const list = (items: string[]) => format.list(items);
-  const isBaseline = (index: number) => index === 0;
 
   const figureCells = (cells: readonly Cell[], kind: Kind, percent?: readonly Cell[]) =>
     cells.map((cell, index) => (
@@ -459,22 +495,19 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
         kind={kind}
         column={names[index] ?? ""}
         percent={percent?.[index]}
-        baseline={isBaseline(index)}
+        className={cellClass(index, count)}
       />
     ));
 
   const textCell = (index: number, children: ReactNode) => (
-    <td
-      key={columns[index]?.id}
-      className={cn("border-b px-4 py-3 align-top", isBaseline(index) && BASELINE)}
-    >
+    <td key={columns[index]?.id} role="cell" className={cn("py-3", cellClass(index, count))}>
       {children}
     </td>
   );
 
   const moneyRow = (row: MoneyRow) => (
     <FoldRow key={row.key} changed={what.money.has(row.key)}>
-      <RowName>
+      <RowName count={count}>
         {row.key === "effectiveRate" || row.key === "extraCosts"
           ? t(`lines.${row.key}`)
           : summary(`lines.${row.key}`)}
@@ -490,15 +523,14 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
     changed: boolean,
     rows: [label: string, cells: Cell[], kind?: Kind][],
   ) => [
-    <FoldRow key={`${id}-name`} changed={changed}>
-      <RowName>
-        <span className="font-semibold">{name}</span>
-      </RowName>
-      {columns.map((_, index) => textCell(index, null))}
-    </FoldRow>,
+    <TitleRow key={`${id}-name`} scope="row" span={span} changed={changed} className="py-3">
+      {name}
+    </TitleRow>,
     ...rows.map(([label, cells, kind = "hours"]) => (
       <FoldRow key={`${id}-${label}`} changed={changed}>
-        <RowName level={1}>{label}</RowName>
+        <RowName count={count} level={1}>
+          {label}
+        </RowName>
         {figureCells(cells, kind)}
       </FoldRow>
     )),
@@ -508,7 +540,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
 
   return (
     <ColumnChoiceScope>
-      <div className="flex flex-col gap-4">
+      <div className="@container/comparison flex flex-col gap-4">
         {choice && <ChoiceAnnouncer columns={columns} />}
         {fromRevision && (
           <p className="text-small text-muted-foreground">
@@ -516,23 +548,14 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
           </p>
         )}
         <LineFold same={what.same} kept={what.kept}>
-          {/* Narrow windows scroll the table: the keyboard reaches the scroller, so every column. */}
-          <div
-            role="region"
-            aria-label={t("table")}
-            tabIndex={0}
-            className="overflow-x-auto rounded-lg border bg-card"
+          <FacedColumn
+            others={columns.slice(1).map(({ id, name }) => ({ id, name }))}
+            className="group/faced relative overflow-clip rounded-lg border bg-card"
           >
-            <table
-              aria-label={t("table")}
-              className={cn(
-                "w-full border-separate border-spacing-0 text-small",
-                columns.length > 2 ? "min-w-176" : "min-w-128",
-              )}
-            >
-              <thead>
-                <tr>
-                  <th scope="col" className={cn(LEAD, "w-44 border-b")}>
+            <table role="table" aria-label={t("table")} className={cn("text-small", TABLE[count])}>
+              <thead role="rowgroup" className="contents">
+                <tr role="row" className={ROW}>
+                  <th role="columnheader" scope="col" className={CORNER[count]}>
                     <span className="sr-only">{t("line")}</span>
                   </th>
                   {columns.map((column, index) => (
@@ -541,6 +564,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                       column={column}
                       baseline={baselineName}
                       index={index}
+                      count={count}
                       reading={
                         head?.columns[index]
                           ? { head: head.columns[index], lead: head.lead, other: head.other }
@@ -563,7 +587,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
 
               {comparison.rateAccess && (
                 <>
-                  <tbody>
+                  <tbody role="rowgroup" className="contents">
                     <GroupTitle
                       title={t("sections.result")}
                       span={span}
@@ -571,7 +595,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                     />
                     {comparison.money.lines.map(moneyRow)}
                     <FoldRow changed={what.status}>
-                      <RowName>{t("lines.status")}</RowName>
+                      <RowName count={count}>{t("lines.status")}</RowName>
                       {comparison.money.status.map((status, index) =>
                         textCell(
                           index,
@@ -586,7 +610,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                       )}
                     </FoldRow>
                     <FoldRow changed={what.extraCostList}>
-                      <RowName>{t("lines.extraCostList")}</RowName>
+                      <RowName count={count}>{t("lines.extraCostList")}</RowName>
                       {comparison.money.extraCosts.map((extras, index) =>
                         textCell(
                           index,
@@ -611,7 +635,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                     </FoldRow>
                   </tbody>
 
-                  <tbody>
+                  <tbody role="rowgroup" className="contents">
                     <GroupTitle
                       title={t("sections.categories")}
                       span={span}
@@ -622,7 +646,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                         key={row.categoryId}
                         changed={what.categoryCosts.has(row.categoryId)}
                       >
-                        <RowName>
+                        <RowName count={count}>
                           <span className="flex flex-col gap-0.5">
                             {
                               comparison.categories.find((c) => c.categoryId === row.categoryId)
@@ -643,7 +667,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                 </>
               )}
 
-              <tbody>
+              <tbody role="rowgroup" className="contents">
                 <GroupTitle
                   title={t("sections.hours")}
                   span={span}
@@ -652,11 +676,11 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                   }
                 />
                 <FoldRow changed={what.hours.nominal}>
-                  <RowName>{t("lines.nominalHours")}</RowName>
+                  <RowName count={count}>{t("lines.nominalHours")}</RowName>
                   {figureCells(comparison.hours.nominal, "hours")}
                 </FoldRow>
                 <FoldRow changed={what.hours.effective}>
-                  <RowName>{t("lines.effectiveHours")}</RowName>
+                  <RowName count={count}>{t("lines.effectiveHours")}</RowName>
                   {figureCells(comparison.hours.effective, "hours")}
                 </FoldRow>
                 {comparison.categories.flatMap((category) =>
@@ -673,7 +697,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
               </tbody>
 
               {openCategories.length > 0 && (
-                <tbody>
+                <tbody role="rowgroup" className="contents">
                   <GroupTitle
                     title={t("sections.openRoles")}
                     span={span}
@@ -693,7 +717,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                 </tbody>
               )}
 
-              <tbody>
+              <tbody role="rowgroup" className="contents">
                 <GroupTitle
                   title={t("sections.people")}
                   span={span}
@@ -701,7 +725,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                 />
                 {comparison.people.map((row) => (
                   <FoldRow key={row.person.id} changed={what.people.has(row.person.id)}>
-                    <RowName>{row.person.name}</RowName>
+                    <RowName count={count}>{row.person.name}</RowName>
                     {row.seats.map((seats, index) => {
                       const change = row.changes[index];
                       const Mark =
@@ -738,7 +762,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                 ))}
               </tbody>
             </table>
-          </div>
+          </FacedColumn>
         </LineFold>
       </div>
     </ColumnChoiceScope>
