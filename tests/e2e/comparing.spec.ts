@@ -16,6 +16,8 @@ const RETAINER = demoId(101);
 const PLAN_A = demoId(200);
 const PLAN_B = demoId(201);
 const OTHER_PROJECT_SCENARIO = demoId(202);
+/** Of the same project as the one above, with a category without a rate. */
+const MISSING_RATE = demoId(203);
 const MONEY = /Cents\\*"\s*:/;
 
 const compareUrl = (...ids: string[]) =>
@@ -154,17 +156,32 @@ test(
   },
 );
 
-/** Nothing sticks out: neither the page past the screen, nor a figure past its cell. */
+/**
+ * Nothing sticks out: neither the page past the screen, nor a cell past the card, which would cut
+ * it, nor a cell's content past the cell. And no figure takes two lines.
+ */
 async function expectFits(page: Page) {
   const overflowing = await page.evaluate(() => {
     const out: string[] = [];
     const { scrollWidth, clientWidth } = document.documentElement;
     if (scrollWidth > clientWidth) out.push(`page: ${scrollWidth} px in ${clientWidth}`);
-    for (const cell of document.querySelectorAll("main td, main thead th")) {
-      const box = cell.getBoundingClientRect();
-      for (const each of cell.querySelectorAll(".whitespace-nowrap")) {
-        const { right, width } = each.getBoundingClientRect();
-        if (width > 0 && right > box.right + 0.5) out.push(each.textContent);
+    const figure = /^[+−-]?[\d.,]+\s(€|€\/h|%|pp|h)$/;
+    for (const table of document.querySelectorAll("main table")) {
+      const card = table.parentElement!.getBoundingClientRect();
+      for (const cell of table.querySelectorAll("td, th")) {
+        const { width, right } = cell.getBoundingClientRect();
+        // Hidden, or only heard.
+        if (width < 2) continue;
+        if (right > card.right + 0.5) out.push(`past the card: ${cell.textContent}`);
+        if (cell.scrollWidth > cell.clientWidth) out.push(`past its cell: ${cell.textContent}`);
+        const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          if (!figure.test(texts.currentNode.textContent!.trim())) continue;
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          const lines = new Set([...range.getClientRects()].map(({ top }) => Math.round(top)));
+          if (lines.size > 1) out.push(`split: ${texts.currentNode.textContent}`);
+        }
       }
     }
     return out;
@@ -268,6 +285,33 @@ test(
     await expect(picker.getByRole("radio")).toHaveText(["Plan A", "Plan B"]);
     await expect(picker.getByRole("radio", { name: "Plan A" })).toBeChecked();
     await expect(head("Plan A")).toBeVisible();
+    await expectFits(page);
+  },
+);
+
+test(
+  "on a phone a pending cost says what it misses, and a long word breaks instead of being cut",
+  { tag: "@phone-only" },
+  async ({ page }) => {
+    await page.goto(`/projects/${RETAINER}/compare?s=${OTHER_PROJECT_SCENARIO}&s=${MISSING_RATE}`);
+    const table = page.getByRole("table", { name: "Comparación" });
+    const staff = table.getByRole("row", { name: /^Coste de personal/ }).getByRole("cell");
+    await expect(staff.nth(1)).toContainText(/Pendiente.*Falta el coste de Data Engineer/);
+    await expect(staff.nth(1)).toContainText("Sin diferencia");
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 812 });
+      await expectFits(page);
+    }
+    await expectNoAxeViolations(page);
+
+    // The demo has no such name, and a visitor can type one: a scenario's, or a role's.
+    await table.evaluate((element) => {
+      const word = "Reestructuracióninternacionalizada".repeat(2);
+      for (const each of element.querySelectorAll("thead th [id], tbody:last-of-type td span")) {
+        if (each.matches(":not(.whitespace-nowrap):not(:has(*))")) each.textContent = word;
+      }
+    });
+    await expect(table.getByRole("columnheader").nth(2)).toContainText("Reestructuración");
     await expectFits(page);
   },
 );
