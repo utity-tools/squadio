@@ -1529,14 +1529,14 @@
       "most": "{count} marcados, el máximo.",
       "unmark": "Desmarcar"
     },
-    "amountWithPoints": "{amount} · {points}",
+    "percentNotApplicable": "% no aplicable",
     "table": "Comparación",
     "against": "Frente a {name}",
     "choose": "Elegir <hidden>{name}</hidden>",
     "open": "Abrir <hidden>{name}</hidden>",
     "verdict": {
-      "better": "{change} · mejor",
-      "worse": "{change} · peor"
+      "better": "mejor",
+      "worse": "peor"
     },
     "leadMissing": {
       "column": "Sin diferencia: falta {figure, select, effectiveRate {la tarifa efectiva} other {el margen neto}} de {name}",
