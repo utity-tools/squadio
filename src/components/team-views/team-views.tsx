@@ -8,7 +8,7 @@ import { useBenchSlot } from "@/components/bench/bench-slot";
 import { AddToTeamButton } from "@/components/team-editing/add-to-team-button";
 import { useTeamEditing } from "@/components/team-editing/team-editing";
 import { TeamTable } from "@/components/team-table/team-table";
-import { TeamCanvas } from "@/components/team-tree/team-canvas";
+import { TeamCanvas } from "@/components/team-tree/lazy-team-canvas";
 import type { LayoutNode } from "@/lib/layout/compact-layout";
 import { revealRow } from "@/lib/team-table/rows";
 import {
@@ -270,9 +270,10 @@ function useHeight(element: HTMLElement | null): number {
 }
 
 /**
- * Focuses an assignment's node or row once it is drawn: the canvas may draw a new node a frame
- * late. Tries for a few frames, then calls `done` either way. Returns the cleanup that stops it,
- * which calls `done` too, so a request is never left behind by views that went away.
+ * Focuses an assignment's node or row once it is drawn: the canvas is downloaded when first opened,
+ * and may draw a new node a frame late. Waits while a placeholder holds the view's place, then tries
+ * for a few frames and calls `done` either way. Returns the cleanup that stops it, which calls
+ * `done` too, so a request is never left behind by views that went away.
  */
 function focusWhenDrawn(views: HTMLElement | null, id: string, done?: () => void) {
   let tries = 0;
@@ -281,7 +282,9 @@ function focusWhenDrawn(views: HTMLElement | null, id: string, done?: () => void
       `[data-assignment="${CSS.escape(id)}"], [data-row="${CSS.escape(id)}"]`,
     );
     element?.focus();
-    if (element || ++tries >= 10) done?.();
+    const loading = views?.querySelector("[data-team-placeholder]");
+    if (!element && !loading) tries++;
+    if (element || tries >= 10) done?.();
     else frame = requestAnimationFrame(focus);
   });
   return () => {
