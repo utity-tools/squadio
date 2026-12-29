@@ -1529,14 +1529,14 @@
       "most": "{count} marked, the maximum.",
       "unmark": "Unmark"
     },
-    "amountWithPoints": "{amount} · {points}",
+    "percentNotApplicable": "% not applicable",
     "table": "Comparison",
     "against": "Against {name}",
     "choose": "Choose <hidden>{name}</hidden>",
     "open": "Open <hidden>{name}</hidden>",
     "verdict": {
-      "better": "{change} · better",
-      "worse": "{change} · worse"
+      "better": "better",
+      "worse": "worse"
     },
     "leadMissing": {
       "column": "No difference: {name} lacks {figure, select, effectiveRate {the effective rate} other {the net margin}}",

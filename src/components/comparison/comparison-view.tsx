@@ -1,6 +1,6 @@
 import { MinusIcon, PencilIcon, PlusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { type ReactNode, useId } from "react";
+import { Fragment, type ReactNode, useId } from "react";
 
 import { ChosenChip } from "@/components/projects/margin";
 import { STATUS_TONE, useWhyNoAmount } from "@/components/summary/summary-format";
@@ -49,6 +49,26 @@ type Kind = "money" | "rate" | "hours" | "count";
 const nowrap = (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>;
 const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
+/**
+ * Facts of one figure, as an amount and its %: side by side, and the next one whole on a line of its
+ * own where they do not fit. No piece ever splits. What separates them is heard, not seen, since a
+ * dot would hang at a line's edge.
+ */
+function Pieces({ children }: { children: (ReactNode | null)[] }) {
+  return (
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      {children
+        .filter((piece) => piece !== null)
+        .map((piece, index) => (
+          <Fragment key={index}>
+            {index > 0 && <span className="sr-only"> · </span>}
+            <span className="whitespace-nowrap">{piece}</span>
+          </Fragment>
+        ))}
+    </span>
+  );
+}
+
 /** The comparison's formats: euros to the cent, since differences are exact. */
 function useComparisonFormat() {
   const format = useFormatter();
@@ -88,13 +108,12 @@ function useComparisonFormat() {
     number,
     percent: (basisPoints: number) =>
       format.number(basisPoints / 10_000, { style: "percent", maximumFractionDigits: 2 }),
-    /** A difference, signed; null at 0, when its % does not move either. */
+    /** A difference's pieces, signed; null at 0, when its % does not move either. */
     change: (change: Extract<Change, { state: "change" }>, kind: Kind, margin?: Change | null) => {
       const movedPoints = margin?.state === "change" && margin.value !== 0;
       if (change.value === 0 && !movedPoints) return null;
       const amount = number(change.value, kind, true);
-      if (margin?.state !== "change") return amount;
-      return t("amountWithPoints", { amount, points: points(margin.value) });
+      return margin?.state === "change" ? [amount, points(margin.value)] : [amount];
     },
   };
 }
@@ -105,12 +124,12 @@ function FigureValue({ figure, kind }: { figure: Figure; kind: Kind }) {
   const summary = useTranslations("Summary");
   const why = useWhyNoAmount();
   const { number } = useComparisonFormat();
-  if (typeof figure === "number") return <>{number(figure, kind, false)}</>;
+  if (typeof figure === "number") return <>{nowrap(number(figure, kind, false))}</>;
   if (figure.state === "absent") {
     return <span className="text-muted-foreground">{t("absent")}</span>;
   }
   return (
-    <span className="inline-flex flex-col items-start gap-0.5 font-normal whitespace-normal">
+    <span className="inline-flex flex-col items-start gap-0.5 font-normal">
       <Chip tone={figure.state === "undetermined" ? "pending" : "na"}>
         {summary(figure.state === "undetermined" ? "undetermined" : "notApplicable")}
       </Chip>
@@ -121,18 +140,21 @@ function FigureValue({ figure, kind }: { figure: Figure; kind: Kind }) {
 
 /** A figure with a margin's % next to it, when it has one. */
 function FigureText({ cell, kind, percent }: { cell: Cell; kind: Kind; percent?: Cell }) {
-  const summary = useTranslations("Summary");
+  const t = useTranslations("Comparison");
   const format = useComparisonFormat();
   if (percent === undefined || typeof cell.figure !== "number") {
     return <FigureValue figure={cell.figure} kind={kind} />;
   }
   const amount = format.number(cell.figure, kind, false);
   return (
-    <>
-      {typeof percent.figure === "number"
-        ? summary("amountWithPercent", { amount, percent: format.percent(percent.figure) })
-        : summary("amountPercentNotApplicable", { amount })}
-    </>
+    <Pieces>
+      {[
+        amount,
+        typeof percent.figure === "number"
+          ? format.percent(percent.figure)
+          : t("percentNotApplicable"),
+      ]}
+    </Pieces>
   );
 }
 
@@ -152,11 +174,10 @@ function ChangeValue({
   const t = useTranslations("Comparison");
   const format = useComparisonFormat();
   if (change.state === "missing") {
-    return (
-      <span className="whitespace-normal">{t(`missingIn.${change.in}`, { name: column })}</span>
-    );
+    return <>{t(`missingIn.${change.in}`, { name: column })}</>;
   }
-  return <>{format.change(change, kind, points) ?? t("noChange")}</>;
+  const pieces = format.change(change, kind, points);
+  return pieces ? <Pieces>{pieces}</Pieces> : <>{t("noChange")}</>;
 }
 
 const BASELINE = "bg-subtle";
@@ -181,11 +202,11 @@ function FigureCell({
   return (
     <td className={cn("border-b px-4 py-3 align-top tabular-nums", baseline && BASELINE)}>
       <span className="flex flex-col items-start gap-0.5">
-        <span className={cn("whitespace-nowrap", moved && "font-semibold")}>
+        <span className={cn(moved && "font-semibold")}>
           <FigureText cell={cell} kind={kind} percent={percent} />
         </span>
         {cell.change && (
-          <span className="text-caption whitespace-nowrap text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             <ChangeValue
               change={cell.change}
               kind={kind}
@@ -246,7 +267,7 @@ function LeadChange({ head, lead, column }: { head: HeadColumn; lead: LeadKey; c
     );
   }
   // The verdict, read in src/lib, decides; the text only says it.
-  const text = format.change(change, LEAD_KIND[lead], head.leadPercent?.change);
+  const pieces = format.change(change, LEAD_KIND[lead], head.leadPercent?.change) ?? [];
   if (head.verdict !== "better" && head.verdict !== "worse") {
     return <p className="text-small text-muted-foreground">{t("noChange")}</p>;
   }
@@ -254,12 +275,12 @@ function LeadChange({ head, lead, column }: { head: HeadColumn; lead: LeadKey; c
   return (
     <p
       className={cn(
-        "flex items-center gap-1.5 text-small font-semibold whitespace-nowrap tabular-nums",
+        "flex items-start gap-1.5 text-small font-semibold tabular-nums",
         head.verdict === "better" ? "text-status-ok-text" : "text-status-bad-text",
       )}
     >
-      <Icon aria-hidden className="size-4 shrink-0" />
-      {t(`verdict.${head.verdict}`, { change: text ?? "" })}
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <Pieces>{[...pieces, t(`verdict.${head.verdict}`)]}</Pieces>
     </p>
   );
 }
@@ -284,7 +305,7 @@ function LeadFigures({
     <>
       <div className="flex flex-col gap-0.5">
         <p className="text-caption text-muted-foreground">{lineName(lead)}</p>
-        <p className="text-title font-semibold whitespace-nowrap tabular-nums">
+        <p className="text-title font-semibold tabular-nums">
           <FigureText cell={head.lead} kind={LEAD_KIND[lead]} percent={head.leadPercent} />
         </p>
       </div>
@@ -293,9 +314,7 @@ function LeadFigures({
       </div>
       <p className="flex flex-wrap items-center gap-2 text-small text-muted-foreground tabular-nums">
         <span className="sr-only">{lineName(other)}: </span>
-        <span className="whitespace-nowrap">
-          <FigureText cell={head.other} kind={LEAD_KIND[other]} percent={head.otherPercent} />
-        </span>
+        <FigureText cell={head.other} kind={LEAD_KIND[other]} percent={head.otherPercent} />
         {head.status && (
           <Chip tone={STATUS_TONE[head.status]}>{summary(`headline.status.${head.status}`)}</Chip>
         )}
@@ -580,7 +599,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                                   <span className="wrap-anywhere">
                                     {extra.label ?? summary(`lines.extraCost.${extra.kind}`)}
                                   </span>
-                                  <span className="whitespace-nowrap tabular-nums">
+                                  <span className="tabular-nums">
                                     <FigureValue figure={extra.cents} kind="money" />
                                   </span>
                                 </li>
