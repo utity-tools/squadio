@@ -4,7 +4,7 @@ import path from "node:path";
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { COUNT, CountUp } from "./count-up";
+import { COUNT, CountUp, eased } from "./count-up";
 
 const euros = (cents: number) => `${Math.round(cents / 100)} €`;
 
@@ -28,6 +28,14 @@ describe("CountUp", () => {
     expect(css).toContain(`--motion-ease: cubic-bezier(${COUNT.ease.join(", ")});`);
   });
 
+  it("follows the curve from start to end, fast first", () => {
+    // Read from the browser's own cubic-bezier(0.2, 0.8, 0.2, 1) at these moments.
+    const browser = { 0: 0, 0.1: 0.39669, 0.25: 0.76728, 0.5: 0.94608, 0.75: 0.99111, 1: 1 };
+    for (const [time, progress] of Object.entries(browser)) {
+      expect(eased(Number(time))).toBeCloseTo(progress, 4);
+    }
+  });
+
   it("starts at its value, as the server rendered it", () => {
     render(<CountUp value={120_000} format={euros} />);
     expect(screen.getByText("1200 €")).toBeInTheDocument();
@@ -45,6 +53,23 @@ describe("CountUp", () => {
       expect(container).toHaveTextContent("2400 €");
     });
     expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it("goes on from the figure on screen when the value changes midway", async () => {
+    stubReducedMotion(false);
+    const { container, rerender } = render(<CountUp value={0} format={String} />);
+    rerender(<CountUp value={1000} format={String} />);
+    await waitFor(() => expect(Number(container.textContent)).toBeGreaterThan(300));
+
+    const midway = Number(container.textContent);
+    rerender(<CountUp value={2000} format={String} />);
+    expect(Number(container.textContent)).toBeGreaterThanOrEqual(midway);
+    const seen: number[] = [];
+    await waitFor(() => {
+      seen.push(Number(container.textContent));
+      expect(container).toHaveTextContent("2000");
+    });
+    expect(Math.min(...seen)).toBeGreaterThanOrEqual(midway);
   });
 
   it("swaps at once with reduced motion", async () => {
