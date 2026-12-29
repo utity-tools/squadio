@@ -179,6 +179,12 @@ describe("ComparisonView: the lines", () => {
     expect(plain(head(1))).toMatch(/Sin cambio/);
   });
 
+  it("names the category in each of its lines, as its title has no cells", () => {
+    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
+
+    expect(rowNames()).toContain("Horas nominales, Junior Developer");
+  });
+
   it("has no axe violations with rate access, folded and whole", async () => {
     renderWithIntl(
       <ComparisonView comparison={compareScenarios(guidePlans({ unrated: ["junior"] }))} />,

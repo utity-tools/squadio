@@ -530,6 +530,8 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
       <FoldRow key={`${id}-${label}`} changed={changed}>
         <RowName count={count} level={1}>
           {label}
+          {/* The title over it has no cells of its own, so nothing else ties it to the line. */}
+          <span className="sr-only">, {name}</span>
         </RowName>
         {figureCells(cells, kind)}
       </FoldRow>

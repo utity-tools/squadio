@@ -39,10 +39,13 @@ const FACED: Record<number, string> = {
   2: "group-data-[faced=1]/faced:hidden @lg/comparison:group-data-[faced=1]/faced:block",
 };
 
-/** A scenario's cell, its head included, by its column's place: 0 is the baseline. */
+/**
+ * A scenario's cell, its head included, by its column's place: 0 is the baseline. A word longer
+ * than it breaks, as the card cuts what sticks out; its figures are whole pieces, which do not.
+ */
 export const cellClass = (index: number, count: Count) =>
   cn(
-    "min-w-0 border-b px-3 @2xl/comparison:px-4",
+    "min-w-0 border-b px-3 wrap-anywhere @2xl/comparison:px-4",
     index === 0 ? SHADE[count] : "border-s",
     count === 3 && FACED[index],
   );
