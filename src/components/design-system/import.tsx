@@ -5,7 +5,7 @@ import { useId, useRef, useState } from "react";
 import { ColumnsStep } from "@/components/import/columns-step";
 import { DropBox } from "@/components/import/drop-box";
 import { Primary } from "@/components/import/import-file";
-import { ImportRail } from "@/components/import/import-rail";
+import { ImportProgress } from "@/components/import/import-progress";
 import { ReviewStep } from "@/components/import/review-step";
 import { type MatchedRow, matchColumns } from "@/lib/import/columns";
 import { MAX_IMPORT_ROWS, readCsv } from "@/lib/import/csv";
@@ -58,23 +58,18 @@ export function Upload() {
   );
 }
 
-/** The app's progress, the people file at its columns after the categories, narrow and wide. */
+/** The app's progress, the people file at its columns after the categories, wide and narrow. */
 export function Progress() {
   const t = useSay();
+  const progress = <ImportProgress kind="people" step="columns" imported={{ categories: 6 }} />;
   return (
     <Doc id="import-steps">
-      <div className="flex flex-wrap gap-8">
-        <Sample name={t("rail")}>
-          <div className="w-60">
-            <ImportRail kind="people" step="columns" previousDone />
-          </div>
-        </Sample>
-        <Sample name={t("phone")}>
-          <div className="w-[21.4375rem] max-w-full">
-            <ImportRail kind="people" step="columns" previousDone />
-          </div>
-        </Sample>
-      </div>
+      <Sample name={t("desk")}>
+        <div className="max-w-form">{progress}</div>
+      </Sample>
+      <Sample name={t("phone")}>
+        <div className="max-w-[21.4375rem]">{progress}</div>
+      </Sample>
     </Doc>
   );
 }

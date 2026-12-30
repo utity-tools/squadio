@@ -43,7 +43,7 @@ const render = (start: "categories" | "people" = "categories") =>
     />,
   );
 
-/** The two files of the rail. */
+/** The two files of the progress. */
 const files = () =>
   [
     ...within(screen.getByRole("group", { name: "Archivos" })).getAllByRole("list")[0]!.children,
@@ -72,17 +72,13 @@ describe("ImportFlow, categories file", () => {
     render();
     expect(screen.getByRole("heading", { name: "Sube tu archivo" })).toBeInTheDocument();
     const [categories, people] = files();
-    expect(categories).toHaveTextContent("Categorías y costesEn curso");
+    expect(categories).toHaveTextContent(/^En curso · ArchivoCategorías y costes/);
     expect(categories).toHaveAttribute("aria-current", "step");
-    expect(people).toHaveTextContent("PersonasDespués");
+    // Only the file under way draws its steps.
+    expect(people).toHaveTextContent(/^DespuésPersonas$/);
     const steps = screen.getByRole("list", {
       name: "Pasos de la importación: Categorías y costes",
     });
-    // The file to come shows its steps, none of them done or current.
-    const later = screen.getByRole("list", { name: "Pasos de la importación: Personas" });
-    expect(within(later).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(later).queryByText(/hecho/)).toBeNull();
-    expect(later.querySelector("[aria-current]")).toBeNull();
     expect(
       within(steps)
         .getAllByRole("listitem")
@@ -376,7 +372,8 @@ describe("ImportFlow, categories file", () => {
     expect(done.getByRole("button", { name: "Continuar con personas" })).toBeVisible();
     expect(done.getByRole("button", { name: "Importar otro archivo" })).toBeVisible();
     await expectNoAxeViolations();
-    expect(files()[0]).toHaveTextContent("Categorías y costesImportado");
+    // One created and one updated: both came from the file. Its steps are gone.
+    expect(files()[0]).toHaveTextContent(/^Importado · 2 categoríasCategorías y costes$/);
   });
 
   /** Two rows with three errors to fix, and one with too many cells. */
@@ -541,9 +538,9 @@ describe("ImportFlow, people file", () => {
     render("people");
     const [categories, people] = files();
     // Skipped, the categories show no steps: they are not done, nor to come.
-    expect(categories).toHaveTextContent(/^Categorías y costesOpcional$/);
+    expect(categories).toHaveTextContent(/^OpcionalCategorías y costes$/);
     expect(categories).not.toHaveAttribute("aria-current");
-    expect(people).toHaveTextContent("PersonasEn curso");
+    expect(people).toHaveTextContent(/^En curso · ArchivoPersonas/);
     expect(people).toHaveAttribute("aria-current", "step");
     expect(screen.getByRole("button", { name: "Descargar plantilla de personas" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Cancelar" })).toHaveAttribute("href", "/people");
@@ -592,6 +589,7 @@ describe("ImportFlow, people file", () => {
     });
     expect(JSON.stringify(peopleAction.mock.calls[0])).not.toContain("41000");
     expect(await screen.findByRole("heading", { name: "Personas importadas" })).toHaveFocus();
+    expect(files()[1]).toHaveTextContent(/^Importado · 3 personasPersonas$/);
     expect(screen.getByText("2 personas creadas y 1 actualizada.")).toBeVisible();
     expect(screen.getByText(/La categoría nueva tiene su coste pendiente/)).toBeVisible();
     expect(screen.getByRole("link", { name: "Ir a personas" })).toHaveAttribute("href", "/people");
@@ -611,15 +609,11 @@ describe("ImportFlow, people file", () => {
     expect(upload).toHaveFocus();
     // The focus lands on the heading: it carries what the categories file imported.
     expect(upload).toHaveAccessibleDescription("2 categorías importadas. Ahora las personas.");
-    expect(screen.getByText("2 categorías importadas.").closest("[role=status]")).toHaveTextContent(
-      "2 categorías importadas. Ahora las personas.",
-    );
     expect(screen.getByLabelText("Archivo CSV de personas")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Cancelar" })).toHaveAttribute("href", "/projects");
     const [categories, people] = files();
-    expect(categories).toHaveTextContent("Categorías y costesImportado");
-    expect(within(categories!).getAllByText(/, hecho$/)).toHaveLength(3);
-    expect(people).toHaveTextContent("PersonasEn curso");
+    expect(categories).toHaveTextContent(/^Importado · 2 categoríasCategorías y costes$/);
+    expect(people).toHaveTextContent(/^En curso · ArchivoPersonas/);
     await expectNoAxeViolations();
   });
 });

@@ -1,6 +1,5 @@
 "use client";
 
-import { CheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -39,7 +38,7 @@ export function ImportFlow({
 }: ImportFlowProps) {
   const t = useTranslations("Import");
   const [file, setFile] = useState(start);
-  // What the categories file imported, said above the people file that follows it.
+  // What the categories file imported, said in the progress of the people file that follows.
   const [imported, setImported] = useState<number | null>(null);
 
   if (file === "categories") {
@@ -78,25 +77,8 @@ export function ImportFlow({
       send={(rows) => importPeople({ rows })}
       cancelHref={start === "people" ? "/people" : "/projects"}
       focusFirst={imported !== null}
-      previousDone={imported !== null}
-      notice={
-        imported !== null && (
-          <p
-            role="status"
-            className="flex items-start gap-2 rounded-lg tint-ok px-4 py-3 text-small"
-          >
-            <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-status-ok-text" />
-            <span>
-              {t.rich("files.after", {
-                count: imported,
-                strong: (chunks) => (
-                  <strong className="font-semibold text-status-ok-text">{chunks}</strong>
-                ),
-              })}
-            </span>
-          </p>
-        )
-      }
+      previousCount={imported ?? undefined}
+      notice={imported === null ? undefined : t("files.after", { count: imported })}
       next={() => (
         <>
           <Link href="/people" className={buttonVariants()}>

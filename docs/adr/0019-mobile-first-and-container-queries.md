@@ -136,7 +136,15 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
   [ADR 0020](0020-comparison-structure.md) says why and within what limits.
 
 - **2026-12-30 (the import):** the import had a rail from `lg` and, below it, one line in its place,
-  each hidden at the other's width. It has one progress now: both files, their status and their
-  steps, at every width. It stands beside the file from `@3xl` of the page and above it otherwise,
-  and its steps follow its own width: a row with room, a column in the rail. On a phone it is taller
-  than the line was; in exchange it shows the file that comes next.
+  each hidden at the other's width. It has one progress now, over the file's own content at every
+  width.
+  - **Its first form kept the rail**, both files listing their steps, in a column there and in a row
+    elsewhere. On a phone it took 171 px before the file's own content, so it was redrawn the same
+    day.
+  - **Each file is two short lines**, its state over its name: «En curso · Revisar», «Importado · 6
+    categorías». Only the file under way draws its steps, as marks beside its name; their names are
+    in the state and for screen readers.
+  - **There is no rail.** The files stand side by side with room and one under another without, and
+    the file's content has the page's whole width.
+  - **The green notice over the people file is gone:** the progress says what was imported. The
+    heading that takes the focus still carries it as its description.

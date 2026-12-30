@@ -1754,12 +1754,13 @@
       "label": "Archivos",
       "categories": "Categorías y costes",
       "people": "Personas",
-      "after": "<strong>{count, plural, one {# categoría importada} other {# categorías importadas}}.</strong> Ahora las personas.",
-      "status": {
-        "current": "En curso",
-        "done": "Importado",
-        "later": "Después",
-        "optional": "Opcional"
+      "after": "{count, plural, one {# categoría importada} other {# categorías importadas}}. Ahora las personas.",
+      "current": "En curso · <now>{step}</now>",
+      "later": "Después",
+      "optional": "Opcional",
+      "imported": {
+        "categories": "Importado · {count, plural, one {# categoría} other {# categorías}}",
+        "people": "Importado · {count, plural, one {# persona} other {# personas}}"
       }
     },
     "steps": {

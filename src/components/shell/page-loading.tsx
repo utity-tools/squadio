@@ -204,6 +204,14 @@ export function PeopleLoading() {
   );
 }
 
+/** A file of the import's progress: its state over its name. */
+const FileOutline = () => (
+  <div className="flex flex-col gap-0.5">
+    <Line box="h-lh text-caption" className="w-24" />
+    <Line box="h-lh text-body" className="w-32" />
+  </div>
+);
+
 /** The import as it starts: where one is, the box for the file and its template. */
 export function ImportLoading() {
   const t = useTranslations("Import");
@@ -211,43 +219,33 @@ export function ImportLoading() {
     <>
       <LoadingStatus />
       <PageBar crumbs={[{ label: t("crumb") }]} title={t("title")} />
-      <div aria-hidden className="@container">
-        <div className="flex flex-col gap-6 @3xl:flex-row @3xl:items-start">
-          <div className="@3xl:w-60 @3xl:shrink-0">
-            {/* The two files, each with its three steps. */}
-            <div className="@container divide-y rounded-lg border">
-              {rows(
-                2,
-                <div className="flex flex-col gap-2 p-4">
-                  <Line className="w-24" />
-                  <div className="flex flex-col gap-2 @xs:flex-row @xs:gap-x-3">
-                    {rows(
-                      3,
-                      <div className="flex items-center gap-3 @xs:gap-2">
-                        <Skeleton className="size-6 shrink-0 rounded-full" />
-                        <Line className="w-14" />
-                      </div>,
-                    )}
-                  </div>
-                </div>,
-              )}
-            </div>
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-6">
-            <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-subtle px-4 py-4">
-              <Skeleton className="size-5" />
-              <div className="flex w-full flex-col items-center gap-0.5">
-                <Line className="w-56" />
-                <Line className="w-40" />
+      <div aria-hidden className="flex flex-col gap-6">
+        {/* The two files, the first with its three steps. */}
+        <div className="@container">
+          <div className="grid rounded-lg border @xl:grid-cols-2">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <FileOutline />
+              <div className="flex gap-1.5">
+                {rows(3, <Skeleton className="size-6 rounded-full" />)}
               </div>
-              <Skeleton className="h-8 w-28" />
             </div>
-            <div className="flex flex-col gap-2">
-              <Line className="w-64" />
-              <Line className="w-96" />
-              <Skeleton className="h-11 w-full" />
+            <div className="border-t px-4 py-3 @xl:border-s @xl:border-t-0">
+              <FileOutline />
             </div>
           </div>
+        </div>
+        <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-subtle px-4 py-4">
+          <Skeleton className="size-5" />
+          <div className="flex w-full flex-col items-center gap-0.5">
+            <Line className="w-56" />
+            <Line className="w-40" />
+          </div>
+          <Skeleton className="h-8 w-28" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Line className="w-64" />
+          <Line className="w-96" />
+          <Skeleton className="h-11 w-full" />
         </div>
       </div>
     </>

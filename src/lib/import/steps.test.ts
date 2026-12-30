@@ -2,10 +2,10 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { FLOW_STEPS, IMPORT_FILES, RAIL_STEPS, fileStatus, stepStates } from "./steps";
+import { FILE_STEPS, FLOW_STEPS, IMPORT_FILES, fileStatus, stepStates } from "./steps";
 
-// The import's rail (M-02): two files, each with three steps. Importing is not a step of its own:
-// a file imported has every step done.
+// The import's progress (M-02): two files, the one under way with its three steps. Importing is not
+// a step of its own: a file imported has none left.
 
 describe("fileStatus", () => {
   it("marks the file being imported as current, and the one after it as later", () => {
@@ -24,40 +24,15 @@ describe("fileStatus", () => {
 });
 
 describe("stepStates", () => {
-  it("has three steps: file, columns and review", () => {
-    expect(RAIL_STEPS).toEqual(["upload", "columns", "review"]);
+  it("has three steps, those before the current one done", () => {
+    expect(FILE_STEPS).toEqual(["upload", "columns", "review"]);
+    expect(stepStates("upload")).toEqual(["current", "pending", "pending"]);
+    expect(stepStates("columns")).toEqual(["done", "current", "pending"]);
+    expect(stepStates("review")).toEqual(["done", "done", "current"]);
   });
+});
 
-  it("marks the steps before the current one as done", () => {
-    expect(stepStates("current", "columns")).toEqual(["done", "current", "pending"]);
-  });
-
-  it("marks every step done once the file is imported, and none for a file to come", () => {
-    expect(stepStates("current", "import")).toEqual(["done", "done", "done"]);
-    expect(stepStates("done", "upload")).toEqual(["done", "done", "done"]);
-    expect(stepStates("later", "review")).toEqual(["pending", "pending", "pending"]);
-  });
-
-  it("never has a step done after one still to do, and one current at most", () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...IMPORT_FILES),
-        fc.constantFrom(...IMPORT_FILES),
-        fc.constantFrom(...FLOW_STEPS),
-        fc.boolean(),
-        (file, kind, step, previousDone) => {
-          const status = fileStatus(file, kind, step, previousDone);
-          const states = stepStates(status, step);
-          expect(states.filter((state) => state === "current").length).toBeLessThanOrEqual(1);
-          const firstOpen = states.findIndex((state) => state !== "done");
-          if (firstOpen >= 0) {
-            expect(states.slice(firstOpen).every((state) => state !== "done")).toBe(true);
-          }
-        },
-      ),
-    );
-  });
-
+describe("the two files", () => {
   it("has one file current at most", () => {
     fc.assert(
       fc.property(

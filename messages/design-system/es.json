@@ -612,7 +612,7 @@
       "import-steps": {
         "name": "Pasos",
         "rules": [
-          "Los dos archivos con sus pasos, a todos los anchos: al lado del archivo si hay sitio, encima si no."
+          "Cada archivo con su estado encima del nombre; los pasos, solo en el que está en curso."
         ]
       },
       "map-columns": {
@@ -1103,7 +1103,7 @@
         "dragging": "Arrastrando",
         "ready": "Lista",
         "rejected": "Rechazada",
-        "rail": "En escritorio",
+        "desk": "En escritorio",
         "phone": "Móvil",
         "platform": "Plataforma",
         "peopleFile": "personas.csv",

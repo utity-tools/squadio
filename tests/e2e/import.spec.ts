@@ -145,51 +145,54 @@ test("a file refused whole says why and stays on the upload", async ({ page, sig
   await expectAccessible(page);
 });
 
-/** Both files' progress, and the drop box it stands beside or above. */
+/** Both files' progress, over the file's own content at every width. */
 const progress = (page: Page) => page.getByRole("group", { name: "Archivos" });
-const stepsOf = (page: Page, file: string) =>
-  progress(page)
-    .getByRole("list", { name: `Pasos de la importación: ${file}` })
-    .getByRole("listitem");
-const dropText = (page: Page) => page.getByText("Arrastra aquí tu CSV de categorías y costes");
+/** The files themselves, not the steps of the one under way. */
+const progressFiles = (page: Page) => progress(page).locator("> ol > li");
 const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
 
-async function expectBothFilesSteps(page: Page) {
-  for (const file of ["Categorías y costes", "Personas"]) {
-    await expect(stepsOf(page, file)).toHaveText(["1Archivo", "2Columnas", "3Revisar"]);
-    for (const step of await stepsOf(page, file).all()) await expect(step).toBeVisible();
-  }
-  await expect(progress(page).locator('li li[aria-current="step"]')).toHaveText("1Archivo");
+/** Only the file under way draws its steps: beside its name, whose state is over it. */
+async function expectCompactProgress(page: Page) {
+  await expect(progressFiles(page)).toHaveText([
+    /^En curso · ArchivoCategorías y costes/,
+    /^DespuésPersonas$/,
+  ]);
+  const steps = progress(page).getByRole("list", {
+    name: "Pasos de la importación: Categorías y costes",
+  });
+  await expect(steps.getByRole("listitem")).toHaveText(["1Archivo", "2Columnas", "3Revisar"]);
+  const name = await boxOf(progress(page).getByText("Categorías y costes", { exact: true }));
+  const state = await boxOf(progress(page).getByText("En curso · Archivo"));
+  const list = await boxOf(steps);
+  expect(state.y).toBeLessThan(name.y);
+  expect(list.x).toBeGreaterThan(name.x + name.width);
+  const drop = await boxOf(page.getByText("Arrastra aquí tu CSV de categorías y costes"));
+  const all = await boxOf(progress(page));
+  expect(all.y + all.height).toBeLessThan(drop.y);
 }
 
-test("on a desk the progress is a rail beside the file", async ({ page, signInAs }) => {
+test("on a desk the two files' progress stands side by side over the file", async ({
+  page,
+  signInAs,
+}) => {
   await signInAs("owner");
   await page.goto("/import");
   await expectHydrated(primary(page, "Continuar"));
-  await expectBothFilesSteps(page);
-  const rail = await boxOf(progress(page));
-  expect(rail.x + rail.width).toBeLessThan((await boxOf(dropText(page))).x);
-  // One step under another.
-  const [first, second] = await stepsOf(page, "Personas").all();
-  expect((await boxOf(second!)).y).toBeGreaterThan((await boxOf(first!)).y);
+  await expectCompactProgress(page);
+  const [first, second] = await progressFiles(page).all();
+  expect((await boxOf(first!)).y).toBe((await boxOf(second!)).y);
 });
 
 test(
-  "on a phone the same progress stands above the file, its steps in a row",
+  "on a phone the two files' progress takes two short rows",
   { tag: "@phone-only" },
   async ({ page, signInAs }) => {
     await signInAs("owner");
     await page.goto("/import");
     await expectHydrated(primary(page, "Continuar"));
-    await expectBothFilesSteps(page);
-    const above = await boxOf(progress(page));
-    expect(above.y + above.height).toBeLessThan((await boxOf(dropText(page))).y);
-    for (const file of ["Categorías y costes", "Personas"]) {
-      const tops = await Promise.all(
-        (await stepsOf(page, file).all()).map(async (step) => (await boxOf(step)).y),
-      );
-      expect(new Set(tops).size).toBe(1);
-    }
+    await expectCompactProgress(page);
+    const [first, second] = await progressFiles(page).all();
+    expect((await boxOf(second!)).y).toBeGreaterThan((await boxOf(first!)).y);
     // Nothing overflows the phone.
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -259,10 +262,13 @@ test("a member imports the people after the categories, as the second file", asy
 
   // The people file, said to follow the categories.
   await expect(page.getByRole("heading", { name: "Sube tu archivo" })).toBeFocused();
-  await expect(page.getByText("1 categoría importada.")).toBeVisible();
-  const files = page.getByRole("group", { name: "Archivos" });
-  await expect(files.getByText("Importado", { exact: true })).toBeVisible();
-  await expect(files.getByText("En curso", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sube tu archivo" })).toHaveAccessibleDescription(
+    "1 categoría importada. Ahora las personas.",
+  );
+  await expect(progressFiles(page)).toHaveText([
+    /^Importado · 1 categoríaCategorías y costes$/,
+    /^En curso · ArchivoPersonas/,
+  ]);
   await expectAccessible(page);
   await page.getByLabel("Archivo CSV de personas").setInputFiles({
     name: "equipo.csv",
