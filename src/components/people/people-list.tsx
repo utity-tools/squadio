@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowUpDownIcon, UploadIcon, ListFilterIcon, UserIcon } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { ArrowUpDownIcon, UploadIcon, ListFilterIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback } from "react";
 
 import { PageBar } from "@/components/shell/page-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,8 +17,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FilterList, useListQuery } from "@/components/ui/filter-list";
 import { InfoTip } from "@/components/ui/info-tip";
-import { RowGrid } from "@/components/ui/list-rows";
-import { Meter } from "@/components/ui/meter";
 import { StatePanel } from "@/components/ui/state-panel";
 import { useToast } from "@/components/ui/toast";
 import { Link } from "@/i18n/navigation";
@@ -27,14 +24,13 @@ import {
   PEOPLE_ORDERS,
   type PeopleQuery,
   browsePeople,
-  isOverbooked,
   peopleQuery,
   peopleQueryString,
 } from "@/lib/lists/people";
 import type { ListedPerson } from "@/lib/people/person-form";
 import type { SmallCategory } from "@/lib/rates/small-categories";
-import { cn } from "@/lib/utils";
 
+import { PersonRow } from "./person-row";
 import { PersonSheet, type SavePersonAction } from "./person-sheet";
 
 type PeopleListProps = {
@@ -68,7 +64,6 @@ export function PeopleList({
   action,
 }: PeopleListProps) {
   const t = useTranslations("People");
-  const format = useFormatter();
   const say = useToast();
   const names = new Map(categories.map((category) => [category.id, category.name]));
   const locale = useLocale();
@@ -199,40 +194,12 @@ export function PeopleList({
           label={t("title")}
           rows={shown.map((person) => (
             <li key={person.id}>
-              <RowGrid
-                className={
-                  action
-                    ? "grid-cols-[1rem_minmax(0,1fr)_auto] @2xl:grid-cols-[1rem_minmax(0,1fr)_7rem_auto]"
-                    : "grid-cols-[1rem_minmax(0,1fr)] @2xl:grid-cols-[1rem_minmax(0,1fr)_7rem]"
-                }
-              >
-                <UserIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-semibold wrap-anywhere">{person.name}</span>
-                    {!person.active && <Chip tone="muted">{t("inactive")}</Chip>}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-small text-muted-foreground">
-                    <span>{names.get(person.categoryId)}</span>
-                    {person.area !== null && <span>· {person.area}</span>}
-                    <span>· {t("hours", { hours: format.number(person.weeklyHours) })}</span>
-                    {small.has(person.categoryId) && (
-                      <Chip tone="warn" title={t("small")}>
-                        <span aria-hidden>{t("smallShort")}</span>
-                        <span className="sr-only">{t("small")}</span>
-                      </Chip>
-                    )}
-                  </div>
-                </div>
-                <Occupancy
-                  percent={person.occupancy}
-                  className={cn(
-                    "col-start-2 @2xl:col-start-auto",
-                    action && "@max-2xl:order-2 @max-2xl:col-span-2",
-                  )}
-                />
-                {action && <div className="justify-self-end">{sheet(person)}</div>}
-              </RowGrid>
+              <PersonRow
+                person={person}
+                category={names.get(person.categoryId)}
+                small={small.has(person.categoryId)}
+                action={sheet(person)}
+              />
             </li>
           ))}
           status={t("list.count", { count: shown.length })}
@@ -250,30 +217,6 @@ export function PeopleList({
         </InfoTip>
         {t("openRoles")}
       </p>
-    </div>
-  );
-}
-
-/**
- * Today's occupancy (I-03): its percent and a thin bar, in blues as Inicio's load, never as a
- * warning: past 100 % the bar is full in the brand's solid, and so is its figure.
- */
-function Occupancy({ percent, className }: { percent: number; className?: string }) {
-  const t = useTranslations("People");
-  const format = useFormatter();
-  const over = isOverbooked(percent);
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <span
-        className={cn(
-          "text-end text-small whitespace-nowrap tabular-nums",
-          percent === 0 ? "text-muted-foreground" : "font-semibold",
-          over && "text-brand-text",
-        )}
-      >
-        {t("occupancyToday", { percent: format.number(percent / 100, { style: "percent" }) })}
-      </span>
-      <Meter percent={percent} />
     </div>
   );
 }
