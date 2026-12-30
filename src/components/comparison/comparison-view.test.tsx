@@ -94,15 +94,22 @@ describe("ComparisonView: the heads", () => {
     expect(plain(head(1))).not.toMatch(/mejor|peor/);
   });
 
-  it("opens each scenario, keeping the access", () => {
+  it("opens each scenario from its ⋯, keeping the access", async () => {
     renderWithIntl(
       <ComparisonView comparison={compareScenarios(guidePlans())} access="?access=none" />,
     );
 
-    expect(within(head(1)!).getByRole("link", { name: "Abrir Plan B" })).toHaveAttribute(
+    const actions = within(head(1)!).getByRole("button", { name: "Acciones de Plan B" });
+    await userEvent.setup().click(actions);
+    expect(screen.getByRole("menuitem", { name: "Abrir Plan B" })).toHaveAttribute(
       "href",
       "/scenarios/B?access=none",
     );
+  });
+
+  it("says that a chosen scenario shows its revision", () => {
+    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
+
     expect(screen.getByText(/Plan A está elegido/)).toBeInTheDocument();
   });
 });
