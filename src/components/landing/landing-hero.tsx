@@ -30,15 +30,12 @@ export function LandingHero({ scenes }: { scenes: LandingScenes }) {
           "relative flex flex-col items-center pt-24 pb-[clamp(3rem,1rem+4vw,6rem)] text-center md:items-start md:text-start",
         )}
       >
-        <h1
-          id="landing-title"
-          className="max-w-[20ch] text-[clamp(2.5rem,1.6rem+3vw,3.5rem)] leading-[1.1] font-[510] tracking-[-0.022em] text-balance"
-        >
+        <h1 id="landing-title" className="max-w-[20ch] text-landing-hero text-balance">
           {t("title")}
         </h1>
         <SparkLead
           color="var(--color-stage-muted)"
-          className="mt-6 max-w-[48ch] text-[0.9375rem] leading-6"
+          className="mt-6 max-w-[48ch] text-landing-body leading-6"
         >
           {t.rich("lead", { key: (chunks) => <Key>{chunks}</Key> })}
         </SparkLead>

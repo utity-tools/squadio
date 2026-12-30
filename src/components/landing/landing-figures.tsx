@@ -22,8 +22,8 @@ export function LandingFigures() {
             <div className="flex h-[15rem] items-center justify-center lg:h-[17rem]">
               <FigureDrawing kind={kind} />
             </div>
-            <h2 className="text-[0.9375rem] font-[510]">{t(`${key}.title`)}</h2>
-            <p className="max-w-[34ch] text-[0.9375rem] leading-6 text-stage-muted">
+            <h2 className="text-landing-body font-landing-strong">{t(`${key}.title`)}</h2>
+            <p className="max-w-[34ch] text-landing-body leading-6 text-stage-muted">
               {t(`${key}.text`)}
             </p>
           </li>

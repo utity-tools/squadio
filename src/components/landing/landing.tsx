@@ -75,7 +75,7 @@ export function Landing() {
     <div
       data-landing
       data-theme="dark"
-      className="flex min-h-dvh flex-1 flex-col bg-stage font-landing tracking-[-0.011em] text-stage-ink antialiased [&_:is(h1,h2,h3)]:font-landing"
+      className="flex min-h-dvh flex-1 flex-col bg-stage font-landing tracking-landing text-stage-ink antialiased [&_:is(h1,h2,h3)]:font-landing"
     >
       <LandingHeader />
       <main className="flex-1">

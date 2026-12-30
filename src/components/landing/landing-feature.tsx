@@ -47,14 +47,11 @@ export function LandingFeature({
       className="scroll-mt-[4.5rem] border-t border-white/8 pt-[clamp(5rem,3rem+5vw,8rem)]"
     >
       <div className={cn(WRAP, "grid gap-8 lg:grid-cols-2 lg:gap-12")}>
-        <h2
-          id={`${id}-title`}
-          className="text-[clamp(2rem,1.5rem+1.6vw,2.5rem)] leading-[1.1] font-[510] tracking-[-0.022em]"
-        >
+        <h2 id={`${id}-title`} className="text-landing-section">
           <Lines text={title} />
         </h2>
         <div className="flex max-w-[30rem] flex-col gap-6">
-          <SparkLead color="var(--color-stage-body)" className="text-[1.0625rem] leading-[1.6]">
+          <SparkLead color="var(--color-stage-body)" className="text-landing-lead">
             {lead}
           </SparkLead>
           <Link

@@ -21,10 +21,7 @@ export function LandingChangelog() {
       className="scroll-mt-[4.5rem] border-t border-white/8 py-[clamp(5rem,3rem+5vw,8rem)]"
     >
       <div className={WRAP}>
-        <h2
-          id="novedades-title"
-          className="text-[clamp(2rem,1.5rem+1.6vw,2.5rem)] leading-[1.1] font-[510] tracking-[-0.022em]"
-        >
+        <h2 id="novedades-title" className="text-landing-section">
           {t("title")}
         </h2>
         <ol className="relative mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
@@ -54,7 +51,7 @@ export function LandingChangelog() {
                       <CheckIcon className="size-3 text-stage-muted" />
                     </span>
                   )}
-                  <span className="bg-stage pe-2 text-small font-[510] tabular-nums">
+                  <span className="bg-stage pe-2 text-small font-landing-strong tabular-nums">
                     {version}
                   </span>
                   <span
@@ -68,8 +65,8 @@ export function LandingChangelog() {
                     {inProgress ? t("inProgress") : t("published")}
                   </span>
                 </div>
-                <h3 className="text-[0.9375rem] font-[510]">{t(`${key}.title`)}</h3>
-                <p className="line-clamp-2 text-[0.9375rem] leading-6 text-stage-muted">
+                <h3 className="text-landing-body font-landing-strong">{t(`${key}.title`)}</h3>
+                <p className="line-clamp-2 text-landing-body leading-6 text-stage-muted">
                   {t(`${key}.text`)}
                 </p>
                 <span className="mt-2 text-small text-stage-faint">

@@ -11,7 +11,7 @@ import { LandingMenu } from "./landing-menu";
 export const BAR_LINK =
   "flex h-8 items-center rounded-full px-3 text-small text-stage-muted transition-colors hover:text-stage-ink";
 export const PILL =
-  "flex items-center rounded-full bg-stage-pill font-[510] text-stage transition-colors hover:bg-white";
+  "flex items-center rounded-full bg-stage-pill font-landing-strong text-stage transition-colors hover:bg-white";
 
 /**
  * The landing's bar (ADR 0018): the logo on the left; on the right the sections and GitHub from

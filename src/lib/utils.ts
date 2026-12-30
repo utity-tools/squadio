@@ -7,7 +7,21 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: { z: ["z-raised", "z-popover", "z-overlay"] },
     theme: {
-      text: ["caption", "small", "body", "heading", "title", "page", "display"],
+      text: [
+        ...["caption", "small", "body", "heading", "title", "page", "display"],
+        ...[
+          "hero",
+          "close",
+          "section",
+          "statement",
+          "principle",
+          "tool",
+          "lead",
+          "menu",
+          "body",
+        ].map((name) => `landing-${name}`),
+      ],
+      "font-weight": ["landing-strong"],
       container: ["standalone", "form", "settings", "page", "dialog", "dialog-wide"],
     },
   },
