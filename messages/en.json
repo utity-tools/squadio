@@ -1754,12 +1754,13 @@
       "label": "Files",
       "categories": "Categories and costs",
       "people": "People",
-      "after": "<strong>{count, plural, one {# category imported} other {# categories imported}}.</strong> Now the people.",
-      "status": {
-        "current": "In progress",
-        "done": "Imported",
-        "later": "Next",
-        "optional": "Optional"
+      "after": "{count, plural, one {# category imported} other {# categories imported}}. Now the people.",
+      "current": "In progress · <now>{step}</now>",
+      "later": "Next",
+      "optional": "Optional",
+      "imported": {
+        "categories": "Imported · {count, plural, one {# category} other {# categories}}",
+        "people": "Imported · {count, plural, one {# person} other {# people}}"
       }
     },
     "steps": {

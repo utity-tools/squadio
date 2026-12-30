@@ -3,14 +3,15 @@ import type { ImportKind } from "./columns";
 /** The import's files, in order (ADR 0016): categories first, since people name theirs. */
 export const IMPORT_FILES = ["categories", "people"] as const satisfies readonly ImportKind[];
 
-/** Where a file's import is. `import` is the file imported: the rail shows it all done. */
+/** Where a file's import is. `import` is the file imported: its steps are all behind it. */
 export const FLOW_STEPS = ["upload", "columns", "review", "import"] as const;
 export type FlowStep = (typeof FLOW_STEPS)[number];
 
-/** The steps the rail shows for each file (M-02). */
-export const RAIL_STEPS = ["upload", "columns", "review"] as const;
+/** The steps of a file under way (M-02). */
+export const FILE_STEPS = ["upload", "columns", "review"] as const satisfies readonly FlowStep[];
+export type FileStep = (typeof FILE_STEPS)[number];
 
-/** A file on the rail: the one being imported, imported, still to come, or skipped. */
+/** A file in the progress: the one being imported, imported, still to come, or skipped. */
 export type FileStatus = "current" | "done" | "later" | "optional";
 export type StepState = "done" | "current" | "pending";
 
@@ -31,10 +32,8 @@ export function fileStatus(
   return step === "import" ? "done" : "current";
 }
 
-/** A file's three steps: those before the current one done, every one done once imported. */
-export function stepStates(status: FileStatus, step: FlowStep): StepState[] {
-  if (status === "done") return RAIL_STEPS.map(() => "done");
-  if (status !== "current") return RAIL_STEPS.map(() => "pending");
-  const at = step === "import" ? RAIL_STEPS.length : RAIL_STEPS.indexOf(step);
-  return RAIL_STEPS.map((_, index) => (index < at ? "done" : index === at ? "current" : "pending"));
+/** The three steps of the file under way: those before the current one are done. */
+export function stepStates(step: FileStep): StepState[] {
+  const at = FILE_STEPS.indexOf(step);
+  return FILE_STEPS.map((_, index) => (index < at ? "done" : index === at ? "current" : "pending"));
 }

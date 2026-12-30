@@ -557,18 +557,19 @@ describe("the other samples", () => {
     expect(button("Elegir otro")).toBeVisible();
   });
 
-  it("draw the real progress, the same piece beside the file and above it", async () => {
+  it("draw the real progress, the same piece at a desk and on a phone", async () => {
     await renderSite(<Progress />);
-    const [beside, above, ...others] = screen.getAllByRole("group", { name: "Archivos" });
+    const [desk, phone, ...others] = screen.getAllByRole("group", { name: "Archivos" });
     expect(others).toHaveLength(0);
-    expect(above).toHaveTextContent(beside!.textContent!);
-    const rail = within(beside!);
-    const people = rail.getByRole("list", { name: "Pasos de la importación: Personas" });
+    expect(phone).toHaveTextContent(desk!.textContent!);
+    const files = within(desk!);
+    const people = files.getByRole("list", { name: "Pasos de la importación: Personas" });
     expect(within(people).getByText("Columnas").closest("li")).toHaveAttribute(
       "aria-current",
       "step",
     );
-    expect(rail.getAllByText(/, hecho$/)).toHaveLength(4);
+    expect(files.getAllByText(/, hecho$/)).toHaveLength(1);
+    expect(files.getByText("Importado · 6 categorías")).toBeVisible();
   });
 
   it("draw the real column step, a required field without a column saying so in its row", async () => {

@@ -556,8 +556,9 @@ columns (M-03) and fixing a cell (M-04), in three pull requests.
 - **Three steps a file, on a rail beside it:** «Archivo», «Columnas» and «Revisar», ticked once
   done and the current one ringed. Importing is no longer a step: a file imported has every step
   ticked. From lg the rail stands beside the file, each file with its status; narrower, one line
-  says the file and «paso 2 de 3» over the step. Since 2026-12-30 there is no such line
-  ([ADR 0019](0019-mobile-first-and-container-queries.md)): the same progress stands above the file.
+  says the file and «paso 2 de 3» over the step. Since 2026-12-30 there is neither
+  rail nor line ([ADR 0019](0019-mobile-first-and-container-queries.md)): one progress stands over
+  the file at every width, with steps only on the file under way.
 - **One drop box in four states,** of one height, its icon, words and button in the same place:
   empty, a file dragged over it, the file chosen and the file refused. A refusal says why and what
   to do inside the box, as an alert, with «Elegir otro»; the file chosen before it goes, so

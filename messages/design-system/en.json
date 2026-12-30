@@ -597,9 +597,7 @@
       },
       "import-steps": {
         "name": "Steps",
-        "rules": [
-          "The two files with their steps, at every width: beside the file with room, above it without."
-        ]
+        "rules": ["Each file with its state over its name; the steps, only on the one under way."]
       },
       "map-columns": {
         "name": "Map columns",
@@ -1089,7 +1087,7 @@
         "dragging": "Dragging",
         "ready": "Ready",
         "rejected": "Rejected",
-        "rail": "On a desktop",
+        "desk": "On a desktop",
         "phone": "Phone",
         "platform": "Platform",
         "peopleFile": "people.csv",
