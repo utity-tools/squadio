@@ -40,8 +40,9 @@ export function LineFold({
             aria-pressed={!all}
             aria-describedby={stateId}
             onClick={() => setAll(!all)}
-            // A small chip, with the room a finger needs around it.
-            className="relative inline-flex h-6 items-center gap-1 rounded-sm border border-input px-2 text-caption font-medium text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy after:absolute hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-foreground motion-reduce:transition-none pointer-coarse:after:-inset-3"
+            // A small chip, with the room a finger needs around it, and clear of the page's bar when the
+            // keyboard goes back up to it.
+            className="relative inline-flex h-6 scroll-mt-(--bar-height) items-center gap-1 rounded-sm border border-input px-2 text-caption font-medium text-muted-foreground transition-colors duration-(--duration-fast) ease-snappy after:absolute hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-foreground motion-reduce:transition-none pointer-coarse:after:-inset-3"
           >
             {!all && <CheckIcon aria-hidden className="size-3" />}
             {t("changes")}

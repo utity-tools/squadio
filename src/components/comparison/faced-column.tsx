@@ -42,7 +42,7 @@ export function FacedColumn({
               <SegmentedItem
                 key={id}
                 value={id}
-                className="h-auto min-h-7.5 min-w-0 flex-1 px-2 py-1 whitespace-normal"
+                className="h-auto min-h-7.5 min-w-0 flex-1 scroll-mt-(--bar-height) px-2 py-1 whitespace-normal"
               >
                 {/* Copies differ at the end of their name, so it wraps before it is cut. */}
                 <span className="line-clamp-3 min-w-0 wrap-anywhere">{name}</span>
