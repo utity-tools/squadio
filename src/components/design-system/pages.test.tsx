@@ -62,7 +62,10 @@ describe.each(["es", "en"] as const)("the site's pages in %s", (language) => {
     const error = vi.spyOn(console, "error");
     await renderSite(await pages[page.slug](), language);
 
-    const drawn = [...document.querySelectorAll("section[id]")].map(({ id }) => id);
+    // The app's own pieces may be sections with an id too: the page's name themselves after it.
+    const drawn = [...document.querySelectorAll("section[id]")]
+      .filter((each) => each.getAttribute("aria-labelledby")?.startsWith(`${each.id}-title `))
+      .map(({ id }) => id);
     expect(drawn).toEqual(page.sections.map(({ id }) => id));
     for (const { code } of page.sections) expect(screen.getByText(code)).toBeVisible();
     // next-intl tells a missing message through the console, and shows its key.

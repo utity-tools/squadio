@@ -62,7 +62,7 @@ export const SITE_PAGES = [
     slug: "decisions",
     group: "product",
     sections: [
-      { id: "decision-flow", code: "D-01", state: "inDesign" },
+      { id: "decision-flow", code: "D-01", state: "available" },
       { id: "decision-box", code: "D-02", state: "available" },
       { id: "choose", code: "D-03", state: "available" },
       { id: "unchoose", code: "D-04", state: "available" },

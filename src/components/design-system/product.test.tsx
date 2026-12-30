@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -6,10 +6,19 @@ import { renderSite } from "@/test/render-site";
 
 import { Category, Compare, Invite, Person, Project } from "./actions";
 import { CompareScreen } from "./compare";
-import { ChooseDemo, Flow, HistoryDemo } from "./decisions";
-import { Delete, Example, Invitation, RoleChange, Stopped } from "./decisions-people";
+import {
+  ChooseDemo,
+  Flow,
+  HistoryDemo,
+  InboxDemo,
+  ProposeDemo,
+  SaveDemo,
+  UnchooseDemo,
+} from "./decisions";
+import { Delete, Example, Invitation, Remove, RoleChange, Stopped } from "./decisions-people";
 import { Bar, BenchPiece, Notices, Result, ScenarioPiece, TreeCards } from "./editor";
 import { TeamScreen } from "./editor-table";
+import { Activity, Cards, Costs, Rows, Scenarios, Steps } from "./home";
 import { Columns, Fix, Progress, Upload } from "./import";
 import { Errors } from "./states";
 import { Member } from "./team-member";
@@ -34,54 +43,151 @@ const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const dialog = () => within(screen.getByRole("dialog"));
 
 describe("the decisions", () => {
-  it("save a revision, choose it and undo the choice", async () => {
+  it("save a revision, choose the plan and undo the choice, as its page does", async () => {
     const user = userEvent.setup();
     await renderSite(<Flow />);
+    expect(screen.getByText("Todavía no hay historial")).toBeVisible();
 
     await user.click(button("Guardar revisión"));
-    await user.click(dialog().getByRole("button", { name: "Guardar la revisión 3" }));
-    await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent("Revisión 3 guardada."),
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Guardar la revisión 1",
+      }),
     );
+    expect(await screen.findByRole("group", { name: /revisión 1/i })).toBeVisible();
 
-    await user.click(screen.getAllByRole("button", { name: "Elegir" })[0]!);
-    await user.click(dialog().getByRole("button", { name: "Elegir la revisión 3" }));
-    expect(await screen.findByText("Elegido · revisión 3")).toBeVisible();
+    await user.click(button("Elegir escenario"));
+    expect(await dialog().findByText("Plan B · revisión 1")).toBeVisible();
+    expect(dialog().getByText(/en Portal de clientes\.$/)).toBeVisible();
+    await user.click(dialog().getByRole("button", { name: "Elegir escenario" }));
+    expect(await screen.findByText("Elegido · revisión 1")).toBeVisible();
 
     await user.click(button("Quitar la elección"));
     await user.click(dialog().getByRole("button", { name: "Quitar la elección" }));
     expect(await screen.findByText("Listo para elegir")).toBeVisible();
   });
 
-  it("tell a refusal inside the dialog", async () => {
+  /** The sample's buttons, in the page's order. */
+  const chooses = (name: string) => screen.getAllByRole("button", { name });
+
+  it("face the two revisions and fold what did not change", async () => {
+    const user = userEvent.setup();
+    await renderSite(<ChooseDemo />);
+    await user.click(chooses("Elegir esta revisión")[0]!);
+    expect(await dialog().findByText("2 cambios desde que se hizo")).toBeVisible();
+    expect(dialog().getByText("Plan B · revisión 1")).toBeVisible();
+    expect(dialog().getByText(/^Carga de Marc Oliva/)).toBeVisible();
+
+    // Chosen, the sample is ready again, with the focus on its button.
+    await user.click(dialog().getByRole("button", { name: "Elegir la revisión 2" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(chooses("Elegir esta revisión")[0]).toHaveFocus());
+    expect(screen.getByText("Revisión 2 elegida.")).toHaveAttribute("role", "status");
+  });
+
+  it("tell a refusal inside the dialog, which stays open", async () => {
     const user = userEvent.setup();
     await renderSite(<ChooseDemo />, "en");
-    await user.click(button("With a failure"));
+    await user.click(chooses("Choose this revision")[3]!);
+    await dialog().findByText("Nothing has changed since it was made");
+    await user.click(dialog().getByRole("button", { name: "Choose revision 2" }));
 
-    expect(dialog().getByRole("alert")).toHaveTextContent("It could not be chosen");
+    expect(await dialog().findByRole("alert")).toBeVisible();
+  });
+
+  it("say why a plan with a missing rate cannot be chosen, and offer no confirmation", async () => {
+    const user = userEvent.setup();
+    await renderSite(<ChooseDemo />);
+    await user.click(button("Elegir escenario"));
+    expect(dialog().getByText(/^Falta el coste de/)).toBeVisible();
+    expect(dialog().queryByRole("button", { name: "Elegir escenario" })).toBeNull();
+  });
+
+  it("undo a choice over and over", async () => {
+    const user = userEvent.setup();
+    await renderSite(<UnchooseDemo />);
+    await user.click(button("Quitar la elección"));
+    await user.click(dialog().getByRole("button", { name: "Quitar la elección" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button("Quitar la elección")).toHaveFocus());
+    expect(screen.getByText("Se ha quitado la elección de «Plan A».")).toBeInTheDocument();
+  });
+
+  it("ask before saving a revision, unless nothing changed", async () => {
+    const user = userEvent.setup();
+    await renderSite(<SaveDemo />);
+    const menus = document.querySelectorAll<HTMLElement>("[aria-haspopup='menu']");
+    await user.click(menus[0]!);
+    await user.click(screen.getByRole("menuitem", { name: "Guardar revisión" }));
+    expect(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Guardar la revisión 3",
+      }),
+    ).toBeVisible();
+    await user.keyboard("{Escape}");
+
+    await user.click(menus[1]!);
+    await user.click(screen.getByRole("menuitem", { name: "Guardar revisión" }));
+    expect(await screen.findAllByText("Sin cambios desde la revisión 2")).not.toHaveLength(0);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("say what an alternative makes before proposing it", async () => {
+    const user = userEvent.setup();
+    await renderSite(<ProposeDemo />);
+    await user.click(button("Proponer alternativa"));
+    expect(dialog().getByText("Plan A (alternativa)")).toBeVisible();
+    await user.keyboard("{Escape}");
+    expect(button("Proponer alternativa")).toHaveFocus();
   });
 
   it("show no money, and no choice, without rate access", async () => {
     const user = userEvent.setup();
     await renderSite(<HistoryDemo />);
-    expect(screen.getByText(/38\.000/)).toBeVisible();
+    expect(screen.getAllByText(/€/)).not.toHaveLength(0);
+
+    await user.click(button("Elegir la revisión 3"));
+    await user.click(await dialog().findByRole("button", { name: "Elegir la revisión 3" }));
+    await waitFor(() => expect(button("Elegir la revisión 2")).toBeVisible());
 
     await user.click(screen.getByRole("radio", { name: "Sin acceso" }));
     expect(screen.queryByText(/€/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Elegir" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Elegir/ })).toBeNull();
 
     await user.click(screen.getByRole("radio", { name: "Vacío" }));
     expect(screen.getByText("Todavía no hay historial")).toBeVisible();
   });
 
+  it("draw the real inbox, its groups in the order they need the reader", async () => {
+    await renderSite(<InboxDemo />);
+    const inGroup = (name: RegExp) => within(screen.getByRole("group", { name }));
+    expect(inGroup(/^Por decidir/).getAllByRole("listitem")).toHaveLength(3);
+    expect(inGroup(/^Por corregir/).getAllByRole("listitem")[0]).toHaveTextContent(
+      "App de reservas",
+    );
+  });
+
   it("say what a role loses, and change it", async () => {
     const user = userEvent.setup();
     await renderSite(<RoleChange />);
-    await user.click(button("Hacer lector"));
+    await user.click(button("Hacer lector a Marc Oliva"));
     expect(dialog().getByText("Tarifas, costes y márgenes.")).toBeVisible();
     await user.click(dialog().getByRole("button", { name: "Hacer lector" }));
 
-    expect(await screen.findByRole("button", { name: "Hacer miembro" })).toBeVisible();
+    expect(await screen.findByRole("button", { name: "Hacer miembro a Marc Oliva" })).toBeVisible();
+  });
+
+  it.each([
+    ["Quitar a Marc Oliva de la organización", "Quitar"],
+    ["Revocar la invitación a pau@ejemplo.test", "Revocar"],
+  ])("%s, over and over", async (name, verb) => {
+    const user = userEvent.setup();
+    await renderSite(<Remove />);
+    await user.click(button(name));
+    const asked = within(screen.getByRole("alertdialog"));
+    await user.click(asked.getByRole("button", { name: verb }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    await waitFor(() => expect(button(name)).toHaveFocus());
   });
 
   it.each([
@@ -91,10 +197,11 @@ describe("the decisions", () => {
     const user = userEvent.setup();
     await renderSite(<Delete />, locale);
     await user.click(button(`${verb}…`));
-    const confirm = dialog().getByRole("button", { name: verb });
+    const asked = within(screen.getByRole("alertdialog"));
+    const confirm = asked.getByRole("button", { name: verb });
     expect(confirm).toHaveAttribute("aria-disabled", "true");
 
-    await user.type(dialog().getByRole("textbox"), name);
+    await user.type(asked.getByRole("textbox"), name);
     expect(confirm).toHaveAttribute("aria-disabled", "false");
   });
 
@@ -151,7 +258,8 @@ describe("the decisions", () => {
 
     await user.click(screen.getByRole("radio", { name: "Caducada" }));
     expect(screen.getByText("Esta invitación caducó")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Ir al inicio" })).toBeVisible();
+    // Its link leads nowhere here.
+    expect(fireEvent.click(screen.getByRole("link", { name: "Ir al inicio" }))).toBe(false);
 
     await user.click(screen.getByRole("radio", { name: "Ya es miembro" }));
     expect(screen.getByText("Ya eres miembro")).toBeVisible();
@@ -356,13 +464,82 @@ describe("the other samples", () => {
     expect(screen.getAllByRole("button", { name: /^Ver semanas de / })).not.toHaveLength(0);
   });
 
-  it("show every line of a comparison when asked", async () => {
+  it("draw the real comparison, choose another plan in it and lead nowhere", async () => {
     const user = userEvent.setup();
     await renderSite(<CompareScreen />);
-    expect(screen.queryByText("Ingresos")).toBeNull();
-    await user.click(screen.getByRole("radio", { name: "Todo" }));
+    const table = screen.getByRole("table", { name: "Comparación" });
+    expect(table).toHaveTextContent("Nora Vidal");
+    expect(table).not.toHaveTextContent(/Person /);
 
-    expect(screen.getByText("Ingresos")).toBeVisible();
+    await user.click(button("Acciones de Plan B"));
+    const open = screen.getByRole("menuitem", { name: /^Abrir/ });
+    const clicked = vi.fn((event: MouseEvent) => event.defaultPrevented);
+    document.addEventListener("click", clicked);
+    await user.click(open);
+    document.removeEventListener("click", clicked);
+    expect(clicked).toHaveReturnedWith(true);
+
+    await user.click(screen.getByRole("menuitem", { name: /^Elegir/ }));
+    expect(await dialog().findByText("Plan A · revisión 1")).toBeVisible();
+    await user.click(dialog().getByRole("button", { name: "Elegir escenario" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(button("Acciones de Plan B"));
+    expect(screen.queryByRole("menuitem", { name: /^Elegir/ })).toBeNull();
+  });
+
+  it("draw the real home: the riskiest projects first, and the load of each category", async () => {
+    await renderSite(<Cards />);
+    const projects = within(screen.getByRole("list", { name: "Proyectos" }));
+    expect(projects.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Migración a la nube",
+      "App de reservas",
+      "Portal de clientes",
+    ]);
+    expect(screen.getByText(/^112\s%$/)).toHaveClass("text-brand-text");
+  });
+
+  it("draw the real first steps, with an action only on the next one", async () => {
+    await renderSite(<Steps />);
+    const now = document.querySelector<HTMLElement>("[aria-current='step']")!;
+    expect(now).toHaveTextContent("Importar personas");
+    expect(within(now).getAllByRole("link")).toHaveLength(2);
+    // The next step's two links and the section's own.
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+  });
+
+  it("draw the real rows of the lists, a person's form behind each", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Rows />);
+    const people = within(screen.getByRole("list", { name: "Personas" }));
+    expect(people.getByText("Inactiva")).toBeVisible();
+
+    await user.click(people.getByRole("button", { name: /Marc Oliva/ }));
+    expect(dialog().getByRole("textbox", { name: "Nombre" })).toHaveValue("Marc Oliva");
+  });
+
+  it("draw a project's real scenarios, the alternative hanging from its source", async () => {
+    await renderSite(<Scenarios />);
+    expect(screen.getByText("Elegido · rev. 2")).toBeVisible();
+    expect(document.querySelectorAll("[data-hangs]")).toHaveLength(1);
+    expect(screen.getAllByRole("checkbox", { name: /^Comparar/ })).toHaveLength(3);
+  });
+
+  it("draw the real costs, folded, counting what is missing", async () => {
+    const user = userEvent.setup();
+    await renderSite(<Costs />);
+    expect(screen.getByText("1 pendiente")).toBeVisible();
+    await user.click(document.querySelector("summary")!);
+    expect(screen.getByRole("table")).toHaveTextContent(/37,38\s€/);
+  });
+
+  it("draw the project's real activity, newest first", async () => {
+    await renderSite(<Activity />);
+    const steps = within(screen.getByRole("list", { name: "Actividad" })).getAllByRole("listitem");
+    expect(steps.map((step) => /Marc|Lucía|Inés/.exec(step.textContent)?.[0])).toEqual([
+      "Marc",
+      "Lucía",
+      "Inés",
+    ]);
   });
 
   it("draw the real drop box in its four states, the refused one as an alert", async () => {

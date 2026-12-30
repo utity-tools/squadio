@@ -135,12 +135,13 @@ for (const slug of ["decisions", "actions"] as const) {
     await expectHydrated(triggers.first());
     const count = await triggers.count();
     expect(count).toBeGreaterThan(5);
+    const dialog = page.locator('[role="dialog"], [role="alertdialog"]');
     for (let at = 0; at < count; at++) {
       await triggers.nth(at).press("Enter");
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(dialog).toBeVisible();
       await expectNoAxeViolations(page);
       await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog")).toBeHidden();
+      await expect(dialog).toBeHidden();
     }
   });
 }
