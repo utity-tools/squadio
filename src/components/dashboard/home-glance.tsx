@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { MouseEvent } from "react";
 
+import { Meter } from "@/components/ui/meter";
 import type { HomeFigures } from "@/lib/portfolio/home";
 import { cn } from "@/lib/utils";
 
@@ -114,17 +115,7 @@ function Figure({ href, onClick, value, label, warn = false, percent }: FigurePr
         </span>{" "}
         <span className="flex flex-col gap-1.5">
           <span className="text-small text-muted-foreground">{label}</span>
-          {percent !== undefined && (
-            <span aria-hidden className="h-1 overflow-hidden rounded-full bg-muted">
-              <span
-                className={cn(
-                  "block h-full rounded-full",
-                  percent > 100 ? "bg-brand-solid" : "bg-brand/45",
-                )}
-                style={{ width: `${Math.min(percent, 100)}%` }}
-              />
-            </span>
-          )}
+          {percent !== undefined && <Meter percent={percent} className="h-1" />}
         </span>
       </a>
     </li>

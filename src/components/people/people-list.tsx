@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FilterList, useListQuery } from "@/components/ui/filter-list";
 import { InfoTip } from "@/components/ui/info-tip";
+import { Meter } from "@/components/ui/meter";
 import { StatePanel } from "@/components/ui/state-panel";
 import { useToast } from "@/components/ui/toast";
 import { Link } from "@/i18n/navigation";
@@ -276,13 +277,7 @@ function Occupancy({ percent, className }: { percent: number; className?: string
       >
         {t("occupancyToday", { percent: format.number(percent / 100, { style: "percent" }) })}
       </span>
-      <span aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-        <span
-          data-slot="occupancy-bar"
-          className={cn("block h-full rounded-full", over ? "bg-brand-solid" : "bg-brand/45")}
-          style={{ width: `${Math.min(percent, 100)}%` }}
-        />
-      </span>
+      <Meter percent={percent} />
     </div>
   );
 }
