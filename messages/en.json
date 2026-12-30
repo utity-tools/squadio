@@ -1470,6 +1470,7 @@
     "chosenRevisionNote": "{name} is chosen: it shows its revision {number} as it was saved. Part of a difference may come from values changed since.",
     "team": "<nowrap>{people, plural, one {# person} other {# people}}</nowrap>{openRoles, plural, =0 {} one { · <nowrap># open role</nowrap>} other { · <nowrap># open roles</nowrap>}}",
     "noTeam": "No team",
+    "glance": "At a glance",
     "line": "Line",
     "sections": {
       "result": "Result",

@@ -64,12 +64,10 @@ describe("ComparisonView: the heads", () => {
   it("leads each column with the effective rate at a fixed price and reads its difference", () => {
     renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
 
-    expect(plain(head(0))).toMatch(/^Referencia.*Plan A.*Elegido.*Revisión 1/);
-    expect(plain(head(0))).toMatch(/Tarifa efectiva82,05 €\/h/);
+    expect(plain(head(0))).toMatch(/^Referencia.*Plan A.*Tarifa efectiva82,05 €\/h$/);
     expect(plain(head(1))).toMatch(/^Frente a Plan A.*Plan B/);
     expect(plain(head(1))).toMatch(/Sin cambio/);
-    expect(plain(head(2))).toMatch(/98,46 €\/h\+16,41 €\/h · mejor/);
-    expect(plain(head(2))).toMatch(/82\.920,29 € · 41,46 %En objetivo/);
+    expect(plain(head(2))).toMatch(/98,46 €\/h\+16,41 €\/h · mejor$/);
   });
 
   it("leads with net margin and its % in T&M", () => {
@@ -80,7 +78,19 @@ describe("ComparisonView: the heads", () => {
     expect(plain(head(1))).toMatch(
       /Margen neto73\.238,96 € · 36,62 %\+13\.030,01 € · \+6,52 pp · mejor/,
     );
-    expect(plain(head(1))).toMatch(/82,05 €\/hEn objetivo/);
+    expect(rowOf("De un vistazo")[1]).toMatch(/Tarifa efectiva: 82,05 €\/hEn objetivo$/);
+  });
+
+  it("keeps the rest of each scenario in a first row, whatever the filter hides", async () => {
+    renderWithIntl(<ComparisonView comparison={compareScenarios(guidePlans())} />);
+
+    expect(rowNames()[0]).toBe("De un vistazo");
+    const [baseline, , third] = rowOf("De un vistazo");
+    expect(baseline).toMatch(/^ElegidoRevisión 1\d+ personas/);
+    expect(third).toMatch(/personas.*Margen neto: 82\.920,29 € · 41,46 %En objetivo$/);
+
+    await showEveryLine();
+    expect(rowNames()[0]).toBe("De un vistazo");
   });
 
   it("says which figure is missing and gives no difference", () => {
@@ -90,8 +100,12 @@ describe("ComparisonView: the heads", () => {
       />,
     );
 
-    expect(plain(head(1))).toMatch(/Sin diferencia: falta el margen neto de Plan B/);
-    expect(plain(head(1))).not.toMatch(/mejor|peor/);
+    // The head stays low: it says there is no figure, and the row under it why.
+    expect(plain(head(1))).toMatch(/Margen netoPendiente$/);
+    const [baseline, second] = rowOf("De un vistazo");
+    expect(second).toMatch(/Falta el coste de Junior Developer/);
+    expect(second).toMatch(/Sin diferencia: falta el margen neto de Plan B/);
+    expect(baseline).not.toMatch(/Falta|Sin diferencia/);
   });
 
   it("opens each scenario from its ⋯, keeping the access", async () => {
@@ -238,7 +252,7 @@ describe("ComparisonView: without rate access", () => {
     const { container } = renderWithIntl(<ComparisonView comparison={withoutAccess()} />);
 
     expect(container.textContent).not.toMatch(/€|Tarifa efectiva|Margen/);
-    expect(screen.getAllByText("Revisión 1").length).toBeGreaterThan(0);
+    expect(rowOf("De un vistazo")[0]).toMatch(/^ElegidoRevisión 1\d+ personas$/);
     expect(rowOf("Person junior-1")[1]).toMatch(/^Entra/);
     expect(rowOf("Person frontend-1")[1]).toBe("SaleNo está en este equipo");
     expect(rowOf("Horas efectivas")[2]).toBe("2031,25 h−406,25 h");

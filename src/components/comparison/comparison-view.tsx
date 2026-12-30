@@ -29,13 +29,13 @@ import { cn } from "@/lib/utils";
 import { ColumnActions, type ColumnChoose } from "./column-actions";
 import { ChoiceAnnouncer, type ColumnChoiceActions, ColumnChoiceScope } from "./column-choice";
 import { columnHeadId } from "./column-head";
-import { CORNER, type Count, NAME, ROW, TABLE, cellClass } from "./comparison-grid";
+import { CORNER, type Count, HEADS, NAME, ROW, TABLE, cellClass } from "./comparison-grid";
 import { FacedColumn } from "./faced-column";
 import { FoldRow, LineFold } from "./line-fold";
 
 // docs/domain.md, "Comparing scenarios" and "What it shows first"; the design system's s-01. One
-// table: each scenario's head leads with its figure, then the lines that change, by group. It is laid
-// out by its own width (ADR 0020, comparison-grid.ts). Money only with rate access.
+// table: each scenario's head leads with its figure and stays in view, then the lines that change,
+// by group. It is laid out by its own width (ADR 0020, comparison-grid.ts). Money only with rate access.
 
 type Kind = "money" | "rate" | "hours" | "count";
 
@@ -111,10 +111,15 @@ function useComparisonFormat() {
   };
 }
 
+/** That a figure is pending or not applicable, without why. */
+function NoFigure({ state }: { state: "undetermined" | "notApplicable" }) {
+  const summary = useTranslations("Summary");
+  return <Chip tone={state === "undetermined" ? "pending" : "na"}>{summary(state)}</Chip>;
+}
+
 /** A figure, or why it has none: «not on this team», pending with what it misses, not applicable. */
 function FigureValue({ figure, kind }: { figure: Figure; kind: Kind }) {
   const t = useTranslations("Comparison");
-  const summary = useTranslations("Summary");
   const why = useWhyNoAmount();
   const { number } = useComparisonFormat();
   if (typeof figure === "number") return <>{nowrap(number(figure, kind, false))}</>;
@@ -123,9 +128,7 @@ function FigureValue({ figure, kind }: { figure: Figure; kind: Kind }) {
   }
   return (
     <span className="inline-flex flex-col items-start gap-0.5 font-normal">
-      <Chip tone={figure.state === "undetermined" ? "pending" : "na"}>
-        {summary(figure.state === "undetermined" ? "undetermined" : "notApplicable")}
-      </Chip>
+      <NoFigure state={figure.state} />
       <span className="text-caption text-muted-foreground">{why(figure)}</span>
     </span>
   );
@@ -285,19 +288,12 @@ function GroupTitle({ title, span, changed }: { title: string; span: number; cha
 
 const LEAD_KIND: Record<LeadKey, Kind> = { effectiveRate: "rate", netMargin: "money" };
 
-/** The leading figure's difference, read as better or worse, or which column lacks it. */
-function LeadChange({ head, lead, column }: { head: HeadColumn; lead: LeadKey; column: string }) {
+/** The leading figure's difference, read as better or worse. A missing one is said in `Glance`. */
+function LeadChange({ head, lead }: { head: HeadColumn; lead: LeadKey }) {
   const t = useTranslations("Comparison");
   const format = useComparisonFormat();
   const { change } = head.lead;
-  if (change === null) return null;
-  if (change.state === "missing") {
-    return (
-      <p className="text-small text-muted-foreground">
-        {t(`leadMissing.${change.in}`, { figure: lead, name: column })}
-      </p>
-    );
-  }
+  if (change?.state !== "change") return null;
   // The verdict, read in src/lib, decides; the text only says it.
   const pieces = format.change(change, LEAD_KIND[lead], head.leadPercent?.change) ?? [];
   if (head.verdict !== "better" && head.verdict !== "worse") {
@@ -317,44 +313,19 @@ function LeadChange({ head, lead, column }: { head: HeadColumn; lead: LeadKey; c
   );
 }
 
-/** A head's figures: the leading one, its verdict, the other one and the margin status. */
-function LeadFigures({
-  head,
-  lead,
-  other,
-  column,
-}: {
-  head: HeadColumn;
-  lead: LeadKey;
-  other: LeadKey;
-  column: string;
-}) {
+type Reading = { head: HeadColumn; lead: LeadKey; other: LeadKey };
+
+function useFigureName() {
   const t = useTranslations("Comparison");
   const summary = useTranslations("Summary");
-  const lineName = (key: LeadKey) =>
+  return (key: LeadKey) =>
     key === "effectiveRate" ? t("lines.effectiveRate") : summary("lines.netMargin");
-  return (
-    <>
-      <div className="flex flex-col gap-0.5">
-        <p className="text-caption text-muted-foreground">{lineName(lead)}</p>
-        <p className="text-title font-semibold tabular-nums">
-          <FigureText cell={head.lead} kind={LEAD_KIND[lead]} percent={head.leadPercent} />
-        </p>
-      </div>
-      <div className="min-h-5">
-        <LeadChange head={head} lead={lead} column={column} />
-      </div>
-      <p className="flex flex-wrap items-center gap-2 text-small text-muted-foreground tabular-nums">
-        <span className="sr-only">{lineName(other)}: </span>
-        <FigureText cell={head.other} kind={LEAD_KIND[other]} percent={head.otherPercent} />
-        {head.status && (
-          <Chip tone={STATUS_TONE[head.status]}>{summary(`headline.status.${head.status}`)}</Chip>
-        )}
-      </p>
-    </>
-  );
 }
 
+/**
+ * What stays in view of a scenario while its lines scroll: which one it is, its ⋯ and its leading
+ * figure with the difference. As low as it can be; the rest is in `Glance`.
+ */
 function ColumnHead({
   column,
   baseline,
@@ -370,17 +341,17 @@ function ColumnHead({
   index: number;
   count: Count;
   /** The column's leading figure, with rate access. */
-  reading: { head: HeadColumn; lead: LeadKey; other: LeadKey } | null;
+  reading: Reading | null;
   access: string;
   /** «Elegir», where the page offers choosing. */
   choose: ColumnChoose | null;
 }) {
   const t = useTranslations("Comparison");
+  const figureName = useFigureName();
   const nameId = useId();
-  const team =
-    column.people + column.openRoles === 0
-      ? t("noTeam")
-      : t.rich("team", { people: column.people, openRoles: column.openRoles, nowrap });
+  const lead = reading?.head.lead.figure;
+  // Only that it has none: why can take many lines, and this stays in view. `Glance` says it.
+  const missing = typeof lead === "object" && lead.state !== "absent" ? lead.state : null;
   return (
     <th
       id={columnHeadId(column.id)}
@@ -389,11 +360,11 @@ function ColumnHead({
       role="columnheader"
       scope="col"
       aria-labelledby={nameId}
-      className={cn("py-3 text-start font-normal @2xl/comparison:py-4", cellClass(index, count))}
+      className={cn("py-3 text-start font-normal", cellClass(index, count))}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 text-caption text-muted-foreground">
+          <p className="min-w-0 truncate text-caption text-muted-foreground">
             {index === 0 ? t("baseline") : t("against", { name: baseline })}
           </p>
           <ColumnActions
@@ -402,22 +373,96 @@ function ColumnHead({
             choose={choose}
           />
         </div>
+        {/* The whole width of its column, two lines at most; cut, it is still heard whole. */}
+        <p
+          id={nameId}
+          className="line-clamp-2 min-w-0 text-heading font-semibold wrap-break-word hyphens-auto"
+        >
+          {column.name}
+        </p>
+        {reading && (
+          <>
+            <div>
+              <p className="text-caption text-muted-foreground">{figureName(reading.lead)}</p>
+              <p className="text-title font-semibold tabular-nums">
+                {typeof missing === "string" ? (
+                  <NoFigure state={missing} />
+                ) : (
+                  <FigureText
+                    cell={reading.head.lead}
+                    kind={LEAD_KIND[reading.lead]}
+                    percent={reading.head.leadPercent}
+                  />
+                )}
+              </p>
+            </div>
+            <LeadChange head={reading.head} lead={reading.lead} />
+          </>
+        )}
+      </div>
+    </th>
+  );
+}
+
+/** Why a head has no leading figure, and why it has no difference. */
+function LeadMissing({ head, lead, column }: Reading & { column: string }) {
+  const t = useTranslations("Comparison");
+  const why = useWhyNoAmount();
+  const { figure, change } = head.lead;
+  return (
+    <>
+      {typeof figure === "object" && figure.state !== "absent" && <p>{why(figure)}</p>}
+      {change?.state === "missing" && (
+        <p className="text-muted-foreground">
+          {t(`leadMissing.${change.in}`, { figure: lead, name: column })}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** The rest of a scenario at a glance: its state, its team, the other figure and its margin. */
+function Glance({ column, reading }: { column: ComparisonColumn; reading: Reading | null }) {
+  const t = useTranslations("Comparison");
+  const summary = useTranslations("Summary");
+  const figureName = useFigureName();
+  const team =
+    column.people + column.openRoles === 0
+      ? t("noTeam")
+      : t.rich("team", { people: column.people, openRoles: column.openRoles, nowrap });
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      {(column.chosen || column.revision !== null) && (
         <p className="flex flex-wrap items-center gap-2">
-          <span
-            id={nameId}
-            className="min-w-0 text-heading font-semibold wrap-break-word hyphens-auto"
-          >
-            {column.name}
-          </span>
           {column.chosen && <ChosenChip />}
           {column.revision !== null && (
             <Chip>{t("chosenRevision", { number: column.revision })}</Chip>
           )}
         </p>
-        <p className="text-caption">{team}</p>
-        {reading && <LeadFigures {...reading} column={column.name} />}
-      </div>
-    </th>
+      )}
+      <p>{team}</p>
+      {reading && (
+        <>
+          <LeadMissing {...reading} column={column.name} />
+          <div className="tabular-nums">
+            <p className="text-caption text-muted-foreground">
+              {figureName(reading.other)}
+              <span className="sr-only">: </span>
+            </p>
+            <FigureText
+              cell={reading.head.other}
+              kind={LEAD_KIND[reading.other]}
+              percent={reading.head.otherPercent}
+            />
+          </div>
+          {reading.head.status && (
+            <Chip tone={STATUS_TONE[reading.head.status]}>
+              {summary(`headline.status.${reading.head.status}`)}
+            </Chip>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
@@ -470,6 +515,9 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
   const count: Count = columns.length > 2 ? 3 : 2;
   const span = count + 1;
   const head = headline(comparison);
+  const readings = columns.map((_, index): Reading | null =>
+    head?.columns[index] ? { head: head.columns[index], lead: head.lead, other: head.other } : null,
+  );
   const what = whatChanges(comparison);
   const fromRevision = columns.find(
     (column): column is ComparisonColumn & { revision: number } => column.revision !== null,
@@ -545,7 +593,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
           >
             <table role="table" aria-label={t("table")} className={cn("text-small", TABLE[count])}>
               <thead role="rowgroup" className="contents">
-                <tr role="row" className={ROW}>
+                <tr role="row" className={cn(ROW, HEADS)}>
                   <th role="columnheader" scope="col" className={CORNER[count]}>
                     <span className="sr-only">{t("line")}</span>
                   </th>
@@ -556,11 +604,7 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                       baseline={baselineName}
                       index={index}
                       count={count}
-                      reading={
-                        head?.columns[index]
-                          ? { head: head.columns[index], lead: head.lead, other: head.other }
-                          : null
-                      }
+                      reading={readings[index] ?? null}
                       access={access}
                       choose={
                         choice && comparison.rateAccess && comparison.money.choices[index]
@@ -575,6 +619,16 @@ export function ComparisonView({ comparison, access = "", choice }: ComparisonVi
                   ))}
                 </tr>
               </thead>
+
+              {/* Never folded: it says what each scenario is, not what changes. */}
+              <tbody role="rowgroup" className="contents">
+                <tr role="row" className={ROW}>
+                  <RowName count={count}>{t("glance")}</RowName>
+                  {columns.map((column, index) =>
+                    textCell(index, <Glance column={column} reading={readings[index] ?? null} />),
+                  )}
+                </tr>
+              </tbody>
 
               {comparison.rateAccess && (
                 <>

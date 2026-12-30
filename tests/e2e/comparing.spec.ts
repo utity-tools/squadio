@@ -135,8 +135,11 @@ test("choosing a column from the keyboard makes the copy and says the column is 
   await expect(page).not.toHaveURL(new RegExp(PORTAL));
   await expect(dialog).toHaveCount(0);
   const chosen = page.locator("main:visible").getByRole("columnheader", { name: "Plan B" });
-  await expect(chosen).toContainText(/^Referencia.*Plan B.*Elegido/);
+  await expect(chosen).toContainText(/^Referencia.*Plan B/);
   await expect(chosen).toBeFocused();
+  await expect(
+    page.locator("main:visible").getByRole("row", { name: /^De un vistazo/ }),
+  ).toContainText("Elegido");
   await expect(
     page.locator("main:visible").getByRole("status").filter({ hasText: "Se ha elegido «Plan B»." }),
   ).toHaveCount(1);
@@ -305,7 +308,8 @@ test(
       .click();
     await page.getByRole("dialog").getByRole("button", { name: "Elegir escenario" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(head("Plan A (copia)")).toContainText(/^Referencia.*Elegido/);
+    await expect(head("Plan A (copia)")).toContainText(/^Referencia/);
+    await expect(table.getByRole("row", { name: /^De un vistazo/ })).toContainText("Elegido");
     await expect(head("Plan A (copia)")).toBeFocused();
     await expect(picker.getByRole("radio")).toHaveText(["Plan A", "Plan B"]);
     await expect(picker.getByRole("radio", { name: "Plan A" })).toBeChecked();
@@ -338,6 +342,48 @@ test(
     });
     await expect(table.getByRole("columnheader").nth(2)).toContainText("Reestructuración");
     await expectFits(page);
+  },
+);
+
+test(
+  "the names and the leading figure stay in view while the lines scroll",
+  { tag: "@phone" },
+  async ({ page }) => {
+    await page.goto(compareUrl(PLAN_A, PLAN_B));
+    const table = page.getByRole("table", { name: "Comparación" });
+    const head = table.getByRole("columnheader", { name: "Plan B" });
+    const glance = table.getByRole("rowheader", { name: "De un vistazo" });
+    await expectHydrated(head.getByRole("button"));
+    // A name longer than its two lines does not grow the heads over the lines.
+    // Nor does the baseline's, which the other heads name.
+    await table.evaluate((element) => {
+      const long = "Reestructuración internacional ".repeat(6);
+      const [label, name] = element.querySelectorAll("thead th:last-child p");
+      label!.textContent = `Frente a ${long}`;
+      name!.textContent = long;
+    });
+    const { width } = page.viewportSize()!;
+    for (const [w, h] of width < 640
+      ? [
+          [375, 812],
+          [320, 640],
+        ]
+      : [[1280, 720]]) {
+      await page.setViewportSize({ width: w!, height: h! });
+      await table.getByRole("rowheader", { name: "Personas" }).scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollBy(0, 200));
+      await expect(glance).not.toBeInViewport();
+      await expect(head).toBeInViewport({ ratio: 1 });
+      const box = (await head.boundingBox())!;
+      expect(box.y).toBeCloseTo(0, 0);
+      expect(box.height).toBeLessThan(h! * 0.35);
+      await expectFits(page);
+      await expectNoAxeViolations(page);
+    }
+    // A phone on its side: the heads would cover most of it, so they scroll away.
+    await page.setViewportSize({ width: 812, height: 375 });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(head).not.toBeInViewport();
   },
 );
 

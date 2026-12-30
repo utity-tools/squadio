@@ -1470,6 +1470,7 @@
     "chosenRevisionNote": "{name} está elegido: muestra su revisión {number} tal como se guardó. Parte de una diferencia puede venir de valores cambiados después.",
     "team": "<nowrap>{people, plural, one {# persona} other {# personas}}</nowrap>{openRoles, plural, =0 {} one { · <nowrap># vacante</nowrap>} other { · <nowrap># vacantes</nowrap>}}",
     "noTeam": "Sin equipo",
+    "glance": "De un vistazo",
     "line": "Línea",
     "sections": {
       "result": "Resultado",

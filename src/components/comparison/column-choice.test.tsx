@@ -215,7 +215,7 @@ describe("ComparisonView: choosing a column", () => {
     ]);
     await act(async () => rerender(<ComparisonView comparison={after} choice={choice} />));
 
-    expect(plain(head(0))).toMatch(/^Referencia.*Plan B.*Elegido/);
+    expect(plain(head(0))).toMatch(/^Referencia.*Plan B/);
     expect(head(0)).toHaveFocus();
     expect(screen.getByRole("status")).toHaveTextContent("Se ha elegido «Plan B».");
   });
