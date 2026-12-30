@@ -1463,7 +1463,6 @@
   },
   "Comparison": {
     "title": "Compare scenarios",
-    "heading": "Compare scenarios of {project}",
     "intro": "Differences are from the baseline, {baseline}. To change a team, open its scenario.",
     "baseline": "Baseline",
     "chosenRevision": "Revision {number}",

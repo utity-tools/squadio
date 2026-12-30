@@ -51,9 +51,7 @@ test("ticking two scenarios with the keyboard compares them, the first picked as
   await pickBoth(page);
 
   await expect(page).toHaveURL(compareUrl(PLAN_A, PLAN_B));
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Comparar escenarios de Customer portal" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Comparar escenarios" })).toBeVisible();
   await expect(page).toHaveTitle("Comparar escenarios · Squadio");
   const table = page.getByRole("table", { name: "Comparación" });
   await expect(table.getByRole("columnheader")).toHaveText([
@@ -108,7 +106,7 @@ test("choosing a column from the keyboard makes the copy and says the column is 
   const ask = async () => {
     const actions = await openActions(page, table, "Plan B");
     await expect(actions.getByRole("menuitem")).toHaveText(["Elegir Plan B", "Abrir Plan B"]);
-    await expectNoAxeViolations(page);
+    await expectNoAxeViolations(page, "[role=menu]");
     await actions.getByRole("menuitem", { name: "Elegir Plan B" }).press("Enter");
     await expect(dialog).toBeVisible();
   };
@@ -351,7 +349,8 @@ test(
   async ({ page }) => {
     await page.goto(compareUrl(PLAN_A, PLAN_B));
     const table = page.getByRole("table", { name: "Comparación" });
-    const head = table.getByRole("columnheader", { name: "Plan B" });
+    // By its place, since its name changes below.
+    const head = table.getByRole("columnheader").nth(2);
     const glance = table.getByRole("rowheader", { name: "De un vistazo" });
     await expectHydrated(head.getByRole("button"));
     // A name longer than its two lines does not grow the heads over the lines.
@@ -384,6 +383,73 @@ test(
     await page.setViewportSize({ width: 812, height: 375 });
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(head).not.toBeInViewport();
+  },
+);
+
+test(
+  "the page's bar leaves going down and comes back going up, over the heads",
+  { tag: "@phone" },
+  async ({ page }) => {
+    await page.goto(compareUrl(PLAN_A, PLAN_B));
+    const table = page.getByRole("table", { name: "Comparación" });
+    const title = page.getByRole("heading", { level: 1, name: "Comparar escenarios" });
+    const head = table.getByRole("columnheader", { name: "Plan B" });
+    await expectHydrated(head.getByRole("button"));
+    const phone = page.viewportSize()!.width < 640;
+    const back = page.getByRole("link", { name: "Customer portal" });
+    const headTop = async () => (await head.boundingBox())!.y;
+
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(title).not.toBeInViewport();
+    await expect.poll(headTop).toBeCloseTo(0, 0);
+
+    await page.evaluate(() => window.scrollBy(0, -60));
+    await expect(title).toBeInViewport({ ratio: 1 });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    // The heads go right under it: nothing covers them, and no line shows between the two.
+    const bar = page.locator("[data-bar] > div").first();
+    await expect
+      .poll(async () => {
+        const { y, height } = (await bar.boundingBox())!;
+        return Math.abs(y) + Math.abs((await headTop()) - height);
+      })
+      .toBeLessThan(1.5);
+    // On a phone it is one low row: the heads and it leave most of the screen to the lines.
+    if (phone) {
+      const { y, height } = (await head.boundingBox())!;
+      expect(y + height).toBeLessThan(812 * 0.35);
+    }
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await expectNoAxeViolations(page);
+    }
+
+    await page.evaluate(() => window.scrollBy(0, 60));
+    await expect(title).not.toBeInViewport();
+    await expect.poll(headTop).toBeCloseTo(0, 0);
+
+    // The keyboard goes back up to the filter, which the bar does not cover.
+    await head.getByRole("button").focus();
+    const filter = page.getByRole("button", { name: "Cambios" });
+    while (!(await filter.evaluate((element) => element === document.activeElement))) {
+      await page.keyboard.press("Shift+Tab");
+    }
+    await expect
+      .poll(() =>
+        filter.evaluate((element) => {
+          const { left, top, width, height } = element.getBoundingClientRect();
+          return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+        }),
+      )
+      .toBe(true);
+    // And on to the way back, from further down.
+    await page.evaluate(() => window.scrollTo(0, 900));
+    // Out of sight, so the page has heard of the scroll.
+    await expect(title).not.toBeInViewport();
+    await expect(page.locator("[data-bar]")).toHaveCount(0);
+    await back.evaluate((element) => element.focus({ preventScroll: true }));
+    await expect(back).toBeInViewport({ ratio: 1 });
   },
 );
 

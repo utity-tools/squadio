@@ -1463,7 +1463,6 @@
   },
   "Comparison": {
     "title": "Comparar escenarios",
-    "heading": "Comparar escenarios de {project}",
     "intro": "Las diferencias son respecto a la referencia, {baseline}. Para cambiar un equipo, abre su escenario.",
     "baseline": "Referencia",
     "chosenRevision": "Revisión {number}",

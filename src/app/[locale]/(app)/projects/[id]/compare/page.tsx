@@ -7,6 +7,7 @@ import { z } from "zod";
 import { ComparisonView } from "@/components/comparison/comparison-view";
 import { PageBar } from "@/components/shell/page-bar";
 import { PageMain } from "@/components/shell/page-main";
+import { ReturningBar } from "@/components/shell/returning-bar";
 import { StatePanel } from "@/components/ui/state-panel";
 import { db } from "@/db/client";
 import { copyProjectLink } from "@/db/copy-link";
@@ -84,36 +85,46 @@ export default async function ComparePage({
 
   return (
     <PageMain>
-      <PageBar
-        crumbs={[
-          { label: projects("title"), href: "/projects" },
-          { label: project.name, href: projectHref },
-          { label: t("title") },
-        ]}
-        title={t("heading", { project: project.name })}
-        subtitle={comparison && t("intro", { baseline: comparison.columns[0]?.name ?? "" })}
-      />
-      {comparison ? (
-        <ComparisonView
-          comparison={comparison}
-          access={accessSuffix}
-          choice={
-            canChoose ? { preview: previewScenarioChoice, send: setScenarioChoice } : undefined
-          }
-        />
-      ) : (
-        <StatePanel
-          scene="scenarios"
-          title={t("invalid.title")}
-          text={t("invalid.description")}
-          level={2}
-          actions={
-            <Link href={projectHref} className="font-semibold underline underline-offset-2">
-              {t("invalid.back", { project: project.name })}
-            </Link>
-          }
-        />
-      )}
+      <ReturningBar
+        bar={
+          <PageBar
+            crumbs={[
+              { label: projects("title"), href: "/projects" },
+              { label: project.name, href: projectHref },
+              { label: t("title") },
+            ]}
+            title={t("title")}
+            subtitle={project.name}
+          />
+        }
+      >
+        {comparison ? (
+          <>
+            <p className="max-w-prose text-body text-muted-foreground">
+              {t("intro", { baseline: comparison.columns[0]?.name ?? "" })}
+            </p>
+            <ComparisonView
+              comparison={comparison}
+              access={accessSuffix}
+              choice={
+                canChoose ? { preview: previewScenarioChoice, send: setScenarioChoice } : undefined
+              }
+            />
+          </>
+        ) : (
+          <StatePanel
+            scene="scenarios"
+            title={t("invalid.title")}
+            text={t("invalid.description")}
+            level={2}
+            actions={
+              <Link href={projectHref} className="font-semibold underline underline-offset-2">
+                {t("invalid.back", { project: project.name })}
+              </Link>
+            }
+          />
+        )}
+      </ReturningBar>
     </PageMain>
   );
 }
