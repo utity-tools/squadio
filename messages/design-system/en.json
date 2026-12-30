@@ -597,7 +597,9 @@
       },
       "import-steps": {
         "name": "Steps",
-        "rules": ["A rail with the two files; on a phone, the current step on one line."]
+        "rules": [
+          "The two files with their steps, at every width: beside the file with room, above it without."
+        ]
       },
       "map-columns": {
         "name": "Map columns",

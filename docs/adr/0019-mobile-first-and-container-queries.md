@@ -134,3 +134,9 @@ the lab's props (`grouped`, `unnamed`, `teamTab`, `foldNotices`) as they stand.
 - **2026-12-29 (the comparison):** while three scenarios do not fit, a picker says which one faces
   the baseline, and the other column hides. It is the one exception to rule 3, and
   [ADR 0020](0020-comparison-structure.md) says why and within what limits.
+
+- **2026-12-30 (the import):** the import had a rail from `lg` and, below it, one line in its place,
+  each hidden at the other's width. It has one progress now: both files, their status and their
+  steps, at every width. It stands beside the file from `@3xl` of the page and above it otherwise,
+  and its steps follow its own width: a row with room, a column in the rail. On a phone it is taller
+  than the line was; in exchange it shows the file that comes next.

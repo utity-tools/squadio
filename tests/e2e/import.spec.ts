@@ -145,31 +145,58 @@ test("a file refused whole says why and stays on the upload", async ({ page, sig
   await expectAccessible(page);
 });
 
-test("the steps are a rail beside the file on a desktop, and one line on a phone", async ({
-  page,
-  signInAs,
-}) => {
+/** Both files' progress, and the drop box it stands beside or above. */
+const progress = (page: Page) => page.getByRole("group", { name: "Archivos" });
+const stepsOf = (page: Page, file: string) =>
+  progress(page)
+    .getByRole("list", { name: `Pasos de la importación: ${file}` })
+    .getByRole("listitem");
+const dropText = (page: Page) => page.getByText("Arrastra aquí tu CSV de categorías y costes");
+const boxOf = async (locator: Locator) => (await locator.boundingBox())!;
+
+async function expectBothFilesSteps(page: Page) {
+  for (const file of ["Categorías y costes", "Personas"]) {
+    await expect(stepsOf(page, file)).toHaveText(["1Archivo", "2Columnas", "3Revisar"]);
+    for (const step of await stepsOf(page, file).all()) await expect(step).toBeVisible();
+  }
+  await expect(progress(page).locator('li li[aria-current="step"]')).toHaveText("1Archivo");
+}
+
+test("on a desk the progress is a rail beside the file", async ({ page, signInAs }) => {
   await signInAs("owner");
-  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/import");
   await expectHydrated(primary(page, "Continuar"));
-  const rail = page.getByRole("group", { name: "Archivos" });
-  const steps = rail.getByRole("list", { name: "Pasos de la importación: Categorías y costes" });
-  await expect(steps.getByRole("listitem")).toHaveText(["1Archivo", "2Columnas", "3Revisar"]);
-  await expect(steps.locator('[aria-current="step"]')).toHaveText("1Archivo");
-  // Beside the file: the rail's right edge is left of the drop box.
-  const railBox = (await rail.boundingBox())!;
-  const dropBox = (await page
-    .getByText("Arrastra aquí tu CSV de categorías y costes")
-    .boundingBox())!;
-  expect(railBox.x + railBox.width).toBeLessThan(dropBox.x);
-  await expect(page.getByText("Categorías y costes · paso 1 de 3")).toBeHidden();
-
-  await page.setViewportSize({ width: 375, height: 812 });
-  await expect(rail).toBeHidden();
-  await expect(page.getByText("Categorías y costes · paso 1 de 3")).toBeVisible();
-  await expectAccessible(page);
+  await expectBothFilesSteps(page);
+  const rail = await boxOf(progress(page));
+  expect(rail.x + rail.width).toBeLessThan((await boxOf(dropText(page))).x);
+  // One step under another.
+  const [first, second] = await stepsOf(page, "Personas").all();
+  expect((await boxOf(second!)).y).toBeGreaterThan((await boxOf(first!)).y);
 });
+
+test(
+  "on a phone the same progress stands above the file, its steps in a row",
+  { tag: "@phone-only" },
+  async ({ page, signInAs }) => {
+    await signInAs("owner");
+    await page.goto("/import");
+    await expectHydrated(primary(page, "Continuar"));
+    await expectBothFilesSteps(page);
+    const above = await boxOf(progress(page));
+    expect(above.y + above.height).toBeLessThan((await boxOf(dropText(page))).y);
+    for (const file of ["Categorías y costes", "Personas"]) {
+      const tops = await Promise.all(
+        (await stepsOf(page, file).all()).map(async (step) => (await boxOf(step)).y),
+      );
+      expect(new Set(tops).size).toBe(1);
+    }
+    // Nothing overflows the phone.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await expectAccessible(page);
+  },
+);
 
 test("a viewer is not offered the import", async ({ page, signInAs }) => {
   const viewer = await signInAs("viewer");

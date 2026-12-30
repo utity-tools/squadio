@@ -5,8 +5,9 @@ import { RAIL_STEPS, type StepState } from "@/lib/import/steps";
 import { cn } from "@/lib/utils";
 
 /**
- * A file's three steps (M-02), one under another: those done ticked, the current one ringed. A
- * file imported has every step ticked; one still to come, none.
+ * A file's three steps (M-02), one under another in a narrow rail and in a row with more room:
+ * those done ticked, the current one ringed. A file imported has every step ticked; one still to
+ * come, none.
  */
 export function ImportSteps({
   file,
@@ -18,7 +19,10 @@ export function ImportSteps({
 }) {
   const t = useTranslations("Import.steps");
   return (
-    <ol aria-label={t("label", { file })} className="flex flex-col gap-2 text-small">
+    <ol
+      aria-label={t("label", { file })}
+      className="flex flex-col gap-2 text-small @xs:flex-row @xs:gap-x-3"
+    >
       {RAIL_STEPS.map((step, index) => {
         const state = states[index] ?? "pending";
         return (
@@ -26,7 +30,7 @@ export function ImportSteps({
             key={step}
             aria-current={state === "current" ? "step" : undefined}
             className={cn(
-              "flex items-center gap-3",
+              "flex items-center gap-3 @xs:gap-2",
               state === "current" ? "font-semibold text-foreground" : "text-muted-foreground",
             )}
           >

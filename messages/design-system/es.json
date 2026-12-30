@@ -611,7 +611,9 @@
       },
       "import-steps": {
         "name": "Pasos",
-        "rules": ["Raíl con los dos archivos; en móvil, el paso actual en una línea."]
+        "rules": [
+          "Los dos archivos con sus pasos, a todos los anchos: al lado del archivo si hay sitio, encima si no."
+        ]
       },
       "map-columns": {
         "name": "Asignar columnas",

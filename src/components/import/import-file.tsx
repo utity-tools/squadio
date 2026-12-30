@@ -27,7 +27,7 @@ import { CONSULTANCY_RATE_DEFAULTS } from "@/lib/organizations/consultancy";
 
 import { ColumnsStep } from "./columns-step";
 import { downloadCsv } from "./download";
-import { ImportPosition, ImportRail } from "./import-rail";
+import { ImportRail } from "./import-rail";
 import { type CheckFile, useFieldLabel } from "./kinds";
 import { type FileIssue, ReviewStep } from "./review-step";
 import { type LoadedFile, UploadStep } from "./upload-step";
@@ -204,15 +204,10 @@ export function ImportFile<K extends ImportKind>({
   const errors = countByStatus(check.rows).error;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="lg:w-60 lg:shrink-0">
-          <div className="max-lg:hidden">
-            <ImportRail kind={kind} step={step} previousDone={previousDone} />
-          </div>
-          <div className="lg:hidden">
-            <ImportPosition kind={kind} step={step} />
-          </div>
+    <div className="@container">
+      <div className="flex flex-col gap-6 @3xl:flex-row @3xl:items-start">
+        <div className="@3xl:w-60 @3xl:shrink-0">
+          <ImportRail kind={kind} step={step} previousDone={previousDone} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           {notice && <div id={noticeId}>{notice}</div>}

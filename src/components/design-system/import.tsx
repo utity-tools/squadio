@@ -5,7 +5,7 @@ import { useId, useRef, useState } from "react";
 import { ColumnsStep } from "@/components/import/columns-step";
 import { DropBox } from "@/components/import/drop-box";
 import { Primary } from "@/components/import/import-file";
-import { ImportPosition, ImportRail } from "@/components/import/import-rail";
+import { ImportRail } from "@/components/import/import-rail";
 import { ReviewStep } from "@/components/import/review-step";
 import { type MatchedRow, matchColumns } from "@/lib/import/columns";
 import { MAX_IMPORT_ROWS, readCsv } from "@/lib/import/csv";
@@ -58,7 +58,7 @@ export function Upload() {
   );
 }
 
-/** The app's rail, the people file at its columns after the categories, and its phone line. */
+/** The app's progress, the people file at its columns after the categories, narrow and wide. */
 export function Progress() {
   const t = useSay();
   return (
@@ -70,8 +70,8 @@ export function Progress() {
           </div>
         </Sample>
         <Sample name={t("phone")}>
-          <div className="w-72">
-            <ImportPosition kind="people" step="columns" />
+          <div className="w-[21.4375rem] max-w-full">
+            <ImportRail kind="people" step="columns" previousDone />
           </div>
         </Sample>
       </div>

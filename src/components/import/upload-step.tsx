@@ -120,7 +120,7 @@ export function UploadStep({
   }
 
   return (
-    <section aria-labelledby={`${id}-heading`} className="flex flex-col gap-6">
+    <section aria-labelledby={`${id}-heading`} className="@container flex flex-col gap-6">
       <h2
         id={`${id}-heading`}
         ref={headingRef}
@@ -252,7 +252,7 @@ export function UploadStep({
 
       <ol
         aria-label={t("how.heading")}
-        className="flex flex-col gap-1 text-small text-muted-foreground md:flex-row md:flex-wrap md:gap-x-6"
+        className="flex flex-col gap-1 text-small text-muted-foreground @2xl:flex-row @2xl:flex-wrap @2xl:gap-x-6"
       >
         {(["first", "match", "review", "all"] as const).map((key, index) => (
           <li key={key}>

@@ -55,6 +55,8 @@ const SCREENS = [
   { name: "landing", path: "/", themes: FILM },
   { name: "sign-in", path: "/sign-in", themes: FILM },
   { name: "design-system", path: pagePath("components"), themes: BOTH },
+  // The import itself needs an account: its pieces are pictured on the design system's page.
+  { name: "design-system-import", path: pagePath("import"), themes: BOTH },
   { name: "project", path: `/projects/${PORTAL}`, themes: BOTH },
   {
     name: "scenario",
