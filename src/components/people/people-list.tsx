@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { FilterList, useListQuery } from "@/components/ui/filter-list";
 import { InfoTip } from "@/components/ui/info-tip";
+import { RowGrid } from "@/components/ui/list-rows";
 import { Meter } from "@/components/ui/meter";
 import { StatePanel } from "@/components/ui/state-panel";
 import { useToast } from "@/components/ui/toast";
@@ -197,18 +198,13 @@ export function PeopleList({
           }
           label={t("title")}
           rows={shown.map((person) => (
-            <li
-              key={person.id}
-              className="@container transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none"
-            >
-              <div
-                data-slot="list-row"
-                className={cn(
-                  "grid items-center gap-x-4 gap-y-2 px-4 py-3",
+            <li key={person.id}>
+              <RowGrid
+                className={
                   action
                     ? "grid-cols-[1rem_minmax(0,1fr)_auto] @2xl:grid-cols-[1rem_minmax(0,1fr)_7rem_auto]"
-                    : "grid-cols-[1rem_minmax(0,1fr)] @2xl:grid-cols-[1rem_minmax(0,1fr)_7rem]",
-                )}
+                    : "grid-cols-[1rem_minmax(0,1fr)] @2xl:grid-cols-[1rem_minmax(0,1fr)_7rem]"
+                }
               >
                 <UserIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
                 <div className="flex min-w-0 flex-col gap-0.5">
@@ -236,7 +232,7 @@ export function PeopleList({
                   )}
                 />
                 {action && <div className="justify-self-end">{sheet(person)}</div>}
-              </div>
+              </RowGrid>
             </li>
           ))}
           status={t("list.count", { count: shown.length })}

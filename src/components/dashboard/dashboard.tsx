@@ -4,6 +4,7 @@ import { useId } from "react";
 import { ProjectRow } from "@/components/projects/projects-list";
 import { PageBar } from "@/components/shell/page-bar";
 import { Button } from "@/components/ui/button";
+import { ListRow, ListRows } from "@/components/ui/list-rows";
 import { Meter } from "@/components/ui/meter";
 import { CardPanel, Panel, PanelTitle } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
@@ -105,7 +106,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
         </Button>
       }
     >
-      <ul aria-label={t("projects")} className="divide-y">
+      <ListRows aria-label={t("projects")}>
         {riskiestProjects(portfolio, SHOWN_PROJECTS).map((project) => (
           <li key={project.id}>
             <ProjectRow
@@ -115,7 +116,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
             />
           </li>
         ))}
-      </ul>
+      </ListRows>
       <p className="border-t px-4 py-3 text-small text-muted-foreground">
         {portfolio.rateAccess ? list("note") : list("noRatesNote")}
       </p>
@@ -130,11 +131,11 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
 
   return (
     <CardPanel title={t("title")} titleHidden className="max-w-2xl">
-      <ul className="divide-y">
+      <ListRows>
         {occupancy.map(({ category, percent }) => {
           const over = percent > 100;
           return (
-            <li key={category.id} className="flex flex-col gap-1.5 px-4 py-3">
+            <ListRow key={category.id} className="flex flex-col gap-1.5">
               <span className="flex justify-between gap-3 text-small">
                 <span className="wrap-anywhere">{category.name}</span>
                 <span
@@ -147,10 +148,10 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
                 </span>
               </span>
               <Meter percent={percent} />
-            </li>
+            </ListRow>
           );
         })}
-      </ul>
+      </ListRows>
       <p className="border-t px-4 py-3 text-caption text-muted-foreground">{t("note")}</p>
     </CardPanel>
   );

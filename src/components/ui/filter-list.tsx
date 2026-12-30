@@ -6,6 +6,7 @@ import { Tabs } from "radix-ui";
 import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ListRows } from "@/components/ui/list-rows";
 import { StatePanel } from "@/components/ui/state-panel";
 
 // ADR 0017's list pattern, as GitHub's issues: a search above one bordered box whose grey header
@@ -128,9 +129,7 @@ export function FilterList<T extends string>({
           {tabs.map(({ tab: value }) => (
             <Tabs.Content key={value} value={value}>
               {value !== tab ? null : rows.length > 0 ? (
-                <ul aria-label={label} className="divide-y">
-                  {rows}
-                </ul>
+                <ListRows aria-label={label}>{rows}</ListRows>
               ) : (
                 <StatePanel
                   scene="search"

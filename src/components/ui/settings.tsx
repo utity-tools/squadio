@@ -2,6 +2,8 @@ import { type ReactNode, type Ref, useId } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { ListRows } from "./list-rows";
+
 // The settings pattern: titled sections of rows in one bordered box, each row naming a setting at
 // the start and holding its control at the end, or under it at full width when the row is narrow.
 
@@ -43,7 +45,7 @@ export function SettingsSection({
         data-slot="settings-box"
         className={cn(
           "rounded-lg border",
-          ROWS,
+          "divide-y",
           danger && "divide-status-bad/50 border-status-bad/50",
         )}
       >
@@ -53,16 +55,9 @@ export function SettingsSection({
   );
 }
 
-const ROWS = "divide-y";
-
 /** The rows of a section, when they are the same kind of thing: a list. */
 export function SettingsList({ children }: { children: ReactNode }) {
-  // role="list": Tailwind removes list-style, and Safari then drops the list's semantics.
-  return (
-    <ul role="list" className={ROWS}>
-      {children}
-    </ul>
-  );
+  return <ListRows>{children}</ListRows>;
 }
 
 type SettingsRowProps = {

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Field, controlClassName } from "@/components/ui/field";
 import { FormDialog } from "@/components/ui/form-layout";
+import { ListRow, ListRows } from "@/components/ui/list-rows";
 import { OptionCard } from "@/components/ui/option-card";
 import type { PendingInvitation } from "@/db/members";
 import { answered } from "@/lib/actions/answered";
@@ -124,9 +125,9 @@ export function InvitationsPanel({
       {invitations.length === 0 ? (
         <p className="text-body text-muted-foreground">{t("invitations.empty")}</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-lg border">
+        <ListRows framed>
           {invitations.map((invitation) => (
-            <li
+            <ListRow
               key={invitation.id}
               id={`invitation-${invitation.id}`}
               tabIndex={-1}
@@ -136,7 +137,7 @@ export function InvitationsPanel({
                 if (!event.currentTarget.contains(event.relatedTarget)) setHighlighted(null);
               }}
               className={cn(
-                "flex flex-col gap-2 px-4 py-3",
+                "flex flex-col gap-2",
                 "data-highlighted:bg-muted data-highlighted:ring-2 data-highlighted:ring-ring",
               )}
             >
@@ -174,9 +175,9 @@ export function InvitationsPanel({
                   onRevoked={() => setRevoked((count) => count + 1)}
                 />
               </div>
-            </li>
+            </ListRow>
           ))}
-        </ul>
+        </ListRows>
       )}
     </section>
   );
