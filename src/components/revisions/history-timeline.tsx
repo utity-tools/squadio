@@ -29,6 +29,8 @@ export type HistoryTimelineProps = {
   choose?: RowChoice;
   /** What starts the history, where the page offers it: «Guardar revisión» in the editor. */
   emptyAction?: ReactNode;
+  /** The list's id, which takes the focus once the first revision is saved: one per page. */
+  id?: string;
 };
 
 /**
@@ -49,6 +51,7 @@ export function HistoryTimeline({
   margins,
   choose,
   emptyAction,
+  id = HISTORY_ID,
 }: HistoryTimelineProps) {
   const t = useTranslations("History");
   const names = useTranslations("Revisions");
@@ -122,5 +125,5 @@ export function HistoryTimeline({
     );
   }
 
-  return <Timeline steps={steps} label={t("title")} id={HISTORY_ID} />;
+  return <Timeline steps={steps} label={t("title")} id={id} />;
 }

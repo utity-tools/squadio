@@ -251,7 +251,7 @@ type RemoveDialogProps = {
  * D-10: removing a member from a neutral button; the red comes with the confirmation, which says
  * what goes and what stays and starts on Cancel (ADR 0012).
  */
-function RemoveDialog({ member, remove, onRemoved }: RemoveDialogProps) {
+export function RemoveDialog({ member, remove, onRemoved }: RemoveDialogProps) {
   const t = useTranslations("Members");
   // Once removed, the dialog closes without taking the focus back to a button that is leaving.
   const removed = useRef(false);

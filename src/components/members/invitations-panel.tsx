@@ -406,7 +406,7 @@ type RevokeDialogProps = {
 type Refused = { error: NonNullable<RevokeFormState["error"]>; attempt: number };
 
 /** D-10: revoking from a neutral button; the red comes with the confirmation. */
-function RevokeDialog({ invitation, revoke, onRevoked }: RevokeDialogProps) {
+export function RevokeDialog({ invitation, revoke, onRevoked }: RevokeDialogProps) {
   const t = useTranslations("Members");
   const [open, setOpen] = useState(false);
   const [refused, setRefused] = useState<Refused | null>(null);

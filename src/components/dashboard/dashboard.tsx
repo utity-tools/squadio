@@ -91,7 +91,8 @@ export function Dashboard({
   );
 }
 
-function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
+/** The riskiest projects (I-01), with «Ver todos» to the rest. */
+export function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
   const t = useTranslations("Dashboard");
   const list = useTranslations("Projects");
   const nameOf = categoryNames(portfolio);
@@ -125,7 +126,7 @@ function ProjectsPanel({ portfolio }: { portfolio: Portfolio }) {
 }
 
 /** Today's load by category (I-01): in blues, never red; past 100% the bar is full and solid. */
-function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
+export function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
   const t = useTranslations("Dashboard.occupancy");
   const format = useFormatter();
 
