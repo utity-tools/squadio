@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
-import { type ReactNode, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { type Comparison, compareScenarios } from "@/lib/comparison/compare";
@@ -18,12 +18,7 @@ import { renderWithIntl } from "@/test/render";
 
 import es from "../../../messages/es.json";
 
-import {
-  ColumnChoice,
-  type ColumnChoiceActions,
-  ColumnChoiceProvider,
-  ColumnChoiceScope,
-} from "./column-choice";
+import { type ColumnChoiceActions, ColumnChoiceProvider } from "./column-choice";
 import { ComparisonView } from "./comparison-view";
 
 vi.mock("@/i18n/navigation", () => ({
@@ -35,7 +30,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 // docs/domain.md, "Choosing a scenario", ADR 0017 (2026-12-03, choosing from the comparison) and
-// the design system's s-01 and D-03: each column that can be chosen offers «Elegir», confirmed
+// the design system's s-01 and D-03: each column that can be chosen offers «Elegir» in its ⋯, confirmed
 // with the dialog the scenario's page uses, which faces the project's chosen revision, which
 // leaves, with the column, which enters.
 
@@ -78,43 +73,69 @@ function renderView(comparison: Comparison, offered: ColumnChoiceActions | null 
   return { ...view, choice, user: userEvent.setup() };
 }
 
-const chooseIn = (index: number) =>
-  within(head(index) as HTMLElement).queryByRole("button", { name: /^Elegir/ });
+/** A column's ⋯. */
+const actionsOf = (index: number) =>
+  within(head(index) as HTMLElement).getByRole("button", { name: /^Acciones de/ });
+
+/** Opens a column's ⋯ and names its items. */
+async function itemsOf(user: ReturnType<typeof userEvent.setup>, index: number) {
+  await user.click(actionsOf(index));
+  const names = screen.getAllByRole("menuitem").map(plain);
+  await user.keyboard("{Escape}");
+  return names;
+}
+
+/** «Elegir» in a column's ⋯, which opens the dialog. */
+async function askToChoose(user: ReturnType<typeof userEvent.setup>, index: number) {
+  await user.click(actionsOf(index));
+  await user.click(screen.getByRole("menuitem", { name: /^Elegir/ }));
+}
 
 describe("ComparisonView: choosing a column", () => {
-  it("offers «Elegir» next to «Abrir» on each column that is not chosen", async () => {
-    renderView(compareScenarios(guidePlans()));
+  it("offers «Elegir» and «Abrir» in the ⋯ of each column that is not chosen", async () => {
+    const { user } = renderView(compareScenarios(guidePlans()));
 
     // Plan A is the chosen one: it only opens.
-    expect(chooseIn(0)).toBeNull();
-    expect(chooseIn(1)).toHaveAccessibleName("Elegir Plan B");
-    expect(chooseIn(2)).toHaveAccessibleName("Elegir Plan C");
-    for (const index of [0, 1, 2]) {
-      expect(
-        within(head(index) as HTMLElement).getByRole("link", { name: /^Abrir/ }),
-      ).toBeVisible();
-    }
+    expect(await itemsOf(user, 0)).toEqual(["Abrir Plan A"]);
+    expect(await itemsOf(user, 1)).toEqual(["Elegir Plan B", "Abrir Plan B"]);
+    expect(await itemsOf(user, 2)).toEqual(["Elegir Plan C", "Abrir Plan C"]);
+    expect(actionsOf(1)).toHaveAccessibleName("Acciones de Plan B");
+    await user.click(actionsOf(1));
+    // The head may cut a long name: the menu shows it whole, before choosing.
+    expect(
+      within(screen.getByRole("menu")).getByText("Plan B", { ignore: ".sr-only" }),
+    ).toBeVisible();
     await expectNoAxeViolations();
   });
 
-  it("offers no choice where the page does not, or without rate access", () => {
-    const { unmount } = renderView(compareScenarios(guidePlans()), null);
-    expect(screen.queryAllByRole("button", { name: /^Elegir/ })).toHaveLength(0);
+  it("offers no choice where the page does not, or without rate access", async () => {
+    const { unmount, user } = renderView(compareScenarios(guidePlans()), null);
+    expect(await itemsOf(user, 1)).toEqual(["Abrir Plan B"]);
     unmount();
 
-    renderView(
+    const without = renderView(
       compareScenarios(
         guidePlans().map(({ id, revision, version, view }) =>
           compared(id, withoutRateAccess(view), revision, version),
         ),
       ),
     );
-    expect(screen.queryAllByRole("button", { name: /^Elegir/ })).toHaveLength(0);
+    expect(await itemsOf(without.user, 1)).toEqual(["Abrir Plan B"]);
+  });
+
+  it("gives the focus back to the ⋯ when the dialog closes without choosing", async () => {
+    const { user } = renderView(compareScenarios(guidePlans()));
+    await askToChoose(user, 1);
+
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(actionsOf(1)).toHaveFocus();
   });
 
   it("faces the chosen revision with the column and chooses it on the version it shows", async () => {
     const { choice, user } = renderView(compareScenarios(guidePlans()));
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
 
     const dialog = screen.getByRole("dialog", { name: "¿Elegir «Plan B» para Customer portal?" });
     expect(choice.preview).toHaveBeenCalledWith({ scenarioId: "B" });
@@ -137,7 +158,7 @@ describe("ComparisonView: choosing a column", () => {
       compareScenarios(guidePlans()),
       actions({ send: vi.fn(async () => ({ ok: false as const, reason: "conflict" })) }),
     );
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
     const dialog = screen.getByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Elegir escenario" }));
 
@@ -149,7 +170,7 @@ describe("ComparisonView: choosing a column", () => {
 
   it("says why a team with a category without a rate cannot be chosen, with no verb", async () => {
     const { user } = renderView(compareScenarios(guidePlans({ unrated: ["junior"] })));
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
 
     const dialog = screen.getByRole("dialog", { name: "No se puede elegir «Plan B»" });
     expect(dialog).toHaveAccessibleDescription(
@@ -165,10 +186,13 @@ describe("ComparisonView: choosing a column", () => {
     ]);
     const { choice, user } = renderView(empty);
 
-    const button = chooseIn(1) as HTMLElement;
-    expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(button).toHaveAccessibleDescription("Se podrá elegir cuando haya alguien en el equipo.");
-    await user.click(button);
+    await user.click(actionsOf(1));
+    const item = screen.getByRole("menuitem", { name: "Elegir Empty" });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    expect(item).toHaveAccessibleDescription("Se podrá elegir cuando haya alguien en el equipo.");
+    await user.click(item);
+    // The menu stays, with its reason.
+    expect(item).toBeVisible();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(choice.preview).not.toHaveBeenCalled();
   });
@@ -179,7 +203,7 @@ describe("ComparisonView: choosing a column", () => {
       compared("B", planView("Plan B", PLAN_B)),
     ]);
     const { choice, rerender, user } = renderView(before);
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
     );
@@ -201,7 +225,7 @@ describe("ComparisonView: choosing a column", () => {
       compareScenarios(guidePlans()),
       actions({ send: vi.fn(async () => ({ ok: true as const, renamed: { B: "copy-B" } })) }),
     );
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
     );
@@ -226,7 +250,7 @@ describe("ComparisonView: choosing a column", () => {
         compared("B", planView("Plan B", PLAN_B)),
       ]),
     );
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
     );
@@ -256,7 +280,7 @@ describe("ComparisonView: choosing a column", () => {
       ]),
       actions({ send: vi.fn(() => new Promise<{ ok: true }>((resolve) => (answer = resolve))) }),
     );
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
     );
@@ -267,6 +291,9 @@ describe("ComparisonView: choosing a column", () => {
       compared("B", planView("Plan B", PLAN_B, { chosen: true }), 1, 2),
     ]);
     await act(async () => rerender(<ComparisonView comparison={after} choice={choice} />));
+    // The dialog goes with the column's «Elegir», and gives the focus back a moment later: not to
+    // the ⋯, which stays.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(head(0)).toHaveFocus();
     await user.tab();
 
@@ -282,7 +309,7 @@ describe("ComparisonView: choosing a column", () => {
         compared("B", planView("Plan B", PLAN_B)),
       ]),
     );
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
     );
@@ -307,7 +334,7 @@ describe("ComparisonView: choosing a column", () => {
       ]),
       actions({ send: vi.fn(async () => ({ ok: false as const, reason: "conflict" })) }),
     );
-    await user.click(chooseIn(1) as HTMLElement);
+    await askToChoose(user, 1);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Elegir escenario" }),
     );
@@ -328,74 +355,13 @@ describe("ComparisonView: choosing a column", () => {
       <ComparisonView comparison={compareScenarios(guidePlans())} choice={actions()} />,
       { locale: "en" },
     );
-    await userEvent.setup().click(screen.getByRole("button", { name: "Choose Plan B" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Actions for Plan B" }));
+    await user.click(screen.getByRole("menuitem", { name: "Choose Plan B" }));
     expect(
       screen.getByRole("dialog", { name: "Choose “Plan B” for Customer portal?" }),
     ).toBeVisible();
   });
-});
-
-describe("ColumnChoice opened from outside", () => {
-  // Where the column's actions live behind its ⋯ (CP-06), the menu opens the dialog: the column
-  // draws no «Elegir» of its own.
-  function Outside({ actions: offered }: { actions: ColumnChoiceActions }) {
-    const comparison = compareScenarios(guidePlans());
-    const column = comparison.columns[1];
-    const choice = comparison.rateAccess ? comparison.money.choices[1] : undefined;
-    const [open, setOpen] = useState(false);
-    const opener = useRef<HTMLButtonElement>(null);
-    if (!column || !choice) throw new Error("Plan B is compared with rate access");
-    return (
-      <>
-        <button ref={opener} type="button" onClick={() => setOpen(true)}>
-          Acciones de Plan B
-        </button>
-        <ColumnChoice
-          column={column}
-          choice={choice}
-          projectName="Customer portal"
-          open={open}
-          onOpenChange={setOpen}
-          withButton={false}
-          returnFocus={() => opener.current}
-          {...offered}
-        />
-      </>
-    );
-  }
-
-  it("draws no «Elegir» and opens the same dialog when told to", async () => {
-    const offered = actions();
-    const { user } = renderWithOutside(offered);
-    expect(screen.queryByRole("button", { name: /^Elegir/ })).toBeNull();
-
-    await user.click(screen.getByRole("button", { name: "Acciones de Plan B" }));
-
-    expect(
-      screen.getByRole("dialog", { name: "¿Elegir «Plan B» para Customer portal?" }),
-    ).toBeVisible();
-    expect(offered.preview).toHaveBeenCalledWith({ scenarioId: "B" });
-  });
-
-  it("closes through its owner, and the focus goes back to what opened it", async () => {
-    const { user } = renderWithOutside(actions());
-    const opener = screen.getByRole("button", { name: "Acciones de Plan B" });
-    await user.click(opener);
-
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
-
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(opener).toHaveFocus();
-  });
-
-  function renderWithOutside(offered: ColumnChoiceActions) {
-    renderWithIntl(
-      <ColumnChoiceScope>
-        <Outside actions={offered} />
-      </ColumnChoiceScope>,
-    );
-    return { user: userEvent.setup() };
-  }
 });
 
 describe("ComparisonView: the scenario picked to face the baseline", () => {

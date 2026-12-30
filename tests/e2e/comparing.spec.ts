@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { copyId } from "@/lib/visitors/copy-id";
 
@@ -22,6 +22,16 @@ const MONEY = /Cents\\*"\s*:/;
 
 const compareUrl = (...ids: string[]) =>
   `/projects/${PORTAL}/compare?${ids.map((id) => `s=${id}`).join("&")}`;
+
+/** Opens a column's ⋯, with the keyboard, and gives its menu. */
+async function openActions(page: Page, table: Locator, name: string) {
+  const actions = table.getByRole("button", { name: `Acciones de ${name}`, exact: true });
+  await expectHydrated(actions);
+  await actions.press("Enter");
+  const menu = page.getByRole("menu", { name: `Acciones de ${name}`, exact: true });
+  await expect(menu).toBeVisible();
+  return menu;
+}
 
 /** Ticks Plan A and Plan B and compares them, with the keyboard only. */
 async function pickBoth(page: Page) {
@@ -68,10 +78,13 @@ test("ticking two scenarios with the keyboard compares them, the first picked as
     .filter({ has: page.getByRole("rowheader", { name: "Personas", exact: true }) });
   await expect(people).toContainText("Entra");
   // Each column leads to its scenario's editor; the trail leads back to the project.
-  await expect(table.getByRole("link", { name: "Abrir Plan B" })).toHaveAttribute(
+  const actions = await openActions(page, table, "Plan B");
+  await expect(actions.getByRole("menuitem", { name: "Abrir Plan B" })).toHaveAttribute(
     "href",
     `/scenarios/${PLAN_B}`,
   );
+  await page.keyboard.press("Escape");
+  await expect(table.getByRole("button", { name: "Acciones de Plan B" })).toBeFocused();
   // From lg the trail sits above the page, not in a top bar (ADR 0017).
   const trail = page.getByRole("navigation", { name: "Ruta de navegación" });
   await expect(trail.getByRole("link", { name: "Customer portal" })).toHaveAttribute(
@@ -91,14 +104,21 @@ test("choosing a column from the keyboard makes the copy and says the column is 
 }) => {
   await page.goto(compareUrl(PLAN_A, PLAN_B));
   const table = page.getByRole("table", { name: "Comparación" });
-  const choose = table.getByRole("button", { name: "Elegir Plan B" });
-  await expectHydrated(choose);
-  // «Elegir» sits next to «Abrir»: the column still opens its scenario.
-  await expect(table.getByRole("link", { name: "Abrir Plan B" })).toBeVisible();
-  await choose.focus();
-  await page.keyboard.press("Enter");
-
   const dialog = page.getByRole("dialog");
+  const ask = async () => {
+    const actions = await openActions(page, table, "Plan B");
+    await expect(actions.getByRole("menuitem")).toHaveText(["Elegir Plan B", "Abrir Plan B"]);
+    await expectNoAxeViolations(page);
+    await actions.getByRole("menuitem", { name: "Elegir Plan B" }).press("Enter");
+    await expect(dialog).toBeVisible();
+  };
+  // Left without choosing, the focus goes back to the ⋯.
+  await ask();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(table.getByRole("button", { name: "Acciones de Plan B" })).toBeFocused();
+  await ask();
+
   await expect(dialog).toHaveAccessibleName("¿Elegir «Plan B» para Customer portal?");
   // Nothing is chosen in the demo: only the column that enters, with its net margin.
   await expect(dialog.getByText("Pasa a ser la elegida")).toBeVisible();
@@ -121,10 +141,16 @@ test("choosing a column from the keyboard makes the copy and says the column is 
     page.locator("main:visible").getByRole("status").filter({ hasText: "Se ha elegido «Plan B»." }),
   ).toHaveCount(1);
   // A chosen column only opens; the other one may be chosen instead.
-  await expect(chosen.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
-  await expect(
-    page.locator("main:visible").getByRole("button", { name: "Elegir Plan A" }),
-  ).toBeVisible();
+  const columns = page.locator("main:visible").getByRole("table", { name: "Comparación" });
+  await expect((await openActions(page, columns, "Plan B")).getByRole("menuitem")).toHaveText([
+    "Abrir Plan B",
+  ]);
+  await page.keyboard.press("Escape");
+  await expect((await openActions(page, columns, "Plan A")).getByRole("menuitem")).toHaveText([
+    "Elegir Plan A",
+    "Abrir Plan A",
+  ]);
+  await page.keyboard.press("Escape");
   await expectNoAxeViolations(page);
 });
 
@@ -144,12 +170,11 @@ test(
     await expect(table.getByRole("rowheader", { name: "Resultado" })).toHaveCount(0);
     await expect(page.getByRole("main")).not.toContainText(/€|Margen|Tarifa|Pendiente/);
     expect(await (await response).text()).not.toMatch(MONEY);
-    await expect(table.getByRole("link", { name: "Abrir Plan A" })).toHaveAttribute(
-      "href",
-      `/scenarios/${PLAN_A}?access=none`,
-    );
-    // Choosing freezes money: nothing is offered (ADR 0005).
-    await expect(table.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
+    // Choosing freezes money: it is not offered (ADR 0005).
+    const items = (await openActions(page, table, "Plan A")).getByRole("menuitem");
+    await expect(items).toHaveText(["Abrir Plan A"]);
+    await expect(items).toHaveAttribute("href", `/scenarios/${PLAN_A}?access=none`);
+    await page.keyboard.press("Escape");
     await expectNoAxeViolations(page);
   },
 );
@@ -273,8 +298,10 @@ test(
     await expect(head("Plan B")).toHaveCount(0);
 
     // Chosen, it becomes the baseline, and the picker offers the other two.
-    await head("Plan A (copia)")
-      .getByRole("button", { name: /^Elegir/ })
+    await (
+      await openActions(page, table, "Plan A (copia)")
+    )
+      .getByRole("menuitem", { name: /^Elegir/ })
       .click();
     await page.getByRole("dialog").getByRole("button", { name: "Elegir escenario" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -1533,6 +1533,7 @@
     "percentNotApplicable": "% not applicable",
     "table": "Comparison",
     "against": "Against {name}",
+    "actions": "Actions for {name}",
     "choose": "Choose <hidden>{name}</hidden>",
     "open": "Open <hidden>{name}</hidden>",
     "verdict": {

@@ -4,14 +4,11 @@ import { Fragment, type ReactNode, useId } from "react";
 
 import { ChosenChip } from "@/components/projects/margin";
 import { STATUS_TONE, useWhyNoAmount } from "@/components/summary/summary-format";
-import { buttonVariants } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { Link } from "@/i18n/navigation";
 import { typographicMinus } from "@/lib/format/typographic-minus";
 import type {
   Cell,
   Change,
-  ColumnChoice as Choice,
   Comparison,
   ComparisonColumn,
   Figure,
@@ -29,12 +26,8 @@ import {
 } from "@/lib/comparison/reading";
 import { cn } from "@/lib/utils";
 
-import {
-  ChoiceAnnouncer,
-  ColumnChoice,
-  type ColumnChoiceActions,
-  ColumnChoiceScope,
-} from "./column-choice";
+import { ColumnActions, type ColumnChoose } from "./column-actions";
+import { ChoiceAnnouncer, type ColumnChoiceActions, ColumnChoiceScope } from "./column-choice";
 import { columnHeadId } from "./column-head";
 import { CORNER, type Count, NAME, ROW, TABLE, cellClass } from "./comparison-grid";
 import { FacedColumn } from "./faced-column";
@@ -48,7 +41,6 @@ type Kind = "money" | "rate" | "hours" | "count";
 
 /** A count and its noun, or an allocation and its %: never split across lines. */
 const nowrap = (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>;
-const hidden = (chunks: ReactNode) => <span className="sr-only">{chunks}</span>;
 
 /**
  * Facts of one figure, as an amount and its %: side by side, and the next one whole on a line of its
@@ -380,8 +372,8 @@ function ColumnHead({
   /** The column's leading figure, with rate access. */
   reading: { head: HeadColumn; lead: LeadKey; other: LeadKey } | null;
   access: string;
-  /** «Elegir», on a column that is not chosen, where the page offers choosing. */
-  choose: (ColumnChoiceActions & { choice: Choice; projectName: string }) | null;
+  /** «Elegir», where the page offers choosing. */
+  choose: ColumnChoose | null;
 }) {
   const t = useTranslations("Comparison");
   const nameId = useId();
@@ -400,9 +392,16 @@ function ColumnHead({
       className={cn("py-3 text-start font-normal @2xl/comparison:py-4", cellClass(index, count))}
     >
       <div className="flex flex-col gap-2">
-        <p className="text-caption text-muted-foreground">
-          {index === 0 ? t("baseline") : t("against", { name: baseline })}
-        </p>
+        <div className="flex items-start justify-between gap-2">
+          <p className="min-w-0 text-caption text-muted-foreground">
+            {index === 0 ? t("baseline") : t("against", { name: baseline })}
+          </p>
+          <ColumnActions
+            column={column}
+            href={`/scenarios/${column.id}${access}`}
+            choose={choose}
+          />
+        </div>
         <p className="flex flex-wrap items-center gap-2">
           <span
             id={nameId}
@@ -417,23 +416,6 @@ function ColumnHead({
         </p>
         <p className="text-caption">{team}</p>
         {reading && <LeadFigures {...reading} column={column.name} />}
-        <div className="flex flex-wrap gap-2">
-          {choose && !column.chosen && (
-            <ColumnChoice
-              column={column}
-              choice={choose.choice}
-              projectName={choose.projectName}
-              preview={choose.preview}
-              send={choose.send}
-            />
-          )}
-          <Link
-            href={`/scenarios/${column.id}${access}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            {t.rich("open", { name: column.name, hidden })}
-          </Link>
-        </div>
       </div>
     </th>
   );
