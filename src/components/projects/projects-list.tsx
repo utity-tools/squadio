@@ -1,6 +1,7 @@
 import { FolderIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { RowGrid } from "@/components/ui/list-rows";
 import { Link } from "@/i18n/navigation";
 import { riskOf, standingOf } from "@/lib/lists/projects";
 import {
@@ -64,43 +65,40 @@ export function ProjectRow({
   const header = useTranslations("ScenarioHeader");
 
   return (
-    <div className="@container transition-colors duration-(--duration-fast) ease-snappy hover:bg-subtle motion-reduce:transition-none">
-      <div
-        data-slot="list-row"
-        className={cn(
-          "grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3",
-          rateAccess
-            ? "@2xl:grid-cols-[1rem_minmax(0,1fr)_12rem_11rem]"
-            : "@2xl:grid-cols-[1rem_minmax(0,1fr)_12rem]",
-        )}
-      >
-        <FolderIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <Link
-            href={`/projects/${project.id}`}
-            className="tap-area w-fit font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline"
-          >
-            {project.name}
-          </Link>
-          <span className="text-small text-muted-foreground">
-            {t("meta", {
-              client: project.client,
-              pricingModel: header(`pricingModels.${project.pricingModel}`),
-            })}
-          </span>
-        </div>
-        <span className="col-start-2 min-w-0 text-small @2xl:col-start-auto">
-          <ShownScenarioName shown={shownScenario(project)} />
+    <RowGrid
+      className={cn(
+        "grid-cols-[1rem_minmax(0,1fr)]",
+        rateAccess
+          ? "@2xl:grid-cols-[1rem_minmax(0,1fr)_12rem_11rem]"
+          : "@2xl:grid-cols-[1rem_minmax(0,1fr)_12rem]",
+      )}
+    >
+      <FolderIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <Link
+          href={`/projects/${project.id}`}
+          className="tap-area w-fit font-semibold wrap-anywhere text-foreground underline-offset-2 hover:underline"
+        >
+          {project.name}
+        </Link>
+        <span className="text-small text-muted-foreground">
+          {t("meta", {
+            client: project.client,
+            pricingModel: header(`pricingModels.${project.pricingModel}`),
+          })}
         </span>
-        {rateAccess && margin && (
-          <span className="col-start-2 flex flex-wrap items-center gap-x-2 gap-y-1 @2xl:col-start-auto @2xl:flex-col @2xl:items-end @2xl:gap-0.5 @2xl:text-end">
-            <span className="font-semibold whitespace-nowrap tabular-nums">
-              <MarginFigure margin={margin} />
-            </span>
-            <MarginState margin={margin} />
-          </span>
-        )}
       </div>
-    </div>
+      <span className="col-start-2 min-w-0 text-small @2xl:col-start-auto">
+        <ShownScenarioName shown={shownScenario(project)} />
+      </span>
+      {rateAccess && margin && (
+        <span className="col-start-2 flex flex-wrap items-center gap-x-2 gap-y-1 @2xl:col-start-auto @2xl:flex-col @2xl:items-end @2xl:gap-0.5 @2xl:text-end">
+          <span className="font-semibold whitespace-nowrap tabular-nums">
+            <MarginFigure margin={margin} />
+          </span>
+          <MarginState margin={margin} />
+        </span>
+      )}
+    </RowGrid>
   );
 }

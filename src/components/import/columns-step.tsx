@@ -7,6 +7,7 @@ import { type Ref, useId } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LIST_HEADER } from "@/components/ui/filter-list";
+import { ListRow, ListRows } from "@/components/ui/list-rows";
 import { Select } from "@/components/ui/select";
 import {
   type ColumnMatch,
@@ -96,7 +97,7 @@ export function ColumnsStep<K extends ImportKind>({
             {t("columns.change")}
           </Button>
         </div>
-        <ul role="list">
+        <ListRows>
           {fields.map((field) => {
             const index = columns[field];
             const isRequired = required.includes(field);
@@ -105,9 +106,9 @@ export function ColumnsStep<K extends ImportKind>({
             const example =
               index === undefined ? undefined : columnExamples(file.rows, index, 1)[0];
             return (
-              <li
+              <ListRow
                 key={field}
-                className="grid items-center gap-x-4 gap-y-2 border-b px-4 py-3 last:border-b-0 @2xl:grid-cols-[12rem_14rem_minmax(0,1fr)]"
+                className="grid items-center gap-x-4 gap-y-2 @2xl:grid-cols-[12rem_14rem_minmax(0,1fr)]"
               >
                 <span className="text-body font-semibold">
                   {label(field)}{" "}
@@ -149,10 +150,10 @@ export function ColumnsStep<K extends ImportKind>({
                         ? t("columns.emptyColumn")
                         : t("columns.example", { sample: example })}
                 </span>
-              </li>
+              </ListRow>
             );
           })}
-        </ul>
+        </ListRows>
       </div>
       <div role="status">
         {missing.length > 0 ? (

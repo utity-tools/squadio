@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ListRow, ListRows } from "@/components/ui/list-rows";
 import { CardPanel } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
 import { type FirstStep, chooseTarget, firstSteps } from "@/lib/portfolio/first-steps";
@@ -36,7 +37,7 @@ export function FirstSteps({ portfolio, newProject }: FirstStepsProps) {
       }
       className="max-w-form"
     >
-      <ol role="list" className="divide-y">
+      <ListRows as="ol">
         {steps.map((step, index) => (
           <Step key={step.key} step={step} number={index + 1} isNext={step.key === next}>
             {step.key === next && (
@@ -44,7 +45,7 @@ export function FirstSteps({ portfolio, newProject }: FirstStepsProps) {
             )}
           </Step>
         ))}
-      </ol>
+      </ListRows>
     </CardPanel>
   );
 }
@@ -62,10 +63,10 @@ function Step({
 }) {
   const t = useTranslations("Dashboard.steps");
   return (
-    <li
+    <ListRow
       aria-current={isNext ? "step" : undefined}
       className={cn(
-        "flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2",
+        "flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 py-2",
         isNext && "bg-subtle",
       )}
     >
@@ -89,7 +90,7 @@ function Step({
         )}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
-    </li>
+    </ListRow>
   );
 }
 

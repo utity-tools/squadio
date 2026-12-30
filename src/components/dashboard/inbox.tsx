@@ -12,6 +12,7 @@ import { MarginFigure, MarginState } from "@/components/projects/margin";
 import { useSummaryFormat } from "@/components/summary/summary-format";
 import { Button } from "@/components/ui/button";
 import { LineCount } from "@/components/ui/line-tabs";
+import { ListRow, ListRows } from "@/components/ui/list-rows";
 import { CardPanel } from "@/components/ui/panel";
 import { StatePanel } from "@/components/ui/state-panel";
 import { Link } from "@/i18n/navigation";
@@ -164,11 +165,7 @@ function Corrections({ corrections }: { corrections: Correction[] }) {
 }
 
 function Items({ children }: { children: ReactNode[] }) {
-  return (
-    <ul role="list" className="@container divide-y">
-      {children}
-    </ul>
-  );
+  return <ListRows className="@container">{children}</ListRows>;
 }
 
 const DOTS = {
@@ -203,7 +200,7 @@ function Item({
   children: ReactNode;
 }) {
   return (
-    <li className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 @xl:grid-cols-[2rem_minmax(0,1fr)_auto_7rem] @xl:gap-y-1">
+    <ListRow className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 @xl:grid-cols-[2rem_minmax(0,1fr)_auto_7rem] @xl:gap-y-1">
       <span
         aria-hidden
         className={cn(
@@ -249,7 +246,7 @@ function Item({
           <Link href={href}>{children}</Link>
         </Button>
       </div>
-    </li>
+    </ListRow>
   );
 }
 
