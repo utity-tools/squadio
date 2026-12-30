@@ -107,7 +107,8 @@ describe("NewProjectSheet", () => {
     await userEvent.click(screen.getByRole("button", { name: "Crear proyecto" }));
 
     expect(await screen.findByText("Proyecto «Client portal» creado")).toBeInTheDocument();
-    expect(screen.getByText("The project's page")).toBeInTheDocument();
+    // The toast can come first: the page is waited for too.
+    expect(await screen.findByText("The project's page")).toBeInTheDocument();
   });
 
   it("sends the project with the page's locale", async () => {
