@@ -19,6 +19,11 @@ describe("cn", () => {
     expect(cn("text-body text-foreground", "text-caption")).toBe("text-foreground text-caption");
   });
 
+  it("knows the landing's sizes, apart from its colours", () => {
+    expect(cn("text-landing-body text-stage-body")).toBe("text-landing-body text-stage-body");
+    expect(cn("text-landing-body", "text-body")).toBe("text-body");
+  });
+
   it("knows the containers' names", () => {
     expect(cn("max-w-form", "max-w-page")).toBe("max-w-page");
     expect(cn("max-w-dialog", "max-w-lg")).toBe("max-w-lg");

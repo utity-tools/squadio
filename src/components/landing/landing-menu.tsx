@@ -45,7 +45,7 @@ export function LandingMenu() {
   }
 
   const row =
-    "flex min-h-13 items-center border-b border-white/8 px-1 text-[1.0625rem] text-stage-body hover:text-stage-ink";
+    "flex min-h-13 items-center border-b border-white/8 px-1 text-landing-menu text-stage-body hover:text-stage-ink";
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -85,14 +85,14 @@ export function LandingMenu() {
         <div className="mt-auto flex flex-col gap-2 border-t border-white/8 p-6">
           <Link
             href={DEMO}
-            className="flex h-12 items-center justify-center rounded-full bg-stage-pill text-[0.9375rem] font-[510] text-stage hover:bg-white"
+            className="flex h-12 items-center justify-center rounded-full bg-stage-pill text-landing-body font-landing-strong text-stage hover:bg-white"
           >
             {t("tryDemo")}
           </Link>
           <Link
             href="/sign-in"
             className={cn(
-              "flex h-12 items-center justify-center rounded-full border border-white/8 bg-white/[0.04] text-[0.9375rem] font-[510] hover:bg-white/8",
+              "flex h-12 items-center justify-center rounded-full border border-white/8 bg-white/[0.04] text-landing-body font-landing-strong hover:bg-white/8",
             )}
           >
             {t("signIn")}

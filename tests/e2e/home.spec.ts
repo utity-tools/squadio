@@ -20,11 +20,14 @@ test("text is set in Inter at 510 (ADR 0018)", async ({ page }) => {
   await page.goto("/");
 
   const style = await page.getByRole("heading", { level: 1 }).evaluate((element) => {
-    const { fontFamily, fontWeight } = getComputedStyle(element);
-    return { fontFamily, fontWeight };
+    const { fontFamily, fontWeight, fontSize, letterSpacing } = getComputedStyle(element);
+    const tracking = Number.parseFloat(letterSpacing) / Number.parseFloat(fontSize);
+    return { fontFamily, fontWeight, tracking };
   });
   expect(style.fontFamily).toMatch(/^"?Inter/);
   expect(style.fontWeight).toBe("510");
+  // Its size's own, not the -0.02em every heading starts from.
+  expect(style.tracking).toBeCloseTo(-0.022, 4);
 });
 
 test("the landing is dark in the light theme too", async ({ page }) => {

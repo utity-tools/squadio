@@ -14,7 +14,7 @@ export function LandingStack() {
         {TECH_LOGOS.map(({ name, d }) => (
           <li
             key={name}
-            className="flex items-center gap-2.5 text-[1.375rem] font-[590] tracking-[-0.03em] whitespace-nowrap text-stage-body"
+            className="flex items-center gap-2.5 text-landing-tool whitespace-nowrap text-stage-body"
           >
             <svg aria-hidden viewBox="0 0 24 24" className="size-6 shrink-0">
               <path fill="currentColor" d={d} />

@@ -81,7 +81,7 @@ export function LandingFooter() {
         </div>
         {columns.map(({ title, links }) => (
           <div key={title} className="flex flex-col gap-4">
-            <h2 className="text-small font-[510]">{title}</h2>
+            <h2 className="text-small font-landing-strong">{title}</h2>
             <ul className="flex flex-col gap-3">
               {links.map(({ label, href, app }) => (
                 <li key={label}>
