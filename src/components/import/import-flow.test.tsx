@@ -49,9 +49,6 @@ const files = () =>
     ...within(screen.getByRole("group", { name: "Archivos" })).getAllByRole("list")[0]!.children,
   ] as HTMLElement[];
 
-/** The current step on one line, as narrow windows show it instead of the rail. */
-const position = () => screen.getByTestId("import-position");
-
 const tab = (name: RegExp) => screen.getByRole("tab", { name });
 /** The verdict over the rows. */
 const verdict = () => screen.getByRole("status");
@@ -95,8 +92,6 @@ describe("ImportFlow, categories file", () => {
       "aria-current",
       "step",
     );
-    // Narrow windows show the current step on one line instead.
-    expect(position()).toHaveTextContent("Categorías y costes · paso 1 de 3Archivo");
     expect(screen.getByRole("button", { name: "Descargar plantilla de categorías" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Continuar" })).toHaveAttribute(
       "aria-disabled",
@@ -382,7 +377,6 @@ describe("ImportFlow, categories file", () => {
     expect(done.getByRole("button", { name: "Importar otro archivo" })).toBeVisible();
     await expectNoAxeViolations();
     expect(files()[0]).toHaveTextContent("Categorías y costesImportado");
-    expect(position()).toHaveTextContent("Categorías y costes · Importado");
   });
 
   /** Two rows with three errors to fix, and one with too many cells. */
@@ -625,7 +619,6 @@ describe("ImportFlow, people file", () => {
     const [categories, people] = files();
     expect(categories).toHaveTextContent("Categorías y costesImportado");
     expect(within(categories!).getAllByText(/, hecho$/)).toHaveLength(3);
-    expect(position()).toHaveTextContent("Personas · paso 1 de 3Archivo");
     expect(people).toHaveTextContent("PersonasEn curso");
     await expectNoAxeViolations();
   });

@@ -1760,9 +1760,7 @@
         "done": "Importado",
         "later": "Después",
         "optional": "Opcional"
-      },
-      "position": "{file} · paso {number} de {total}",
-      "imported": "{file} · Importado"
+      }
     },
     "steps": {
       "label": "Pasos de la importación: {file}",

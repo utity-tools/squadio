@@ -2,7 +2,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { FLOW_STEPS, IMPORT_FILES, RAIL_STEPS, fileStatus, railStep, stepStates } from "./steps";
+import { FLOW_STEPS, IMPORT_FILES, RAIL_STEPS, fileStatus, stepStates } from "./steps";
 
 // The import's rail (M-02): two files, each with three steps. Importing is not a step of its own:
 // a file imported has every step done.
@@ -72,16 +72,5 @@ describe("stepStates", () => {
         },
       ),
     );
-  });
-});
-
-describe("railStep", () => {
-  it("says the current step as its number out of three, for the phone's line", () => {
-    expect(railStep("upload")).toEqual({ step: "upload", number: 1, total: 3 });
-    expect(railStep("review")).toEqual({ step: "review", number: 3, total: 3 });
-  });
-
-  it("says nothing once the file is imported", () => {
-    expect(railStep("import")).toBeNull();
   });
 });

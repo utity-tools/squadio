@@ -211,42 +211,42 @@ export function ImportLoading() {
     <>
       <LoadingStatus />
       <PageBar crumbs={[{ label: t("crumb") }]} title={t("title")} />
-      <div aria-hidden className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="lg:w-60 lg:shrink-0">
-          <div className="rounded-lg border px-4 py-3 lg:hidden">
-            <Line className="w-48" />
-            <Line className="w-24" />
-          </div>
-          {/* The two files, each with its three steps. */}
-          <div className="divide-y rounded-lg border max-lg:hidden">
-            {rows(
-              2,
-              <div className="flex flex-col gap-2 p-4">
-                <Line className="w-24" />
-                {rows(
-                  3,
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-6 shrink-0 rounded-full" />
-                    <Line className="w-28" />
-                  </div>,
-                )}
-              </div>,
-            )}
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-subtle px-4 py-4">
-            <Skeleton className="size-5" />
-            <div className="flex w-full flex-col items-center gap-0.5">
-              <Line className="w-56" />
-              <Line className="w-40" />
+      <div aria-hidden className="@container">
+        <div className="flex flex-col gap-6 @3xl:flex-row @3xl:items-start">
+          <div className="@3xl:w-60 @3xl:shrink-0">
+            {/* The two files, each with its three steps. */}
+            <div className="@container divide-y rounded-lg border">
+              {rows(
+                2,
+                <div className="flex flex-col gap-2 p-4">
+                  <Line className="w-24" />
+                  <div className="flex flex-col gap-2 @xs:flex-row @xs:gap-x-3">
+                    {rows(
+                      3,
+                      <div className="flex items-center gap-3 @xs:gap-2">
+                        <Skeleton className="size-6 shrink-0 rounded-full" />
+                        <Line className="w-14" />
+                      </div>,
+                    )}
+                  </div>
+                </div>,
+              )}
             </div>
-            <Skeleton className="h-8 w-28" />
           </div>
-          <div className="flex flex-col gap-2">
-            <Line className="w-64" />
-            <Line className="w-96" />
-            <Skeleton className="h-11 w-full" />
+          <div className="flex min-w-0 flex-1 flex-col gap-6">
+            <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-input bg-subtle px-4 py-4">
+              <Skeleton className="size-5" />
+              <div className="flex w-full flex-col items-center gap-0.5">
+                <Line className="w-56" />
+                <Line className="w-40" />
+              </div>
+              <Skeleton className="h-8 w-28" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Line className="w-64" />
+              <Line className="w-96" />
+              <Skeleton className="h-11 w-full" />
+            </div>
           </div>
         </div>
       </div>

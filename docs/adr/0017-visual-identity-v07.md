@@ -556,7 +556,8 @@ columns (M-03) and fixing a cell (M-04), in three pull requests.
 - **Three steps a file, on a rail beside it:** «Archivo», «Columnas» and «Revisar», ticked once
   done and the current one ringed. Importing is no longer a step: a file imported has every step
   ticked. From lg the rail stands beside the file, each file with its status; narrower, one line
-  says the file and «paso 2 de 3» over the step.
+  says the file and «paso 2 de 3» over the step. Since 2026-12-30 there is no such line
+  ([ADR 0019](0019-mobile-first-and-container-queries.md)): the same progress stands above the file.
 - **One drop box in four states,** of one height, its icon, words and button in the same place:
   empty, a file dragged over it, the file chosen and the file refused. A refusal says why and what
   to do inside the box, as an alert, with «Elegir otro»; the file chosen before it goes, so
@@ -572,9 +573,9 @@ columns (M-03) and fixing a cell (M-04), in three pull requests.
   it, a blur keeps it. Each row is tinted with its status and its reasons sit under it as text. The
   verdict is the decision box, holding the error report and the import; the tabs by status and
   «Anterior» and «Siguiente» stay.
-- **The design system draws the real pieces:** the box's four states, the rail and its line, the
-  column step on a people file whose category waits for a column, and the review of three people
-  with weekly hours out of range, fixed in its cell.
+- **The design system draws the real pieces:** the box's four states, the progress narrow
+  and wide, the column step on a people file whose category waits for a column, and the review of
+  three people with weekly hours out of range, fixed in its cell.
 
 ### 2026-12-07: the tree card, in rem
 

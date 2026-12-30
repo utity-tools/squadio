@@ -9,7 +9,6 @@ export type FlowStep = (typeof FLOW_STEPS)[number];
 
 /** The steps the rail shows for each file (M-02). */
 export const RAIL_STEPS = ["upload", "columns", "review"] as const;
-export type RailStep = (typeof RAIL_STEPS)[number];
 
 /** A file on the rail: the one being imported, imported, still to come, or skipped. */
 export type FileStatus = "current" | "done" | "later" | "optional";
@@ -38,10 +37,4 @@ export function stepStates(status: FileStatus, step: FlowStep): StepState[] {
   if (status !== "current") return RAIL_STEPS.map(() => "pending");
   const at = step === "import" ? RAIL_STEPS.length : RAIL_STEPS.indexOf(step);
   return RAIL_STEPS.map((_, index) => (index < at ? "done" : index === at ? "current" : "pending"));
-}
-
-/** The current step as the phone's line says it, «paso 2 de 3»; none once the file is imported. */
-export function railStep(step: FlowStep): { step: RailStep; number: number; total: number } | null {
-  if (step === "import") return null;
-  return { step, number: RAIL_STEPS.indexOf(step) + 1, total: RAIL_STEPS.length };
 }
