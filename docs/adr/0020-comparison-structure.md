@@ -117,3 +117,19 @@ Two pull requests, each complete by itself:
   table by role, but a browser that drops semantics would not fail them.
 - A row's cells follow its columns: a new kind of row needs a cell per scenario, hidden by the same
   rule.
+
+## Amendments
+
+- **2026-12-30 (the page's bar comes back):** built, Compare 2 left the way back to the project at
+  the top of a long page. The approved mockup kept the bar always in view, but on a phone the bar and
+  the heads together take 29 % of an 812 px screen, against 19 % for the heads alone. The owner chose
+  a bar that leaves as the reader goes down and comes back as soon as they go up, at every width.
+  - **`ReturningBar` holds it,** for any page with something stuck to its top. A script reads which
+    way the page scrolls and the bar's height, and puts one attribute on the page; CSS moves the bar
+    and the heads by it, or at once with reduced motion. Without the script, the bar scrolls away.
+  - **It also comes back when the keyboard reaches it,** and the controls above the table keep clear
+    of it.
+  - **In a window under 32 rem high nothing sticks,** neither the bar nor the heads: they would cover
+    most of a phone on its side.
+  - **The bar is low enough to come back:** its title is «Comparar escenarios» with the project under
+    it, and the sentence on how to read the differences moves to the page.

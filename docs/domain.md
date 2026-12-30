@@ -867,15 +867,17 @@ From v0.7 the comparison answers its question at the top and keeps the rest belo
 
 - **The leading figure heads each column,** with rate access: the effective rate with a fixed price,
   net margin with its % in T&M (see above). Under it, in the other columns, its difference from the
-  baseline; then the other of the two figures and the margin status. Without rate access a column's
-  head has its name and team, and no figure.
+  baseline. Without rate access a column's head has its name, and no figure. The heads stay in view
+  while the lines scroll ([ADR 0020](adr/0020-comparison-structure.md)).
+- **«De un vistazo» is the first row,** and never folds: whether a scenario is chosen and its
+  revision, its team and, with rate access, the other of the two figures and the margin status.
 - **More is better for the leading figure:** a higher effective rate earns more for each hour of the
   same price, and a higher net margin is more profit. A positive difference is better, a negative
   one worse, 0 is no change. A net margin whose amount does not move is read by its %; with that %
   missing, the amount decides, and 0 is no change. The sign and a word say so, never the colour alone.
 - **A missing leading figure** (undetermined or not applicable, in the column or the baseline) has
-  no difference: the head says which figure is missing and in which column, as a difference cell
-  does ([Partial results in a comparison](#partial-results-in-a-comparison)).
+  no difference: the head says the figure is pending or not applicable, and «De un vistazo» what is
+  missing and in which column, as a difference cell does ([Partial results in a comparison](#partial-results-in-a-comparison)).
 - **Below, only what changes.** A line changes when its difference, in at least one column, is not
   0 or is missing: a missing difference cannot say the line is the same. The margin status changes
   when two columns differ; a margin line changes when its amount or its % does; a category, an open
