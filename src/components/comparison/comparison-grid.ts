@@ -9,6 +9,12 @@ export type Count = 2 | 3;
 /** A row, on the table's columns; its cells follow one another. */
 export const ROW = "col-span-full grid grid-cols-subgrid";
 
+/**
+ * The heads, which stay in view while the lines scroll under them. Not in a short window, as a phone
+ * on its side or a page zoomed in: they would cover most of it (WCAG 2.4.11).
+ */
+export const HEADS = "top-0 z-raised bg-card [@media(min-height:32rem)]:sticky";
+
 /** Two scenarios always fit, in halves; three from 32 rem. With more room, the names go beside. */
 export const TABLE: Record<Count, string> = {
   2: "grid grid-cols-2 @2xl/comparison:grid-cols-[11rem_repeat(2,minmax(0,1fr))]",
