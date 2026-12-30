@@ -4,6 +4,7 @@ import { useId } from "react";
 import { ProjectRow } from "@/components/projects/projects-list";
 import { PageBar } from "@/components/shell/page-bar";
 import { Button } from "@/components/ui/button";
+import { Meter } from "@/components/ui/meter";
 import { CardPanel, Panel, PanelTitle } from "@/components/ui/panel";
 import { Link } from "@/i18n/navigation";
 import type { CategoryOccupancy } from "@/lib/bench/category-occupancy";
@@ -145,16 +146,7 @@ function OccupancyPanel({ occupancy }: { occupancy: CategoryOccupancy[] }) {
                   {format.number(percent / 100, { style: "percent" })}
                 </span>
               </span>
-              <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
-                <span
-                  data-slot="occupancy-bar"
-                  className={cn(
-                    "block h-full rounded-full",
-                    over ? "bg-brand-solid" : "bg-brand/45",
-                  )}
-                  style={{ width: `${Math.min(percent, 100)}%` }}
-                />
-              </span>
+              <Meter percent={percent} />
             </li>
           );
         })}
