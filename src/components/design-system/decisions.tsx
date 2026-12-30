@@ -1,114 +1,61 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import {
-  ArrowRightIcon,
-  BookmarkIcon,
-  CircleCheckIcon,
-  GitBranchIcon,
-  LockIcon,
-} from "lucide-react";
+import { GitBranchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { type ReactNode, useRef, useState } from "react";
+
+import { Inbox } from "@/components/dashboard/inbox";
+import { ChooseRevision, type ChooseRevisionProps } from "@/components/revisions/choose-revision";
+import { HistoryTimeline } from "@/components/revisions/history-timeline";
+import { ProposeAlternative } from "@/components/revisions/propose-alternative";
+import { ScenarioRevision } from "@/components/scenario/save-revision";
+import { ScenarioActions } from "@/components/scenario/scenario-actions";
+import { ScenarioChoice } from "@/components/scenario/scenario-choice";
+import { ScenarioDecision } from "@/components/scenario/scenario-decision";
+import { ScenarioEditor, ScenarioStoreProvider } from "@/components/scenario/scenario-editor";
 import { Button } from "@/components/ui/button";
-import { CheckIcon } from "@/components/ui/checks";
-import { Chip } from "@/components/ui/chip";
-import { DECISION_TONES, DecisionBox } from "@/components/ui/decision-box";
+import { DecisionBox } from "@/components/ui/decision-box";
 import { Segmented, SegmentedItem } from "@/components/ui/segmented";
-import { Checks, Confirm, Swap, type Check, type Side } from "./decision-pieces";
-import { Doc } from "./doc";
-import { type Figures, useFigures } from "./figures";
+import type { AlternativeOrigin } from "@/db/load-alternative-origin";
+import type { RevisionLine } from "@/db/load-revisions";
+import type { Change } from "@/lib/revisions/change-check";
+import { type RevisionMargin, revisionMargins } from "@/lib/revisions/revision-margins";
+import type { ScenarioBasis } from "@/lib/scenarios/scenario-view";
+
+import { Again } from "./again";
+import { Doc, Sample } from "./doc";
+import { usePortfolio } from "./portfolio-sample";
+import { PLAN_A, PLAN_B, RESULT, TEAM, costedBasis, revisionOf } from "./scenario-sample";
+import { Still } from "./still";
+import { save } from "./team-member";
+
+// The app's own decisions, on a plan that can be chosen. Their Server Actions answer here, so
+// nothing is written; what is chosen or saved stays in its sample.
 
 const useSay = () => useTranslations("DesignSystem.samples.decisions");
-type Say = ReturnType<typeof useSay>;
 
-const planBOf = (t: Say, f: Figures): Side => ({
-  label: t("noLongerTheChosenOne"),
-  name: t("planBRevision1"),
-  figure: f.margin(29400, 24.5),
-  chip: <Chip tone="warn">{t("tight")}</Chip>,
-});
-
-const planAOf = (t: Say, f: Figures): Side => ({
-  label: t("becomesTheChosenOne"),
-  name: t("planARevision2"),
-  figure: f.margin(38000, 31.7),
-  chip: <Chip tone="ok">{t("onTarget")}</Chip>,
-});
-
-// ---------------------------------------------------------------- the decisions
-
-const areasOf = (t: Say) => [
-  t("team"),
-  t("rates"),
-  t("peoplesLoad"),
-  t("extraCosts"),
-  t("projectTerms"),
-  t("calculationRules"),
-];
-
-const changedOf = (t: Say): readonly Check[] => [
-  ["warn", t("load"), t("marcOlivaGoesOver100")],
-  ["warn", t("price"), t("itHasGoneUpSince")],
-];
-
-function ChooseConfirm({
-  trigger,
-  number = 2,
-  first = false,
-  changes = true,
-  failed = false,
-  onConfirm,
+/** The scenario's page around a piece of it: its store and what it shows. */
+function Plan({
+  basis,
+  version = 1,
+  children,
 }: {
-  trigger: ReactNode;
-  number?: number;
-  first?: boolean;
-  changes?: boolean;
-  failed?: boolean;
-  onConfirm?: () => void;
+  basis: ScenarioBasis;
+  version?: number;
+  children: ReactNode;
 }) {
-  const t = useSay();
-  const f = useFigures();
   return (
-    <Confirm
-      trigger={trigger}
-      title={t("chooseRevisionOfPlanA", { number })}
-      description={t("itWillBeTheTeam")}
-      confirm={t("chooseRevision", { number })}
-      busy={t("choosing")}
-      onConfirm={onConfirm}
-    >
-      <Swap
-        from={first ? undefined : planBOf(t, f)}
-        to={{
-          ...planAOf(t, f),
-          name: t("planARevision", { number }),
-          ...(number === 1 && { figure: f.margin(38800, 32.3) }),
-          ...(number > 2 && { figure: f.margin(39200, 32.7) }),
-        }}
-      />
-      <div className="flex flex-col gap-2">
-        <p className="text-body font-semibold">
-          {changes ? t("twoChangesSinceItWas") : t("nothingHasChangedSinceIt")}
-        </p>
-        <Checks
-          changed={changes ? changedOf(t) : []}
-          same={changes ? areasOf(t).filter((_, index) => index !== 2 && index !== 4) : areasOf(t)}
-        />
-        {changes && (
-          <p className="text-small text-muted-foreground">{t("theyDoNotPreventChoosing")}</p>
-        )}
-      </div>
-      {failed && (
-        <Alert tone="bad" role="alert">
-          <AlertTitle>{t("itCouldNotBeChosen")}</AlertTitle>
-          <p>{t("theScenarioHasChangedIn")}</p>
-        </Alert>
-      )}
-    </Confirm>
+    <ScenarioStoreProvider>
+      <ScenarioEditor scenarioId="sample" editing={{ basis, team: TEAM, version }} save={save}>
+        {children}
+      </ScenarioEditor>
+    </ScenarioStoreProvider>
   );
 }
+
+const Samples = ({ children }: { children: ReactNode }) => (
+  <div className="flex flex-wrap gap-x-8 gap-y-4">{children}</div>
+);
 
 export function Boxes() {
   const t = useSay();
@@ -175,310 +122,230 @@ export function Boxes() {
   );
 }
 
-export function ChooseDemo() {
-  const t = useSay();
+/** What the change check finds: a person over 100 % and a price that went up. */
+const CHANGES: Change[] = [
+  { kind: "load", person: { id: "marc", name: "Marc Oliva" }, now: true, weeks: 2 },
+  { kind: "price", then: 12_000_000, now: 12_600_000 },
+];
+
+function ChooseSample({
+  changes = [],
+  first = false,
+  refused = false,
+}: {
+  changes?: Change[];
+  /** The project's first choice: none leaves. */
+  first?: boolean;
+  refused?: boolean;
+}) {
+  const app = useTranslations("ChooseRevision");
   return (
-    <Doc id="choose">
-      <div className="flex flex-wrap gap-2">
-        <ChooseConfirm trigger={<Button>{t("withChanges")}</Button>} />
-        <ChooseConfirm
-          changes={false}
-          trigger={<Button variant="outline">{t("withoutChanges")}</Button>}
+    <Again done={app("chosen", { number: 2 })}>
+      {(again) => (
+        <ChooseRevision
+          revisionId="sample-2"
+          number={2}
+          baseVersion={1}
+          onChosen={again}
+          preview={async () => ({
+            ok: true,
+            changes,
+            leaving: first ? null : PLAN_B,
+            entering: PLAN_A[2],
+          })}
+          send={async () => (refused ? { ok: false, reason: "conflict" } : { ok: true })}
         />
-        <ChooseConfirm
-          first
-          changes={false}
-          trigger={<Button variant="outline">{t("theProjectsFirst")}</Button>}
-        />
-        <ChooseConfirm failed trigger={<Button variant="outline">{t("withAFailure")}</Button>} />
-        <Confirm
-          blocked
-          trigger={<Button variant="outline">{t("notPossible")}</Button>}
-          title={t("planACannotBeChosen")}
-          description={t("itsStaffCostCannotBe")}
-          confirm=""
-          busy=""
-        >
-          <Alert tone="bad">
-            <AlertTitle>{t("theCostOfSeniorAnd2")}</AlertTitle>
-            <p>
-              <a href="#choose" className="underline underline-offset-4">
-                {t("completeCosts")}
-              </a>
-            </p>
-          </Alert>
-        </Confirm>
-      </div>
-    </Doc>
+      )}
+    </Again>
   );
 }
 
-function UnchooseConfirm({ trigger, onConfirm }: { trigger: ReactNode; onConfirm?: () => void }) {
+const readsPlanB = async () => ({ ok: true as const, leaving: PLAN_B });
+const refuses = async () => ({ ok: false as const, reason: "failed" });
+
+export function ChooseDemo() {
+  const { portal } = usePortfolio();
   const t = useSay();
   return (
-    <Confirm
-      trigger={trigger}
-      title={t("undoTheChoiceOfPlan")}
-      description={t("customerPortalIsLeftWithout")}
-      confirm={t("undoTheChoice")}
-      busy={t("undoing")}
-      onConfirm={onConfirm}
-    >
-      <ul className="divide-y rounded-lg border text-small">
-        {(
-          [
-            [t("stays"), t("revision2WithItsTeam")],
-            [t("changes"), t("theTeamCanBeEdited")],
-            [t("changes"), t("its4PeopleStopCounting")],
-          ] as const
-        ).map(([kind, text]) => (
-          <li key={text} className="flex gap-3 px-4 py-3">
-            <span className="w-20 shrink-0 font-semibold">{kind}</span>
-            <span className="text-muted-foreground">{text}</span>
-          </li>
-        ))}
-      </ul>
-    </Confirm>
+    <Doc id="choose">
+      <Samples>
+        <Sample name={t("withChanges")}>
+          <ChooseSample changes={CHANGES} />
+        </Sample>
+        <Sample name={t("withoutChanges")}>
+          <ChooseSample />
+        </Sample>
+        <Sample name={t("theProjectsFirst")}>
+          <ChooseSample first />
+        </Sample>
+        <Sample name={t("withAFailure")}>
+          <ChooseSample refused />
+        </Sample>
+        <Sample name={t("notPossible")}>
+          <Plan basis={costedBasis({ project: portal.name, missingRate: true })}>
+            <div>
+              <ScenarioChoice scenarioId="sample" preview={readsPlanB} send={refuses} />
+            </div>
+          </Plan>
+        </Sample>
+      </Samples>
+    </Doc>
   );
 }
 
 export function UnchooseDemo() {
-  const t = useSay();
+  const app = useTranslations("ScenarioChoice");
+  const { portal } = usePortfolio();
   return (
     <Doc id="unchoose">
-      <div>
-        <UnchooseConfirm trigger={<Button variant="outline">{t("undoTheChoice")}</Button>} />
-      </div>
+      <Again done={app("unchosen", { name: "Plan A" })}>
+        {(again) => (
+          <Plan basis={costedBasis({ project: portal.name, chosen: true })}>
+            <ScenarioChoice
+              scenarioId="sample"
+              preview={readsPlanB}
+              send={async () => {
+                again();
+                return { ok: true, version: 2, scenarioId: "sample" };
+              }}
+            />
+          </Plan>
+        )}
+      </Again>
     </Doc>
-  );
-}
-
-function SaveConfirm({ trigger, onConfirm }: { trigger: ReactNode; onConfirm?: () => void }) {
-  const t = useSay();
-  const f = useFigures();
-  return (
-    <Confirm
-      trigger={trigger}
-      title={t("saveRevision3")}
-      description={t("aPictureOfTheTeam")}
-      confirm={t("saveRevision3")}
-      busy={t("saving")}
-      onConfirm={onConfirm}
-    >
-      <Swap
-        from={{ ...planAOf(t, f), label: t("latest"), name: t("revision2") }}
-        to={{
-          ...planAOf(t, f),
-          label: t("now"),
-          name: t("revision3"),
-          figure: f.margin(39200, 32.7),
-        }}
-      />
-    </Confirm>
   );
 }
 
 export function SaveDemo() {
+  const { portal } = usePortfolio();
   const t = useSay();
   return (
     <Doc id="save-revision">
-      <div className="flex flex-wrap items-center gap-4">
-        <SaveConfirm
-          trigger={
-            <Button variant="outline">
-              <BookmarkIcon aria-hidden />
-              {t("saveRevision")}
-            </Button>
-          }
-        />
-        <span className="flex items-center gap-2 text-small text-muted-foreground">
-          <CheckIcon tone="ok" />
-          {t("noChangesSinceRevision2")}
-        </span>
-      </div>
+      <Samples>
+        {[false, true].map((same) => (
+          <Sample key={String(same)} name={t(same ? "withoutChanges" : "withChanges")}>
+            {/* In the scenario's ⋯; duplicating is refused, since it would open the copy. */}
+            <Plan basis={costedBasis({ project: portal.name })}>
+              <div>
+                <ScenarioActions
+                  duplicate={refuses}
+                  revision={{
+                    preview: async () => ({ ok: true, next: 3, latest: PLAN_A[1], same }),
+                    send: async () => ({
+                      ok: true,
+                      version: 2,
+                      scenarioId: "sample",
+                      revision: { id: "sample-3", number: 3 },
+                      reused: false,
+                    }),
+                  }}
+                />
+              </div>
+            </Plan>
+          </Sample>
+        ))}
+      </Samples>
     </Doc>
-  );
-}
-
-function ProposeConfirm({ trigger, onConfirm }: { trigger: ReactNode; onConfirm?: () => void }) {
-  const t = useSay();
-  return (
-    <Confirm
-      trigger={trigger}
-      title={t("proposeAnAlternative")}
-      description={t("createsADraftWithThis")}
-      confirm={t("proposeAlternative")}
-      busy={t("proposing")}
-      onConfirm={onConfirm}
-    >
-      <div className="flex items-center gap-3 rounded-lg border p-4 text-small">
-        <span className="font-semibold">{t("planARevision2")}</span>
-        <ArrowRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        <span className="font-semibold wrap-anywhere">{t("planAAlternative")}</span>
-        <Chip tone="alternative">{t("alternative")}</Chip>
-      </div>
-      <p className="text-small text-muted-foreground">{t("itWillBeInTo")}</p>
-    </Confirm>
   );
 }
 
 export function ProposeDemo() {
   const t = useSay();
+  const app = useTranslations("ProposeAlternative");
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     <Doc id="propose">
       <div>
-        <ProposeConfirm
-          trigger={
-            <Button variant="outline">
-              <GitBranchIcon aria-hidden />
-              {t("proposeAlternative")}
-            </Button>
-          }
-        />
+        <Button
+          ref={trigger}
+          variant="outline"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
+          <GitBranchIcon aria-hidden />
+          {app("button")}
+        </Button>
       </div>
+      {/* Proposing opens the alternative's page: here it is refused, so the sample stays. */}
+      <ProposeAlternative
+        revisionId="sample-2"
+        send={refuses}
+        source={{ scenarioName: "Plan A", number: 2 }}
+        name={t("planAAlternative")}
+        waits
+        open={open}
+        onOpenChange={setOpen}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          trigger.current?.focus();
+        }}
+      />
     </Doc>
   );
 }
 
 // ---------------------------------------------------------------- history
 
-type Event = {
-  id: number;
-  kind: "saved" | "chosen" | "alternative";
-  text: ReactNode;
-  when: string;
-  revision?: { number: number; figure: string; delta?: string; better?: boolean };
-};
+const line = (
+  number: number,
+  author: string,
+  madeAt: string,
+  reason: RevisionLine["reason"] = "saved",
+) => ({ id: `sample-${number}`, number, author, madeAt: new Date(madeAt), reason });
 
-const eventsOf = (t: Say, f: Figures): readonly Event[] => [
-  {
-    id: 4,
-    kind: "saved",
-    text: t("inSSavedRevision3"),
-    when: t("today1030"),
-    revision: { number: 3, figure: f.margin(39200, 32.7), delta: f.change(1200), better: true },
-  },
-  {
-    id: 3,
-    kind: "chosen",
-    text: t("lucAChoseTheScenario"),
-    when: t("n27Nov0930"),
-    revision: { number: 2, figure: f.margin(38000, 31.7), delta: f.change(-800) },
-  },
-  {
-    id: 2,
-    kind: "saved",
-    text: t("lucASavedRevision1"),
-    when: t("n25Nov1210"),
-    revision: { number: 1, figure: f.margin(38800, 32.3) },
-  },
-  {
-    id: 1,
-    kind: "alternative",
-    text: t("marcProposedThisAlternativeFrom"),
-    when: t("n24Nov1645"),
-  },
+const REVISIONS = [
+  line(3, "Inés Prado", "2026-12-01T09:30:00.000Z"),
+  line(2, "Lucía Ferrer", "2026-11-27T08:30:00.000Z", "chosen"),
+  line(1, "Lucía Ferrer", "2026-11-25T11:10:00.000Z"),
 ];
 
-const DOTS = {
-  saved: [BookmarkIcon, "bg-background text-muted-foreground ring-1 ring-border"],
-  chosen: [CircleCheckIcon, "bg-brand-solid text-brand-solid-foreground"],
-  alternative: [GitBranchIcon, "bg-alt text-alt-foreground"],
-} as const;
+const ORIGIN: AlternativeOrigin = {
+  revision: { id: "plan-b-1", number: 1, scenarioId: "plan-b", scenarioName: "Plan B" },
+  author: "Marc Oliva",
+  derivedAt: new Date("2026-11-24T15:45:00.000Z"),
+};
 
-function History({
-  events: given,
-  chosen = 2,
-  money = true,
-  onChoose,
-}: {
-  events?: readonly Event[];
-  chosen?: number | null;
-  money?: boolean;
-  onChoose?: (number: number) => void;
-}) {
-  const t = useSay();
-  const f = useFigures();
-  const events = given ?? eventsOf(t, f);
-  const latest = events.find((event) => event.revision)?.revision?.number;
-  return (
-    <ol role="list" className="flex flex-col">
-      {events.map(({ id, kind, text, when, revision }, index) => {
-        const [Icon, dot] = DOTS[kind === "chosen" && revision?.number !== chosen ? "saved" : kind];
-        const isChosen = revision !== undefined && revision.number === chosen;
-        return (
-          <li key={id} className="relative flex gap-3 pb-6 last:pb-0">
-            {index < events.length - 1 && (
-              <span aria-hidden className="absolute start-3.5 top-8 bottom-0 w-px bg-border" />
-            )}
-            <span
-              aria-hidden
-              className={cn("grid size-7 shrink-0 place-items-center rounded-full", dot)}
-            >
-              <Icon className="size-4" />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-2 pt-1">
-              <p className="flex flex-wrap items-baseline gap-x-2 text-body">
-                <span>{text}</span>
-                <span className="text-caption text-muted-foreground">{when}</span>
-              </p>
-              {revision && (
-                <div
-                  className={cn(
-                    "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-3",
-                    isChosen && "border-brand-solid",
-                  )}
-                >
-                  <span className="flex min-w-40 flex-1 flex-wrap items-center gap-2">
-                    <a
-                      href="#history"
-                      className="text-body font-semibold underline underline-offset-4"
-                    >
-                      {t("revision", { number: revision.number })}
-                    </a>
-                    {isChosen && <Chip tone="chosen">{t("chosen")}</Chip>}
-                    {revision.number === latest && <Chip tone="muted">{t("latest")}</Chip>}
-                  </span>
-                  {money && (
-                    <span className="flex items-baseline gap-2 text-small whitespace-nowrap tabular-nums">
-                      <span className="font-semibold">{revision.figure}</span>
-                      {revision.delta && (
-                        <span
-                          className={
-                            revision.better ? "text-status-ok-text" : "text-status-bad-text"
-                          }
-                        >
-                          {revision.delta}
-                        </span>
-                      )}
-                    </span>
-                  )}
-                  <span className="flex gap-2">
-                    {money && !isChosen && (
-                      <ChooseConfirm
-                        number={revision.number}
-                        onConfirm={() => onChoose?.(revision.number)}
-                        trigger={
-                          <Button size="sm" variant="outline">
-                            {t("choose")}
-                          </Button>
-                        }
-                      />
-                    )}
-                  </span>
-                </div>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
+const difference = (now: number | object, before: number | object) =>
+  typeof now === "number" && typeof before === "number" ? now - before : null;
+
+const MARGINS = new Map<string, RevisionMargin>([
+  ["sample-1", { ...PLAN_A[1], differenceCents: null }],
+  [
+    "sample-2",
+    {
+      ...PLAN_A[2],
+      differenceCents: difference(PLAN_A[2].netMarginCents, PLAN_A[1].netMarginCents),
+    },
+  ],
+  [
+    "sample-3",
+    {
+      ...PLAN_A[3],
+      differenceCents: difference(PLAN_A[3].netMarginCents, PLAN_A[2].netMarginCents),
+    },
+  ],
+]);
 
 export function HistoryDemo() {
   const t = useSay();
+  const app = useTranslations("SaveRevision");
   const [view, setView] = useState("money");
+  const [chosen, setChosen] = useState("sample-2");
+  const sideOf = (id: string) => PLAN_A[id === "sample-1" ? 1 : id === "sample-2" ? 2 : 3];
+  const choose: Omit<ChooseRevisionProps, "revisionId" | "number" | "onChosen" | "variant"> = {
+    baseVersion: 1,
+    preview: async ({ revisionId }) => ({
+      ok: true,
+      changes: [],
+      leaving: sideOf(chosen),
+      entering: sideOf(revisionId),
+    }),
+    send: async ({ revisionId }) => {
+      setChosen(revisionId);
+      return { ok: true };
+    },
+  };
   return (
     <Doc id="history">
       <Segmented aria-label={t("case")} value={view} onValueChange={setView}>
@@ -486,22 +353,28 @@ export function HistoryDemo() {
         <SegmentedItem value="open">{t("noAccess")}</SegmentedItem>
         <SegmentedItem value="empty">{t("empty")}</SegmentedItem>
       </Segmented>
-      <div className="max-w-form">
-        {view === "empty" ? (
-          <DecisionBox
-            tone="draft"
-            title={t("noHistoryYet")}
-            detail={t("saveARevisionBeforeSharing")}
-            actions={
+      <Still>
+        <div className="max-w-form">
+          <HistoryTimeline
+            // The flow above has the page's own.
+            id="revision-history-sample"
+            anonymous="visitor"
+            revisions={
+              view === "empty"
+                ? []
+                : REVISIONS.map((revision) => ({ ...revision, chosen: revision.id === chosen }))
+            }
+            origin={view === "empty" ? null : ORIGIN}
+            margins={view === "money" ? MARGINS : undefined}
+            choose={view === "money" ? choose : undefined}
+            emptyAction={
               <Button size="sm" variant="outline">
-                {t("saveRevision")}
+                {app("button")}
               </Button>
             }
           />
-        ) : (
-          <History money={view === "money"} />
-        )}
-      </div>
+        </div>
+      </Still>
     </Doc>
   );
 }
@@ -509,170 +382,95 @@ export function HistoryDemo() {
 // ---------------------------------------------------------------- inbox
 
 export function InboxDemo() {
-  const t = useSay();
-  const f = useFigures();
-  const rows = [
-    {
-      tone: "alternative" as const,
-      title: t("planAAlternative"),
-      detail: t("customerPortalMarcProposedIt"),
-      amount: f.margin(39200, 32.7),
-      delta: f.change(1200),
-      action: t("review"),
-    },
-    {
-      tone: "ready" as const,
-      title: t("cloudMigration"),
-      detail: t("twoScenariosReadyNoneChosen"),
-      amount: f.margin(54000, 28),
-      delta: null,
-      action: t("compare"),
-    },
-    {
-      tone: "blocked" as const,
-      title: t("bookingApp"),
-      detail: t("oneScenarioACostIs"),
-      amount: null,
-      delta: null,
-      action: t("complete"),
-    },
-  ];
+  const portfolio = usePortfolio();
   return (
     <Doc id="inbox">
-      <ul className="@container divide-y rounded-lg border">
-        {rows.map(({ tone, title, detail, amount, delta, action }) => {
-          const { icon: Icon, disc } = DECISION_TONES[tone];
-          return (
-            <li
-              key={title}
-              className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3 @xl:grid-cols-[2rem_minmax(0,1fr)_auto_7rem]"
-            >
-              <span
-                aria-hidden
-                className={cn("grid size-8 shrink-0 place-items-center rounded-full", disc)}
-              >
-                <Icon className="size-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-body font-semibold">{title}</p>
-                <p className="text-small text-muted-foreground">{detail}</p>
-              </div>
-              <div className="col-start-2 text-small tabular-nums @xl:col-start-auto @xl:text-end">
-                {amount && <p className="font-semibold whitespace-nowrap">{amount}</p>}
-                {delta && <p className="text-status-ok-text">{delta}</p>}
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                className="col-start-2 justify-self-start @xl:col-start-auto @xl:justify-self-end"
-              >
-                {action}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+      <Still>
+        <Inbox portfolio={portfolio} canDecide />
+      </Still>
     </Doc>
   );
 }
 
 // ---------------------------------------------------------------- the whole flow, to click through
 
+/** The scenario's page in small: its decision box and its history, from the first revision on. */
 export function Flow() {
-  const t = useSay();
-  const f = useFigures();
-  const [chosen, setChosen] = useState<number | null>(null);
-  const [saved, setSaved] = useState(2);
-  const [said, setSaid] = useState("");
-  const extra: Event[] = Array.from({ length: saved - 2 }, (_, index) => ({
-    id: 100 + index,
-    kind: "saved" as const,
-    text: t("youSavedRevision", { n: index + 3 }),
-    when: t("now"),
-    revision: {
-      number: index + 3,
-      figure: f.margin(39200, 32.7),
-      delta: index === 0 ? f.change(1200) : undefined,
-      better: true,
-    },
-  })).reverse();
-  const choose = (number: number) => {
-    setChosen(number);
-    setSaid(t("revisionChosen", { number }));
+  const { portal } = usePortfolio();
+  const history = useTranslations("ScenarioCard");
+  const [revisions, setRevisions] = useState<Omit<RevisionLine, "chosen">[]>([]);
+  const [chosen, setChosen] = useState(false);
+  // The project's other plan is the chosen one until this one is.
+  const [other, setOther] = useState<string | null>("Plan B");
+  const [version, setVersion] = useState(1);
+  const latest = revisions[0]?.number ?? 0;
+
+  /** Makes a revision, or uses the latest again: the sample's team never changes. */
+  const revise = (reason: RevisionLine["reason"]) => {
+    if (latest > 0) return;
+    setRevisions([
+      { id: "sample-1", number: 1, author: "Lucía Ferrer", madeAt: new Date(), reason },
+    ]);
   };
-  const events = [
-    ...extra,
-    ...eventsOf(t, f)
-      .slice(1)
-      .map((event) => ({ ...event })),
-  ];
+  const written = () => {
+    setVersion(version + 1);
+    return { ok: true as const, version: version + 1, scenarioId: "sample" };
+  };
+  const basis = costedBasis({
+    project: portal.name,
+    chosen,
+    otherChosen: other,
+    chosenRevision: chosen ? revisionOf(latest) : undefined,
+  });
   return (
     <Doc id="decision-flow">
-      <div className="flex max-w-form flex-col gap-6 rounded-xl border bg-card p-6">
-        <div className="flex flex-col gap-1">
-          <p className="text-small text-muted-foreground">{t("customerPortal")}</p>
-          <p className="font-heading text-page font-semibold">Plan A</p>
-        </div>
-        {chosen ? (
-          <DecisionBox
-            tone="chosen"
-            title={t("chosenRevision", { chosen })}
-            detail={t("teamLockedItIsThe")}
-            actions={
-              <UnchooseConfirm
-                trigger={
-                  <Button size="sm" variant="outline">
-                    {t("undoTheChoice")}
-                  </Button>
-                }
-                onConfirm={() => {
-                  setChosen(null);
-                  setSaid(t("theChoiceOfPlanA"));
-                }}
-              />
-            }
-          >
-            <p className="flex items-center gap-2 border-t px-4 py-3 text-small text-muted-foreground">
-              <LockIcon aria-hidden className="size-4" />
-              {t("toChangeTheTeamUndo")}
-            </p>
-          </DecisionBox>
-        ) : (
-          <DecisionBox
-            tone="ready"
-            title={t("readyToChoose")}
-            detail={t("teamAndCostsComplete")}
-            actions={
-              <>
-                <SaveConfirm
-                  trigger={
-                    <Button size="sm" variant="outline">
-                      {t("saveRevision")}
-                    </Button>
-                  }
-                  onConfirm={() => {
-                    setSaved(3);
-                    setSaid(t("revision3Saved"));
+      <Still>
+        <Plan basis={basis} version={version}>
+          <div className="flex max-w-form flex-col gap-6 rounded-xl border bg-card p-6 max-sm:p-4">
+            <div className="flex flex-col gap-1">
+              <p className="text-small text-muted-foreground">{basis.project.name}</p>
+              <p className="font-heading text-page font-semibold">{basis.scenario.name}</p>
+            </div>
+            <ScenarioDecision
+              choice={
+                <ScenarioChoice
+                  scenarioId="sample"
+                  preview={readsPlanB}
+                  send={async (request) => {
+                    if (request.chosen) revise("chosen");
+                    setChosen(request.chosen);
+                    setOther(null);
+                    return written();
                   }}
                 />
-                <ChooseConfirm
-                  number={saved}
-                  changes={false}
-                  trigger={<Button size="sm">{t("choose")}</Button>}
-                  onConfirm={() => choose(saved)}
-                />
-              </>
-            }
-          />
-        )}
-        <p role="status" className="text-small text-muted-foreground empty:hidden">
-          {said}
-        </p>
-        <div className="flex flex-col gap-4">
-          <h3 className="text-heading font-semibold">{t("history")}</h3>
-          <History events={events} chosen={chosen} onChoose={choose} />
-        </div>
-      </div>
+              }
+            />
+            <div className="flex flex-col gap-4">
+              <h3 className="text-heading font-semibold">{history("history")}</h3>
+              <HistoryTimeline
+                anonymous="visitor"
+                revisions={revisions.map((revision) => ({ ...revision, chosen }))}
+                margins={revisionMargins(
+                  revisions.map(({ id, number }) => ({ id, number, result: RESULT })),
+                )}
+                emptyAction={
+                  <ScenarioRevision
+                    preview={async () => ({ ok: true, next: 1, latest: null, same: false })}
+                    send={async () => {
+                      revise("saved");
+                      return {
+                        ...written(),
+                        revision: { id: "sample-1", number: 1 },
+                        reused: false,
+                      };
+                    }}
+                  />
+                }
+              />
+            </div>
+          </div>
+        </Plan>
+      </Still>
     </Doc>
   );
 }

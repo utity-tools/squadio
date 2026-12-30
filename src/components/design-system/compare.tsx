@@ -1,288 +1,94 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { MinusIcon, PencilIcon, PlusIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Fragment, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { Segmented, SegmentedItem } from "@/components/ui/segmented";
+import { type CSSProperties, useState } from "react";
+
+import { ComparisonView } from "@/components/comparison/comparison-view";
+import { compareScenarios } from "@/lib/comparison/compare";
+import {
+  PLAN_A,
+  PLAN_B,
+  PLAN_C,
+  type Seat,
+  compared,
+  planView,
+} from "@/lib/comparison/comparison.fixtures";
+import type { ChoiceSide } from "@/lib/revisions/choice-side";
+
 import { Doc } from "./doc";
-import { type Figures, useFigures } from "./figures";
+import { Still } from "./still";
 
-const useSay = () => useTranslations("DesignSystem.samples.compare");
-type Say = ReturnType<typeof useSay>;
+// docs/domain.md's own example, with a name for each person. Synthetic, as every sample's data.
+const NAMES: Record<string, string> = {
+  "pm-1": "Nora Vidal",
+  "senior-1": "Marc Oliva",
+  "frontend-1": "Inés Prado",
+  "junior-1": "Pau Vidal",
+  "devops-1": "Leo Sanz",
+};
 
-// ---------------------------------------------------------------- compare
+const PLANS = [
+  { id: "A", name: "Plan A", seats: PLAN_A },
+  { id: "B", name: "Plan B", seats: PLAN_B },
+  { id: "C", name: "Plan C", seats: PLAN_C },
+] as const satisfies readonly { id: string; name: string; seats: readonly Seat[] }[];
+type PlanId = (typeof PLANS)[number]["id"];
 
-const plansOf = (t: Say, f: Figures) =>
-  [
-    {
-      name: "Plan A",
-      chip: <Chip tone="chosen">{t("chosen")}</Chip>,
-      rate: f.rate(64.5),
-      margin: f.margin(38000, 31.7),
-      status: <Chip tone="ok">{t("onTarget")}</Chip>,
-      diff: null,
-      better: null,
-      choose: false,
-    },
-    {
-      name: "Plan B",
-      chip: <Chip tone="draft">{t("draft")}</Chip>,
-      rate: f.rate(58.1),
-      margin: f.margin(29400, 24.5),
-      status: <Chip tone="warn">{t("tight")}</Chip>,
-      diff: f.rateChange(-6.4),
-      better: false,
-      choose: true,
-    },
-    {
-      name: "Plan C",
-      chip: <Chip tone="alternative">{t("alternative")}</Chip>,
-      rate: f.rate(65.3),
-      margin: f.margin(39200, 32.7),
-      status: <Chip tone="ok">{t("onTarget")}</Chip>,
-      diff: f.rateChange(0.8),
-      better: true,
-      choose: true,
-    },
-  ] as const;
-
-type Value = readonly [value: string, diff?: string];
-
-type Line = { label: string; values: readonly Value[] };
-
-const groupsOf = (t: Say, f: Figures): readonly { title: string; lines: readonly Line[] }[] => [
-  {
-    title: t("result"),
-    lines: [
-      { label: t("revenue"), values: [[f.euros(120000)], [f.euros(120000)], [f.euros(120000)]] },
-      {
-        label: t("staffCost"),
-        values: [
-          [f.euros(68000)],
-          [f.euros(76600), f.change(8600)],
-          [f.euros(66800), f.change(-1200)],
-        ],
+/** The project's plans as its page would load them, with one of them chosen at its revision 1. */
+const plansWith = (chosen: PlanId) =>
+  PLANS.map(({ id, name, seats }) => {
+    const isChosen = id === chosen;
+    const view = planView(name, seats, {
+      chosen: isChosen,
+      otherChosen: isChosen ? null : (PLANS.find((plan) => plan.id === chosen)?.name ?? null),
+    });
+    const team = view.team.map((member) => ({
+      ...member,
+      person: member.person && {
+        ...member.person,
+        name: NAMES[member.person.id] ?? member.person.name,
       },
-      { label: t("extraCosts"), values: [[f.euros(4000)], [f.euros(4000)], [f.euros(4000)]] },
-      {
-        label: t("netMargin"),
-        values: [
-          [f.margin(38000, 31.7)],
-          [f.margin(29400, 24.5), f.change(-8600)],
-          [f.margin(39200, 32.7), f.change(1200)],
-        ],
-      },
-    ],
-  },
-  {
-    title: t("hours"),
-    lines: [
-      {
-        label: t("effectiveHours"),
-        values: [
-          [f.hours(1860)],
-          [f.hours(2065), f.hoursChange(205)],
-          [f.hours(1837), f.hoursChange(-23)],
-        ],
-      },
-      { label: t("openRoles"), values: [["1"], ["0", "−1"], ["1"]] },
-    ],
-  },
-];
+    }));
+    return compared(id, { ...view, team }, isChosen ? 1 : null);
+  });
 
-type Seat = "same" | "enters" | "leaves" | "changes" | "absent";
+/** The chosen plan as the one that leaves. */
+function leavingOf(chosen: PlanId): ChoiceSide | null {
+  const plan = plansWith(chosen).find(({ id }) => id === chosen);
+  if (!plan?.view.rateAccess) return null;
+  const { netMarginCents, netMarginBasisPoints, marginStatus } = plan.view.result;
+  return {
+    scenario: { id: plan.id, name: plan.view.scenario.name },
+    number: 1,
+    netMarginCents,
+    netMarginBasisPoints,
+    status: marginStatus,
+  };
+}
 
-const CREW: readonly {
-  who: string;
-  seats: readonly (readonly [Seat, readonly [string, number] | null])[];
-}[] = [
-  {
-    who: "Lucía Ferrer",
-    seats: [
-      ["same", ["PM", 50]],
-      ["same", ["PM", 50]],
-      ["same", ["PM", 50]],
-    ],
-  },
-  {
-    who: "Marc Oliva",
-    seats: [
-      ["same", ["Senior", 100]],
-      ["changes", ["Senior", 60]],
-      ["same", ["Senior", 100]],
-    ],
-  },
-  {
-    who: "Inés Prado",
-    seats: [
-      ["absent", null],
-      ["enters", ["Senior", 60]],
-      ["absent", null],
-    ],
-  },
-  {
-    who: "Pau Vidal",
-    seats: [
-      ["same", ["Junior", 100]],
-      ["leaves", null],
-      ["changes", ["Junior", 80]],
-    ],
-  },
-];
-
-const seatsOf = (t: Say) =>
-  ({
-    enters: [PlusIcon, t("joins")],
-    leaves: [MinusIcon, t("leaves")],
-    changes: [PencilIcon, t("changes")],
-  }) as const;
-
-const varies = (line: Line) => line.values.some(([, diff]) => diff);
-
-/** The first column names the line; the rest, one per scenario, all as wide. */
-const GRID = "grid grid-cols-[minmax(9rem,1fr)_repeat(3,minmax(10rem,1fr))]";
-
-const LEAD = "sticky start-0 z-raised bg-card px-4 py-3";
-
+/** The app's own comparison. What is chosen stays in the sample. */
 export function CompareScreen() {
-  const t = useSay();
-  const f = useFigures();
-  const [all, setAll] = useState(false);
-  const same = groupsOf(t, f)
-    .flatMap(({ lines }) => lines)
-    .filter((line) => !varies(line)).length;
+  const [chosen, setChosen] = useState<PlanId>("A");
   return (
     <Doc id="compare">
-      <div className="flex flex-wrap items-center gap-4">
-        <Segmented
-          aria-label={t("lines")}
-          value={all ? "all" : "diff"}
-          onValueChange={(value) => setAll(value === "all")}
+      <Still>
+        {/* The heads stay in view under this site's own bar, as under the app's on a phone. */}
+        <div
+          data-bar=""
+          className="group/returning"
+          style={{ "--bar-height": "3.5rem" } as CSSProperties}
         >
-          <SegmentedItem value="diff">{t("onlyWhatChanges")}</SegmentedItem>
-          <SegmentedItem value="all">{t("all")}</SegmentedItem>
-        </Segmented>
-        <p className="text-small text-muted-foreground">
-          {all ? t("allTheLines") : t("equalLinesFolded", { same })}
-        </p>
-      </div>
-      <div
-        className="overflow-x-auto rounded-lg border bg-card"
-        tabIndex={0}
-        role="region"
-        aria-label={t("comparison")}
-      >
-        <div className="min-w-176">
-          <div className={cn(GRID, "border-b")}>
-            <div className={LEAD} />
-            {plansOf(t, f).map(
-              ({ name, chip, rate, margin, status, diff, better, choose }, index) => (
-                <div
-                  key={name}
-                  className={cn("flex flex-col gap-2 border-s p-4", index === 0 && "bg-subtle")}
-                >
-                  <p className="text-caption text-muted-foreground">
-                    {index === 0 ? t("reference") : t("againstPlanA")}
-                  </p>
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className="text-heading font-semibold">{name}</span>
-                    {chip}
-                  </p>
-                  <p className="text-title font-semibold whitespace-nowrap tabular-nums">{rate}</p>
-                  <p className="flex flex-col items-start gap-2 text-small text-muted-foreground tabular-nums">
-                    <span className="whitespace-nowrap">{margin}</span>
-                    {status}
-                  </p>
-                  <p
-                    className={cn(
-                      "min-h-5 text-small whitespace-nowrap tabular-nums",
-                      better ? "text-status-ok-text" : "text-status-bad-text",
-                    )}
-                  >
-                    {diff}
-                  </p>
-                  {/* A column that can be chosen still opens its scenario (ADR 0017, 2026-12-03). */}
-                  <div className="flex flex-wrap gap-2">
-                    {choose && <Button size="sm">{t("choose")}</Button>}
-                    <Button size="sm" variant="outline">
-                      {t("open")}
-                    </Button>
-                  </div>
-                </div>
-              ),
-            )}
-          </div>
-          {groupsOf(t, f).map(({ title, lines }) => (
-            <Fragment key={title}>
-              <p className="border-b bg-muted px-4 py-2 text-small font-semibold">{title}</p>
-              {lines
-                .filter((line) => all || varies(line))
-                .map(({ label, values }) => (
-                  <div key={label} className={cn(GRID, "border-b text-small")}>
-                    <div className={LEAD}>{label}</div>
-                    {values.map(([value, diff], index) => (
-                      <div
-                        key={plansOf(t, f)[index]?.name}
-                        className={cn(
-                          "flex flex-col border-s px-4 py-3 tabular-nums",
-                          index === 0 && "bg-subtle",
-                        )}
-                      >
-                        <span className={cn("whitespace-nowrap", diff && "font-semibold")}>
-                          {value}
-                        </span>
-                        {diff && (
-                          <span className="whitespace-nowrap text-muted-foreground">{diff}</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-            </Fragment>
-          ))}
-          <p className="border-b bg-muted px-4 py-2 text-small font-semibold">{t("people")}</p>
-          {CREW.filter(({ seats }) => all || seats.some(([kind]) => kind in seatsOf(t))).map(
-            ({ who, seats }) => (
-              <div key={who} className={cn(GRID, "border-b text-small last:border-b-0")}>
-                <div className={LEAD}>{who}</div>
-                {seats.map(([kind, seat], index) => {
-                  const mark =
-                    kind in seatsOf(t)
-                      ? seatsOf(t)[kind as keyof ReturnType<typeof seatsOf>]
-                      : null;
-                  const Icon = mark?.[0];
-                  return (
-                    <div
-                      key={plansOf(t, f)[index]?.name}
-                      className={cn(
-                        "flex flex-col gap-1 border-s px-4 py-3",
-                        index === 0 && "bg-subtle",
-                      )}
-                    >
-                      {mark && (
-                        <span className="flex items-center gap-1.5 font-semibold">
-                          {Icon && <Icon aria-hidden className="size-4" />}
-                          {mark[1]}
-                        </span>
-                      )}
-                      <span className="text-muted-foreground">
-                        {seat
-                          ? `${seat[0]} · ${f.percent(seat[1])}`
-                          : kind === "leaves"
-                            ? t("wasInPlanA")
-                            : t("notThere")}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ),
-          )}
+          <ComparisonView
+            comparison={compareScenarios(plansWith(chosen))}
+            choice={{
+              preview: async () => ({ ok: true, leaving: leavingOf(chosen) }),
+              send: async ({ scenarioId }) => {
+                setChosen(PLANS.find(({ id }) => id === scenarioId)?.id ?? chosen);
+                return { ok: true };
+              },
+            }}
+          />
         </div>
-      </div>
+      </Still>
     </Doc>
   );
 }

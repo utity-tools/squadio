@@ -57,7 +57,8 @@ export function Doc({ id, children }: { id: SectionId; children: ReactNode }) {
   return (
     <section
       id={id}
-      aria-labelledby={`${id}-title`}
+      // With its code: the app's own piece inside may be a region with the section's name.
+      aria-labelledby={`${id}-title ${id}-code`}
       className="flex scroll-mt-20 flex-col gap-6 border-t pt-8"
     >
       <div className="flex flex-col gap-3">
@@ -69,7 +70,9 @@ export function Doc({ id, children }: { id: SectionId; children: ReactNode }) {
             <Chip tone={section.state === "available" ? "demo" : "draft"}>
               {t(`state.${section.state}`)}
             </Chip>
-            <code className="font-mono text-caption text-muted-foreground">{section.code}</code>
+            <code id={`${id}-code`} className="font-mono text-caption text-muted-foreground">
+              {section.code}
+            </code>
             <a
               href={`#${id}`}
               aria-label={t("page.link", { name })}

@@ -10,7 +10,7 @@ describe("a section", () => {
   it("tells its name, code, state and rules, and what building it needs", async () => {
     await renderSite(<Doc id="layers">sample</Doc>);
 
-    expect(screen.getByRole("region", { name: "Capas, anchos y tacto" })).toHaveAttribute(
+    expect(screen.getByRole("region", { name: "Capas, anchos y tacto F-07" })).toHaveAttribute(
       "id",
       "layers",
     );
