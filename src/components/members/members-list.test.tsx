@@ -237,7 +237,7 @@ describe("MembersList, for the owner", () => {
       },
     );
 
-    expect(screen.getByRole("button", { name: "Make Grace Synthetic a viewer" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Make viewer: Grace Synthetic" })).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Remove Hedy Synthetic from the organization" }),
     ).toBeVisible();

@@ -1318,9 +1318,9 @@
     },
     "manage": {
       "makeViewer": "Make viewer",
-      "makeViewerLabel": "Make {name} a viewer",
+      "makeViewerLabel": "Make viewer: {name}",
       "makeMember": "Make member",
-      "makeMemberLabel": "Make {name} a member",
+      "makeMemberLabel": "Make member: {name}",
       "changing": "Changing…",
       "changed": "{name} now has the role {role}.",
       "remove": "Remove…",
